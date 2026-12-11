@@ -249,23 +249,23 @@ def load_all_records(root: str | Path = "artifacts/audit") -> list[dict]:
 
     Abstention is a question about molecules, not cells, so the curves are
     computed over the pooled Tier-1 records. The cell identity is kept on each
-    record so a caller can re-split if needed.
+    record so a caller can re-split if needed, and the seed alongside it so a
+    caller can split by seed -- records written before the layout carried a
+    seed are tagged ``None`` rather than assigned one.
     """
     import json
 
+    from .paths import iter_record_files
+
     out: list[dict] = []
-    base = Path(root)
-    if not base.is_dir():
-        return out
-    for rec_file in sorted(base.glob("*/records.json")):
+    for rf in iter_record_files(root):
         try:
-            recs = json.loads(rec_file.read_text())
+            recs = json.loads(rf.path.read_text())
         except Exception:  # noqa: BLE001 - a partial write must not kill the run
             continue
-        cell = rec_file.parent.name
         for r in recs:
             if isinstance(r, dict):
-                out.append({**r, "cell": cell})
+                out.append({**r, "cell": rf.cell_id, "seed": rf.seed})
     return out
 
 

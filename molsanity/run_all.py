@@ -18,6 +18,7 @@ from pathlib import Path
 
 import yaml
 
+from .audit import paths as audit_paths
 from .pipeline import RunLedger, stage
 from .reporting import results_row, update_progress_md, update_results_md
 from .utils import RunManifest, get_logger, hash_config, set_global_seed, setup_logging
@@ -345,8 +346,11 @@ def run_cell(cell: dict, cfg: dict, split_kind: str, log, ts: str) -> dict:
 
     row = results_row(cell, agg, train_res.__dict__, split_kind)
 
-    # Persist per-cell audit records + aggregate.
-    rec_dir = Path("artifacts") / "audit" / cell_id
+    # Persist per-cell audit records + aggregate, under the seed that produced
+    # them. Writing these to a seed-less path meant each seed overwrote the
+    # last, which is why the paired per-molecule tests could only ever be
+    # single-seed. See molsanity/audit/paths.py.
+    rec_dir = audit_paths.cell_seed_dir(cell_id, cfg["seed"])
     rec_dir.mkdir(parents=True, exist_ok=True)
     (rec_dir / "records.json").write_text(
         json.dumps([asdict(r) for r in records], indent=2, default=str)

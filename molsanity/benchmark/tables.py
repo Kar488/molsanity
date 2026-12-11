@@ -14,9 +14,8 @@ from pathlib import Path
 
 import numpy as np
 
+from ..audit.paths import AUDIT_ROOT, iter_record_files
 from ..audit.stats import paired_wilcoxon, summarise
-
-AUDIT_ROOT = Path("artifacts") / "audit"
 
 # Metrics surfaced in the head-to-head table and where each comes from.
 HEADLINE_METRICS = [
@@ -39,16 +38,49 @@ def _load_cell_records(cell_dir: Path) -> list[dict]:
     return json.loads(rec_path.read_text())
 
 
-def discover_cells(root: Path = AUDIT_ROOT) -> dict[str, list[dict]]:
-    """Map cell_id -> list of per-molecule records for every audited cell."""
-    cells = {}
-    if not root.exists():
-        return cells
-    for d in sorted(root.iterdir()):
-        if d.is_dir():
-            recs = _load_cell_records(d)
-            if recs:
-                cells[d.name] = recs
+def discover_cells_by_seed(root: Path = AUDIT_ROOT) -> dict[tuple, list[dict]]:
+    """Map (cell_id, seed) -> per-molecule records, one entry per seed.
+
+    This is what a paired per-molecule test needs in order to be run per seed
+    rather than once on whichever seed happened to be written last. Records
+    from before the layout carried a seed appear under ``seed=None``.
+    """
+    out: dict[tuple, list[dict]] = {}
+    for rf in iter_record_files(root):
+        try:
+            recs = json.loads(rf.path.read_text())
+        except Exception:  # noqa: BLE001 - a partial write must not kill a report
+            continue
+        if recs:
+            out[(rf.cell_id, rf.seed)] = recs
+    return out
+
+
+def discover_cells(root: Path = AUDIT_ROOT,
+                   seed: int | None = None) -> dict[str, list[dict]]:
+    """Map cell_id -> per-molecule records for every audited cell, one seed each.
+
+    Every caller of this function treats the value as one cell's worth of
+    molecules: it feeds ``n_mol``, the headline means and the paired
+    comparisons. Pooling the seeds together here would therefore triple
+    ``n_mol`` and quietly change every number those callers report, so it does
+    not. With ``seed=None`` each cell contributes its lowest available seed,
+    which reproduces the one-seed-per-cell contract that held when records were
+    written to a seed-less path; pass ``seed=N`` to pin a specific one. Use
+    ``discover_cells_by_seed`` when you actually want every seed.
+    """
+    by_seed = discover_cells_by_seed(root)
+    cells: dict[str, list[dict]] = {}
+    for cell_id in sorted({c for c, _ in by_seed}):
+        avail = [s for c, s in by_seed if c == cell_id]
+        if seed is not None:
+            pick = seed if seed in avail else None
+            if pick is None:
+                continue
+        else:
+            numbered = sorted(s for s in avail if s is not None)
+            pick = numbered[0] if numbered else None
+        cells[cell_id] = by_seed[(cell_id, pick)]
     return cells
 
 

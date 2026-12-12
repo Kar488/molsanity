@@ -30,8 +30,14 @@ class Attribution:
     """Per-molecule attribution in a common schema."""
 
     graph_id: int
-    node_attr: np.ndarray  # shape [num_nodes], non-negative importance
-    edge_attr: np.ndarray | None = None  # shape [num_edges]
+    node_attr: np.ndarray  # shape [num_nodes], non-negative magnitude
+    edge_attr: np.ndarray | None = None  # shape [num_edges], magnitude
+    #: Signed attributions, where the attributor produces them. ``None`` means
+    #: the method has no direction to report (a subgraph search returns a
+    #: membership mask, not a contribution), which is different from a
+    #: direction of zero and must not be imputed as one.
+    node_attr_signed: np.ndarray | None = None
+    edge_attr_signed: np.ndarray | None = None
     method: str = ""
     target: int | None = None  # class explained
     meta: dict = field(default_factory=dict)
@@ -39,6 +45,11 @@ class Attribution:
     def normalised_node_attr(self) -> np.ndarray:
         """Min-max normalised node attribution in [0, 1] (for GT AUROC etc.)."""
         return minmax_normalise(self.node_attr)
+
+    @property
+    def has_direction(self) -> bool:
+        """Whether this attributor reported which way a feature pushes."""
+        return self.node_attr_signed is not None
 
 
 class _ExplainerWrapper(torch.nn.Module):
@@ -56,18 +67,44 @@ class _ExplainerWrapper(torch.nn.Module):
 
 
 def _unpack_masks(explanation, num_nodes: int):
-    """Repackage a PyG Explanation's node/edge masks into numpy arrays."""
+    """A PyG Explanation's node/edge masks as numpy arrays, magnitude and signed.
+
+    Returns ``(node_magnitude, edge_magnitude, node_signed, edge_signed)``.
+
+    Magnitude first, because every audit statistic computed so far is defined
+    on it and those numbers must not move: the manuscript's figures, tables and
+    committed records are all magnitude-based, and silently redefining the
+    primary quantity would invalidate them without anything failing.
+
+    The signed arrays are new. Previously ``.abs()`` was applied here, so an
+    attributor that marked a motif strongly inhibitory was indistinguishable
+    from one that marked it strongly promoting -- the direction a feature
+    pushes the prediction was discarded before any statistic saw it, which is
+    why Section 3's ``a^+_v = max(a_v, 0)`` was a no-op. Keeping both means the
+    existing axis is unchanged and the directional one becomes available,
+    rather than one replacing the other.
+
+    Summing a multi-dimensional node mask over features is done on the signed
+    values, so cancellation between features is preserved; the magnitude is the
+    absolute value of each feature's contribution summed, as before.
+    """
+    from ._arrays import magnitude_and_sign
+
     node_mask = explanation.get("node_mask")
     if node_mask is not None:
-        node_attr = node_mask.detach().abs().cpu().numpy()
-        if node_attr.ndim > 1:
-            node_attr = node_attr.sum(axis=1)
+        node_attr, node_signed = magnitude_and_sign(node_mask.detach().cpu().numpy())
     else:
         node_attr = np.zeros(num_nodes)
+        node_signed = np.zeros(num_nodes)
     edge_mask = explanation.get("edge_mask")
-    edge_attr = edge_mask.detach().abs().cpu().numpy() if edge_mask is not None else None
-    return node_attr.astype(np.float64), (
-        edge_attr.astype(np.float64) if edge_attr is not None else None
+    if edge_mask is not None:
+        edge_attr, edge_signed = magnitude_and_sign(edge_mask.detach().cpu().numpy())
+    else:
+        edge_attr = edge_signed = None
+    return (node_attr.astype(np.float64), (
+        edge_attr.astype(np.float64) if edge_attr is not None else None),
+        node_signed.astype(np.float64),
+        (edge_signed if edge_signed is not None else None)
     )
 
 
@@ -124,7 +161,8 @@ class BaseExplainerAttributor:
             target=torch.tensor([tgt], device=device),
             edge_attr=edge_attr_in, batch=batch,
         )
-        node_attr, edge_attr = _unpack_masks(explanation, data.num_nodes)
+        (node_attr, edge_attr), node_signed, edge_signed = _unpack_masks(
+            explanation, data.num_nodes)
         meta = {"pred": pred, **self._extra_meta()}
         # PyG-native unfaithfulness (KL between full vs top-k masked prediction) —
         # a DIG/GraphFramEx-comparable faithfulness metric, captured inline.
@@ -137,5 +175,6 @@ class BaseExplainerAttributor:
         return Attribution(
             graph_id=int(getattr(data, "graph_id", -1)),
             node_attr=node_attr, edge_attr=edge_attr,
+            node_attr_signed=node_signed, edge_attr_signed=edge_signed,
             method=self.method, target=tgt, meta=meta,
         )

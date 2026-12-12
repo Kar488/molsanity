@@ -1,10 +1,35 @@
-"""molsanity.attributors — uniform adapter over canonical attribution methods."""
-from .base import Attribution, minmax_normalise
-from .captum_methods import CaptumAttributor
-from .gnn_explainer import GNNExplainerAttributor
-from .integrated_gradients import IntegratedGradientsAttributor
-from .pg_explainer import PGExplainerAttributor
-from .subgraphx import SubgraphXAttributor, SubgraphXUnavailable
+"""molsanity.attributors — uniform adapter over canonical attribution methods.
+
+Every adapter here needs torch, so importing them eagerly makes this package
+unimportable without the deep-learning stack -- and takes ``_arrays`` down
+with it, which is pure numpy and exists precisely so the magnitude/sign
+decision can be tested anywhere. The same eager-import problem made the paper
+rebuild job fail for five weeks; see molsanity/audit/__init__.py. PEP 562
+again: the adapters load on first use.
+"""
+from . import _arrays  # noqa: F401  (torch-free, safe to import eagerly)
+
+_LAZY = {
+    "Attribution": ".base", "minmax_normalise": ".base",
+    "CaptumAttributor": ".captum_methods",
+    "GNNExplainerAttributor": ".gnn_explainer",
+    "IntegratedGradientsAttributor": ".integrated_gradients",
+    "PGExplainerAttributor": ".pg_explainer",
+    "SubgraphXAttributor": ".subgraphx",
+    "SubgraphXUnavailable": ".subgraphx",
+}
+
+
+def __getattr__(name):
+    mod = _LAZY.get(name)
+    if mod is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    from importlib import import_module
+    return getattr(import_module(mod, __name__), name)
+
+
+def __dir__():
+    return sorted(set(globals()) | set(_LAZY))
 
 # Gradient-family methods share the Captum adapter (parameterised by name).
 _CAPTUM_METHODS = {"IntegratedGradients", "Saliency", "InputXGradient",
@@ -15,15 +40,18 @@ def build_attributor(name, model, **kwargs):
     if name in _CAPTUM_METHODS:
         ig_steps = kwargs.pop("ig_steps", 25)
         task = kwargs.pop("task", "graph-classification")
+        from .captum_methods import CaptumAttributor
         return CaptumAttributor(model, method=name, task=task, ig_steps=ig_steps)
     if name == "GNNExplainer":
         task = kwargs.pop("task", "graph-classification")
         epochs = kwargs.pop("epochs", 100)
         kwargs.pop("ig_steps", None)
+        from .gnn_explainer import GNNExplainerAttributor
         return GNNExplainerAttributor(model, task=task, epochs=epochs)
     if name == "PGExplainer":
         task = kwargs.pop("task", "graph-classification")
         kwargs.pop("ig_steps", None)
+        from .pg_explainer import PGExplainerAttributor
         return PGExplainerAttributor(
             model, task=task,
             train_graphs=kwargs.pop("train_graphs", None),
@@ -35,6 +63,7 @@ def build_attributor(name, model, **kwargs):
         # dependencies are missing; run_all catches it and skips the cell.
         task = kwargs.pop("task", "graph-classification")
         kwargs.pop("ig_steps", None)
+        from .subgraphx import SubgraphXAttributor
         return SubgraphXAttributor(
             model, task=task,
             max_nodes=kwargs.pop("sgx_max_nodes", 8),

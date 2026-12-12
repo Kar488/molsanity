@@ -65,3 +65,55 @@ def test_an_attributor_with_no_direction_reports_none_rather_than_zero():
     a = Attribution(graph_id=0, node_attr=np.array([1.0, 0.0]))
     assert not a.has_direction
     assert a.node_attr_signed is None
+
+
+# --- the contract the glue got wrong -------------------------------------
+
+def test_unpack_masks_returns_exactly_four_values():
+    """The bug that would have crashed the rerun.
+
+    A four-tuple met a caller unpacking three. Every gradient-family and
+    GNNExplainer cell would have raised ValueError on its first attribution.
+    Nothing caught it because the tests exercised the arithmetic directly and
+    never the contract between the two.
+    """
+    from molsanity.attributors._arrays import unpack_masks
+
+    out = unpack_masks([[0.5, -0.5], [0.1, 0.1]], [0.3, -0.2], num_nodes=2)
+    assert len(out) == 4, f"arity changed to {len(out)}; the caller unpacks 4"
+    node_mag, edge_mag, node_signed, edge_signed = out
+    assert np.allclose(node_mag, [1.0, 0.2])
+    assert np.allclose(node_signed, [0.0, 0.2])
+    assert np.allclose(edge_mag, [0.3, 0.2])
+    assert np.allclose(edge_signed, [0.3, -0.2])
+
+
+def test_a_mask_that_was_never_produced_stays_none():
+    """Absent is not zero.
+
+    Returning zeros for a missing mask would put the attributor on the signed
+    axis reporting "no direction", which is a measurement it never made.
+    """
+    from molsanity.attributors._arrays import unpack_masks
+
+    node_mag, edge_mag, node_signed, edge_signed = unpack_masks(
+        None, None, num_nodes=3)
+    assert np.allclose(node_mag, [0.0, 0.0, 0.0]), "magnitude keeps its shape"
+    assert node_signed is None and edge_signed is None
+    assert edge_mag is None
+
+
+def test_pgexplainer_does_not_claim_a_direction_it_did_not_measure():
+    """Its mask ranks bonds by importance; it does not say up or down.
+
+    Keeping the raw values and calling them signed would assert a direction
+    the method never computed, and a missing mask would have been reported as
+    a measured zero.
+    """
+    from pathlib import Path
+
+    src = (Path(__file__).resolve().parents[1] / "molsanity" / "attributors"
+           / "pg_explainer.py").read_text()
+    assert "node_attr_signed=None" in src, (
+        "PGExplainer reports a direction again; its edge mask must be shown "
+        "to carry one before that claim is made")

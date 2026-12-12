@@ -119,33 +119,28 @@ class PGExplainerAttributor:
         )
         edge_mask = explanation.get("edge_mask")
         n = int(data.num_nodes)
+        # PGExplainer learns an edge *selection* mask: how much each bond
+        # matters to the prediction, not which way it pushes it. The values
+        # are importances, so there is no direction in them to report, and
+        # labelling them signed would assert something the method never
+        # measured. Direction is left unreported here, as it is for SubgraphX,
+        # rather than manufactured from a magnitude.
         if edge_mask is not None:
-            raw = edge_mask.detach().cpu().numpy()
-            em = np.abs(raw)
-            em_signed = raw.astype(np.float64)
+            em = edge_mask.detach().abs().cpu().numpy()
             ei = data.edge_index.cpu().numpy()
             node_attr = np.zeros(n, dtype=np.float64)
-            node_signed = np.zeros(n, dtype=np.float64)
             # Aggregate incident-edge importance onto nodes (both endpoints).
-            # The signed aggregate keeps cancellation: a node between an edge
-            # that pushes the prediction up and one that pushes it down nets
-            # out, which is the direction question. The magnitude aggregate
-            # cannot see that and is what every existing statistic uses.
             for k in range(ei.shape[1]):
                 node_attr[ei[0, k]] += em[k]
                 node_attr[ei[1, k]] += em[k]
-                node_signed[ei[0, k]] += em_signed[k]
-                node_signed[ei[1, k]] += em_signed[k]
         else:
             node_attr = np.zeros(n, dtype=np.float64)
-            node_signed = np.zeros(n, dtype=np.float64)
-            em = em_signed = None
+            em = None
 
         return Attribution(
             graph_id=gid, node_attr=node_attr,
             edge_attr=em.astype(np.float64) if em is not None else None,
-            node_attr_signed=node_signed,
-            edge_attr_signed=em_signed,
+            node_attr_signed=None, edge_attr_signed=None,
             method=self.method, target=tgt,
             meta={"pred": pred, "epochs": self.epochs},
         )

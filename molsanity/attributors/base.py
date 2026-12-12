@@ -70,6 +70,7 @@ def _unpack_masks(explanation, num_nodes: int):
     """A PyG Explanation's node/edge masks as numpy arrays, magnitude and signed.
 
     Returns ``(node_magnitude, edge_magnitude, node_signed, edge_signed)``.
+    The arity is fixed by ``_arrays.unpack_masks``, which is tested directly.
 
     Magnitude first, because every audit statistic computed so far is defined
     on it and those numbers must not move: the manuscript's figures, tables and
@@ -88,24 +89,13 @@ def _unpack_masks(explanation, num_nodes: int):
     values, so cancellation between features is preserved; the magnitude is the
     absolute value of each feature's contribution summed, as before.
     """
-    from ._arrays import magnitude_and_sign
+    from ._arrays import unpack_masks
 
-    node_mask = explanation.get("node_mask")
-    if node_mask is not None:
-        node_attr, node_signed = magnitude_and_sign(node_mask.detach().cpu().numpy())
-    else:
-        node_attr = np.zeros(num_nodes)
-        node_signed = np.zeros(num_nodes)
-    edge_mask = explanation.get("edge_mask")
-    if edge_mask is not None:
-        edge_attr, edge_signed = magnitude_and_sign(edge_mask.detach().cpu().numpy())
-    else:
-        edge_attr = edge_signed = None
-    return (node_attr.astype(np.float64), (
-        edge_attr.astype(np.float64) if edge_attr is not None else None),
-        node_signed.astype(np.float64),
-        (edge_signed if edge_signed is not None else None)
-    )
+    def _np(t):
+        return None if t is None else t.detach().cpu().numpy()
+
+    return unpack_masks(_np(explanation.get("node_mask")),
+                        _np(explanation.get("edge_mask")), num_nodes)
 
 
 class BaseExplainerAttributor:
@@ -161,8 +151,10 @@ class BaseExplainerAttributor:
             target=torch.tensor([tgt], device=device),
             edge_attr=edge_attr_in, batch=batch,
         )
-        (node_attr, edge_attr), node_signed, edge_signed = _unpack_masks(
+        node_attr, edge_attr, node_signed, edge_signed = _unpack_masks(
             explanation, data.num_nodes)
+        from ._arrays import reports_direction
+        _directional = reports_direction(self.method)
         meta = {"pred": pred, **self._extra_meta()}
         # PyG-native unfaithfulness (KL between full vs top-k masked prediction) —
         # a DIG/GraphFramEx-comparable faithfulness metric, captured inline.
@@ -175,6 +167,11 @@ class BaseExplainerAttributor:
         return Attribution(
             graph_id=int(getattr(data, "graph_id", -1)),
             node_attr=node_attr, edge_attr=edge_attr,
-            node_attr_signed=node_signed, edge_attr_signed=edge_signed,
+            # Only methods that actually produce signed output carry a
+            # direction; for the rest the signed array equals the
+            # magnitude and reporting it would assert a measurement the
+            # method never made.
+            node_attr_signed=node_signed if _directional else None,
+            edge_attr_signed=edge_signed if _directional else None,
             method=self.method, target=tgt, meta=meta,
         )

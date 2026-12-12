@@ -66,11 +66,16 @@ def iter_record_files(root: str | Path = AUDIT_ROOT,
         for sub in sorted(p for p in cell_dir.iterdir() if p.is_dir()):
             if not sub.name.startswith(_SEED_PREFIX):
                 continue
-            f = sub / name
-            if not f.is_file():
-                continue
             tail = sub.name[len(_SEED_PREFIX):]
-            yield RecordFile(f, cell_dir.name, int(tail) if tail.isdigit() else None)
+            if not tail.isdigit():
+                # Not a seed directory. Reporting it as seed=None would give it
+                # the same identity as the legacy flat file, and whichever the
+                # filesystem yielded last would win -- so the answer would
+                # depend on directory order. Skipped instead.
+                continue
+            f = sub / name
+            if f.is_file():
+                yield RecordFile(f, cell_dir.name, int(tail))
 
 
 def seeds_for_cell(cell_id: str, root: str | Path = AUDIT_ROOT) -> list[int]:

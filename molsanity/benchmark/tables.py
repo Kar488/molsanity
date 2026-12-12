@@ -56,31 +56,66 @@ def discover_cells_by_seed(root: Path = AUDIT_ROOT) -> dict[tuple, list[dict]]:
     return out
 
 
-def discover_cells(root: Path = AUDIT_ROOT,
-                   seed: int | None = None) -> dict[str, list[dict]]:
-    """Map cell_id -> per-molecule records for every audited cell, one seed each.
+class SeedMismatch(ValueError):
+    """No single seed is present in every cell, so no comparison is paired."""
 
-    Every caller of this function treats the value as one cell's worth of
-    molecules: it feeds ``n_mol``, the headline means and the paired
-    comparisons. Pooling the seeds together here would therefore triple
-    ``n_mol`` and quietly change every number those callers report, so it does
-    not. With ``seed=None`` each cell contributes its lowest available seed,
-    which reproduces the one-seed-per-cell contract that held when records were
-    written to a seed-less path; pass ``seed=N`` to pin a specific one. Use
-    ``discover_cells_by_seed`` when you actually want every seed.
+
+def discover_cells(root: Path = AUDIT_ROOT, seed: int | None = None,
+                   strict: bool = True) -> dict[str, list[dict]]:
+    """Map cell_id -> per-molecule records, all cells read at the SAME seed.
+
+    Every caller treats the value as one cell's worth of molecules and then
+    compares cells against each other: ``n_mol``, the headline means, the
+    paired attributor comparisons. Those comparisons are only paired if every
+    cell is read at the same seed.
+
+    An earlier version chose each cell's lowest available seed independently.
+    On a complete run that is harmless, because every cell has every seed. On
+    an incomplete one it is not: a cell that finished all three seeds was read
+    at seed 0 while a cell that only finished the last was read at seed 2, and
+    a comparison between them silently crossed seeds while reporting itself as
+    paired. Nothing in the output showed it.
+
+    So the seed is chosen once, for the whole set: the lowest seed that every
+    cell has. With ``seed=N`` that choice is pinned instead. If no seed is
+    shared by every cell the set cannot be compared, and ``strict`` decides
+    whether that raises or returns only the cells that do share the chosen
+    seed -- never a silent mixture.
     """
     by_seed = discover_cells_by_seed(root)
-    cells: dict[str, list[dict]] = {}
-    for cell_id in sorted({c for c, _ in by_seed}):
-        avail = [s for c, s in by_seed if c == cell_id]
-        if seed is not None:
-            pick = seed if seed in avail else None
-            if pick is None:
-                continue
+    if not by_seed:
+        return {}
+    per_cell: dict[str, set] = {}
+    for cell_id, s in by_seed:
+        per_cell.setdefault(cell_id, set()).add(s)
+
+    if seed is None:
+        shared = set.intersection(*per_cell.values())
+        numbered = sorted(s for s in shared if s is not None)
+        if numbered:
+            seed = numbered[0]
+        elif shared:
+            seed = None             # legacy flat records: every cell has one
         else:
-            numbered = sorted(s for s in avail if s is not None)
-            pick = numbered[0] if numbered else None
-        cells[cell_id] = by_seed[(cell_id, pick)]
+            counts = {c: sorted(s for s in v if s is not None)
+                      for c, v in per_cell.items()}
+            if strict:
+                raise SeedMismatch(
+                    "no seed is present in every cell, so these cells cannot "
+                    "be compared as a paired set. Finish the missing runs, or "
+                    "pass an explicit seed, or strict=False to take only the "
+                    f"cells that have it. Seeds per cell: {counts}")
+            seed = max((s for v in per_cell.values() for s in v
+                        if s is not None), default=None)
+
+    cells = {c: by_seed[(c, seed)] for c in sorted(per_cell)
+             if (c, seed) in by_seed}
+    if strict and len(cells) != len(per_cell):
+        missing = sorted(set(per_cell) - set(cells))
+        raise SeedMismatch(
+            f"seed {seed} is missing from {len(missing)} of {len(per_cell)} "
+            f"cells, e.g. {missing[:3]}; including the rest would compare "
+            "cells read at different seeds")
     return cells
 
 

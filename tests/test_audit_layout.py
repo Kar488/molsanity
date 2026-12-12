@@ -55,20 +55,23 @@ def test_records_written_before_the_layout_carried_a_seed_are_still_read(tmp_pat
     assert len(discover_cells(tmp_path)[CELL]) == 4
 
 
-def test_discover_cells_returns_one_seed_per_cell_rather_than_pooling(tmp_path):
-    """Its callers treat the value as one cell's molecules.
+def test_discover_cells_returns_one_seed_for_the_whole_set_rather_than_pooling(tmp_path):
+    """Its callers treat the value as one cell's molecules, then compare cells.
 
     ``n_mol``, every headline mean and every paired comparison are computed
     from it. Pooling three seeds would triple n_mol and silently move numbers
-    that nothing else would flag.
+    that nothing else would flag. Choosing a seed *per cell* is the other
+    failure, and has its own test below.
     """
+    from molsanity.benchmark.tables import SeedMismatch
+
     for seed, n in ((0, 3), (1, 5), (2, 7)):
         _write(tmp_path, CELL, seed, n)
 
-    assert len(discover_cells(tmp_path)[CELL]) == 3, "lowest seed by default"
+    assert len(discover_cells(tmp_path)[CELL]) == 3, "lowest shared seed by default"
     assert len(discover_cells(tmp_path, seed=2)[CELL]) == 7, "pinned seed"
-    assert CELL not in discover_cells(tmp_path, seed=9), (
-        "a seed that was never run must be absent, not silently substituted")
+    with pytest.raises(SeedMismatch):
+        discover_cells(tmp_path, seed=9)
 
 
 def test_the_committed_audit_records_are_still_readable():
@@ -80,3 +83,57 @@ def test_the_committed_audit_records_are_still_readable():
     total = sum(len(v) for v in cells.values())
     assert len(cells) == 186, f"expected 186 audited cells, found {len(cells)}"
     assert total == 31785, f"expected 31785 per-molecule records, found {total}"
+
+
+def test_a_non_numeric_seed_directory_does_not_collide_with_the_flat_file(tmp_path):
+    """Order-dependence, found by review.
+
+    ``seed-retry`` parsed to seed=None, the same identity the legacy flat file
+    carries, so the two overwrote each other and whichever the filesystem
+    yielded last won. The analysis then used a different score depending on
+    directory order.
+    """
+    _write(tmp_path, CELL, None, 3)
+    odd = tmp_path / CELL / "seed-retry"
+    odd.mkdir(parents=True)
+    (odd / "records.json").write_text(json.dumps([{"graph_id": i} for i in range(7)]))
+
+    files = list(iter_record_files(tmp_path))
+    keys = [(f.cell_id, f.seed) for f in files]
+    assert len(set(keys)) == len(keys), f"two files share one identity: {keys}"
+    assert len(discover_cells(tmp_path)[CELL]) == 3, "the flat file must win"
+
+
+def test_all_cells_are_read_at_one_seed_so_comparisons_stay_paired(tmp_path):
+    """Found by review, and the more serious of the two.
+
+    Choosing each cell's lowest available seed independently is harmless on a
+    complete run and wrong on an incomplete one: a cell with all three seeds
+    was read at 0 while a cell with only the last was read at 2, and a
+    comparison between them crossed seeds while reporting itself as paired.
+    """
+    other = "MUTAG__GINE__SubgraphX__scaffold"
+    for seed, n in ((0, 3), (1, 5), (2, 7)):
+        _write(tmp_path, CELL, seed, n)
+    _write(tmp_path, other, 2, 9)
+
+    cells = discover_cells(tmp_path)
+    assert len(cells[CELL]) == 7, (
+        "the complete cell must be read at seed 2, the seed its partner has, "
+        "not at its own lowest")
+    assert len(cells[other]) == 9
+
+
+def test_cells_with_no_seed_in_common_are_refused_rather_than_mixed(tmp_path):
+    """Silence is the failure mode; an exception is the fix."""
+    from molsanity.benchmark.tables import SeedMismatch
+
+    other = "MUTAG__GINE__SubgraphX__scaffold"
+    _write(tmp_path, CELL, 0, 3)
+    _write(tmp_path, CELL, 1, 3)
+    _write(tmp_path, other, 2, 9)
+
+    with pytest.raises(SeedMismatch):
+        discover_cells(tmp_path)
+    relaxed = discover_cells(tmp_path, strict=False)
+    assert len(relaxed) == 1, "opting out must still not mix seeds"

@@ -3,28 +3,42 @@
 The selection test asks whether ranking attributors by a faithfulness metric
 picks the one the ground truth ranks best. That question presupposes the
 ground truth ranks one best. Across three seeds each attributor's localisation
-moves, and where the top two overlap there is no fact of the matter about
-which is best -- so "the metric picked the wrong one" is an argmax event
-between tied methods, not a finding.
+moves, and where the leader's range meets the runner-up's, these data do not
+establish which is better -- so a recorded "mismatch" may be an argmax event
+the evidence cannot adjudicate.
+
+Note what this does and does not show. Overlapping ranges are not evidence of
+a tie: a separation may exist and three seeds may be too few to see it. The
+min-max range over three runs is a crude interval, deliberately conservative,
+and failing it means "not established here", never "equal". What follows is
+therefore an argument against *leading* with an exact first-place mismatch
+count, not a claim that the mismatches are spurious.
 
 Two things this module establishes, both from committed artifacts.
 
 **Identifiability.** For each cell, is the leading attributor's worst seed
-still above the runner-up's best? If not, the cell cannot adjudicate a
-selection test and should not carry one.
+still above the runner-up's best? If not, the cell cannot adjudicate an exact
+first-place comparison and a count built on it is brittle.
+
+**Cost, which survives where the count does not.** How much ground-truth
+localisation is given up by choosing on faithfulness is a magnitude, not an
+argmax, so it degrades gracefully when the leaders are close: two near-tied
+attributors give up almost nothing, and the statistic says so instead of
+recording a miss. This is the quantity to lead with.
 
 **What the seed files can and cannot support.** ``SEED_VARIANCE.md`` records
 mean, sd, min and max per cell. With three seeds the three *values* follow
 (mid = 3*mean - min - max), but not which seed produced which. Aligning them
 across attributors -- treating every attributor's minimum as the same seed --
 is an assumption, and a selection test built on it is not a per-seed result.
-What the committed data does support is a **bound**: the best and worst
-mismatch counts over all seed assignments. A per-seed test needs the
-per-molecule records, which the old seed-less layout overwrote.
+A per-seed test needs the per-molecule records, which the old seed-less layout
+overwrote.
 """
 from __future__ import annotations
 
+import math
 import re
+import statistics as st
 from pathlib import Path
 from typing import Iterable, NamedTuple
 
@@ -139,3 +153,96 @@ def format_identifiability(rows: Iterable[Identifiability]) -> str:
 
 __all__ = ["Spread", "load_spreads", "Identifiability", "identifiability",
            "chance_match_rate", "format_identifiability", "SEED_VARIANCE"]
+
+
+# --------------------------------------------------------------------------
+# Cost: what is given up by selecting on faithfulness
+# --------------------------------------------------------------------------
+# An exact first-place comparison is brittle where the leaders are close: two
+# attributors a thousandth apart produce a "mismatch" indistinguishable from
+# one where the metric picked something useless. The forgone localisation does
+# not have that problem. It is near zero when the field is tied and large when
+# the choice really was bad, so it carries the same finding without resting on
+# an argmax the data may not support.
+
+class Cost(NamedTuple):
+    """Ground-truth localisation given up by ranking on one metric."""
+
+    arm: str
+    backbone: str
+    split: str
+    metric: str
+    picked: str
+    best: str
+    picked_gt: float
+    best_gt: float
+    #: across-seed sd of the two cells, for an uncertainty on the difference
+    picked_sd: float
+    best_sd: float
+
+    @property
+    def gap(self) -> float:
+        return self.best_gt - self.picked_gt
+
+    @property
+    def gap_sd(self) -> float:
+        """Crude propagation; the two cells share molecules so this is a bound."""
+        return math.sqrt(self.picked_sd ** 2 + self.best_sd ** 2)
+
+    @property
+    def matched(self) -> bool:
+        return self.picked == self.best
+
+
+def selection_cost(rows: Iterable[dict], metric_field: str,
+                   arms: Iterable[str] | None = None) -> list[Cost]:
+    """Per (arm, backbone, split): what choosing on ``metric_field`` costs.
+
+    ``rows`` are the per-cell across-seed rows. The pick is the attributor the
+    metric ranks first; the cost is the ground-truth localisation of the best
+    attributor minus that of the pick, which is zero when they agree.
+    """
+    arms = set(arms) if arms is not None else None
+    cells: dict[tuple, list[dict]] = {}
+    for r in rows:
+        if arms is not None and r.get("dataset") not in arms:
+            continue
+        if r.get("gt_auroc") is None or r.get(metric_field) is None:
+            continue
+        cells.setdefault((r["dataset"], r["backbone"], r["split"]), []).append(r)
+
+    out = []
+    for (ds, bb, sp), group in sorted(cells.items()):
+        if len(group) < 2:
+            continue
+        pick = max(group, key=lambda r: r[metric_field])
+        best = max(group, key=lambda r: r["gt_auroc"])
+        out.append(Cost(ds, bb, sp, metric_field,
+                        pick["attributor"], best["attributor"],
+                        float(pick["gt_auroc"]), float(best["gt_auroc"]),
+                        float(pick.get("gt_auroc_sd") or 0.0),
+                        float(best.get("gt_auroc_sd") or 0.0)))
+    return out
+
+
+def cost_by_arm(costs: Iterable[Cost]) -> dict[str, float]:
+    """Median forgone localisation per arm -- the headline this replaces."""
+    by: dict[str, list[float]] = {}
+    for c in costs:
+        by.setdefault(c.arm, []).append(c.gap)
+    return {a: st.median(v) for a, v in sorted(by.items())}
+
+
+def format_cost(costs: Iterable[Cost]) -> str:
+    lines = ["| arm | backbone | split | metric | picked | GT-best | "
+             "picked GT | best GT | forgone |",
+             "| --- | --- | --- | --- | --- | --- | ---: | ---: | ---: |"]
+    for c in sorted(costs, key=lambda x: -x.gap):
+        lines.append(
+            f"| {c.arm} | {c.backbone} | {c.split} | {c.metric} | {c.picked} | "
+            f"{c.best} | {c.picked_gt:.3f} | {c.best_gt:.3f} | "
+            f"{c.gap:.3f} ± {c.gap_sd:.3f} |")
+    return "\n".join(lines)
+
+
+__all__ += ["Cost", "selection_cost", "cost_by_arm", "format_cost"]

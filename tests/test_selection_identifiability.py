@@ -93,3 +93,59 @@ def test_the_seed_files_do_not_support_a_per_seed_selection_test():
     assert sum(vals) == pytest.approx(3 * s.mean), (
         "the three values must reconstruct the mean; their seed identity is "
         "still not recoverable from them")
+
+
+def _costs():
+    try:
+        import msdata as D
+    except Exception:  # noqa: BLE001
+        pytest.skip("paper results not available")
+    from molsanity.benchmark.selection import selection_cost
+    CLS, _ = D.load_results()
+    out = []
+    for field in ("occ_spearman", "fid+"):
+        out += [c for c in selection_cost(CLS, field, D.MOLECULAR_GT)
+                if c.backbone == "GINE"]
+    if not out:
+        pytest.skip("no GINE ground-truth cells")
+    return out
+
+
+def test_cost_separates_mismatches_a_count_cannot():
+    """Why the cost replaces the count as the thing to lead with.
+
+    A first-place comparison scores every miss alike. The forgone localisation
+    does not: a third of the mismatches here give up less than their own
+    across-seed uncertainty, while the largest gives up 0.727 with an
+    uncertainty of 0.091. The count collapses that into one number.
+    """
+    costs = _costs()
+    mismatches = [c for c in costs if not c.matched]
+    assert mismatches, "expected mismatches in the committed results"
+    within_noise = [c for c in mismatches if c.gap <= c.gap_sd]
+    real = [c for c in mismatches if c.gap > c.gap_sd]
+    assert within_noise, (
+        "every mismatch now exceeds its uncertainty, so the count is no "
+        "longer brittle -- re-examine whether it can lead again")
+    assert real, "expected at least one mismatch larger than its uncertainty"
+    assert max(c.gap for c in real) > 10 * min(c.gap for c in within_noise), (
+        "the spread of costs has narrowed; the argument for reporting "
+        "magnitude over argmax rests on that spread")
+
+
+def test_the_cost_is_concentrated_on_the_proxy_arm():
+    """The headline's weight sits where the labels are weakest.
+
+    MUTAG's ground truth is a SMARTS nitro pattern, not an annotation. If the
+    cost of choosing on faithfulness is carried mostly by that arm, then the
+    finding is about a proxy benchmark and must say so.
+    """
+    from molsanity.benchmark.selection import cost_by_arm
+
+    by_arm = cost_by_arm(_costs())
+    if "MUTAG" not in by_arm:
+        pytest.skip("MUTAG not in this run")
+    others = [v for a, v in by_arm.items() if a != "MUTAG"]
+    assert by_arm["MUTAG"] > max(others), (
+        "MUTAG no longer carries the largest median cost; the proxy-arm "
+        "caveat can be weakened, deliberately")

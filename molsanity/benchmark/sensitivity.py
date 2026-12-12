@@ -204,3 +204,104 @@ def format_grid(g: Iterable[Pooled]) -> str:
 __all__ = ["METRICS", "SPLITS", "Pooled", "paired_cells", "pool",
            "cell_means_from_records", "grid", "contradicts_universal_null",
            "format_grid"]
+
+
+# --------------------------------------------------------------------------
+# Pooling unit: does a regime contrast survive being computed within cells?
+# --------------------------------------------------------------------------
+# The manuscript reports that localisation degrades on confidently-wrong
+# predictions (0.769 -> 0.681) while their measured faithfulness improves, and
+# quotes both figures in the abstract. Those are means over every molecule in
+# the matrix, pooled across cells.
+#
+# Cells differ enormously in how well their model is calibrated and in how
+# many confident errors they produce at all. A cell contributing 200 confident
+# correct molecules and 4 confident errors moves the first mean and barely the
+# second, so a pooled difference can be composition rather than a within-cell
+# effect -- the Simpson's trap the manuscript itself warns about elsewhere.
+#
+# The test below is the paired one: compute the contrast inside each cell that
+# has enough molecules in both regimes, then ask whether those per-cell
+# differences are centred away from zero.
+
+CC, CE = "confident_correct", "confident_error"
+
+
+class RegimeContrast(NamedTuple):
+    """One metric's confident-correct vs confident-error contrast, two ways."""
+
+    metric: str
+    pooled_cc: float
+    pooled_ce: float
+    n_cells: int
+    median_delta: float          # within-cell median (CE - CC)
+    n_reversed: int              # cells whose sign opposes the pooled gap
+    p: float                     # Wilcoxon on the per-cell differences
+
+    @property
+    def pooled_delta(self) -> float:
+        return self.pooled_ce - self.pooled_cc
+
+    @property
+    def survives(self) -> bool:
+        return self.p == self.p and self.p < 0.05
+
+    @property
+    def share_between_cell(self) -> float:
+        """Fraction of the pooled gap not reproduced within cells."""
+        if self.pooled_delta == 0:
+            return float("nan")
+        return 1.0 - abs(self.median_delta) / abs(self.pooled_delta)
+
+
+def regime_contrast(records: Iterable[dict], metric: str,
+                    min_per_regime: int = 3) -> RegimeContrast:
+    """Pooled contrast beside the within-cell paired contrast.
+
+    ``records`` carry a ``cell`` key (as ``audit.abstention.load_all_records``
+    attaches). Cells without ``min_per_regime`` molecules on both sides are
+    excluded from the paired test, because a difference of means on two or
+    three molecules is noise that would dominate the median.
+    """
+    from scipy.stats import wilcoxon
+
+    by_cell: dict[str, dict[str, list[float]]] = {}
+    pooled: dict[str, list[float]] = {CC: [], CE: []}
+    for r in records:
+        reg, v = r.get("regime"), r.get(metric)
+        if reg not in (CC, CE) or not isinstance(v, (int, float)) or v != v:
+            continue
+        pooled[reg].append(float(v))
+        by_cell.setdefault(r.get("cell", "?"), {CC: [], CE: []})[reg].append(float(v))
+
+    deltas = [st.mean(d[CE]) - st.mean(d[CC]) for d in by_cell.values()
+              if len(d[CC]) >= min_per_regime and len(d[CE]) >= min_per_regime]
+    p = float("nan")
+    if len(deltas) >= 6 and any(d != 0 for d in deltas):
+        try:
+            p = float(wilcoxon(deltas).pvalue)
+        except ValueError:
+            p = float("nan")
+    pooled_cc = st.mean(pooled[CC]) if pooled[CC] else float("nan")
+    pooled_ce = st.mean(pooled[CE]) if pooled[CE] else float("nan")
+    med = st.median(deltas) if deltas else float("nan")
+    sign = 1 if (pooled_ce - pooled_cc) >= 0 else -1
+    reversed_ = sum(1 for d in deltas if d * sign < 0)
+    return RegimeContrast(metric, pooled_cc, pooled_ce, len(deltas), med,
+                          reversed_, p)
+
+
+def format_regime(cs: Iterable[RegimeContrast]) -> str:
+    lines = ["| metric | pooled CC | pooled CE | pooled d | within-cell median d "
+             "| reversed | Wilcoxon p | survives |",
+             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |"]
+    for c in cs:
+        lines.append(
+            f"| {c.metric} | {c.pooled_cc:.3f} | {c.pooled_ce:.3f} | "
+            f"{c.pooled_delta:+.3f} | {c.median_delta:+.3f} | "
+            f"{c.n_reversed}/{c.n_cells} | {c.p:.4f} | "
+            f"{'yes' if c.survives else 'NO'} |")
+    return "\n".join(lines)
+
+
+__all__ += ["CC", "CE", "RegimeContrast", "regime_contrast", "format_regime"]

@@ -101,3 +101,46 @@ def test_a_published_universal_claim_has_a_counterexample_recorded():
     assert sig, "expected at least one significant entry in the grid"
     for e in sig:
         assert e.n_cells >= 8, f"{e.metric}/{e.split} pooled only {e.n_cells} cells"
+
+
+def _records():
+    if not AUDIT.is_dir():
+        pytest.skip("results/artifacts/audit not in this checkout")
+    from molsanity.audit.abstention import load_all_records
+    return load_all_records(AUDIT)
+
+
+def test_the_regime_contrast_is_reported_against_the_right_unit():
+    """The abstract quoted a pooled gap as though it were a within-cell effect.
+
+    "Localisation degrades on confidently-wrong predictions (0.769 to 0.681)
+    while their measured faithfulness improves" is a difference of means over
+    every molecule in the matrix. Cells differ in calibration and in how many
+    confident errors they produce at all, so the gap can be composition. It
+    mostly is: computed inside cells that have enough molecules on both sides,
+    the median difference is a tenth of the pooled one and does not reach
+    significance.
+    """
+    from molsanity.benchmark.sensitivity import regime_contrast
+
+    c = regime_contrast(_records(), "gt_auroc")
+    assert c.n_cells >= 20, f"only {c.n_cells} cells testable; check the filter"
+    assert abs(c.median_delta) < abs(c.pooled_delta) / 3, (
+        "the within-cell effect is now comparable to the pooled gap, so the "
+        "pooled framing may be defensible again -- re-examine the claim "
+        "rather than deleting this test")
+    assert not c.survives, (
+        "the paired test now reaches significance; the abstract's regime "
+        "sentence could be restored, deliberately")
+
+
+def test_no_regime_claim_rests_on_an_unpaired_comparison():
+    """Both halves of the sentence, not just the one that looked worse."""
+    from molsanity.benchmark.sensitivity import regime_contrast
+
+    recs = _records()
+    for metric in ("gt_auroc", "occ_spearman"):
+        c = regime_contrast(recs, metric)
+        assert c.share_between_cell > 0.5, (
+            f"{metric}: only {100 * c.share_between_cell:.0f}% of the pooled "
+            "gap is composition; the within-cell effect has grown")

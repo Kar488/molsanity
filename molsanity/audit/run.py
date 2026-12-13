@@ -15,7 +15,8 @@ from ..data.chem import mol_from_data
 from ..data.groundtruth import ground_truth_mask, has_ground_truth
 from ..utils import get_logger
 from .coherence import coherence_battery
-from .groundtruth import attribution_gt_scores
+from .groundtruth import (attribution_gt_scores,
+                          attribution_gt_scores_signed)
 from .motifs import decompose
 from .occlusion import occlusion_faithfulness
 from .stats import summarise
@@ -32,6 +33,10 @@ class MoleculeAuditRecord:
     target: int
     gt_auroc: float = float("nan")
     gt_auprc: float = float("nan")
+    #: Localisation scored on the signed attribution rather than its
+    #: magnitude. NaN where the attributor reports no direction, which is not
+    #: the same as a neutral direction and must not be read as one.
+    gt_auroc_signed: float = float("nan")
     atom_gini: float = float("nan")
     top20_mass: float = float("nan")
     salient_cc_frac: float = float("nan")
@@ -143,6 +148,11 @@ def audit_molecule(model, data, attribution, dataset_name: str,
             gs = attribution_gt_scores(node_attr, gt)
             rec.gt_auroc = gs["auroc"]
             rec.gt_auprc = gs["auprc"]
+            # The directional counterpart, where the attributor has one.
+            signed = attribution_gt_scores_signed(
+                getattr(attribution, "node_attr_signed", None), gt)
+            if signed is not None:
+                rec.gt_auroc_signed = signed["auroc"]
 
     return rec
 
@@ -155,7 +165,7 @@ def aggregate_records(records: list[MoleculeAuditRecord], seed: int = 0) -> dict
     from .regime import calibration_linkage, stratify_by_regime
 
     metrics = [
-        "gt_auroc", "gt_auprc", "atom_gini", "top20_mass", "salient_cc_frac",
+        "gt_auroc", "gt_auprc", "gt_auroc_signed", "atom_gini", "top20_mass", "salient_cc_frac",
         "motif_top1_share", "occ_spearman", "occ_top1_agreement",
         "fidelity_plus", "fidelity_minus", "fidelity_ratio",
         "occ_spearman_imputed", "rationale_reliance", "rationale_delta_gt",

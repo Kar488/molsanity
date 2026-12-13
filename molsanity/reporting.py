@@ -11,7 +11,8 @@ from pathlib import Path
 
 RESULTS_HEADER = [
     "dataset", "backbone", "attributor", "split", "seed", "n_mol", "acc", "auc",
-    "gt_auroc", "gt_auprc", "motif_top1", "occ_spearman", "occ_top1",
+    "gt_auroc", "gt_auroc_signed", "gt_auprc", "motif_top1", "occ_spearman",
+    "occ_top1",
     "fid+", "fid-", "sparsity", "ece",
 ]
 
@@ -55,6 +56,9 @@ def results_row(cell: dict, agg: dict, train_res: dict, split_kind: str) -> dict
         "acc": agg.get("accuracy"),
         "auc": train_res.get("test_auc"),
         "gt_auroc": m("gt_auroc"),
+        # Localisation on the signed attribution. Blank for attributors that
+        # report no direction, rather than a number that would average in.
+        "gt_auroc_signed": m("gt_auroc_signed"),
         "gt_auprc": m("gt_auprc"),
         "motif_top1": m("motif_top1_share"),
         "occ_spearman": m("occ_spearman"),
@@ -125,7 +129,11 @@ def update_results_md(rows: list[dict], path: str | Path = "RESULTS.md", notes: 
         "### Metric legend",
         "- **acc/auc**: classification test accuracy / ROC-AUC (AUC is the honest "
         "signal on imbalanced sets, where accuracy tracks the majority class). "
-        "**gt_auroc/gt_auprc**: attribution vs ground-truth motif mask (Tier-1 "
+        "**gt_auroc_signed**: the same localisation scored on the signed "
+    "attribution rather than its magnitude, so an attributor anti-aligned "
+    "with the rationale falls below chance here while scoring high on "
+    "gt_auroc. Blank where the method reports no direction.\n\n"
+    "**gt_auroc/gt_auprc**: attribution vs ground-truth motif mask (Tier-1 "
         "only; chance AUROC = 0.5; below 0.5 = *anti-aligned* with the motif).",
         "- **rmse/mae/r2**: regression test-set error metrics (original units).",
         "- **motif_top1**: fraction of attribution mass in the single top RDKit "

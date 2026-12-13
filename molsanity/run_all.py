@@ -129,6 +129,19 @@ def hashable_budget(budget: dict | None) -> dict:
 # the random arm is untouched by construction.
 SCAFFOLD_SPLIT_VERSION = 3
 
+# Bump whenever the set of statistics a cell computes changes. The .done
+# marker hashes the *config*, and adding a metric does not change the config,
+# so without this a resumed sweep serves cells from cache that never computed
+# the new columns -- and reports "done, 0 failed" while doing it. The result
+# is a table that looks complete with blanks where the new metrics should be,
+# and nothing anywhere fails. Verified: a second run into the same directory
+# took a cache hit on every cell.
+#   1: the original audit statistics.
+#   2 (2026-12-13): gt_auroc_signed, localisation ranked by the signed
+#   attribution, and gt_topk with gt_topk_tied, the fixed-budget overlap that
+#   does not depend on output resolution. Every cell must recompute.
+AUDIT_SCHEMA_VERSION = 2
+
 
 def stage_config(cell: dict, split_kind: str, cfg: dict, seed: int) -> dict:
     """The dict whose hash decides whether a cell's ``.done`` marker is valid.
@@ -137,10 +150,15 @@ def stage_config(cell: dict, split_kind: str, cfg: dict, seed: int) -> dict:
     by hand and drifted from this one, reporting 195 valid cell-runs as "config
     changed" — the most alarming thing a resume can say, and it was false. Both
     callers now go through here so they cannot disagree again.
+
+    ``audit_schema`` is included so that adding a statistic invalidates every
+    cell. Without it a resume reuses cells computed before the statistic
+    existed, leaves its column blank, and reports the run complete.
     """
     eff = effective_budget(cfg.get("budget"), cell["attributor"])
     out = {"cell": cell, "split": split_kind, "budget": hashable_budget(eff),
-           "model": cfg["model"], "train": cfg["train"], "seed": seed}
+           "model": cfg["model"], "train": cfg["train"], "seed": seed,
+           "audit_schema": AUDIT_SCHEMA_VERSION}
     if split_kind == "scaffold":
         out["split_version"] = SCAFFOLD_SPLIT_VERSION
     return out

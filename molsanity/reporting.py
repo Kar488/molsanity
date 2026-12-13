@@ -11,7 +11,7 @@ from pathlib import Path
 
 RESULTS_HEADER = [
     "dataset", "backbone", "attributor", "split", "seed", "n_mol", "acc", "auc",
-    "gt_auroc", "gt_auroc_signed", "gt_auprc", "motif_top1", "occ_spearman",
+    "gt_auroc", "gt_auroc_signed", "gt_topk", "gt_auprc", "motif_top1", "occ_spearman",
     "occ_top1",
     "fid+", "fid-", "sparsity", "ece",
 ]
@@ -59,6 +59,7 @@ def results_row(cell: dict, agg: dict, train_res: dict, split_kind: str) -> dict
         # Localisation on the signed attribution. Blank for attributors that
         # report no direction, rather than a number that would average in.
         "gt_auroc_signed": m("gt_auroc_signed"),
+        "gt_topk": m("gt_topk"),
         "gt_auprc": m("gt_auprc"),
         "motif_top1": m("motif_top1_share"),
         "occ_spearman": m("occ_spearman"),

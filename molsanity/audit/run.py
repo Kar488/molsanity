@@ -16,7 +16,8 @@ from ..data.groundtruth import ground_truth_mask, has_ground_truth
 from ..utils import get_logger
 from .coherence import coherence_battery
 from .groundtruth import (attribution_gt_scores,
-                          attribution_gt_scores_signed)
+                          attribution_gt_scores_signed,
+                          attribution_gt_topk)
 from .motifs import decompose
 from .occlusion import occlusion_faithfulness
 from .stats import summarise
@@ -37,6 +38,13 @@ class MoleculeAuditRecord:
     #: magnitude. NaN where the attributor reports no direction, which is not
     #: the same as a neutral direction and must not be read as one.
     gt_auroc_signed: float = float("nan")
+    #: Granularity-robust correctness: overlap between the top-k attributed
+    #: atoms and the k-atom rationale. Comparable across attributors whose
+    #: output resolutions differ, which AUROC is not.
+    gt_topk: float = float("nan")
+    #: How many atoms tied at the selection threshold, so a reader can see
+    #: when the overlap rested on tie-breaking rather than on the attribution.
+    gt_topk_tied: int = 0
     atom_gini: float = float("nan")
     top20_mass: float = float("nan")
     salient_cc_frac: float = float("nan")
@@ -153,6 +161,9 @@ def audit_molecule(model, data, attribution, dataset_name: str,
                 getattr(attribution, "node_attr_signed", None), gt)
             if signed is not None:
                 rec.gt_auroc_signed = signed["auroc"]
+            tk = attribution_gt_topk(node_attr, gt)
+            rec.gt_topk = tk["overlap"]
+            rec.gt_topk_tied = tk["n_tied_at_threshold"]
 
     return rec
 
@@ -165,7 +176,7 @@ def aggregate_records(records: list[MoleculeAuditRecord], seed: int = 0) -> dict
     from .regime import calibration_linkage, stratify_by_regime
 
     metrics = [
-        "gt_auroc", "gt_auprc", "gt_auroc_signed", "atom_gini", "top20_mass", "salient_cc_frac",
+        "gt_auroc", "gt_auprc", "gt_auroc_signed", "gt_topk", "atom_gini", "top20_mass", "salient_cc_frac",
         "motif_top1_share", "occ_spearman", "occ_top1_agreement",
         "fidelity_plus", "fidelity_minus", "fidelity_ratio",
         "occ_spearman_imputed", "rationale_reliance", "rationale_delta_gt",

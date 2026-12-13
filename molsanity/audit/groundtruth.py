@@ -34,18 +34,27 @@ def attribution_gt_scores(node_attr: np.ndarray, gt_mask: np.ndarray) -> dict:
 
 
 def attribution_gt_scores_signed(node_attr_signed, gt_mask) -> dict:
-    """Ground-truth localisation scored on the *direction*, not the magnitude.
+    """Localisation ranked by the signed attribution rather than its magnitude.
 
-    ``attribution_gt_scores`` ranks atoms by |attribution|, so an attributor
-    that marks the labelled substructure as strongly *inhibitory* scores
-    identically to one that marks it strongly promoting. Both "found" the
-    chemistry; only one says it drives the property upward.
+    Deliberately *not* called direction accuracy. The mask says where the
+    nitro group is, not whether that group raises or lowers the model's
+    score, so nothing here can establish that an attributor got a direction
+    right. This metric can read 1.0 while every atom carries a negative
+    attribution, provided the labelled atoms are the least negative. Direction
+    accuracy needs a benchmark with known positive and negative effects, which
+    none of the five arms is.
 
-    Scoring the signed values separates them. An attributor whose signed
-    attribution is anti-aligned with the rationale lands below chance here
-    while scoring near 1.0 on the magnitude, and the gap between the two is
-    the quantity a reader needs in order to tell "looked in the right place"
-    from "got the direction right".
+    What it does show is whether the ranking survives the sign.
+
+    ``attribution_gt_scores`` ranks atoms by |attribution|, so two
+    attributors that order the labelled substructure differently once signs
+    are kept can score identically.
+
+    An attributor whose signed attribution orders the rationale below the
+    rest lands under chance here while scoring near 1.0 on the magnitude. The
+    gap between the two axes is informative -- it says the magnitude ranking
+    depended on absolute values -- but it is a statement about the ranking,
+    not about whether the chemistry was read as promoting or inhibiting.
 
     Returns ``None`` when the attributor reported no direction. That is not a
     score of zero and must not be averaged as one: a subgraph search or a
@@ -72,25 +81,23 @@ def attribution_gt_scores_signed(node_attr_signed, gt_mask) -> dict:
 
 
 def attribution_gt_topk(node_attr, gt_mask) -> dict:
-    """Does the attributor's top-|rationale| atoms hit the rationale?
+    """Of the k highest-attributed atoms, how many are in the k-atom rationale?
 
-    AUROC rewards a *ranking*, so it is not comparable across attributors that
-    produce different resolutions of output. A subgraph search returns a
-    binary membership mask and a sigmoid importance returns a narrow band;
-    neither can express a fine ordering, so ties dominate and the score is
-    pulled toward chance whatever the method actually found. Measured on the
-    committed records, 30% of SubgraphX molecules and 36% of GNNExplainer
-    molecules land in [0.4, 0.6], against 1-4% for the gradient family.
+    A fixed-budget measure, complementary to AUROC rather than a replacement
+    for it. AUROC scores a whole ranking; this scores one selection of the
+    size a chemist would actually inspect.
 
-    Top-k overlap asks a question a binary mask can answer: of the k atoms the
-    attributor ranks highest, where k is the size of the rationale, how many
-    are in it? Ties are broken by taking the highest-scoring k, so a binary
-    mask selecting exactly the rationale scores 1.0 rather than being
-    penalised for not ranking within it.
+    Ties are resolved by expectation, not by sort order. Taking the first k
+    after a stable sort meant a wholly uninformative attribution scored 1.0 or
+    0.0 depending only on how the atoms happened to be numbered: the same
+    explanation, opposite verdicts, decided by atom order. Atoms strictly
+    above the threshold are counted; the remaining budget is filled from the
+    tied group and credited with that group's rationale share, which is the
+    mean over every possible tie-break and is invariant to permutation.
 
-    ``n_tied_at_threshold`` reports how much of the selection was decided by
-    tie-breaking rather than by the attribution, so a reader can see when the
-    number rests on an arbitrary ordering.
+    ``n_tied_at_threshold`` is kept so a reader can see how much of the score
+    was expectation rather than measurement: an attribution that ties
+    everywhere scores its chance rate, and says so.
     """
     import numpy as np
 
@@ -100,10 +107,15 @@ def attribution_gt_topk(node_attr, gt_mask) -> dict:
     if k == 0 or k == gt.size:
         return {"overlap": float("nan"), "k": k, "n_tied_at_threshold": 0,
                 "reason": "degenerate GT mask"}
+
     order = np.argsort(-a, kind="stable")
-    chosen = order[:k]
     threshold = a[order[k - 1]]
-    n_tied = int((a == threshold).sum())
-    return {"overlap": float(gt[chosen].sum() / k), "k": k,
-            "n_tied_at_threshold": n_tied,
+    above = a > threshold
+    tied = a == threshold
+    budget = k - int(above.sum())
+    n_tied = int(tied.sum())
+    hits = float(gt[above].sum())
+    if budget > 0 and n_tied > 0:
+        hits += budget * float(gt[tied].sum()) / n_tied
+    return {"overlap": hits / k, "k": k, "n_tied_at_threshold": n_tied,
             "chance": float(k / gt.size), "reason": ""}

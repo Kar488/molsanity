@@ -130,10 +130,7 @@ def update_results_md(rows: list[dict], path: str | Path = "RESULTS.md", notes: 
         "### Metric legend",
         "- **acc/auc**: classification test accuracy / ROC-AUC (AUC is the honest "
         "signal on imbalanced sets, where accuracy tracks the majority class). "
-        "**gt_auroc_signed**: the same localisation scored on the signed "
-    "attribution rather than its magnitude, so an attributor anti-aligned "
-    "with the rationale falls below chance here while scoring high on "
-    "gt_auroc. Blank where the method reports no direction.\n\n"
+        "**gt_auroc_signed**: localisation ranked by the signed attribution rather than its magnitude. Not direction accuracy: the mask marks where a motif is, not whether it raises or lowers the prediction, so this can read 1.0 with every attribution negative. Blank where the method reports no direction.\n\n"
     "**gt_auroc/gt_auprc**: attribution vs ground-truth motif mask (Tier-1 "
         "only; chance AUROC = 0.5; below 0.5 = *anti-aligned* with the motif).",
         "- **rmse/mae/r2**: regression test-set error metrics (original units).",
@@ -150,26 +147,46 @@ def update_results_md(rows: list[dict], path: str | Path = "RESULTS.md", notes: 
 
 
 def _parse_existing_rows(path: Path) -> dict:
-    """Parse both the classification and regression tables back into row dicts,
-    tagging each with its ``task`` by which header's column count it matches."""
+    """Parse the tables back into row dicts, using each table's own header.
+
+    This used to identify a row by counting its cells and matching that
+    against ``len(RESULTS_HEADER)``. Adding a column to the header therefore
+    orphaned every row already written: on the next run they matched nothing,
+    were skipped, and the file was rewritten without them. Adding
+    ``gt_auroc_signed`` and ``gt_topk`` would have dropped 524 of the 562
+    committed rows, silently, because the writer only ever appends what it
+    parsed.
+
+    Reading the header out of the document instead means a row is interpreted
+    with the columns it was written with. Columns added since simply come back
+    absent and are rendered blank; columns since removed are ignored. The task
+    is decided by what the header contains rather than by how wide it is,
+    since two tables can now coincide in width.
+    """
     rows: dict[tuple, dict] = {}
     if not path.exists():
         return rows
-    headers = {len(RESULTS_HEADER): (RESULTS_HEADER, "graph-classification"),
-               len(REGRESSION_HEADER): (REGRESSION_HEADER, "graph-regression")}
+    header: list[str] | None = None
+    task = "graph-classification"
     for line in path.read_text().splitlines():
         line = line.strip()
         if not line.startswith("|"):
+            header = None          # a non-table line ends the current table
             continue
         cells = [c.strip() for c in line.strip("|").split("|")]
-        spec = headers.get(len(cells))
-        if spec is None or cells[0] in ("dataset", "---"):
+        if cells and cells[0] == "dataset":
+            header = cells
+            task = ("graph-regression" if any(c in ("rmse", "mae", "r2")
+                                              for c in cells)
+                    else "graph-classification")
             continue
-        header, task = spec
+        if header is None or not cells or set(cells[0]) <= {"-", ":"}:
+            continue
         row = dict(zip(header, cells))
         row["task"] = task
         rows[_row_key(row)] = row
     return rows
+
 
 
 def update_progress_md(

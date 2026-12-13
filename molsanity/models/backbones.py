@@ -7,7 +7,8 @@ occlusion audit are backbone-agnostic::
 
 ``node_mask`` is a per-node scalar multiplier on the input features, used by
 Integrated Gradients (Captum) and the occlusion sweeps. Backbones: GINE, GCN,
-GAT, MPNN, AttentiveFP. Same head, same pooling, same calibration downstream.
+GAT, MPNN, AttentiveFP, GPS. Same head, same pooling, same calibration
+downstream.
 """
 from __future__ import annotations
 
@@ -167,3 +168,69 @@ def build_backbone(name: str, sample_graph, cfg: dict):
         dropout=cfg.get("dropout", 0.5), pool=cfg.get("pool", "mean"), task=task,
     )
     return _BACKBONES[name](**common)
+
+
+class GPS(_BaseGNN):
+    """GraphGPS-style backbone: local message passing plus global attention.
+
+    Reviewer 1 asked for a Graph Transformer among the backbones, which the
+    five existing ones are not: all of them pass messages only along bonds, so
+    a claim about architecture family rests on one family. GPSConv pairs a
+    local MPNN with full self-attention over the molecule, which is the
+    defining difference -- every atom can attend to every other, not only to
+    its neighbours.
+
+    Two things a reader should know, stated here rather than discovered.
+
+    No positional or structural encoding is added. GraphGPS as published
+    augments node features with Laplacian or random-walk encodings, and
+    without them the attention has no notion of distance. Adding them would
+    change the input width of every backbone and so invalidate the committed
+    sweep, so it is left out and declared: this is GPS without PE, and any
+    comparison that turns on structural awareness must say so.
+
+    It overrides ``forward`` rather than ``_conv_forward``, because GPSConv
+    needs ``batch`` to scope its attention to one molecule and the shared hook
+    does not pass it. Widening that signature would touch all five existing
+    backbones, whose outputs are committed, for the benefit of one new class.
+    """
+
+    def __init__(self, *args, heads: int = 4, **kwargs):
+        self._heads = heads
+        super().__init__(*args, **kwargs)
+
+    def _build_convs(self, hidden, num_layers):
+        from torch_geometric.nn import GINEConv, GPSConv
+
+        heads = self._heads if hidden % self._heads == 0 else 1
+        for _ in range(num_layers):
+            local = GINEConv(nn.Sequential(
+                nn.Linear(hidden, hidden), nn.ReLU(), nn.Linear(hidden, hidden)),
+                edge_dim=hidden)
+            self.convs.append(GPSConv(hidden, local, heads=heads,
+                                      dropout=self.dropout))
+            self.bns.append(nn.BatchNorm1d(hidden))
+
+    def _conv_forward(self, conv, h, edge_index, e):  # pragma: no cover
+        raise NotImplementedError("GPS scopes attention per graph; see forward")
+
+    def forward(self, x, edge_index, edge_attr, batch, node_mask=None):
+        x, edge_attr = cast_inputs(x, edge_attr)
+        if node_mask is not None:
+            x = x * node_mask
+        h = self.node_encoder(x)
+        e = self.edge_encoder(ensure_edge_attr(x, edge_index, edge_attr,
+                                               self.edge_dim))
+        if batch is None:
+            batch = torch.zeros(h.size(0), dtype=torch.long, device=h.device)
+        for conv, bn in zip(self.convs, self.bns):
+            h = conv(h, edge_index, batch, edge_attr=e)
+            h = F.relu(bn(h))
+            h = F.dropout(h, p=self.dropout, training=self.training)
+        return self.head(self.pool(h, batch))
+
+
+# Registered after its definition: the table above is declared before this
+# class exists, and importing a name into it earlier would be a NameError at
+# module load rather than a missing backbone at run time.
+_BACKBONES["GPS"] = GPS

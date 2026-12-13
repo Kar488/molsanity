@@ -16,6 +16,7 @@ _LAZY = {
     "IntegratedGradientsAttributor": ".integrated_gradients",
     "PGExplainerAttributor": ".pg_explainer",
     "SubgraphXAttributor": ".subgraphx",
+    "GraphMaskAttributor": ".graph_mask",
     "SubgraphXUnavailable": ".subgraphx",
 }
 
@@ -58,6 +59,16 @@ def build_attributor(name, model, **kwargs):
             epochs=kwargs.pop("pg_epochs", 30),
             seed=kwargs.pop("seed", 0),
         )
+    if name == "GraphMask":
+        task = kwargs.pop("task", "graph-classification")
+        kwargs.pop("ig_steps", None)
+        from .graph_mask import GraphMaskAttributor
+        return GraphMaskAttributor(
+            model, task=task,
+            epochs=kwargs.pop("gm_epochs", 50),
+            num_layers=kwargs.pop("gm_layers", None),
+            seed=kwargs.pop("seed", 0),
+        )
     if name == "SubgraphX":
         # Raises SubgraphXUnavailable at first use if DIG's compiled
         # dependencies are missing; run_all catches it and skips the cell.
@@ -74,11 +85,12 @@ def build_attributor(name, model, **kwargs):
 
 
 ATTRIBUTORS = sorted(_CAPTUM_METHODS | {"GNNExplainer", "PGExplainer",
-                                        "SubgraphX"})
+                                        "SubgraphX", "GraphMask"})
 
 __all__ = [
     "Attribution", "minmax_normalise", "CaptumAttributor",
     "IntegratedGradientsAttributor", "GNNExplainerAttributor",
     "PGExplainerAttributor", "SubgraphXAttributor", "SubgraphXUnavailable",
+    "GraphMaskAttributor",
     "build_attributor", "ATTRIBUTORS",
 ]

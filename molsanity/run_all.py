@@ -405,6 +405,18 @@ def preflight(cfg, log) -> list[str]:
             warnings.append(f"SubgraphX unavailable ({type(exc).__name__}: "
                             f"{exc}); its cells will be skipped and logged.")
 
+    if "GraphMask" in wanted:
+        # GraphMask fits one gate per message-passing layer and reads each
+        # layer's width from in_channels/out_channels. GINEConv does not
+        # define them, so the adapter annotates them; if a future PyG changes
+        # where the explainer looks, the cells must fail loudly here rather
+        # than train gates of the wrong width and return a quiet explanation.
+        try:
+            from torch_geometric.explain import GraphMaskExplainer  # noqa: F401
+        except Exception as exc:  # noqa: BLE001
+            warnings.append(f"GraphMask unavailable ({type(exc).__name__}: "
+                            f"{exc}); its cells will be skipped and logged.")
+
     for w in warnings:
         log.warning("PREFLIGHT: %s", w)
     if not warnings:

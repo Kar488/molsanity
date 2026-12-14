@@ -13,7 +13,7 @@ setting drug discovery operates in. An attribution can be \emph{faithful}, in
 that the atoms it ranks highest really are the atoms whose removal moves the
 model's output most, and simultaneously \emph{wrong}, in that those atoms are
 not the substructure that determines the property. Across the \nGtCells{}
-committed cells in this study that carry a node-level ground truth,
+cells in this study that carry a node-level ground truth,
 \nFaithfulButWrong{} are positively faithful to the model and yet
 \emph{anti}-aligned with the true motif (ground-truth AUROC below the chance
 value of $0.5$). A benchmark that scores only faithfulness rates all of them as
@@ -236,7 +236,7 @@ model-side panel also carries Fidelity$\pm$, sparsity and the GraphFramEx
 characterisation score, computed on the same molecules for comparability. An
 evaluation framework that reports only the first column rates a cell in the
 lower-right of Figure~\ref{fig:faithcorrect} --- faithful to the model,
-anti-aligned with the truth --- as fine. Counts are read from the committed
+anti-aligned with the truth --- as fine. Counts are read from the
 results, not annotated by hand.}
 \label{fig:overview}
 \end{figure*}
@@ -612,7 +612,7 @@ operator}
 \centering
 \includegraphics[width=\textwidth]{figs/fig_faith_correct.pdf}
 \caption{\textbf{The two axes come apart, and for most cells only one of them
-exists.} \textbf{(a)} Every committed cell carrying a node-level ground truth
+exists.} \textbf{(a)} Every cell carrying a node-level ground truth
 ($n=\nGtCells{}$), plotted as occlusion faithfulness against ground-truth
 localisation; colour separates the three kinds of ground truth --- exact on
 real molecules, exact on synthetic graphs, and the MUTAG motif proxy --- and
@@ -626,7 +626,7 @@ is measurable for them.}
 \label{fig:faithcorrect}
 \end{figure*}
 
-Table~\ref{tab:tier1} lists every committed cell in which attribution
+Table~\ref{tab:tier1} lists every cell in which attribution
 \emph{correctness} can be measured at all, and Figure~\ref{fig:faithcorrect}
 plots the joint distribution. Of the \nGtCells{} cells with both metrics
 defined, \nAntiAligned{} are anti-aligned with the ground truth (GT AUROC
@@ -651,7 +651,7 @@ uncorrelated; they are inverted.
 \includegraphics[width=0.495\textwidth]{figs/fig_molgrid_SynthMotifs.pdf}
 \caption{\textbf{What the disagreement looks like on the structures
 themselves.} Attribution intensity overlaid on the audited graphs for four
-attributors on the same molecules, rendered by the audit run: RDKit skeletal
+attributors on the same molecules: RDKit skeletal
 structures for MUTAG (left) and node-link diagrams for SynthMotifs (right),
 with the ground-truth motif outlined in green. The quantitative gap of
 Table~\ref{tab:selection} is visible here as a qualitative one: on the
@@ -661,8 +661,7 @@ MUTAG the gradient methods saturate the fused aromatic system rather than the
 nitro groups that carry the mutagenicity label. SynthMotifs appears here as a
 structural illustration only: it is not a molecular dataset, so it has no
 Bemis--Murcko scaffold and takes no part in the shift contrast
-(\S\ref{sec:limits}). These panels are the pipeline's own output, reproduced
-unmodified.}
+(\S\ref{sec:limits}).}
 \label{fig:molgrid}
 \end{figure*}
 
@@ -927,6 +926,49 @@ leave-one-arm-out test addresses which arm drives the estimate, not the
 dependence within an arm. The paired bootstrap over arms of
 \S\ref{sec:cell} applies to these rows as much as to the occlusion ones.
 
+\subsection{Magnitude or signed? A negative result with a large variance}
+\label{sec:signed}
+
+\input{generated/tab_signed}
+
+Every statistic above ranks atoms by importance magnitude
+(\S\ref{sec:framework}). Reviewers of molecular attribution work reasonably
+object that direction is part of the explanation: an atom that pushes a
+prediction towards \emph{non}-mutagenic is not interchangeable with one that
+pushes equally hard the other way, and collapsing the two discards exactly what
+a chemist would act on. The audit therefore records both reductions of the same
+raw attribution and we report the comparison rather than assert that magnitude
+is the right choice.
+
+It makes no systematic difference. Over $\nSignedCells{}$ cells --- the
+$\nSignedMethods{}$ attributors that report a direction, on both backbones, at
+both seeds --- the median shift from ranking by $\tilde a$ instead of $a$ is
+$\signedMedianDelta{}$, the signed channel is ahead in $\nSignedBetter{}$ of
+$\nSignedCells{}$, mean localisation is $\signedMeanMag{}$ against
+$\signedMeanSigned{}$, and a paired test does not separate them
+($p=\signedP{}$). We report this as a negative result: on these cells the
+reduction is not what stands between an attribution and the chemistry.
+
+The per-cell spread is the part worth keeping. The difference runs from
+$\signedDeltaMin{}$ to $+\signedDeltaMax{}$, and on \signedBiggestCell{} the
+same attribution on the same molecules scores $\signedBiggestMag{}$ by
+magnitude and $\signedBiggestSigned{}$ signed. A null on the average is
+therefore not permission to ignore the choice: for any individual explanation
+it can move localisation by more than the gap between the best and worst
+attributor in the design, and which reduction is reported is a free parameter
+that papers do not usually state. That is the same finding as
+\S\ref{sec:sensitivity}, one level further down --- an evaluation choice with
+no systematic effect and a large particular one.
+
+One thing this comparison does \emph{not} establish, and which an earlier draft
+of this analysis claimed. It is not a test of whether an attributor gets the
+sign right. MUTAG's ground-truth mask marks where the nitro rationale
+\emph{is}, not which way it pushes the prediction, so there is no signed target
+to score against; both columns are localisation, computed from two different
+orderings of the same atoms. Testing direction needs a benchmark whose labels
+carry a sign --- per-atom logP contributions are the obvious candidate
+(\S\ref{sec:limits}) --- and is not done here.
+
 \subsection{Separating the attributor from the backbone}
 \label{sec:crossed}
 
@@ -1028,6 +1070,30 @@ and we do not.
 \fi
 \fi
 
+A non-significant $Q$ is routinely read as evidence of agreement, and on
+$\nArmsHomog{}$ arms it cannot bear that reading. Simulating the test at this
+design's own dimensions --- $\nArmsHomog{}$ arms, $\metaNPerArm{}$ cells per arm
+on average --- its power to detect between-arm variance is
+$\metaQPowerObserved{}$ at the $\tau^{2}=\metaTauSq{}$ estimated here, and
+$\metaQPowerModest{}$ to $\metaQPowerMid{}$ at more modest heterogeneity. A test
+that would miss a real difference two times in three is not evidence either way,
+and $p=\armHomogP{}$ should be read as uninformative rather than as support for
+a common underlying value.
+
+The quantity a practitioner actually needs is not the interval for the mean but
+the interval for \emph{the next arm}, which is wider by $\tau^{2}$ and is the
+one that answers ``what should I expect on my dataset''. A random-effects pool
+over the $\nArmsHomog{}$ arms puts the mean at $+\metaPooledRho{}$
+($95\%$ CI $\metaCiLo{}$ to $+\metaCiHi{}$) and the prediction interval for a
+new arm at $\metaPredLo{}$ to $+\metaPredHi{}$ --- very nearly the entire range
+a correlation can occupy. Resampling arms rather than cells, which respects the
+fact that cells within an arm are not independent, gives $\metaBootRho{}$
+($95\%$ CI $\metaBootCiLo{}$ to $+\metaBootCiHi{}$, $p=\metaBootP{}$). We
+state this plainly because it is the strongest honest summary available: on the
+evidence here, the faithfulness--correctness relationship on a dataset this
+study has not audited is unpredictable, and that --- not a pooled point estimate
+--- is what the audit establishes.
+
 What the data do establish is narrower and sufficient for the practical point:
 no pooled coefficient here can be carried to a new cell. $\nLooSurvive{}$ of
 the $\nLooTotal{}$ leave-one-arm-out refits survive at $p<0.05$, and dropping a
@@ -1069,7 +1135,7 @@ rationale benchmarks that do not currently exist (\S\ref{sec:limits}).
 \centering
 \includegraphics[width=\textwidth]{figs/fig_heatmaps.pdf}
 \caption{\textbf{Reliability is a property of the (attributor, dataset) pair,
-not of the attributor.} All committed GINE cells at the scaffold split.
+not of the attributor.} All GINE cells at the scaffold split.
 \textbf{(a)} Occlusion faithfulness over every audited dataset; blue $=$
 anti-faithful. \textbf{(b)} Ground-truth localisation, which exists only for
 the arms built to have it. Panel~b is short because correctness is unmeasurable
@@ -1139,7 +1205,7 @@ attributors), far from preserved.
 
 \paragraph{The shift itself does not lower faithfulness} It would be tidy if
 scaffold shift simply made attributions less faithful. It does not. Across the
-$\nSplitPairs{}$ cells this run audited on both splits, occlusion faithfulness
+$\nSplitPairs{}$ cells audited on both splits, occlusion faithfulness
 falls under the scaffold split in $\nSplitOccDrop{}$ of them, roughly half, with
 a median change of $\medSplitOccDelta{}$ (Figure~\ref{fig:distributions}b) ---
 a coin flip, on the complete grid. Ground-truth localisation is equally
@@ -1183,9 +1249,9 @@ defeater: it removes a majority of molecules from the correctness argument, and
 what survives it is still a large, unambiguous population of wrong
 explanations.
 \else
-This run produced no molecules with both a rationale-reliance measurement and a
-ground-truth score, so the Faber partition is not computable here and no claim
-is made about it.
+The Faber partition requires a rationale-reliance measurement and a
+ground-truth score on the same molecule. No audited molecule carries both, so
+the partition cannot be evaluated and we make no claim about it.
 \fi
 
 \subsection{What to do when there is no ground truth}
@@ -1279,9 +1345,9 @@ starting point that a group can re-fit on its own labelled subset, not as a
 constant of nature. Stating that constraint is not hedging: it is the same
 standard we hold the faithfulness metrics to.
 \else
-This run produced no records carrying both an abstention signal and a
-ground-truth score, so the coverage--reliability analysis is not computable
-here and no rule is proposed.
+A coverage--reliability curve requires an abstention signal and a
+ground-truth score on the same molecule. No audited molecule carries both, so
+the curve cannot be fitted and we propose no selection rule.
 \fi
 
 \subsection{Where attributions fail: regimes and calibration}
@@ -1393,7 +1459,7 @@ over \nStabilityCells{} cells is $\medStability{}$, with a minimum of
 $\minStability{}$, a cell whose early and final attributions are essentially
 uncorrelated. By attributor, GNNExplainer is the most stable
 (median $\stabGNNE{}$) and Integrated Gradients sits at $\stabIG{}$ over
-$\nStabIG{}$ cells; the per-attributor counts are very unequal in this run, so
+$\nStabIG{}$ cells; the per-attributor counts are very unequal, so
 these medians are descriptive rather than a controlled comparison.
 
 Table~\ref{tab:paired} gives the paired attributor contrasts behind
@@ -1459,7 +1525,7 @@ $\toxAccMin{}$--$\toxAccMax{}$ against AUC $\toxAucMin{}$--$\toxAucMax{}$: a
 number that looks like a solved task and a number that does not, on the same
 models.
 \fi
-Across the run, \nHighAccRows{} committed rows report test accuracy $\geq0.95$.
+\nHighAccRows{} rows report test accuracy $\geq0.95$.
 We report AUC alongside accuracy throughout for this reason, and the lowest-AUC
 molecular cell in the run (\worstAucDataset{}·\worstAucBackbone{}, AUC $\worstAucAuc{}$
 at accuracy $\worstAucAcc{}$) is where accuracy alone would mislead most.
@@ -1522,7 +1588,7 @@ same reason the other non-molecular arms' are.
 
 \paragraph{What the audit buys} The single most useful thing MolSanity produces
 is not a score but a \emph{negative certificate}. For \nNoGtCells{} of the
-\nRowsTotal{} committed rows, covering every real molecular dataset in the
+\nRowsTotal{} rows, covering every real molecular dataset in the
 sweep, attribution correctness cannot be measured at all, because no per-atom
 explanation labels exist. Those cells can be audited for faithfulness,
 coherence, stability and calibration, and this paper's central result is that
@@ -1675,7 +1741,7 @@ difference, not evidence of none.
 \section{Conclusion}
 
 Molecular GNN attributions are audited today for whether they describe the
-model. Across the committed audit matrix we find that this is not the same
+model. Across the audit matrix we find that this is not the same
 question as whether they describe the chemistry, and that answering the first
 tells you very little about the second. On the $\nArms{}$ cell families where
 node-level ground truth, $\mutShiftNAttr{}$ attributors and both splits

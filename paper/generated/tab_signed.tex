@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Ranking atoms by signed contribution instead of by magnitude changes individual cells a great deal and the average not at all.} Ground-truth localisation for the 3 attributors that report a direction, each computed twice on the same cell: atoms ranked by $a_v=\sum_j|a_{vj}|$ and by $\tilde a_v=\sum_j a_{vj}$. The median shift is $-$0.019 over 12 cells, the signed channel is ahead in 4 of them, and a paired test does not separate the two ($p=0.700$). Per cell the difference ranges from $-$0.172 to $+0.288$, so the choice matters for any single explanation while carrying no systematic advantage. Note that MUTAG's mask marks \emph{where} the rationale is, not which way it pushes the prediction, so neither column measures whether a sign is \emph{correct}; this compares two ways of ordering atoms, nothing more.}
+\label{tab:signed}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{llrrrr}
+\toprule
+\textbf{backbone} & \textbf{attributor} & \textbf{seed} & \textbf{magnitude} & \textbf{signed} & $\boldsymbol{\Delta}$ \\
+\midrule
+GINE & GuidedBP & 0 & 0.300 & 0.414 & 0.114 \\
+GINE & Input$\times$Grad & 0 & 0.518 & 0.486 & $-$0.031 \\
+GINE & IG & 0 & 0.873 & 0.701 & $-$0.172 \\
+GPS & GuidedBP & 0 & 0.106 & 0.271 & 0.165 \\
+GPS & Input$\times$Grad & 0 & 0.062 & 0.034 & $-$0.028 \\
+GPS & IG & 0 & 0.053 & 0.009 & $-$0.044 \\
+GINE & GuidedBP & 1 & 0.064 & 0.053 & $-$0.011 \\
+GINE & Input$\times$Grad & 1 & 0.046 & 0.334 & 0.288 \\
+GINE & IG & 1 & 0.390 & 0.235 & $-$0.155 \\
+GPS & GuidedBP & 1 & 0.183 & 0.020 & $-$0.163 \\
+GPS & Input$\times$Grad & 1 & 0.051 & 0.075 & 0.024 \\
+GPS & IG & 1 & 0.038 & 0.038 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

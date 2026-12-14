@@ -1080,6 +1080,67 @@ def macros():
         print(f"  signed-method macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # --- can the pooled estimate predict a NEW arm, and can Q see a
+    # --- difference if there is one? --------------------------------------
+    # A non-significant homogeneity test is read as agreement far too often.
+    # On five arms it has little power to be read either way, and the
+    # quantity a practitioner actually needs is the interval for an arm the
+    # study has not seen -- which is much wider than the interval for the mean.
+    try:
+        from molsanity.benchmark import meta as _M
+        from molsanity.benchmark import sensitivity as _S
+        _paired = _S.paired_cells(list(CLS) + list(REG), "occ_spearman",
+                                  list(D.MOLECULAR_GT))
+        _arms, _rhos, _ns = _M.per_arm(_paired, "scaffold")
+        if len(_arms) >= 3:
+            _re = _M.random_effects(_rhos, _ns)
+            add("metaPooledRho", num(_re.pooled_rho))
+            add("metaCiLo", num(_re.ci[0]))
+            add("metaCiHi", num(_re.ci[1]))
+            add("metaPredLo", num(_re.prediction[0]))
+            add("metaPredHi", num(_re.prediction[1]))
+            add("metaTauSq", num(_re.tau2))
+            add_flag("HasMetaPredSpansZero", _re.prediction_spans_zero)
+            _npa = st.mean(_ns)
+            add("metaNPerArm", num(_npa, 1))
+            add("metaQPowerObserved", num(_M.q_power(_re.k, _npa, _re.tau2), 2))
+            add("metaQPowerModest", num(_M.q_power(_re.k, _npa, 0.05), 2))
+            add("metaQPowerMid", num(_M.q_power(_re.k, _npa, 0.10), 2))
+            _groups = {a: [(_paired[k]["scaffold"][1], _paired[k]["scaffold"][0])
+                           for k in _paired if k[0] == a] for a in _arms}
+            _br, _bci, _bp = _M.cluster_bootstrap_spearman(_groups)
+            add("metaBootRho", num(_br))
+            add("metaBootCiLo", num(_bci[0]))
+            add("metaBootCiHi", num(_bci[1]))
+            add("metaBootP", pfmt(_bp))
+    except Exception as exc:  # noqa: BLE001
+        print(f"  meta-analysis macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
+    # --- magnitude versus signed ranking of the same attribution ----------
+    try:
+        pairs = _signed_pairs()
+        if pairs:
+            deltas = [g - m for _a, m, g in pairs]
+            add("nSignedCells", len(pairs))
+            add("signedMedianDelta", num(st.median(deltas)))
+            add("nSignedBetter", sum(1 for d in deltas if d > 0))
+            add("signedDeltaMin", num(min(deltas)))
+            add("signedDeltaMax", num(max(deltas)))
+            add("signedMeanMag", num(st.mean(m for _a, m, _g in pairs)))
+            add("signedMeanSigned", num(st.mean(g for _a, _m, g in pairs)))
+            from scipy.stats import wilcoxon
+            add("signedP", pfmt(float(wilcoxon(deltas).pvalue)))
+            big = max(pairs, key=lambda t: abs(t[2] - t[1]))
+            add("signedBiggestCell",
+                f"{tex(big[0].backbone)}/"
+                f"{SHORT.get(big[0].attributor, big[0].attributor)}")
+            add("signedBiggestMag", num(big[1]))
+            add("signedBiggestSigned", num(big[2]))
+    except Exception as exc:  # noqa: BLE001
+        print(f"  signed-channel macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
     # --- the crossed design: does an attributor ranking transport? --------
     try:
         from molsanity.benchmark.crossed import (transport,
@@ -1343,6 +1404,68 @@ def tab_ledger():
                  "No cell failed and none was skipped.")
     L.append("\\end{table}")
     write("tab_ledger.tex", "\n".join(L) + "\n")
+
+
+# ------------------------------------------------- magnitude versus signed
+def _signed_pairs():
+    """Cells where both the magnitude and the signed channel are defined.
+
+    Only the attributors that report a direction have a signed channel at all
+    (the rest return non-negative masks), so the comparison is confined to
+    those and paired within a cell: same model, same molecules, same split,
+    one reduction of the raw attribution against the other.
+    """
+    arms = _crossed()
+    return [(a, a.metrics["gt_auroc"], a.metrics["gt_auroc_signed"])
+            for a in arms
+            if a.metrics.get("gt_auroc") is not None
+            and a.metrics.get("gt_auroc_signed") is not None]
+
+
+def tab_signed():
+    pairs = _signed_pairs()
+    if not pairs:
+        print("  no signed-channel artifacts; tab_signed skipped")
+        return
+    deltas = [g - m for _a, m, g in pairs]
+    try:
+        from scipy.stats import wilcoxon
+        pv = pfmt(float(wilcoxon(deltas).pvalue))
+    except Exception:  # noqa: BLE001
+        pv = "---"
+    L = ["\\begin{table}[t]", "\\centering",
+         "\\caption{\\textbf{Ranking atoms by signed contribution instead of by "
+         "magnitude changes individual cells a great deal and the average not "
+         "at all.} Ground-truth localisation for the "
+         + str(len({a.attributor for a, _m, _g in pairs}))
+         + " attributors that report a direction, each computed twice on the "
+         "same cell: atoms ranked by $a_v=\\sum_j|a_{vj}|$ and by "
+         "$\\tilde a_v=\\sum_j a_{vj}$. The median shift is "
+         + n(st.median(deltas)) + " over " + str(len(pairs)) + " cells, the "
+         "signed channel is ahead in " + str(sum(1 for d in deltas if d > 0))
+         + " of them, and a paired test does not separate the two "
+         "($p=" + pv + "$). Per cell the difference ranges from "
+         + n(min(deltas)) + " to $+" + n(max(deltas)).lstrip("+")
+         + "$, so the choice matters for any single explanation while "
+         "carrying no systematic advantage. Note that MUTAG's mask marks "
+         "\\emph{where} the rationale is, not which way it pushes the "
+         "prediction, so neither column measures whether a sign is "
+         "\\emph{correct}; this compares two ways of ordering atoms, nothing "
+         "more.}",
+         "\\label{tab:signed}",
+         "\\footnotesize",
+         "\\renewcommand{\\arraystretch}{1.25}",
+         "\\begin{tabular}{llrrrr}",
+         "\\toprule",
+         "\\textbf{backbone} & \\textbf{attributor} & \\textbf{seed} & "
+         "\\textbf{magnitude} & \\textbf{signed} & $\\boldsymbol{\\Delta}$ \\\\",
+         "\\midrule"]
+    for a, m, g in sorted(pairs, key=lambda t: (t[0].seed, t[0].backbone,
+                                                t[0].attributor)):
+        L.append(f"{tex(a.backbone)} & {SHORT.get(a.attributor, tex(a.attributor))}"
+                 f" & {a.seed} & {n(m)} & {n(g)} & {n(g - m)} \\\\")
+    L += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    write("tab_signed.tex", "\n".join(L) + "\n")
 
 
 # ------------------------------------------------------- the crossed design
@@ -1940,6 +2063,7 @@ if __name__ == "__main__":
     tab_coverage()
     tab_sensitivity()
     tab_crossed()
+    tab_signed()
     tab_tier1()
     tab_selection()
     tab_paired()

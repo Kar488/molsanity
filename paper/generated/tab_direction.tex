@@ -1,0 +1,35 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Direction, on the one arm where direction is defined.} Molecules relabelled with Crippen logP, whose per-atom contributions RDKit computes analytically, carry a sign, and sum exactly to the label. \emph{Agreement} is sign agreement between attribution and target weighted by $|$contribution$|$; \emph{chance} is the same quantity for an attribution that assigns every atom the majority direction, which is the null the raw rate lacks; \emph{edge} is their difference and is the column to read. 1 of 16 scored cells beat their own chance baseline. Rank correlation between localisation and direction over the 4 (split, seed) blocks: $-$0.400 to 0.200, over 4 scored attributors per block, smallest $p$ 0.600. That is too few points to establish or exclude a relationship, so it is reported and not interpreted. What a location-only benchmark cannot do is stand in for this measurement: localisation here spans 0.383 to 0.589 while the direction column is at or below chance almost everywhere, and an attributor that reports no sign scores on location yet cannot be scored on direction at all. An exactly additive label is the easiest attribution problem there is, so a good score here is necessary for trusting an attributor and not sufficient, while a poor one is decisive: a method that cannot recover a decomposition this clean has no claim on a harder one. GNNExpl. reports no direction and so cannot be scored here at all, which is recorded rather than entered as zero.}
+\label{tab:direction}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{llrrrrr}
+\toprule
+\textbf{split} & \textbf{attributor} & \textbf{seed} & \textbf{agreement} & \textbf{chance} & \textbf{edge} & \textbf{GT AUROC} \\
+\midrule
+scaffold & Deconvolution & 0 & 0.614 & 0.702 & $-$0.088 & 0.550 \\
+scaffold & Deconvolution & 1 & 0.613 & 0.702 & $-$0.089 & 0.577 \\
+scaffold & GNNExpl. & 0 & -- & -- & -- & 0.384 \\
+scaffold & GNNExpl. & 1 & -- & -- & -- & 0.405 \\
+scaffold & GuidedBP & 0 & 0.574 & 0.702 & $-$0.127 & 0.489 \\
+scaffold & GuidedBP & 1 & 0.608 & 0.702 & $-$0.094 & 0.515 \\
+scaffold & Input$\times$Grad & 0 & 0.526 & 0.702 & $-$0.176 & 0.561 \\
+scaffold & Input$\times$Grad & 1 & 0.471 & 0.702 & $-$0.231 & 0.537 \\
+scaffold & IG & 0 & 0.529 & 0.702 & $-$0.173 & 0.506 \\
+scaffold & IG & 1 & 0.615 & 0.702 & $-$0.087 & 0.468 \\
+\midrule
+random & Deconvolution & 0 & 0.657 & 0.681 & $-$0.024 & 0.543 \\
+random & Deconvolution & 1 & 0.731 & 0.717 & \textbf{0.014} & 0.589 \\
+random & GNNExpl. & 0 & -- & -- & -- & 0.383 \\
+random & GNNExpl. & 1 & -- & -- & -- & 0.396 \\
+random & GuidedBP & 0 & 0.626 & 0.681 & $-$0.055 & 0.520 \\
+random & GuidedBP & 1 & 0.712 & 0.717 & $-$0.005 & 0.525 \\
+random & Input$\times$Grad & 0 & 0.249 & 0.681 & $-$0.433 & 0.561 \\
+random & Input$\times$Grad & 1 & 0.298 & 0.717 & $-$0.418 & 0.559 \\
+random & IG & 0 & 0.335 & 0.681 & $-$0.347 & 0.433 \\
+random & IG & 1 & 0.366 & 0.717 & $-$0.351 & 0.529 \\
+\bottomrule
+\end{tabular}
+\\[4pt]\raggedright\footnotesize A dash in the direction columns means the attributor reports no sign, not a sign that was wrong. Atoms whose Crippen contribution is exactly zero are excluded: they have no direction to recover. A bold edge is one above chance.
+\end{table}

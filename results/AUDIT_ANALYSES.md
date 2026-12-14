@@ -73,4 +73,62 @@ Faithfulness vs correctness, within each backbone (a coefficient pooled over a c
 
 ## Direction, not just location
 
-No signed-ground-truth artifacts present.
+Crippen logP relabels real molecules with a target that is *exactly* the sum of analytic per-atom contributions, each with a sign. It is the only arm here on which attribution direction is answerable at all; every other ground truth is a 0/1 location mask, which has nothing to say about sign.
+
+Read the edge column, not the raw agreement: sign agreement has no fixed null, so on a molecule whose atoms mostly push one way a constant-sign attribution scores high while recovering nothing.
+
+| split | seed | attributor | weighted sign agr. | chance | edge | GT AUROC | n |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| random | 0 | Deconvolution | 0.657 | 0.681 | -0.024 | 0.543 | 20 |
+| random | 1 | Deconvolution | 0.731 | 0.717 | +0.014 | 0.589 | 20 |
+| random | 0 | GNNExplainer | — | — | — | 0.383 | 20 |
+| random | 1 | GNNExplainer | — | — | — | 0.396 | 20 |
+| random | 0 | GuidedBackprop | 0.626 | 0.681 | -0.055 | 0.520 | 20 |
+| random | 1 | GuidedBackprop | 0.712 | 0.717 | -0.005 | 0.525 | 20 |
+| random | 0 | InputXGradient | 0.249 | 0.681 | -0.433 | 0.561 | 20 |
+| random | 1 | InputXGradient | 0.298 | 0.717 | -0.418 | 0.559 | 20 |
+| random | 0 | IntegratedGradients | 0.335 | 0.681 | -0.347 | 0.433 | 20 |
+| random | 1 | IntegratedGradients | 0.366 | 0.717 | -0.351 | 0.529 | 20 |
+| scaffold | 0 | Deconvolution | 0.614 | 0.702 | -0.088 | 0.550 | 20 |
+| scaffold | 1 | Deconvolution | 0.613 | 0.702 | -0.089 | 0.577 | 20 |
+| scaffold | 0 | GNNExplainer | — | — | — | 0.384 | 20 |
+| scaffold | 1 | GNNExplainer | — | — | — | 0.405 | 20 |
+| scaffold | 0 | GuidedBackprop | 0.574 | 0.702 | -0.127 | 0.489 | 20 |
+| scaffold | 1 | GuidedBackprop | 0.608 | 0.702 | -0.094 | 0.515 | 20 |
+| scaffold | 0 | InputXGradient | 0.526 | 0.702 | -0.176 | 0.561 | 20 |
+| scaffold | 1 | InputXGradient | 0.471 | 0.702 | -0.231 | 0.537 | 20 |
+| scaffold | 0 | IntegratedGradients | 0.529 | 0.702 | -0.173 | 0.506 | 20 |
+| scaffold | 1 | IntegratedGradients | 0.615 | 0.702 | -0.087 | 0.468 | 20 |
+
+Reporting no direction at all, so not scored above: `GNNExplainer`.
+
+### Is this just a model that did not fit?
+
+No. The same checkpoints the attributions are computed on:
+
+- test R^2 0.621-0.815, RMSE 0.968-1.504 logP units, over 4 (split, seed) fits
+- occlusion-attribution correlation positive in 20/20 cells, +0.141 to +0.884
+
+So on this arm the attributions track the model in *magnitude* while carrying no recoverable information about *sign*. The two come apart; only one of them is what a reader of an attribution map takes themselves to be seeing.
+
+### Does location predict direction?
+
+If it does not, no location-only benchmark -- which is every other benchmark in this paper and in the literature -- can be read as evidence about direction.
+
+- random, seed 0: rho = -0.200 (p = 0.8000, n = 4)
+- random, seed 1: rho = +0.200 (p = 0.8000, n = 4)
+- scaffold, seed 0: rho = -0.400 (p = 0.6000, n = 4)
+- scaffold, seed 1: rho = -0.400 (p = 0.6000, n = 4)
+
+### Under scaffold shift
+
+Each attributor's edge on the scaffold split minus its own edge on the random split, paired within a seed.
+
+- Deconvolution, seed 0: -0.088 (scaffold) vs -0.024 (random), delta -0.064
+- Deconvolution, seed 1: -0.089 (scaffold) vs +0.014 (random), delta -0.103
+- GuidedBackprop, seed 0: -0.127 (scaffold) vs -0.055 (random), delta -0.073
+- GuidedBackprop, seed 1: -0.094 (scaffold) vs -0.005 (random), delta -0.089
+- InputXGradient, seed 0: -0.176 (scaffold) vs -0.433 (random), delta +0.256
+- InputXGradient, seed 1: -0.231 (scaffold) vs -0.418 (random), delta +0.187
+- IntegratedGradients, seed 0: -0.173 (scaffold) vs -0.347 (random), delta +0.173
+- IntegratedGradients, seed 1: -0.087 (scaffold) vs -0.351 (random), delta +0.264

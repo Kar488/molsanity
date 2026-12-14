@@ -233,11 +233,20 @@ current alongside RESULTS.md.
   attributor ranking *can* invert between backbones (ρ = −0.429 and −0.829 on
   MUTAG under shift), not how often. Two seeds cannot estimate their own
   spread; one of the two comparisons does not reach p<0.05.
-- **No signed ground truth exists in this audit.** The magnitude-vs-signed
-  comparison contrasts two orderings of the same atoms. MUTAG's mask marks
-  where the rationale is, not which way it pushes the prediction, so whether an
-  attributor gets the *direction* right is untested here. Per-atom Crippen logP
-  contributions are the obvious target and are not used yet.
+- **The signed ground truth is one arm, and a synthetic label.** Direction is
+  now measurable (CrippenLogP: 600 real BBBP molecules relabelled with Crippen
+  logP, per-atom contributions additive to <1e-6), and the answer is negative
+  — 15 of 16 scored cells sit at or below their own chance baseline. But it is
+  one dataset, one backbone (GINE), 20 molecules audited per cell, and the
+  label is a sum of atom-type increments rather than a measured property. It
+  establishes that direction *can* fail this way, not how often it does, and a
+  positive result on so additive a target would have meant much less than this
+  negative one does. Every other ground truth here is still a 0/1 location
+  mask with nothing to say about sign.
+- **One attributor cannot be scored for direction at all.** GNNExplainer
+  returns a magnitude-only mask. It is recorded as unscorable rather than
+  entered as zero, but that means the direction comparison covers 4 of the 5
+  attributors in the arm.
 - **GraphMask required a documented deviation from upstream.** PyTorch
   Geometric's inference readout binarises each gate against the midpoint of its
   own clamped range with a strict `>`; since GraphMask's objective closes gates,

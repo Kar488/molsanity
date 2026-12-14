@@ -582,3 +582,26 @@ regenerate into `results/AUDIT_ANALYSES.md` via
 `python -m molsanity.benchmark.audit_report`.
 
 All 24 cell-runs completed (12 cells x 2 seeds), none failed, none skipped.
+
+## JCIM revision 2026-12-14 — signed ground truth (direction arm)
+
+`CrippenLogP` arm committed under `results/artifacts/crippen/` with its config
+and RESULTS.md. 600 real BBBP molecules relabelled with Crippen logP; per-atom
+contributions analytic, signed, additive to the label (`build_crippen_arm`
+raises if the worst residual over the arm exceeds 1e-6, checked against an
+independently computed `Crippen.MolLogP`).
+
+20 cell-runs completed (5 attributors x GINE x {scaffold, random} x 2 seeds),
+none failed, none skipped. `AUDIT_SCHEMA_VERSION` 3 -> 4 for the six new
+`dir_*` record fields; that bump correctly invalidated every cell cached under
+schema 3, including the in-flight crossed arm, which is recomputing.
+
+Outcome, negative and reported as such: 16 of 20 cells are scorable for
+direction (GNNExplainer returns a magnitude-only mask and is recorded as
+unscorable, not as zero). Of those 16, the edge over the per-molecule
+constant-sign baseline is positive in 1 and negative in 15; median -0.111,
+best +0.014 (Deconvolution, random, seed 1 — inside its own seed spread),
+worst -0.433 (Input x Gradient, random). Not attributable to a model that
+failed to fit: test R^2 0.621-0.815, RMSE 0.968-1.504 logP, and occlusion
+faithfulness positive in all 20 cells (0.141-0.884). Localisation does not
+predict direction (pooled Spearman 0.012, p = 0.966, n = 16).

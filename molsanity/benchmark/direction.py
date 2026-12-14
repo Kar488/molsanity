@@ -198,6 +198,39 @@ def _f(v, sign: bool = False) -> str:
     return f"{v:+.3f}" if sign else f"{v:.3f}"
 
 
+def regression_quality(root: Path | str = DIRECTION_ROOT) -> dict:
+    """Test RMSE and $R^2$ per (split, seed), from the arm's own RESULTS.md.
+
+    A negative direction result is only worth reporting if the model learned
+    the label at all: an attribution cannot recover a decomposition the model
+    never fit. The per-cell audit artifacts carry attribution statistics and
+    not predictive quality, so it is parsed from the run's committed matrix --
+    the same source the arm's own report quotes, so the manuscript and the
+    artifact cannot drift apart.
+    """
+    path = Path(root) / "RESULTS.md"
+    if not path.exists():
+        return {}
+    out: dict[tuple, tuple] = {}
+    header: list[str] | None = None
+    for line in path.read_text().splitlines():
+        if not line.startswith("|"):
+            continue
+        parts = [c.strip() for c in line.strip("|").split("|")]
+        if "split" in parts and "rmse" in parts and "r2" in parts:
+            header = parts
+            continue
+        if header is None or len(parts) != len(header) or set(parts[0]) <= {"-"}:
+            continue
+        row = dict(zip(header, parts))
+        try:
+            key = (row["split"], int(row["seed"]))
+            out.setdefault(key, (float(row["rmse"]), float(row["r2"])))
+        except (KeyError, ValueError):
+            continue
+    return out
+
+
 __all__ = ["DIRECTION_ROOT", "DIRECTION_FIELDS", "DirectionCell",
            "load_direction_cells", "edge_over_chance", "direction_vs_location",
-           "shift_effect", "format_direction"]
+           "shift_effect", "format_direction", "regression_quality"]

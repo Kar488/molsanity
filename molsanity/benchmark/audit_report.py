@@ -183,6 +183,42 @@ def crossed_section() -> str:
     return "\n".join(lines)
 
 
+def _direction_is_not_a_bad_fit(cells, root) -> list[str]:
+    """The first objection to a negative direction result, answered with data.
+
+    An attribution cannot recover a decomposition the model never learned, so
+    "every method is below chance on sign" is only interesting once the model
+    is shown to fit the label and the attributions are shown to track the
+    model in magnitude. Both are measured here, so neither has to be asserted.
+    """
+    from .direction import regression_quality
+
+    out: list[str] = []
+    fits = regression_quality(root)
+    occ = [c.metrics.get("occ_spearman") for c in cells]
+    occ = [o for o in occ if o is not None]
+    if not fits and not occ:
+        return out
+    out += ["### Is this just a model that did not fit?", "",
+            "No. The same checkpoints the attributions are computed on:", ""]
+    if fits:
+        r2 = [v[1] for v in fits.values()]
+        rmse = [v[0] for v in fits.values()]
+        out += [f"- test R^2 {min(r2):.3f}-{max(r2):.3f}, "
+                f"RMSE {min(rmse):.3f}-{max(rmse):.3f} logP units, over "
+                f"{len(fits)} (split, seed) fits"]
+    if occ:
+        npos = sum(1 for o in occ if o > 0)
+        out += [f"- occlusion-attribution correlation positive in "
+                f"{npos}/{len(occ)} cells, {min(occ):+.3f} to {max(occ):+.3f}"]
+    out += ["",
+            "So on this arm the attributions track the model in *magnitude* "
+            "while carrying no recoverable information about *sign*. The two "
+            "come apart; only one of them is what a reader of an attribution "
+            "map takes themselves to be seeing.", ""]
+    return out
+
+
 def direction_section() -> str:
     """The signed arm: is the *sign* of an attribution right, not just its place?"""
     from .direction import (direction_vs_location, edge_over_chance,
@@ -212,6 +248,8 @@ def direction_section() -> str:
         lines += ["Reporting no direction at all, so not scored above: "
                   + ", ".join(f"`{m}`" for m in e["without_direction"])
                   + ".", ""]
+
+    lines += _direction_is_not_a_bad_fit(cells, root)
 
     dv = direction_vs_location(cells)
     if dv:

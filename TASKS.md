@@ -461,11 +461,20 @@ Open, in priority order:
       claim is that a ranking *can* invert, not how often. MolMotifHard and
       FluorideCarbonyl are the next two; same 6 attributors x 2 backbones x 2
       seeds is ~12 h per arm at the measured rates.
-- [ ] **A signed ground truth.** Per-atom Crippen logP contributions are
-      computable from RDKit analytically and carry a real sign, which would
-      make direction auditable for the first time here. Nothing in the paper
-      currently tests whether an attributor's sign is right, and the paper says
-      so.
+- [x] **A signed ground truth.** Done. `CrippenLogP` relabels 600 real BBBP
+      molecules with Crippen logP; per-atom contributions are analytic, signed,
+      and sum to the label to <1e-6 (the arm refuses to build otherwise). 20
+      cells audited (5 attributors x GINE x {scaffold, random} x 2 seeds).
+      Result is negative and reported as such: 15 of 16 scored cells at or
+      below their own chance baseline, median edge -0.111, worst -0.433
+      (Input x Gradient, in-distribution). Not a model-quality artefact —
+      test R^2 0.621-0.815 and occlusion faithfulness positive in all 20
+      cells. See §sec:direction, Table tab:direction, Figure fig:direction.
+- [ ] **Extend the direction arm beyond one backbone and one label.** The
+      arm is GINE-only on a synthetic-but-additive label. A second backbone
+      would separate "attributors cannot recover sign" from "this backbone's
+      gradients do not carry it"; a measured signed property would remove the
+      additivity crutch. Both are what a reviewer will ask for first.
 - [ ] **Fill the factorial on the 5 GT arms.** 256 cells makes attributor and
       backbone separable at the sweep level rather than only in the small
       crossed design.

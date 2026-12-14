@@ -107,6 +107,44 @@ def test_generated_macros_define_the_flags_the_prose_branches_on():
     assert not missing, f"prose branches on undefined flags: {missing}"
 
 
+def test_every_cross_reference_has_a_label():
+    r"""``\ref{sec:foo}`` must point at a ``\label{sec:foo}`` that exists.
+
+    LaTeX renders a dangling reference as a bare ``??`` and carries on, so a
+    mistyped target survives a build and reaches a reviewer as a broken
+    pointer in the middle of an argument. The macro guards above catch an
+    undefined ``\foo{}``; nothing caught an undefined ``\ref``, and two got
+    into the direction section this way -- one to a section label that had
+    been renamed, one to a figure that had not been included in the
+    manuscript at all.
+    """
+    import re
+
+    paper = Path(__file__).resolve().parents[1] / "paper"
+    sources = [paper / "body.tex"]
+    sources += sorted((paper / "generated").glob("tab_*.tex"))
+    sources += [p for p in [paper / "main.tex"] if p.exists()]
+
+    labels: set[str] = set()
+    refs: dict[str, str] = {}
+    for src in sources:
+        if not src.exists():
+            continue
+        text = src.read_text()
+        # A label inside a commented-out line defines nothing.
+        text = "\n".join(ln for ln in text.splitlines()
+                         if not ln.lstrip().startswith("%"))
+        labels |= set(re.findall(r"\\label\{([^}]+)\}", text))
+        for target in re.findall(r"\\(?:auto|c|eq)?ref\{([^}]+)\}", text):
+            refs.setdefault(target, src.name)
+
+    dangling = sorted((t, where) for t, where in refs.items()
+                      if t not in labels)
+    assert not dangling, (
+        "cross-references with no matching \\label (LaTeX would typeset "
+        f"these as '??'): {dangling}")
+
+
 def _macros() -> dict[str, str]:
     import re
 

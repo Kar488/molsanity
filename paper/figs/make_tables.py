@@ -1273,6 +1273,40 @@ def macros():
                 add("dirShiftNPairs", len(deltas))
                 add("dirShiftMedian", num(_median(deltas)))
                 add("dirShiftNWorse", sum(1 for d in deltas if d < 0))
+
+            # Location against direction pooled over every scored cell. The
+            # per-block correlations above are over 4 points each, which is
+            # too few to read; pooling is still only 16, but it is the number
+            # the figure annotates and the prose should quote the same one.
+            pooled = [(c.metrics.get("gt_auroc"), c.edge) for c in scored
+                      if c.edge is not None
+                      and c.metrics.get("gt_auroc") is not None]
+            if len(pooled) >= 3:
+                from scipy.stats import spearmanr
+                pr = spearmanr([a for a, _ in pooled], [e for _, e in pooled])
+                add("dirLocPooledRho", num(float(pr.statistic)))
+                add("dirLocPooledP", pfmt(float(pr.pvalue)))
+                add("dirLocPooledN", len(pooled))
+
+            # The arm's negative result only means something if the model
+            # actually learned the label and the attributions are faithful to
+            # it in magnitude. Without these the reader cannot tell a sign
+            # failure from a model that fit nothing.
+            from molsanity.benchmark.direction import regression_quality
+            fits = regression_quality(D.RES / "artifacts" / "crippen")
+            if fits:
+                add("dirRmseMin", num(min(v[0] for v in fits.values())))
+                add("dirRmseMax", num(max(v[0] for v in fits.values())))
+                add("dirRsqMin", num(min(v[1] for v in fits.values())))
+                add("dirRsqMax", num(max(v[1] for v in fits.values())))
+                add("dirNFits", len(fits))
+            occ = [c.metrics.get("occ_spearman") for c in dcells]
+            occ = [o for o in occ if o is not None]
+            if occ:
+                add("dirOccMin", num(min(occ)))
+                add("dirOccMax", num(max(occ)))
+                add("dirOccNPositive", sum(1 for o in occ if o > 0))
+                add("dirOccN", len(occ))
     except Exception as exc:  # noqa: BLE001
         print(f"  direction-arm macros unavailable "
               f"({type(exc).__name__}: {exc})")
@@ -1505,6 +1539,16 @@ def _signed_pairs():
             and a.metrics.get("gt_auroc_signed") is not None]
 
 
+def _dir_aurocs(cells):
+    """Localisation scores on the direction arm, including unscorable cells.
+
+    An attributor that reports no sign still has a GT AUROC, and that is the
+    point of the comparison: it is scoreable on location and not on
+    direction, so the two are not interchangeable.
+    """
+    return [c.metrics.get("gt_auroc") for c in cells]
+
+
 def tab_direction():
     """The signed-ground-truth arm: is the attribution's *sign* right?
 
@@ -1542,18 +1586,28 @@ def tab_direction():
         # every block supports it. A single threshold deciding between two
         # narratives is how a caption comes to assert more than it measured.
         rr = [r for (r, _p, _k) in dv.values()]
+        pp = [p for (_r, p, _k) in dv.values()]
+        kk = sorted({k for (_r, _p, k) in dv.values()})
         loc = (" Rank correlation between localisation and direction over the "
                + str(len(rr)) + " (split, seed) blocks: " + n(min(rr))
-               + " to " + n(max(rr)) + ".")
-        if max(rr) < 0.3:
-            loc += (" Localisation therefore does not predict direction on "
-                    "this arm, so a location-only benchmark --- which is "
-                    "every other benchmark here --- cannot be read as "
-                    "evidence about sign.")
-        elif min(rr) > 0.7:
-            loc += (" The two move together on this arm, which is the one "
-                    "case in which a location-only benchmark carries "
-                    "information about sign.")
+               + " to " + n(max(rr)) + ", over "
+               + "/".join(str(k) for k in kk) + " scored attributors per "
+               "block, smallest $p$ " + pfmt(min(pp)) + ". That is too few "
+               "points to establish or exclude a relationship, so it is "
+               "reported and not interpreted.")
+        # The firmer statement does not rest on that correlation at all: it
+        # rests on direction and localisation being separately observable,
+        # and on one attributor having no sign to score. A single threshold
+        # deciding between two narratives is how a caption comes to assert
+        # more than it measured, so no threshold is applied here.
+        loc += (" What a location-only benchmark cannot do is stand in for "
+                "this measurement: localisation here spans "
+                + n(min(a for a in _dir_aurocs(cells) if a is not None))
+                + " to " + n(max(a for a in _dir_aurocs(cells)
+                                 if a is not None))
+                + " while the direction column is at or below chance almost "
+                "everywhere, and an attributor that reports no sign scores on "
+                "location yet cannot be scored on direction at all.")
 
     L = ["\\begin{table}[t]", "\\centering",
          "\\caption{\\textbf{Direction, on the one arm where direction is "
@@ -1601,13 +1655,17 @@ def tab_direction():
             f"{tex(c.split)} & {SHORT.get(c.attributor, tex(c.attributor))} & "
             f"{c.seed} & {n(c.metrics['dir_weighted_sign_agreement'])} & "
             f"{n(c.metrics['dir_weighted_chance'])} & "
-            + "\\textbf{" + n(c.edge) + "} & "
-            + ("--" if auroc is None else n(auroc)) + " \\\\")
+            # Bold marks the cells that beat chance, so the count in the
+            # caption is visible in the body. Bolding the whole column, as
+            # this once did, marks nothing.
+            + ("\\textbf{" + n(c.edge) + "}" if c.edge > 0 else n(c.edge))
+            + " & " + ("--" if auroc is None else n(auroc)) + " \\\\")
     L += ["\\bottomrule", "\\end{tabular}",
           "\\\\[4pt]\\raggedright\\footnotesize A dash in the direction "
           "columns means the attributor reports no sign, not a sign that was "
           "wrong. Atoms whose Crippen contribution is exactly zero are "
-          "excluded: they have no direction to recover.",
+          "excluded: they have no direction to recover. A bold edge is one "
+          "above chance.",
           "\\end{table}"]
     write("tab_direction.tex", "\n".join(L) + "\n")
 

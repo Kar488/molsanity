@@ -1059,6 +1059,25 @@ is not done here.
 
 \input{generated/tab_direction}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_direction.pdf}
+\caption{\textbf{Direction is not recovered, and localisation does not predict
+it.} \textbf{(a)} Weighted sign agreement for every scored cell, joined by a
+line to that cell's own chance baseline (tick) --- the score an attribution
+earns by giving every atom the molecule's majority sign. A marker to the
+\emph{left} of its tick is a cell below chance, which is
+\dirNBelowChance{} of \dirNEdges{}. Colour separates the in-distribution and
+scaffold-shift splits; both seeds are plotted. \textbf{(b)} The edge over
+chance against ground-truth localisation for the same cells. The two are
+uncorrelated ($\rho = \dirLocPooledRho{}$, $p = \dirLocPooledP{}$,
+$n = \dirLocPooledN{}$): a cell can localise the right atoms and still assign
+them the wrong sign, so a location-only score carries no information about
+direction. \dirNoDirection{} reports no sign and so appears in neither
+panel.}
+\label{fig:direction}
+\end{figure*}
+
 Everything above, and every benchmark we know of, scores \emph{location}: is
 this atom part of the rationale. That is all a binary annotation can support.
 It leaves the question a chemist actually asks --- does this group push the
@@ -1099,6 +1118,53 @@ the attribution gave every atom in the molecule the same sign. Every figure is
 therefore
 reported against its own chance baseline, and the difference --- the
 \emph{edge} --- is the quantity to read.
+
+\paragraph{What the arm found.}
+Of \dirNCells{} cells, \dirNScoredCells{} can be scored for direction;
+\dirNoDirection{} returns a magnitude-only mask, so it has no sign to be right
+or wrong about and is recorded as unscorable rather than entered as zero.
+Across the \dirNEdges{} scored cells the edge is positive in
+\dirNAboveChance{} and negative in \dirNBelowChance{}, with a median of
+\dirMedianEdge{} (Table~\ref{tab:direction},
+Figure~\ref{fig:direction}). The single positive result ---
+\dirBestAttr{} on the \dirBestSplit{} split, edge \dirBestEdge{} --- is
+smaller than the gap between its own two seeds, so we read it as noise around
+zero rather than as a method that works. At the other end, the two
+gradient$\times$input methods on the in-distribution split fall to
+\dirEdgeInputXGradientRandomSzero{} (Input$\times$Gradient) and
+\dirEdgeIntegratedGradientsRandomSzero{} (integrated gradients), and hold
+there across both seeds: not merely uninformative about sign, but
+\emph{anti}-correlated with it, putting most of the contribution mass on the
+wrong side of zero.
+
+The result is not an artefact of a model that failed to learn. The same
+checkpoints reach $R^2$ \dirRsqMin{}--\dirRsqMax{} on held-out test
+molecules (RMSE \dirRmseMin{}--\dirRmseMax{} logP units), and the
+occlusion--attribution correlation of \S\ref{sec:fnotc} is positive in all
+\dirOccN{} cells, from \dirOccMin{} to \dirOccMax{}. On this arm the
+attributions are therefore faithful to the model in \emph{magnitude} ---
+the atoms they rank highest are the atoms whose removal moves the prediction
+most --- while carrying no recoverable information about \emph{sign}. The two
+properties come apart cleanly, and only one of them is what a reader of an
+attribution map believes they are being shown.
+
+Nor does localisation forecast direction. Pooled over the
+\dirLocPooledN{} scored cells, the rank correlation between ground-truth
+AUROC and the edge is \dirLocPooledRho{} ($p = \dirLocPooledP{}$); the
+per-block correlations in Table~\ref{tab:direction} are over
+\dirNAttr{} points each and are correspondingly uninformative. A benchmark
+that scores location --- which is every benchmark in this paper bar this one,
+and every benchmark we are aware of --- therefore reports nothing about
+whether the sign is right, and cannot be read as though it did.
+
+Two cautions bound the claim. The arm is one dataset, one backbone and
+\dirNMolecules{} molecules per cell, so it establishes that direction can fail
+this way, not how often it does. And the Crippen label is a sum of atom-type
+increments rather than a measured property, which is what makes the target
+exactly additive and also what makes it easy: the negative result is the
+informative direction here, because a method that cannot recover a
+decomposition this clean has no claim on a harder one, whereas a positive
+result would have carried much less weight.
 \fi
 
 \subsection{Separating the attributor from the backbone}

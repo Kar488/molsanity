@@ -1588,6 +1588,17 @@ def macros():
                     # tolerance-dependent and the margin says by how much.
                     from molsanity.benchmark.direction import nearest_tie_margin
                     _ntm = nearest_tie_margin(D.RES / "artifacts" / "crippen")
+                    # Whether the detector's flag COULD have misfired here.
+                    # Without this the agreement is an identity, not a result.
+                    from molsanity.benchmark.sign_recount import (
+                        TIE_REACHABILITY_NAME)
+                    _tr = D.RES / "artifacts" / "crippen" / TIE_REACHABILITY_NAME
+                    if _tr.exists():
+                        import json as _js
+                        _trj = _js.loads(_tr.read_text())
+                        if _trj.get("n_molecules"):
+                            add("dirTieReachN", _trj["n_reachable"])
+                            add("dirTieReachOf", _trj["n_molecules"])
                     if _ntm:
                         from math import floor, log10
                         add("dirNearestTieMargin",
@@ -1599,6 +1610,7 @@ def macros():
                 # its two seeds audit the same molecules and a share over
                 # maps is over fewer molecules than maps.
                 _nd = rc.get("n_distinct_molecules")
+                add_flag("HasSignRecountMolecules", bool(_nd))
                 if _nd:
                     _nmaps = max(r["n"] for r in summ.values())
                     add("dirCountNMolecules", _nd)

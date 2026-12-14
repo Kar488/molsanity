@@ -187,3 +187,39 @@ def test_a_malformed_pair_does_not_pass_silently():
         summarise_sign_counts({"A|random|0": [[-3, 0]]})
     with pytest.raises(ValueError):
         summarise_sign_counts({"A|random|0": [[1, 2, 3]]})
+
+
+# ------------------------------------------------- was the test falsifiable? ---
+def test_a_mixed_sign_tie_is_detected_when_one_exists():
+    """+5 and -1 sum to 6, the baseline mass, without being a constant set."""
+    from molsanity.benchmark.direction import mixed_sign_tie_is_reachable
+
+    assert mixed_sign_tie_is_reachable([5.0, 1.0, -1.0, -3.0]) is True
+
+
+def test_equal_masses_do_not_count_as_a_mixed_tie():
+    """Both constant sets reach the target; neither is mixed.
+
+    This is the case a one-sided formulation gets wrong: dropping a majority
+    atom leaves the *other* constant set reaching the target, which looks like
+    a mixed set but is not one.
+    """
+    from molsanity.benchmark.direction import mixed_sign_tie_is_reachable
+
+    # masses 3 + 1 up against 4 down: the only subsets summing to 4 are
+    # {+3,+1} and {-4}.
+    assert mixed_sign_tie_is_reachable([3.0, 1.0, -4.0]) is False
+
+
+def test_a_molecule_with_one_side_admits_no_mixed_tie():
+    from molsanity.benchmark.direction import mixed_sign_tie_is_reachable
+
+    assert mixed_sign_tie_is_reachable([1.0, 2.0, 3.0]) is False
+    assert mixed_sign_tie_is_reachable([-1.0, -2.0, -3.0]) is False
+
+
+def test_too_few_atoms_cannot_make_a_mixed_set():
+    from molsanity.benchmark.direction import mixed_sign_tie_is_reachable
+
+    assert mixed_sign_tie_is_reachable([1.0, -1.0]) is False
+    assert mixed_sign_tie_is_reachable([]) is False

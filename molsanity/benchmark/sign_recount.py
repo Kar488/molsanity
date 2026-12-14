@@ -175,6 +175,60 @@ def distinct_molecules(counts_by_cell: dict) -> int | None:
     return len(seen) if seen else None
 
 
+TIE_REACHABILITY_NAME = "tie_reachability.json"
+
+
+def tie_reachability(records_root: Path | str, dataset_name: str,
+                     min_scored: int = 5) -> dict:
+    """On how many audited molecules could a mixed-sign map have tied?
+
+    The recount's headline is that the detector's single-sign flag never
+    misfired on this arm. That is only a finding if misfiring was possible,
+    which is a property of the molecules rather than of the attributors: it
+    needs a set of atoms, drawing on both sides of the label, whose
+    contribution mass equals the constant-sign baseline exactly. This counts
+    the audited molecules that admit one, so the manuscript can say the test
+    could have failed instead of asserting it.
+
+    Reads the audited molecule ids from the committed records, so it measures
+    the molecules the audit actually scored.
+    """
+    import json as _json
+
+    import numpy as np
+
+    from .. import data as dataio
+    from ..audit.paths import iter_record_files
+    from .direction import mixed_sign_tie_is_reachable
+
+    ids: set[int] = set()
+    for rf in iter_record_files(Path(records_root)):
+        try:
+            recs = _json.loads(rf.path.read_text())
+        except Exception:  # noqa: BLE001
+            continue
+        for r in recs:
+            gid = r.get("graph_id")
+            if gid is not None:
+                ids.add(int(gid))
+
+    dataset = dataio.load_dataset(dataset_name).dataset
+    reachable: list[int] = []
+    scored: list[int] = []
+    for i in sorted(ids):
+        gt = np.asarray(dataset[int(i)].node_gt_signed,
+                        dtype=np.float64).ravel()
+        nz = gt[gt != 0.0]
+        if nz.size < min_scored:
+            continue
+        scored.append(int(i))
+        if mixed_sign_tie_is_reachable(nz):
+            reachable.append(int(i))
+    return {"n_reachable": len(reachable), "n_molecules": len(scored),
+            "reachable_graph_ids": reachable,
+            "dataset": dataset_name, "min_scored": int(min_scored)}
+
+
 def recount(config_path: Path | str, ckpt_root: Path | str,
             attributors: tuple[str, ...] = SIGNED_ATTRIBUTORS,
             min_scored: int = 5) -> dict:
@@ -358,7 +412,9 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-__all__ = ["SIGN_RECOUNT_NAME", "SIGNED_ATTRIBUTORS", "summarise_sign_counts",
+__all__ = ["SIGN_RECOUNT_NAME", "TIE_REACHABILITY_NAME",
+           "SIGNED_ATTRIBUTORS", "summarise_sign_counts",
+           "tie_reachability",
            "load_sign_recount", "compare_with_detector",
            "distinct_molecules", "recount", "main"]
 

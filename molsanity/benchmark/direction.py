@@ -317,6 +317,60 @@ def single_sign_by_cell(root: Path | str = DIRECTION_ROOT,
     return {k: (v[0], v[1]) for k, v in sorted(tally.items())}
 
 
+def mixed_sign_tie_is_reachable(gt_signed, scale: int = 10_000) -> bool:
+    """Could a *mixed*-sign map have tied this molecule's baseline exactly?
+
+    The detector reads a map as single-signed when its weighted agreement
+    equals the constant-sign baseline. That is sufficient but not exclusive:
+    any map agreeing on a set of atoms whose contribution mass equals the
+    baseline mass ties it, and such a set need not be one of the two
+    constant-sign sets. If no such set existed the recount could not have
+    disagreed with the detector anywhere, and reporting their agreement would
+    be reporting an identity rather than a measurement.
+
+    Tests the question directly. The baseline mass is the larger of the two
+    contribution-mass shares; a subset ties it iff its mass equals that
+    target. A subset is *mixed* iff it draws on both sides of the label, so
+    the subset-sum is run with two extra bits of state -- whether an atom from
+    the up side and whether an atom from the down side has been taken -- and
+    the answer is whether the target is reachable with both bits set. That
+    excludes the two constant-sign sets by construction, including the case
+    where the two masses are equal and each constant set reaches the target on
+    its own. Masses are rounded to ``1/scale`` so the sum is decided exactly;
+    the result is therefore a statement about the rounded masses.
+    """
+    import numpy as np
+
+    gt = np.asarray(gt_signed, dtype=np.float64).ravel()
+    gt = gt[gt != 0.0]
+    if gt.size < 3:                      # a mixed set needs both sides
+        return False
+    w = np.rint(np.abs(gt) * scale).astype(np.int64)
+    total = int(w.sum())
+    if total <= 0:
+        return False
+    up = int(w[gt > 0].sum())
+    target = max(up, total - up)
+    if target <= 0:
+        return False
+
+    mask = (1 << (target + 1)) - 1
+    # reach[(took_up, took_down)]: bit k set iff mass k is reachable.
+    reach = {(0, 0): 1, (1, 0): 0, (0, 1): 0, (1, 1): 0}
+    for v, g in zip(w.tolist(), gt.tolist()):
+        if v <= 0 or v > target:
+            continue
+        nxt = dict(reach)
+        for (a, b), bits in reach.items():
+            if not bits:
+                continue
+            shifted = (bits << v) & mask
+            key = (1, b) if g > 0 else (a, 1)
+            nxt[key] |= shifted
+        reach = nxt
+    return bool((reach[(1, 1)] >> target) & 1)
+
+
 def nearest_tie_margin(root: Path | str = DIRECTION_ROOT,
                        min_scored: int = 5, tol: float = 1e-9) -> float | None:
     """How close an *unflagged* map came to tying its constant-sign baseline.
@@ -592,7 +646,7 @@ def backfill_direction_columns(root: Path | str = DIRECTION_ROOT) -> int:
 
 __all__ = ["DIRECTION_ROOT", "DIRECTION_FIELDS", "DirectionCell",
            "single_sign_by_cell", "max_weighted_chance",
-           "nearest_tie_margin",
+           "nearest_tie_margin", "mixed_sign_tie_is_reachable",
            "load_direction_cells", "edge_over_chance", "direction_vs_location",
            "shift_effect", "format_direction", "regression_quality",
            "single_sign_share", "backfill_direction_columns",

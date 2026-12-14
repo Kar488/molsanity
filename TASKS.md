@@ -479,6 +479,28 @@ Open, in priority order:
       withdrawn. The one disagreement is the other way: 4 GuidedBackprop maps
       are entirely zero, invisible to the detector, lifting that attributor's
       no-sign-structure share from 56% to 61%.
+- [x] **Verify the revision with adversarial reviewer agents.** Done, and they
+      found real defects in it. A reviewer read of the direction arm found
+      three wrong or overstated statements in the recount passage (the
+      all-zero mechanism, "never flagged" stated as structural, and maps
+      quoted as molecules) plus a flag I had added that defined
+      single-signedness differently from the summariser; an editorial
+      coherence read found each of the revision's corrections had been written
+      into one section and asserted unqualified in six others. Both sets are
+      fixed in 8d71c41, fd7284e, e7a78bc and 69618a7, with the findings
+      recorded in LIMITATIONS.md rather than only in the diff.
+- [ ] **Read `cfg["cells"]` in `sign_recount.recount`.** It fixes the dataset,
+      the single GINE backbone and the two splits, and ignores per-attributor
+      `max_eval_molecules` overrides, while `single_sign_share` pools across
+      backbones. On this arm the populations coincide exactly (80 maps each
+      side, 20 per cell, 16 of 16 cells agreeing). The consequence is guarded,
+      not removed: `compare_with_detector` reports `populations_match` and the
+      figure generator asserts it before emitting a macro. Adding a second
+      backbone to this arm needs the refactor first.
+- [ ] **Commit the CrippenLogP checkpoints, or their hashes, to the repo.**
+      They live only under a volatile scratch path. The recount artifact now
+      records a sha256 for each of the 8 it loaded, which is enough to verify a
+      re-derivation but not to perform one from a fresh clone.
 - [ ] **Revalidate GraphMask's committed cells against the frozen predictor.**
       The `frozen_predictor` guard fixes the defect going forward and is
       validated on a real trained MUTAG checkpoint (GraphMask now records the

@@ -10,6 +10,27 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 Everything found during the sweeps that changes what the manuscript may claim.
 Read this before `make -C paper`. Ordered by how much damage it does if missed.
 
+### The PDF is rebuilt — 2026-12-14
+
+`paper/main.pdf` had been stale for fourteen commits: no LaTeX engine was
+installed in the dev container, so `make -C paper pdf` could not run and every
+prose change since `a085a4d` existed only in the sources. Fixed by installing
+`texlive-latex-{base,recommended,extra}`, `texlive-fonts-recommended` and
+`texlive-science`, and rebuilding with `XELATEX=pdflatex make -C paper pdf`
+(XeTeX is not installed; the preamble supports both engines). Two defects the
+rebuild exposed, both now fixed and both covered by a test or a check:
+
+- `\cite{schlichtkrull2021}` — the GraphMask reference, carrying the whole
+  adversarial-case paragraph — had **no `\bibitem` at all** and was shipping as
+  "[?]". Added, and `tests/test_paper_checks.py` now fails on any `\cite` with
+  no matching `\bibitem`, because LaTeX reports this only as a warning.
+- Under pdfTeX the sans and typewriter families resolved to the T1 EC fonts,
+  which have no Type 1 build, so `figs/check_fonts.py` found 4 bitmap Type 3
+  font objects — the thing arXiv and several publisher compile services
+  reject. `\sfdefault`/`\ttdefault` now point at Latin Modern in the pdfTeX
+  branch; the PDF is 45 pages, 128 font objects, all embedded, no Type 3, and
+  `check_macros` reports no undefined control sequences and LaTeX no warnings.
+
 ### Claims that changed with the corrected split — DONE 2026-08-03
 
 The 3 August re-run inverted or weakened four claims the manuscript made. All
@@ -518,21 +539,35 @@ Open, in priority order:
       They live only under a volatile scratch path. The recount artifact now
       records a sha256 for each of the 8 it loaded, which is enough to verify a
       re-derivation but not to perform one from a fresh clone.
-- [ ] **Revalidate GraphMask's committed cells against the frozen predictor.**
-      The `frozen_predictor` guard fixes the defect going forward and is
-      validated on a real trained MUTAG checkpoint (GraphMask now records the
-      same predictions as the frozen model and as the other attributors), but
-      the *committed* GraphMask cells in `crossed`, `crossed_hard` and the
-      in-flight `crossed_mm` were computed before it. A full revalidation was
-      started and stopped: at 402s/molecule under load it needed 17+ hours.
-      Queue it after the running arms finish. Until then GraphMask is excluded
-      from every reported crossed coefficient — the abstract, the tables, the
-      figures, the body and the submission text are all over the five
-      unaffected attributors, with the six-attributor values printed in grey
-      only. The restarted `crossed_mm` arm *is* running under the guard (the
-      schema-6 bump invalidated its cells, so it recomputes from scratch), so
-      its GraphMask cells will not need this treatment; the committed `crossed`
-      and `crossed_hard` arms still do.
+- [x] **Revalidate GraphMask's committed cells against the frozen predictor.**
+      Done, and it changed a claim. All 8 GraphMask cells on `crossed` (MUTAG)
+      and `crossed_hard` (MolMotifHard) were recomputed under the guard — same
+      checkpoints, same molecules, same seeds — and landed under
+      `results/artifacts/gm_revalidation/`, outside the `crossed*` glob so a
+      revalidation is never counted as another arm. The defect is repaired: 6
+      of 8 comparable cells disagreed with the five-attributor prediction
+      consensus as committed, 0 of 8 after, and those 6 are every disagreeing
+      cell in the design (the third arm ran under the guard from the start, 0
+      of 4). **The adversarial case does not survive.** On MUTAG GraphMask led
+      the design on occlusion ρ in 4 of 4 cells before and 0 of 4 after,
+      falling to rank 3–5 of 6, its cell-mean occlusion ρ down in every cell by
+      0.119–0.545; its correctness is almost untouched (AUROC_GT moves ≤0.011,
+      still below chance in all 4). The body now withdraws the strong form
+      rather than restating it conditionally, and says why the shape of the
+      error is the paper's own subject. Per-molecule: on MUTAG the attribution
+      changed only where the explained class did (0–14 of 40) while the
+      occlusion measurement changed in 24–36, and in 2 of 4 cells the
+      explanation is bit-identical and only its faithfulness score moved — so
+      the consensus test is a lower bound on the defect, not a certificate, and
+      the body says that too. Design-level: the six-attributor transport
+      coefficients are identical before and after on both arms; the
+      six-attributor coupling moves to +0.126 / −0.622 at n=12. The
+      five-attributor primary analysis is untouched by construction.
+- [ ] **Revalidate the third arm (`crossed_mm`) too, or leave it as is.** Its
+      GraphMask cells ran under the guard, so there is nothing to repair, but
+      no before/after comparison exists for them either. Its table caption says
+      so rather than inheriting the other two arms' result. Low value: the
+      comparison would measure a defect that arm never had.
 - [x] **A third crossed arm.** Done: MolMotif, 24 cells, run under the
       frozen-predictor guard. It gives +0.600 at seed 0 and -0.359 at seed 1
       over the five unaffected attributors -- the two seeds disagree about the

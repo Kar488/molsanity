@@ -287,10 +287,52 @@ current alongside RESULTS.md.
   in the text under a heading that says what they are; the superseded
   within-backbone coupling appears once beside its replacement. They are shown
   so that the size of the exclusion is checkable, and reported nowhere as a
-  result. GraphMask's own numbers (including the "most
-  faithful, below-chance localisation" adversarial case) are being revalidated
-  against the frozen predictor; until that lands they are provisional and stay
-  out of the headline.
+  result. The revalidation has now landed for two of the three arms; see the
+  next entry for what it found.
+- **The revalidation is in, and the adversarial GraphMask case does not
+  survive it.** All 8 GraphMask cells on the `crossed` (MUTAG) and
+  `crossed_hard` (MolMotifHard) arms were recomputed against the frozen
+  predictor — same checkpoints, same molecules, same seeds, the guard the only
+  change — and landed under `results/artifacts/gm_revalidation/`, which the
+  crossed-arm glob deliberately does not match so a revalidation is never
+  counted as another arm. The defect is repaired: GraphMask's recorded
+  predictions differ from the five-attributor consensus in 6 of 8 comparable
+  cells as committed and 0 of 8 after. The cost is the adversarial case. On
+  MUTAG GraphMask led the design on occlusion ρ in 4 of 4 cells before and 0 of
+  4 after, falling to rank 3–5 of 6, with its cell-mean occlusion ρ down in
+  every cell by 0.119–0.545. Its correctness is almost untouched (cell-mean
+  AUROC_GT moves by at most 0.011 and stays below chance in all 4 cells, the
+  highest 0.268), so the attributor that optimises faithfulness is still
+  anti-aligned with the rationale — it is simply not the most faithful
+  attributor in the design. The body now withdraws the strong form of the case
+  rather than restating it conditionally.
+- **The prediction-consensus test is a lower bound on that defect, not a
+  certificate.** It compares predicted classes, so it is blind by construction
+  to a cell whose classes never moved — and 2 of the 8 cells carried a wrong
+  faithfulness score with their predictions unchanged. On MUTAG the attribution
+  itself changed in 0–14 of 40 molecules per cell, in exactly the molecules
+  whose explained class changed, while the occlusion measurement changed in
+  24–36; in 2 of those 4 cells the explanation is bit-identical before and
+  after and only its faithfulness score moved. Pooled over both arms the
+  attribution moved more widely (up to 39 of 40 molecules against at most 19
+  class changes), so that clean correspondence is a property of the MUTAG arm
+  and is reported as one.
+- **Two design-level figures are unchanged by the revalidation, and one
+  moves.** The six-attributor transport coefficients are identical before and
+  after on both arms (−0.429/−0.829 on MUTAG, +0.829/+0.771 on MolMotifHard),
+  because a rank correlation across attributors sees only GraphMask's position
+  in the *correctness* ordering, which did not change. The six-attributor
+  within-backbone coupling does move, to +0.126 on GINE and −0.622 on GPS at
+  n=12. The GPS figure crosses p<0.05 on scipy's approximation (p=0.031) and is
+  not reported as significant: n=12 is past exact enumeration, the section
+  already declines to trust that approximation at this size, and the quantity
+  it is computed over is the one the recomputation moved most. The
+  five-attributor primary analysis is untouched by construction, which is the
+  reason it is the primary.
+- **The third crossed arm (`crossed_mm`, MolMotif) has not been revalidated.**
+  Its GraphMask cells ran under the guard, so they are not affected by the
+  defect, but no before/after comparison exists for them. Its table caption
+  says so rather than inheriting the other two arms' result.
 - **The replication arm is near ceiling on GINE, so its "same best attributor"
   is a tie-break.** 4 of the 5 attributors the coefficient is computed over are
   not separated on MolMotifHard/GINE by two standard errors of their difference

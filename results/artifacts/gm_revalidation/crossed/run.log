@@ -1,0 +1,426 @@
+2026-12-14 20:51:00,765 | INFO    | molsanity | === MolSanity run: crossed.yaml (seed=0) ===
+2026-12-14 20:51:01,793 | INFO    | molsanity | Preflight: attributor dependencies OK.
+2026-12-14 20:51:01,793 | INFO    | molsanity | Seeds: [0, 1]
+2026-12-14 20:51:01,795 | INFO    | molsanity | [stage cell_MUTAG__GINE__GraphMask__scaffold__seed0] running (24306bef9c00dc8d)
+2026-12-14 20:51:01,821 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 20:51:02,023 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+/home/user/molsanity/molsanity/models/train.py:115: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  total += float(loss) * batch.num_graphs
+2026-12-14 20:51:02,875 | INFO    | molsanity | Saved early checkpoint @epoch 8 -> gine_3f23213794134865_early.pt
+2026-12-14 20:51:03,966 | INFO    | molsanity | Training done: best val_acc=0.737 @epoch 18 | test_acc=0.868 test_auc=0.943 T=0.272
+2026-12-14 20:51:03,968 | INFO    | molsanity | Saved checkpoint gine_3f23213794134865.pt
+2026-12-14 20:51:03,978 | INFO    | molsanity | [cell MUTAG__GINE__GraphMask__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 20:52:04,007 | INFO    | molsanity | [cell MUTAG__GINE__GraphMask__scaffold] 30/40 molecules (2.0s each, ~0 min left)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 20:52:30,991 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GINE__GraphMask__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 20:52:30,999 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GINE__GraphMask__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 20:52:31,003 | INFO    | molsanity | [cell MUTAG__GINE__GraphMask__scaffold__seed0] DONE — acc=0.88 gt_auroc=0.2143186273149508 n=40 (capped)
+2026-12-14 20:52:31,005 | INFO    | molsanity | [stage cell_MUTAG__GINE__GraphMask__scaffold__seed1] running (c4252a6da3c8afe7)
+2026-12-14 20:52:31,025 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 20:52:31,189 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+2026-12-14 20:52:31,475 | INFO    | molsanity | Saved early checkpoint @epoch 8 -> gine_adf6a519460786a5_early.pt
+2026-12-14 20:52:32,834 | INFO    | molsanity | Training done: best val_acc=0.895 @epoch 29 | test_acc=0.774 test_auc=0.929 T=0.592
+2026-12-14 20:52:32,836 | INFO    | molsanity | Saved checkpoint gine_adf6a519460786a5.pt
+2026-12-14 20:52:32,845 | INFO    | molsanity | [cell MUTAG__GINE__GraphMask__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 20:55:10,493 | INFO    | molsanity | [cell MUTAG__GINE__GraphMask__scaffold] 17/40 molecules (9.3s each, ~4 min left)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 20:57:34,705 | INFO    | molsanity | [cell MUTAG__GINE__GraphMask__scaffold] 25/40 molecules (12.1s each, ~3 min left)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:01:36,829 | INFO    | molsanity | [cell MUTAG__GINE__GraphMask__scaffold] 26/40 molecules (20.9s each, ~5 min left)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:02:38,488 | INFO    | molsanity | [cell MUTAG__GINE__GraphMask__scaffold] 35/40 molecules (17.3s each, ~1 min left)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:02:55,205 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GINE__GraphMask__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 21:02:55,209 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GINE__GraphMask__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 21:02:55,213 | INFO    | molsanity | [cell MUTAG__GINE__GraphMask__scaffold__seed1] DONE — acc=0.78 gt_auroc=0.26845331887611296 n=40 (capped)
+2026-12-14 21:02:55,215 | INFO    | molsanity | [stage cell_MUTAG__GPS__GraphMask__scaffold__seed0] running (f090433e41ff6723)
+2026-12-14 21:02:55,246 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:02:55,451 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+2026-12-14 21:02:56,358 | INFO    | molsanity | Saved early checkpoint @epoch 8 -> gps_32fe02e20da8eb51_early.pt
+2026-12-14 21:02:59,257 | INFO    | molsanity | Training done: best val_acc=0.737 @epoch 38 | test_acc=0.774 test_auc=0.939 T=0.866
+2026-12-14 21:02:59,260 | INFO    | molsanity | Saved checkpoint gps_32fe02e20da8eb51.pt
+2026-12-14 21:02:59,273 | INFO    | molsanity | [cell MUTAG__GPS__GraphMask__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:04:01,444 | INFO    | molsanity | [cell MUTAG__GPS__GraphMask__scaffold] 16/40 molecules (3.9s each, ~2 min left)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:05:02,140 | INFO    | molsanity | [cell MUTAG__GPS__GraphMask__scaffold] 29/40 molecules (4.2s each, ~1 min left)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:05:47,539 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GPS__GraphMask__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 21:05:47,541 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GPS__GraphMask__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 21:05:47,545 | INFO    | molsanity | [cell MUTAG__GPS__GraphMask__scaffold__seed0] DONE — acc=0.85 gt_auroc=0.13951854313986667 n=40 (capped)
+2026-12-14 21:05:47,547 | INFO    | molsanity | [stage cell_MUTAG__GPS__GraphMask__scaffold__seed1] running (2ca4c657da907f37)
+2026-12-14 21:05:47,563 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:05:47,702 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+2026-12-14 21:05:48,716 | INFO    | molsanity | Saved early checkpoint @epoch 8 -> gps_427e04f2c7f9f4ed_early.pt
+2026-12-14 21:05:51,671 | INFO    | molsanity | Training done: best val_acc=0.737 @epoch 27 | test_acc=0.774 test_auc=0.947 T=0.799
+2026-12-14 21:05:51,674 | INFO    | molsanity | Saved checkpoint gps_427e04f2c7f9f4ed.pt
+2026-12-14 21:05:51,687 | INFO    | molsanity | [cell MUTAG__GPS__GraphMask__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:06:53,778 | INFO    | molsanity | [cell MUTAG__GPS__GraphMask__scaffold] 14/40 molecules (4.4s each, ~2 min left)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:07:54,700 | INFO    | molsanity | [cell MUTAG__GPS__GraphMask__scaffold] 24/40 molecules (5.1s each, ~1 min left)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:08:42,959 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GPS__GraphMask__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 21:08:42,962 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GPS__GraphMask__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 21:08:42,966 | INFO    | molsanity | [cell MUTAG__GPS__GraphMask__scaffold__seed1] DONE — acc=0.85 gt_auroc=0.06212852574984927 n=40 (capped)
+2026-12-14 21:08:42,970 | INFO    | molsanity | Wrote SEED_VARIANCE.md (2 cells with >1 seed)
+2026-12-14 21:08:42,970 | INFO    | molsanity | Wrote SEED_VARIANCE.md (2 multi-seed cells)
+2026-12-14 21:08:42,974 | INFO    | molsanity | Wrote ABSTENTION.md (5 signals ranked)
+2026-12-14 21:08:42,974 | INFO    | molsanity | Wrote ABSTENTION.md (5 signals ranked over 160 records)
+2026-12-14 21:08:42,974 | INFO    | molsanity | Wrote RATIONALE_USE.md (1 molecules where the model reads the ground truth, 1 anti-aligned despite that)
+2026-12-14 21:08:42,986 | INFO    | molsanity | Wrote BENCHMARK.md (2 cells)
+2026-12-14 21:08:42,990 | INFO    | molsanity | Wrote BENCHMARK_GT.md (faithfulness-vs-ground-truth)
+2026-12-14 21:08:43,369 | INFO    | molsanity | Wrote summary figure: artifacts/figures/_summary/attributor_gt_bar_MUTAG.pdf
+2026-12-14 21:08:44,026 | INFO    | molsanity | Wrote summary figure: artifacts/figures/_summary/faithfulness_stability_ecdf.pdf
+2026-12-14 21:08:44,776 | INFO    | molsanity | Wrote summary figure: artifacts/figures/_summary/regime_stratification.pdf
+2026-12-14 21:08:45,298 | INFO    | molsanity | Wrote rich figure: artifacts/figures/_summary/joint_faithful_correct.pdf
+2026-12-14 21:08:45,619 | INFO    | molsanity | Wrote rich figure: artifacts/figures/_summary/raincloud_gt_MUTAG.pdf
+2026-12-14 21:08:46,220 | INFO    | molsanity | Wrote rich figure: artifacts/figures/_summary/heatmap_gt.pdf
+2026-12-14 21:08:47,289 | INFO    | molsanity | Wrote composite figure: artifacts/figures/_summary/results_composite.pdf
+2026-12-14 21:08:47,308 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:08:47,478 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 150 / val 18 / test 20
+2026-12-14 21:08:48,620 | INFO    | molsanity | Training done: best val_acc=0.944 @epoch 8 | test_acc=0.800 test_auc=0.906 T=0.597
+2026-12-14 21:08:48,621 | INFO    | molsanity | Saved checkpoint gine_f0f03e5089058af8.pt
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+2026-12-14 21:08:51,433 | INFO    | molsanity | Wrote molecule grid: artifacts/figures/_summary/molgrid_MUTAG.pdf
+2026-12-14 21:08:52,567 | INFO    | molsanity | Generated SynthMotifs: 1000 graphs (house/cycle), exact node GT
+2026-12-14 21:08:52,583 | INFO    | molsanity | SynthMotifs checksum recorded: dec19662af21
+2026-12-14 21:08:52,583 | INFO    | molsanity | Loaded SynthMotifs: 1000 graphs, checksum dec19662af21
+2026-12-14 21:08:52,587 | INFO    | molsanity | Scaffold split: 1000 scaffolds over 1000 molecules (1000 scaffold-less, 0.0% of molecules in multi-member groups) -> train 800 / val 100 / test 100
+2026-12-14 21:08:52,587 | WARNING | molsanity | Scaffold split is DEGENERATE: only 0.0% of molecules share a scaffold with another molecule, so this partition is deterministic but not a chemical shift regime. Do not report it as scaffold shift.
+2026-12-14 21:08:59,334 | INFO    | molsanity | Training done: best val_acc=1.000 @epoch 6 | test_acc=1.000 test_auc=1.000 T=0.243
+2026-12-14 21:08:59,336 | INFO    | molsanity | Saved checkpoint gine_92f8d045d39e08c5.pt
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+2026-12-14 21:09:01,355 | INFO    | molsanity | Wrote molecule grid: artifacts/figures/_summary/molgrid_SynthMotifs.pdf
+2026-12-14 21:09:01,356 | INFO    | molsanity | Wrote 9 summary figure(s)
+2026-12-14 21:09:01,361 | WARNING | molsanity | Dissociation figure generation failed: need two analysed regimes for the dissociation figure
+2026-12-14 21:09:01,365 | INFO    | molsanity | Collected figures -> figures/ (24 files, 2 cells)
+2026-12-14 21:09:01,365 | INFO    | molsanity | === Run complete: {'done': 4, 'failed': 0, 'skipped': 0, 'running': 0} ===

@@ -705,6 +705,29 @@ def test_the_bibliography_has_no_duplicate_entry():
     assert not dupes, "duplicate references:\n  " + "\n  ".join(dupes)
 
 
+def test_every_citation_resolves_to_a_bibitem():
+    """An unresolved \\cite prints "[?]" in the PDF.
+
+    ``\\cite{schlichtkrull2021}`` -- the GraphMask reference, in the paragraph
+    that argues the adversarial case -- had no ``\\bibitem`` at all. LaTeX
+    says so only as a warning, and the PDF had not been rebuilt in fourteen
+    commits, so the single citation carrying that argument shipped as "[?]"
+    unnoticed. A warning nobody reads is not a check.
+    """
+    import re
+
+    paper = Path(__file__).resolve().parents[1] / "paper"
+    src = "".join((paper / f).read_text()
+                  for f in ("body.tex", "abstract.tex", "main.tex"))
+    defined = set(re.findall(r"\\bibitem\{(\w+)\}", src))
+    cited: set = set()
+    for group in re.findall(r"\\cite[tp]?\*?(?:\[[^\]]*\])*\{([^}]*)\}", src):
+        cited |= {k.strip() for k in group.split(",") if k.strip()}
+    assert cited, "no citations found -- the pattern stopped matching"
+    assert not (cited - defined), \
+        f"cited but never defined: {sorted(cited - defined)}"
+
+
 def test_the_manuscript_does_not_narrate_its_own_drafting():
     """Negative results belong in the paper; the story of writing it does not.
 

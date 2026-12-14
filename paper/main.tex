@@ -18,6 +18,15 @@
   \usepackage[T1]{fontenc}
   \usepackage{tgpagella}
   \usepackage{textcomp}
+  % tgpagella leaves \ttfamily at Computer Modern Typewriter, which under T1
+  % resolves to the EC fonts -- METAFONT sources with no Type 1 build unless
+  % cm-super is installed. pdfTeX then ships bitmap Type 3 glyphs for every
+  % \texttt{}, which is what arXiv and several publisher compile services
+  % reject, and figs/check_fonts.py found 4 such font objects in this
+  % document. Latin Modern Typewriter is Type 1, ships with the same
+  % texlive-fonts-recommended as tgpagella, and is metrically CM.
+  \renewcommand{\ttdefault}{lmtt}
+  \renewcommand{\sfdefault}{lmss}   % same reason: T1 ecss has no Type 1 build
   \usepackage{amssymb}          % \mathbb, which unicode-math supplies otherwise
 \else
   \usepackage{fontspec}

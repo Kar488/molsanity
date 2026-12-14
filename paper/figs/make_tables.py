@@ -1271,6 +1271,139 @@ def macros():
                 # 1 means the unaffected attributors agree among themselves in
                 # every cell, which is the premise the comparison rests on.
                 add("crossGmConsensusMax", max(_consensus_sizes))
+
+            # What recomputing those cells against the frozen predictor did.
+            # The manuscript stated the adversarial case conditionally, on
+            # these cells surviving recomputation; this is the answer, and it
+            # is a measurement rather than a verdict we chose.
+            from molsanity.benchmark.crossed import revalidation
+            _rv = revalidation()
+            add_flag("GmRevalDone", bool(_rv["arms"]))
+            if _rv["arms"]:
+                add("gmRevalNArms", len(_rv["arms"]))
+                add("gmRevalArms", " and ".join(tex(k)
+                                                for k in sorted(_rv["arms"])))
+                add("gmRevalDisagreeBefore", _rv["before"][0])
+                add("gmRevalDisagreeAfter", _rv["after"][0])
+                add("gmRevalComparableN", _rv["after"][1])
+                # Does the revalidation cover every cell the defect touched?
+                # It does, because the arm that was not recomputed ran under
+                # the guard from the start -- but the prose must not assert
+                # that, so the two counts are compared here.
+                add_flag("GmRevalCoversAllDisagreements",
+                         _gm_d == _rv["before"][0])
+
+                def _reval_cell_macros(cells, pre):
+                    """Before/after statistics over one set of revalidated cells.
+
+                    Emitted twice: pooled over every revalidated arm, and over
+                    the primary arm alone. The adversarial case is a statement
+                    about one arm's motif, so its prose must quote that arm --
+                    and the repair is a statement about the defect, so that
+                    prose must quote all of them. One family would have had to
+                    serve both, and whichever it served the other claim would
+                    be wrong.
+                    """
+                    add(pre + "NCells", len(cells))
+                    # Faithfulness: the quantity the adversarial case rested on.
+                    add(pre + "NLedBefore",
+                        sum(1 for c in cells if c["rank_before"] == 1))
+                    add(pre + "NLedAfter",
+                        sum(1 for c in cells if c["rank_after"] == 1))
+                    add(pre + "RankAfterBest",
+                        min(c["rank_after"] for c in cells))
+                    add(pre + "RankAfterWorst",
+                        max(c["rank_after"] for c in cells))
+                    add(pre + "NPeers", max(c["n_peers"] for c in cells))
+                    occ = [(c["before"]["occ_spearman"],
+                            c["after"]["occ_spearman"]) for c in cells
+                           if c["before"]["occ_spearman"] is not None
+                           and c["after"]["occ_spearman"] is not None]
+                    if occ:
+                        drops = sorted(b - a for b, a in occ)
+                        add(pre + "OccDropMin", num(drops[0]))
+                        add(pre + "OccDropMax", num(drops[-1]))
+                        add(pre + "OccBeforeMax", num(max(b for b, _a in occ)))
+                        add(pre + "OccAfterMax", num(max(a for _b, a in occ)))
+                        # Did any cell's faithfulness score rise under the fix?
+                        add(pre + "NOccRose", sum(1 for b, a in occ if a > b))
+                        add(pre + "NOccFell", sum(1 for b, a in occ if a < b))
+                    # Correctness: did the other half of the case move with it?
+                    gt = [(c["before"]["gt_auroc"], c["after"]["gt_auroc"])
+                          for c in cells
+                          if c["before"]["gt_auroc"] is not None
+                          and c["after"]["gt_auroc"] is not None]
+                    if gt:
+                        add(pre + "GtDeltaMax",
+                            num(max(abs(b - a) for b, a in gt)))
+                        add(pre + "NGtBelowBefore",
+                            sum(1 for b, _a in gt if b < 0.5))
+                        add(pre + "NGtBelowAfter",
+                            sum(1 for _b, a in gt if a < 0.5))
+                        add(pre + "GtAfterMax", num(max(a for _b, a in gt)))
+                    # What actually moved, per molecule. The cell means say the
+                    # numbers changed; these say whether the *explanation*
+                    # changed or only the measurement of it.
+                    dfs = [c["diff"] for c in cells if c.get("diff")]
+                    if not dfs:
+                        return
+                    f = [d["faithfulness_changed"] for d in dfs
+                         if d["faithfulness_changed"] is not None]
+                    at = [d["attribution_changed"] for d in dfs
+                          if d["attribution_changed"] is not None]
+                    pr = [d["pred_changed"] for d in dfs
+                          if d["pred_changed"] is not None]
+                    add(pre + "NMolecules", max(d["n_molecules"] for d in dfs))
+                    if f:
+                        add(pre + "NFaithChangedMin", min(f))
+                        add(pre + "NFaithChangedMax", max(f))
+                    if at:
+                        add(pre + "NAttrChangedMin", min(at))
+                        add(pre + "NAttrChangedMax", max(at))
+                        # Cells where the explanation is bit-identical and only
+                        # its faithfulness score moved.
+                        add(pre + "NAttrIdenticalCells",
+                            sum(1 for d in dfs
+                                if d["attribution_changed"] == 0
+                                and (d["faithfulness_changed"] or 0) > 0))
+                    if pr:
+                        add(pre + "NPredChangedMin", min(pr))
+                        add(pre + "NPredChangedMax", max(pr))
+                    # The explanation moved exactly where the explained class
+                    # did -- the mechanism, where it holds. It does not hold
+                    # on every arm, so this is a flag and not a sentence.
+                    add_flag(pre[0].upper() + pre[1:] + "AttrTracksPred",
+                             all(d["attribution_changed"] == d["pred_changed"]
+                                 for d in dfs
+                                 if d["attribution_changed"] is not None
+                                 and d["pred_changed"] is not None))
+                    # The consensus test compares predicted classes, so it is
+                    # blind to a cell whose class never moved. How many such
+                    # cells had a wrong faithfulness score anyway:
+                    add(pre + "NQuietlyAffected",
+                        sum(1 for d in dfs if (d["pred_changed"] or 0) == 0
+                            and (d["faithfulness_changed"] or 0) > 0))
+
+                _reval_cell_macros([c for a in _rv["arms"].values()
+                                    for c in a["cells"].values()], "gmReval")
+                if CROSSED_PRIMARY_ARM in _rv["arms"]:
+                    _reval_cell_macros(
+                        list(_rv["arms"][CROSSED_PRIMARY_ARM]["cells"].values()),
+                        "gmRevalPri")
+                add_flag("GmRevalPrimaryDone",
+                         CROSSED_PRIMARY_ARM in _rv["arms"])
+                # Whether the design-level coefficients moved at all.
+                _tr_same = all(
+                    [num(t.rho) for t in a["transport_before"]]
+                    == [num(t.rho) for t in a["transport_after"]]
+                    for a in _rv["arms"].values())
+                add_flag("GmRevalTransportUnchanged", _tr_same)
+                _primary = _rv["arms"].get(CROSSED_PRIMARY_ARM)
+                if _primary:
+                    for _bb, _v in sorted(_primary["coupling_after"].items()):
+                        add(f"gmRevalCup{_bb}Rho", num(_v[0]))
+                        add(f"gmRevalCup{_bb}P", pfmt(_v[1]))
+                        add(f"gmRevalCup{_bb}N", _v[2])
         # Replication arms. Counted and named from what is on disk, so the
         # prose cannot describe one arm as the whole design.
         reps = _crossed_replications()
@@ -2313,6 +2446,10 @@ CROSSED_PRIMARY = "MUTAG"
 # a different dataset, which would have silently re-pointed every
 # ``crossRep*`` macro at an arm the prose does not describe.
 CROSSED_REPLICATION = "MolMotifHard"
+#: The artifact directory holding ``CROSSED_PRIMARY``. Needed where a reading
+#: is keyed by arm directory rather than by dataset -- the revalidation, whose
+#: cells are keyed by (backbone, seed) within an arm.
+CROSSED_PRIMARY_ARM = "crossed"
 # The backbone the direction prose is written about. A second backbone adds
 # its own macro family rather than redefining this one.
 DIRECTION_PRIMARY_BACKBONE = "GINE"
@@ -2471,12 +2608,36 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
         """
         out = ""
         if any(a.attributor == "GraphMask" for a in arms):
+            from molsanity.benchmark.crossed import (revalidation,
+                                                     revalidated_datasets)
+            _ds = {a.dataset for a in arms}
+            _done = _ds <= set(revalidated_datasets())
             out += (" The GraphMask column is shown for completeness but "
                     "is \\emph{excluded} from every $\\rho_{\\mathrm{rank}}$ "
-                    "above: its cells predate the frozen-predictor guard of "
-                    "\\S\\ref{sec:negative} and were computed against a "
-                    "perturbed predictor, so they are provisional pending "
-                    "recomputation.")
+                    "above: the cells printed here predate the "
+                    "frozen-predictor guard of \\S\\ref{sec:negative} and were "
+                    "computed against a perturbed predictor.")
+            if not _done:
+                out += " They are provisional pending recomputation."
+            else:
+                # Whether recomputation moved GraphMask's position in the
+                # ordering this table prints, measured on this arm rather than
+                # carried over from another one.
+                _cells = [c for a in revalidation()["arms"].values()
+                          if _ds <= set(a.get("datasets", ()))
+                          for c in a["cells"].values()]
+                _dgt = max((abs((c["before"]["gt_auroc"] or 0)
+                                - (c["after"]["gt_auroc"] or 0))
+                            for c in _cells), default=None)
+                _docc = max((abs((c["before"]["occ_spearman"] or 0)
+                                 - (c["after"]["occ_spearman"] or 0))
+                             for c in _cells), default=None)
+                out += (" Recomputing them under the guard moves their "
+                        "cell-mean occlusion $\\rho$ by up to $"
+                        + nm(_docc) + "$ and their "
+                        "$\\mathrm{AUROC}_{\\mathrm{GT}}$ by up to $"
+                        + nm(_dgt) + "$; \\S\\ref{sec:crossed} reports the "
+                        "comparison.")
         from molsanity.benchmark.crossed import top_cluster
         tc = top_cluster(arms_, "gt_auroc")
         gine = [v for k, v in tc.items() if k[0] == "GINE"]

@@ -73,21 +73,47 @@ class Transport(NamedTuple):
         return self.rho == self.rho and self.rho < 0
 
 
+def _record_files(root: Path | str, overlay: Path | str | None = None) -> list:
+    """Record files under ``root``, with ``overlay``'s cells taking precedence.
+
+    An overlay carries recomputed cells for a *subset* of (cell, seed): it lets
+    an arm be read as if those cells had been computed under a later fix,
+    without copying the unaffected cells or editing the committed arm. This
+    exists for one concrete job -- reading the crossed arms with GraphMask's
+    cells recomputed against the frozen predictor -- and the restriction that
+    makes it safe is that an overlay may only *replace* a cell the arm already
+    has. A cell the arm does not have is ignored rather than added, so an
+    overlay cannot quietly enlarge a comparison.
+    """
+    from ..audit.paths import iter_record_files
+
+    base = {(rf.cell_id, rf.seed): rf for rf in iter_record_files(Path(root))}
+    if overlay is not None:
+        for rf in iter_record_files(Path(overlay)):
+            key = (rf.cell_id, rf.seed)
+            if key in base:
+                base[key] = rf
+    return [base[k] for k in
+            sorted(base, key=lambda k: (k[0], -1 if k[1] is None else k[1]))]
+
+
 def load_arms(root: Path | str = CROSSED_ROOT,
               metrics: Iterable[str] = ("gt_auroc", "occ_spearman",
                                         "gt_auroc_signed", "gt_topk"),
+              overlay: Path | str | None = None,
               ) -> list[Arm]:
     """Per-cell means of the crossed run, one row per (cell, seed).
 
     Seeds are kept apart rather than averaged. Averaging them would hide the
     thing most worth seeing: whether the two seeds agree about which
     attributor is best, which on this design they largely do not.
-    """
-    from ..audit.paths import iter_record_files
 
+    ``overlay`` replaces individual cells with recomputed ones; see
+    :func:`_record_files`.
+    """
     metrics = tuple(metrics)
     out: list[Arm] = []
-    for rf in iter_record_files(Path(root)):
+    for rf in _record_files(root, overlay):
         parts = rf.cell_id.split("__")
         if len(parts) != 4:
             continue
@@ -333,7 +359,8 @@ def within_backbone_coupling(arms: Iterable[Arm], x: str = "occ_spearman",
 
 
 def prediction_consensus(root: Path | str = CROSSED_ROOT,
-                         suspect: str = "GraphMask") -> dict:
+                         suspect: str = "GraphMask",
+                         overlay: Path | str | None = None) -> dict:
     """Do all attributors in a cell explain the *same* model's predictions?
 
     They must: within one (dataset, backbone, split, seed) the checkpoint is
@@ -349,11 +376,13 @@ def prediction_consensus(root: Path | str = CROSSED_ROOT,
     number of distinct prediction vectors among the *other* attributors -- 1
     when they all agree, which is the expected case and the premise that makes
     the comparison meaningful at all.
-    """
-    from ..audit.paths import iter_record_files
 
+    ``overlay`` replaces individual cells with recomputed ones; see
+    :func:`_record_files`. Passing the recomputed cells is how the *fix* is
+    checked by the same measurement that found the defect.
+    """
     by_cell: dict[tuple, dict[str, tuple]] = {}
-    for rf in iter_record_files(Path(root)):
+    for rf in _record_files(root, overlay):
         parts = rf.cell_id.split("__")
         if len(parts) != 4:
             continue
@@ -395,6 +424,166 @@ def suspect_disagreement(consensus: dict) -> tuple[int, int]:
                   if c["n_consensus"] == 1 and c["suspect"] is not None]
     return (sum(1 for c in comparable if c["suspect"] == "disagree"),
             len(comparable))
+
+
+#: Recomputed cells live beside the arms rather than inside them, under a name
+#: the crossed-arm glob does not match, so a revalidation is never counted as
+#: another arm of the design.
+REVALIDATION_ROOT = Path("results") / "artifacts" / "gm_revalidation"
+
+#: Per-molecule fields that are functions of the attribution vector and the
+#: fixed ground-truth mask alone -- no forward pass. If every one of these is
+#: unchanged while a faithfulness field moves, the explanation was identical
+#: and only its *measurement* was wrong, which is a sharper statement about an
+#: instrumentation defect than "the numbers moved".
+ATTRIBUTION_ONLY_FIELDS = ("atom_gini", "top20_mass", "sparsity",
+                           "motif_top1_share", "gt_auroc", "gt_auprc",
+                           "gt_topk", "n_atoms", "n_motifs")
+
+
+def _field_diff(before: list, after: list, fields: Iterable[str]) -> int | None:
+    """Molecules where any of ``fields`` differs, or None if not comparable.
+
+    Compared by ``graph_id`` in order: two runs over the same cell must visit
+    the same molecules, and if they did not, no count is meaningful.
+    """
+    if len(before) != len(after):
+        return None
+    if [r.get("graph_id") for r in before] != [r.get("graph_id") for r in after]:
+        return None
+    fields = tuple(fields)
+    return sum(1 for x, y in zip(before, after)
+               if any(x.get(f) != y.get(f) for f in fields))
+
+
+def revalidation(reval_root: Path | str = REVALIDATION_ROOT,
+                 parent: Path | str = Path("results") / "artifacts",
+                 suspect: str = "GraphMask",
+                 metric: str = "gt_auroc",
+                 rank_by: str = "occ_spearman") -> dict:
+    """What recomputing the suspect's cells against the frozen predictor did.
+
+    ``reval_root`` holds one subdirectory per revalidated arm, named after the
+    arm it belongs to, laid out like the arm itself. Each arm is read twice --
+    as committed, and with its recomputed cells overlaid -- and the two
+    readings are compared by the measurements the manuscript rests on: whether
+    the suspect's recorded predictions join the consensus, what its own
+    ``rank_by`` and ``metric`` scores become, and whether the transport
+    coefficients move.
+
+    Returning both readings rather than only the corrected one is the point.
+    The defect and its repair are each a measured quantity here, and a repair
+    reported without the thing it repaired is an assertion.
+    """
+    reval_root = Path(reval_root)
+    out: dict = {"arms": {}, "before": [0, 0], "after": [0, 0]}
+    if not reval_root.is_dir():
+        return out
+    for sub in sorted(p for p in reval_root.iterdir() if p.is_dir()):
+        arm = Path(parent) / sub.name
+        if not arm.is_dir():
+            continue
+        before = load_arms(arm)
+        after = load_arms(arm, overlay=sub)
+        c_before = prediction_consensus(arm, suspect)
+        c_after = prediction_consensus(arm, suspect, overlay=sub)
+        d_b, n_b = suspect_disagreement(c_before)
+        d_a, n_a = suspect_disagreement(c_after)
+        out["before"][0] += d_b
+        out["before"][1] += n_b
+        out["after"][0] += d_a
+        out["after"][1] += n_a
+
+        # Per-molecule differences, read from the two records files directly.
+        # The cell means say the numbers moved; these say *what* moved.
+        diffs: dict = {}
+        datasets: set[str] = set()
+        for rf_new in _record_files(sub):
+            parts = rf_new.cell_id.split("__")
+            if len(parts) != 4 or parts[2] != suspect:
+                continue
+            datasets.add(parts[0])
+            rf_old = next((r for r in _record_files(arm)
+                           if (r.cell_id, r.seed) == (rf_new.cell_id,
+                                                      rf_new.seed)), None)
+            if rf_old is None:
+                continue
+            try:
+                old = json.loads(rf_old.path.read_text())
+                new = json.loads(rf_new.path.read_text())
+            except Exception:  # noqa: BLE001
+                continue
+            diffs[(parts[1], rf_new.seed)] = {
+                "n_molecules": len(new),
+                "attribution_changed": _field_diff(old, new,
+                                                   ATTRIBUTION_ONLY_FIELDS),
+                "pred_changed": _field_diff(old, new, ("pred",)),
+                "faithfulness_changed": _field_diff(old, new,
+                                                    ("occ_spearman",)),
+            }
+
+        cells: dict = {}
+        for a in before:
+            if a.attributor != suspect:
+                continue
+            key = (a.backbone, a.seed)
+            peers_b = [x for x in before
+                       if x.backbone == a.backbone and x.seed == a.seed]
+            peers_a = [x for x in after
+                       if x.backbone == a.backbone and x.seed == a.seed]
+            b_after = next((x for x in peers_a if x.attributor == suspect), None)
+            cells[key] = {
+                "before": {m: a.metrics.get(m) for m in (rank_by, metric)},
+                "after": {m: (b_after.metrics.get(m) if b_after else None)
+                          for m in (rank_by, metric)},
+                "rank_before": _rank_of(peers_b, suspect, rank_by),
+                "rank_after": _rank_of(peers_a, suspect, rank_by),
+                "n_peers": len(peers_b),
+                "diff": diffs.get(key, {}),
+            }
+        out["arms"][sub.name] = {
+            "n_cells": sum(1 for _ in _record_files(sub)),
+            "datasets": sorted(datasets),
+            "disagree_before": (d_b, n_b),
+            "disagree_after": (d_a, n_a),
+            "cells": cells,
+            "transport_before": transport(before, metric),
+            "transport_after": transport(after, metric),
+            "coupling_before": within_backbone_coupling(before, rank_by, metric),
+            "coupling_after": within_backbone_coupling(after, rank_by, metric),
+        }
+    out["before"] = tuple(out["before"])
+    out["after"] = tuple(out["after"])
+    return out
+
+
+@lru_cache(maxsize=4)
+def revalidated_datasets(reval_root: Path | str = REVALIDATION_ROOT,
+                         parent: Path | str = Path("results") / "artifacts",
+                         ) -> frozenset:
+    """Datasets whose suspect cells have been recomputed under the guard.
+
+    Captions need this and have only the dataset to go on, so the mapping from
+    arm directory to dataset is read from the records rather than hard-coded
+    beside a directory name that can be renamed.
+    """
+    return frozenset(
+        d for a in revalidation(reval_root, parent)["arms"].values()
+        for d in a.get("datasets", ()))
+
+
+def _rank_of(arms: Iterable[Arm], attributor: str, metric: str) -> int | None:
+    """1-based rank of ``attributor`` by ``metric``, best first.
+
+    Ties are not broken: a tied attributor takes the best rank its value can
+    reach, so a rank reported here never flatters by a hair's breadth.
+    """
+    vals = [(a.attributor, a.metrics.get(metric)) for a in arms]
+    vals = [(n, v) for n, v in vals if isinstance(v, (int, float))]
+    mine = dict(vals).get(attributor)
+    if mine is None:
+        return None
+    return 1 + sum(1 for _n, v in vals if v > mine)
 
 
 def predictive_quality(root: Path | str = CROSSED_ROOT) -> dict:

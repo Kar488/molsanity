@@ -1643,9 +1643,16 @@ transport coefficients, because GraphMask is the extreme occlusion-$\rho$
 point on GINE; including it gives $+\crossCupGINERho{}$ and
 $\crossCupGPSRho{}$ at $n=\crossCupGINEN{}$, which is past the size this
 design can enumerate exactly --- the same signs and the same
-non-significance.
+non-significance.\ifGmRevalDone{} Those two figures are from the cells as
+committed; recomputed against the frozen predictor they become
+$+\gmRevalCupGINERho{}$ and $\gmRevalCupGPSRho{}$, still at
+$n=\gmRevalCupGINEN{}$ and still past exact enumeration. The GPS coefficient
+crosses $p<0.05$ on the approximation ($p=\gmRevalCupGPSP{}$) and we do not
+report it as significant: that threshold is reached only by an approximation
+this section has already declined to trust at this size, and the quantity it
+is computed over is the one the recomputation moved most.\fi
 
-\paragraph{The adversarial case, and why its figures are provisional}
+\paragraph{The adversarial case, and what recomputing it showed}
 GraphMask~\cite{schlichtkrull2021} is included deliberately. It is the one
 attributor here whose \emph{training objective} is faithfulness: it fits a
 per-layer differentiable gate that drops as many messages as possible subject
@@ -1662,25 +1669,76 @@ molecules are identical: the other \crossFiveAN{} attributors record one
 prediction vector between them in every cell
 ($\crossGmConsensusMax{}$ distinct vector per cell), and GraphMask's differs
 from it in $\crossGmDisagreeN{}$ of $\crossGmComparableN{}$ comparable cells.
-The guard that fixes this is in place and validated against a frozen
-checkpoint, but these cells predate it and are being recomputed.
+Before the guard existed, the sharpest form of this paper's claim was sitting
+in those cells: on GINE GraphMask was the \emph{most} faithful attributor in
+the design by occlusion $\rho$ at both seeds (\crossGmOccSzero{} and
+\crossGmOccSone{}) while scoring \emph{below chance} on the nitro motif at
+both (\crossGmGtSzero{} and \crossGmGtSone{}) --- optimising faithfulness
+directly appearing to buy the best faithfulness score in the design together
+with an explanation worse than guessing.
 
-We therefore state the adversarial case conditionally rather than withdraw it
-or quietly drop it. \emph{If} these cells survive recomputation, they would
-show the dissociation in its sharpest available form: on GINE GraphMask is the
-\emph{most} faithful attributor in the design by occlusion $\rho$ at both
-seeds (\crossGmOccSzero{} and \crossGmOccSone{}) while scoring \emph{below
-chance} on the nitro motif at both (\crossGmGtSzero{} and \crossGmGtSone{}),
-i.e.\ anti-aligned with the rationale --- optimising faithfulness directly
-buying the best faithfulness score in the design together with an explanation
-worse than guessing. Its position in the correctness ordering is not stable
-across seeds either, which is the behaviour \S\ref{sec:cell} would predict. We
-do not lean on this case: no other attributor here optimises faithfulness, so
-none of them can carry the argument in its strong form, and the suspect
-quantity is precisely the one the argument rests on. The weaker and
-unconditional version --- that faithfulness and correctness dissociate --- is
-carried by the unaffected attributors, over which every coefficient in this
-section is computed.
+\ifGmRevalDone
+We have now recomputed all \gmRevalNCells{} of GraphMask's cells, on both the
+\gmRevalArms{} arms, against the frozen predictor --- same checkpoints, same
+molecules, same seeds, the guard the only change --- and \textbf{that case does
+not survive}. The defect itself is repaired: over the \gmRevalComparableN{}
+cells recomputed here GraphMask's recorded predictions differ from the
+consensus in \gmRevalDisagreeBefore{} as committed and
+\gmRevalDisagreeAfter{} after\ifGmRevalCoversAllDisagreements{}, and those
+\gmRevalDisagreeBefore{} are every disagreeing cell in the design --- the
+remaining arm ran under the guard from the start\fi. What the repair costs is
+the adversarial case. \ifGmRevalPrimaryDone On \crossDataset{} GraphMask led
+the design on occlusion $\rho$ in \gmRevalPriNLedBefore{} of
+\gmRevalPriNCells{} cells before and \gmRevalPriNLedAfter{} after, falling to
+rank \gmRevalPriRankAfterBest{} to \gmRevalPriRankAfterWorst{} of
+\gmRevalPriNPeers{}; its cell-mean occlusion $\rho$ fell in every cell
+(\gmRevalPriNOccFell{} of \gmRevalPriNCells{}), by between
+\gmRevalPriOccDropMin{} and \gmRevalPriOccDropMax{}. Its \emph{correctness} is
+almost untouched: the cell-mean $\mathrm{AUROC}_{\mathrm{GT}}$ moves by at most
+\gmRevalPriGtDeltaMax{} and stays below chance in all
+\gmRevalPriNGtBelowAfter{} cells, the highest being \gmRevalPriGtAfterMax{}.
+\fi The attributor that optimises faithfulness is still anti-aligned with the
+rationale; what it is not, once measured against the frozen checkpoint, is the
+most faithful attributor in the design. We withdraw the strong form of the
+adversarial case rather than restate it, and record the withdrawal here
+because the shape of the error is this paper's own subject: a defect in a
+standard library inflated a \emph{faithfulness measurement} by enough to make
+the faithfulness-optimising method look like the design's most faithful, and
+nothing in that method's own output said so. An audit that had reported only
+the number would have reported this one.
+
+The per-molecule records locate the damage, and the location is what decides
+how far any audit of this kind can be trusted. On \crossDataset{} the
+attribution itself changed in \gmRevalPriNAttrChangedMin{} to
+\gmRevalPriNAttrChangedMax{} of \gmRevalPriNMolecules{} molecules per
+cell\ifGmRevalPriAttrTracksPred{} --- in exactly the molecules whose explained
+class changed, in every cell, which is the mechanism and not a coincidence we
+are asserting\fi{}, while the occlusion measurement changed in
+\gmRevalPriNFaithChangedMin{} to \gmRevalPriNFaithChangedMax{}. In
+\gmRevalPriNAttrIdenticalCells{} of those \gmRevalPriNCells{} cells the
+explanation is bit-identical before and after and only its faithfulness score
+moved. Pooled over both arms the attribution moved more widely (up to
+\gmRevalNAttrChangedMax{} of \gmRevalNMolecules{} molecules, against at most
+\gmRevalNPredChangedMax{} class changes), so the clean correspondence above is
+a property of \crossDataset{} and not a general law --- which is the same
+caution \S\ref{sec:cell} applies to everything else here.
+
+That also bounds the consensus test from above. It compares predicted classes,
+so it is blind by construction to a cell whose classes never moved, and
+\gmRevalNQuietlyAffected{} such cells carried a wrong faithfulness score
+anyway. Agreement on predictions is evidence that a cell was clean; it is not
+a certificate, and we do not use it as one.
+\else
+The guard that fixes this is in place and validated against a frozen
+checkpoint, but these cells predate it and are being recomputed. We therefore
+state the case conditionally rather than withdraw it or quietly drop it.
+\fi
+
+We do not lean on this case either way: no other attributor here optimises
+faithfulness, so none of them can carry the argument in its strong form. The
+weaker and unconditional version --- that faithfulness and correctness
+dissociate --- is carried by the unaffected attributors, over which every
+coefficient in this section is computed.
 
 \paragraph{What the superseded figures were} For completeness, including
 GraphMask would give $\crossARho{}$ and $\crossBRho{}$ on
@@ -1688,9 +1746,19 @@ GraphMask would give $\crossARho{}$ and $\crossBRho{}$ on
 $\crossRepBRho{}$ on \crossRepDataset{}\fi{} --- the same qualitative
 contrast at $n=\crossAN{}$. We report those nowhere as a result. They are
 printed in grey beneath each $\rho_{\mathrm{rank}}$ row of
-Table~\ref{tab:crossed} only so that the effect of the exclusion is visible,
-and they will be replaced rather than reinstated once GraphMask's cells are
-recomputed against the frozen predictor and verified.
+Table~\ref{tab:crossed} only so that the effect of the exclusion is visible.
+\ifGmRevalDone Recomputing GraphMask's cells on the \gmRevalArms{} arm against
+the frozen predictor leaves
+\ifGmRevalTransportUnchanged both coefficients unchanged\else those
+coefficients at values the table prints\fi{}: GraphMask's \emph{correctness}
+barely moved, and a rank correlation across attributors sees only its
+position in the correctness ordering, which did not change at all. That is
+not a reason to reinstate them. The figures include an attributor whose
+faithfulness score in those cells was wrong by up to \gmRevalOccDropMax{},
+and the coefficient they feed is quoted in a section about faithfulness and
+correctness together.\else They will be replaced rather than reinstated once
+GraphMask's cells are recomputed against the frozen predictor and
+verified.\fi
 
 That the contrast holds either way is reassurance about robustness and not an
 argument for using the affected figures. Nor is the primary analysis
@@ -2861,6 +2929,10 @@ Neural Information Processing Systems (NeurIPS)}, 2020.
 explainability of graph neural networks via subgraph explorations.
 \emph{Proceedings of the 38th International Conference on Machine Learning
 (ICML)}, PMLR 139:12241--12252, 2021.
+
+\bibitem{schlichtkrull2021} M.~S.~Schlichtkrull, N.~De~Cao, and I.~Titov.
+Interpreting graph neural networks for NLP with differentiable edge masking.
+\emph{International Conference on Learning Representations (ICLR)}, 2021.
 
 \bibitem{gradcamgraph} P.~E.~Pope, S.~Kolouri, M.~Rostami, C.~E.~Martin, and
 H.~Hoffmann. Explainability methods for graph convolutional neural networks.

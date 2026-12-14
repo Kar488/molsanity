@@ -1,0 +1,34 @@
+# GraphMask revalidation under the frozen-predictor guard.
+#
+# Identical in every respect to the committed crossed arm's config except that
+# only the GraphMask cells are listed. The run retrains from the same seeds and
+# the same budget, so the backbones reproduce; what changes is that
+# `frozen_predictor` now restores every MessagePassing module's `explain` flag
+# after each attribution, so GraphMask explains the class the unperturbed model
+# actually predicts. The committed GraphMask cells predate the guard and are
+# excluded from every reported coefficient until this lands.
+#
+# Expensive on purpose: GraphMask trains a gate per layer per molecule, ~300 s
+# per molecule on this box, so one cell-run of 40 molecules is ~3.3 h.
+seed: 0
+seeds: [0, 1]
+budget:
+  epochs: 40
+  ig_steps: 15
+  max_eval_molecules: 40
+split:
+  kind: scaffold
+  frac_train: 0.6
+  frac_val: 0.1
+model:
+  hidden_channels: 32
+  num_layers: 3
+  dropout: 0.5
+  pool: mean
+train:
+  lr: 0.001
+  weight_decay: 0.0005
+  batch_size: 32
+cells:
+  - {dataset: MUTAG, backbone: GINE, attributor: GraphMask}
+  - {dataset: MUTAG, backbone: GPS, attributor: GraphMask}

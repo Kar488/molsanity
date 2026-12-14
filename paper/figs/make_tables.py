@@ -1538,16 +1538,22 @@ def tab_direction():
                    + n(min(edges)) + " to " + n(max(edges)))
     loc = ""
     if dv:
+        # The range is always reported; the conclusion is appended only when
+        # every block supports it. A single threshold deciding between two
+        # narratives is how a caption comes to assert more than it measured.
         rr = [r for (r, _p, _k) in dv.values()]
-        loc = (" Localisation does not predict direction: the rank "
-               "correlation between the two runs from "
-               + n(min(rr)) + " to " + n(max(rr))
-               + " over the (split, seed) blocks, so a location-only "
-               "benchmark --- which is every other benchmark here --- cannot "
-               "be read as evidence about sign.") if max(rr) < 0.5 else (
-               " Localisation and direction move together here (rank "
-               "correlation " + n(min(rr)) + " to " + n(max(rr))
-               + " over the (split, seed) blocks).")
+        loc = (" Rank correlation between localisation and direction over the "
+               + str(len(rr)) + " (split, seed) blocks: " + n(min(rr))
+               + " to " + n(max(rr)) + ".")
+        if max(rr) < 0.3:
+            loc += (" Localisation therefore does not predict direction on "
+                    "this arm, so a location-only benchmark --- which is "
+                    "every other benchmark here --- cannot be read as "
+                    "evidence about sign.")
+        elif min(rr) > 0.7:
+            loc += (" The two move together on this arm, which is the one "
+                    "case in which a location-only benchmark carries "
+                    "information about sign.")
 
     L = ["\\begin{table}[t]", "\\centering",
          "\\caption{\\textbf{Direction, on the one arm where direction is "

@@ -1067,7 +1067,9 @@ to score against; both columns are localisation, computed from two different
 orderings of the same atoms. Testing direction needs a benchmark whose labels
 carry a sign.
 \ifHasDirectionArm
-\S\ref{sec:direction} builds one.
+\S\ref{sec:direction} builds one, and finds the sign is not recovered: the
+edge over chance is positive in $\dirNAboveChance{}$ of $\dirNEdges{}$ scored
+cells.
 \else
 Per-atom logP contributions are the obvious candidate (\S\ref{sec:limits}); it
 is not done here.

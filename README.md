@@ -190,6 +190,18 @@ additive label is the easiest attribution problem there is, so a good score
 is necessary for trusting an attributor and not sufficient, and a bad score
 is the informative outcome.
 
+The outcome was a bad score. Over 20 cells (5 attributors × GINE ×
+{scaffold, random} × 2 seeds), 16 are scorable for direction — GNNExplainer
+returns a magnitude-only mask and is recorded as unscorable, never as zero —
+and the edge over each molecule's own constant-sign baseline is positive in 1
+of those 16 (median −0.111, worst −0.433). This is not a model that failed to
+fit: test R² is 0.621–0.815 and occlusion faithfulness is positive in all 20
+cells. The attributions track the model in magnitude while carrying nothing
+recoverable about sign, and localisation does not predict direction
+(ρ = 0.012, p = 0.966). Regenerate with
+`python -m molsanity.benchmark.audit_report`; artifacts are under
+`results/artifacts/crippen/`.
+
 Multi-task panels (Tox21 12-task, SIDER 27-task, ClinTox 2-task) are audited as
 single-task binary views. Imbalanced classification uses a **class-aware scaffold
 split** + inverse-frequency weighting so folds aren't single-class. TDC sets are

@@ -25,6 +25,11 @@ from style import (ACCENT, ATTRIBUTOR_COLOR, ATTRIBUTOR_MARKER, BACKBONE_COLOR, 
 
 use_style()
 
+# The backbone fig_direction plots. It must match make_tables.py's
+# DIRECTION_PRIMARY_BACKBONE, so the rho on the plot and the rho the
+# caption quotes from \dirLocPooled* are the same number.
+DIRECTION_BACKBONE = "GINE"
+
 CLS, REG = D.load_results()
 ROWS = list(CLS) + list(REG)
 BENCH = D.load_benchmark()
@@ -786,6 +791,21 @@ def fig_direction(out: Path):
         print("  fig_direction skipped (no direction-arm artifacts)")
         return
 
+    # One backbone per figure. Panel (b)'s rho is quoted in the caption from
+    # \dirLocPooled*, which is computed within a backbone; pooling two
+    # architectures here would put a different number on the plot than in the
+    # text, and would mix an attributor effect with a backbone effect besides.
+    backbones = sorted({c.backbone for c in scored})
+    backbone = DIRECTION_BACKBONE if DIRECTION_BACKBONE in backbones \
+        else backbones[0]
+    if len(backbones) > 1:
+        print(f"  fig_direction: {len(backbones)} backbones present "
+              f"({', '.join(backbones)}); plotting {backbone} only")
+    scored = [c for c in scored if c.backbone == backbone]
+    if not scored:
+        print("  fig_direction skipped (no cells for the chosen backbone)")
+        return
+
     SPLIT_STYLE = {"scaffold": (ACCENT, "D", "scaffold shift"),
                    "random": (MUTED, "o", "in distribution")}
     atts = sorted({c.attributor for c in scored},
@@ -848,6 +868,7 @@ def fig_direction(out: Path):
                 ha="left", va="top")
     ax.set_xlabel("Ground-truth AUROC (location)")
     ax.set_ylabel("Edge over chance (direction)")
+    ax.set_title(backbone, fontsize=6, color=INK, loc="right", pad=2)
     panel_label(ax, "b")
     despine(ax)
     ax.grid(color=GRID, lw=0.5, zorder=0)

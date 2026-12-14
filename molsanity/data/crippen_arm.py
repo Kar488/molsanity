@@ -77,8 +77,11 @@ def build_crippen_arm(source_dataset, max_graphs: int = 600, seed: int = 0,
             n_single_sign += 1
             continue
 
+        # Against RDKit's own MolLogP, not against gt["total"]: the latter IS
+        # the sum of the values, so that comparison can never fail and would
+        # have read as a passing check for the life of the arm.
         worst_residual = max(worst_residual,
-                             abs(float(sum(gt["values"])) - gt["total"]))
+                             abs(gt["total"] - gt["mol_logp"]))
 
         g = src.clone() if hasattr(src, "clone") else src
         vals = torch.tensor(gt["values"], dtype=torch.float32)

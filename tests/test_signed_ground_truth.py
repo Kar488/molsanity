@@ -167,3 +167,56 @@ def test_it_runs_on_a_real_molecule_end_to_end():
     # at the chance baseline, not above it.
     out = attribution_direction_scores([abs(v) + 0.01 for v in gt], gt)
     assert out["sign_agreement"] == pytest.approx(out["chance"], abs=1e-9)
+
+
+def test_the_additivity_check_compares_against_rdkits_own_logp():
+    """A check that compares a number with itself passes forever.
+
+    ``total`` is the sum of ``values``, so ``sum(values) == total`` is vacuous
+    and would have read as a passing additivity guard for the life of the arm.
+    The only independent quantity is RDKit's ``Crippen.MolLogP``, which is what
+    the arm must be checked against.
+    """
+    from rdkit import Chem
+    from rdkit.Chem import Crippen
+
+    from molsanity.data.crippen import signed_ground_truth
+
+    for smiles in ("CC(C)Cc1ccc(cc1)C(C)C(=O)O", "c1ccccc1Cl",
+                   "OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O"):
+        mol = Chem.MolFromSmiles(smiles)
+        gt = signed_ground_truth(mol)
+        assert "mol_logp" in gt, (
+            "without an independently computed label there is nothing to "
+            "check the per-atom decomposition against")
+        assert gt["mol_logp"] == pytest.approx(Crippen.MolLogP(mol))
+        assert gt["total"] == pytest.approx(gt["mol_logp"], abs=1e-9)
+
+
+def test_the_arm_refuses_to_build_when_additivity_fails():
+    """The premise is checked by the run that uses it, not by this file alone."""
+    import molsanity.data.crippen_arm as arm_mod
+
+    from molsanity.data import crippen as crippen_mod
+
+    real = crippen_mod.signed_ground_truth
+
+    def broken(mol):
+        gt = real(mol)
+        # The decomposition no longer sums to the label: the arm's entire
+        # justification is gone and it must refuse rather than audit.
+        return {**gt, "mol_logp": gt["mol_logp"] + 1.0}
+
+    import torch
+    from torch_geometric.utils import from_smiles
+
+    g = from_smiles("CC(C)Cc1ccc(cc1)C(C)C(=O)O")
+    g.x = g.x.float()
+    g.edge_attr = g.edge_attr.float()
+
+    crippen_mod.signed_ground_truth = broken
+    try:
+        with pytest.raises(ValueError, match="do not sum to the label"):
+            arm_mod.build_crippen_arm([g], max_graphs=1)
+    finally:
+        crippen_mod.signed_ground_truth = real

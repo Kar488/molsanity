@@ -88,17 +88,25 @@ def atom_logp_contributions(mol) -> "list[float]":
 def signed_ground_truth(mol) -> dict:
     """The per-atom target plus the summaries a caller needs to use it safely.
 
-    ``values`` are signed contributions; ``mask`` is the location-only view
-    (the atoms whose magnitude is in the top ``k``) so this arm can also be
-    scored by the audit's existing magnitude statistics on the same molecule,
-    which is what makes the signed and unsigned results comparable.
+    ``values`` are the signed per-atom contributions and ``total`` is their
+    sum. ``mol_logp`` is RDKit's own ``Crippen.MolLogP`` for the same molecule,
+    computed independently: it is the only thing ``total`` can be checked
+    against. Comparing ``total`` with the sum of ``values`` would compare a
+    number with itself, which is exactly the vacuous check a caller is likely
+    to write.
+
+    The location-only view (which atoms to mark as "the rationale") is built
+    by the arm, not here, because it depends on a coverage fraction that is a
+    property of the benchmark rather than of the chemistry.
     """
     vals = atom_logp_contributions(mol)
+    from rdkit.Chem import Crippen
     n_pos = sum(1 for v in vals if v > 0)
     n_neg = sum(1 for v in vals if v < 0)
     return {
         "values": vals,
         "total": float(sum(vals)),
+        "mol_logp": float(Crippen.MolLogP(mol)),
         "n_positive": n_pos,
         "n_negative": n_neg,
         # A molecule whose contributions all share a sign cannot discriminate

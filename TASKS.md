@@ -464,6 +464,18 @@ Open, in priority order:
       backbones at both seeds. MUTAG inverted (-0.429, -0.829). The paper now
       states transport failure as a property of the arm rather than a law, and
       the two arms are reported side by side, never pooled.
+- [ ] **Revalidate GraphMask's committed cells against the frozen predictor.**
+      The `frozen_predictor` guard fixes the defect going forward and is
+      validated on a real trained MUTAG checkpoint (GraphMask now records the
+      same predictions as the frozen model and as the other attributors), but
+      the *committed* GraphMask cells in `crossed`, `crossed_hard` and the
+      in-flight `crossed_mm` were computed before it. A full revalidation was
+      started and stopped: at 402s/molecule under load it needed 17+ hours.
+      Queue it after the running arms finish. Until then GraphMask's numbers
+      are provisional and every crossed claim is carried by the five-attributor
+      sensitivity check. Note the in-flight MolMotif arm started before the fix
+      and will need the same treatment, so report that arm with the
+      five-attributor figures as primary.
 - [ ] **A third crossed arm, and more seeds.** Two arms give two opposite
       answers and cannot say which is typical or what predicts the difference.
       FluorideCarbonyl was named here as the next one and is **blocked**:

@@ -104,3 +104,40 @@ def test_the_guard_restores_state_even_when_the_explainer_raises():
 
     assert _state(model) == before
     assert model.training == before_training
+
+
+def test_every_attributor_records_the_frozen_model_s_prediction():
+    """The defect's observable signature, as the audit would see it.
+
+    Within a cell every attributor sees the same frozen checkpoint, so every
+    attributor must record the same ``pred`` for the same molecule. In the
+    committed crossed-design artifacts the five gradient- and
+    perturbation-family methods do, exactly, in every cell -- and GraphMask
+    does not, because its explainer left the model instrumented and the
+    recorded prediction came from the perturbed network.
+
+    This pins the invariant directly: whatever the explainer does internally,
+    the prediction it reports is the frozen model's own.
+    """
+    from molsanity.attributors import build_attributor
+
+    torch.manual_seed(0)
+    model, g = _tiny_model_and_graph()
+    model.eval()
+    with torch.no_grad():
+        logits = model(g.x, g.edge_index, g.edge_attr,
+                       torch.zeros(g.num_nodes, dtype=torch.long))
+    frozen = int(logits.argmax(dim=1))
+
+    for name, kwargs in (("IntegratedGradients", {"ig_steps": 3}),
+                         ("Saliency", {}),
+                         ("GraphMask", {"gm_layers": 2, "gm_epochs": 2})):
+        torch.manual_seed(0)
+        m, _ = _tiny_model_and_graph()
+        m.load_state_dict(model.state_dict())
+        m.eval()
+        got = build_attributor(name, m, **kwargs).attribute(g).meta["pred"]
+        assert int(got) == frozen, (
+            f"{name} recorded pred={got} where the frozen checkpoint predicts "
+            f"{frozen}; the audit stores this value as the molecule's "
+            "prediction and explains that class")

@@ -155,6 +155,38 @@ def within_backbone_coupling(arms: Iterable[Arm], x: str = "occ_spearman",
     return out
 
 
+def predictive_quality(root: Path | str = CROSSED_ROOT) -> dict:
+    """Test AUC per (backbone, seed), read from the crossed run's own matrix.
+
+    Needed to answer the first objection to a non-transporting ranking: that
+    one backbone simply fits the task worse and its attributions inherit the
+    damage. Parsed from the run's committed ``RESULTS.md`` rather than quoted,
+    so the figures in the manuscript and the figures in the artifact cannot
+    drift apart.
+    """
+    path = Path(root) / "RESULTS.md"
+    if not path.exists():
+        return {}
+    out: dict[tuple, float] = {}
+    header: list[str] | None = None
+    for line in path.read_text().splitlines():
+        if not line.startswith("|"):
+            continue
+        parts = [c.strip() for c in line.strip("|").split("|")]
+        if "backbone" in parts and "auc" in parts:
+            header = parts
+            continue
+        if header is None or len(parts) != len(header) or set(parts[0]) <= {"-"}:
+            continue
+        row = dict(zip(header, parts))
+        try:
+            key = (row["backbone"], int(row["seed"]))
+            out.setdefault(key, float(row["auc"]))
+        except (KeyError, ValueError):
+            continue
+    return out
+
+
 def format_transport(ts: Iterable[Transport]) -> str:
     lines = ["| metric | seed | rho | p | n | best on A | best on B | same |",
              "| --- | ---: | ---: | ---: | ---: | --- | --- | --- |"]
@@ -167,4 +199,5 @@ def format_transport(ts: Iterable[Transport]) -> str:
 
 
 __all__ = ["CROSSED_ROOT", "Arm", "Transport", "load_arms", "transport",
+           "predictive_quality",
            "within_backbone_coupling", "format_transport"]

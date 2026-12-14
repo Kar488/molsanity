@@ -1080,6 +1080,59 @@ def macros():
         print(f"  signed-method macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # --- the crossed design: does an attributor ranking transport? --------
+    try:
+        from molsanity.benchmark.crossed import (transport,
+                                                 within_backbone_coupling)
+        carms = _crossed()
+        if carms:
+            add("crossNCells", len(carms))
+            add("crossNSeeds", len({a.seed for a in carms}))
+            add("crossNAttr", len({a.attributor for a in carms}))
+            add("crossBackbones",
+                " and ".join(sorted({a.backbone for a in carms})))
+            ts = transport(carms, "gt_auroc")
+            for i, t in enumerate(ts):
+                tag = f"cross{'ABCDEFGH'[i]}"
+                add(tag + "Seed", str(t.seed))
+                add(tag + "Rho", num(t.rho))
+                add(tag + "P", pfmt(t.p))
+                add(tag + "N", t.n_attributors)
+                add(tag + "BestA", SHORT.get(t.best_a, t.best_a))
+                add(tag + "BestB", SHORT.get(t.best_b, t.best_b))
+            from molsanity.benchmark.crossed import predictive_quality
+            # LaTeX control sequences are letters only, so the seed index is
+            # spelled out. A macro named ...S0 defines nothing and silently
+            # leaves the number out of the PDF.
+            words = {0: "Szero", 1: "Sone", 2: "Stwo", 3: "Sthree"}
+            for (bb, sd), auc in sorted(
+                    predictive_quality(D.RES / "artifacts" / "crossed").items()):
+                if sd in words:
+                    add(f"crossAuc{bb}{words[sd]}", num(auc))
+            # Named cells the prose quotes, looked up rather than typed.
+            cl = {(a.backbone, a.attributor, a.seed): a for a in carms}
+            for sd, word in ((0, "Szero"), (1, "Sone")):
+                gm = cl.get(("GINE", "GraphMask", sd))
+                if gm:
+                    if gm.metrics.get("occ_spearman") is not None:
+                        add(f"crossGmOcc{word}", num(gm.metrics["occ_spearman"]))
+                    if gm.metrics.get("gt_auroc") is not None:
+                        add(f"crossGmGt{word}", num(gm.metrics["gt_auroc"]))
+            for bb in ("GINE", "GPS"):
+                ig = cl.get((bb, "IntegratedGradients", 0))
+                if ig and ig.metrics.get("gt_auroc") is not None:
+                    add(f"crossIgGt{bb}", num(ig.metrics["gt_auroc"]))
+            add("crossNInverting", sum(1 for t in ts if t.inverts))
+            add("crossNSameBest", sum(1 for t in ts if t.same_best))
+            add("crossNTransport", len(ts))
+            for bb, (r, pv, k) in within_backbone_coupling(carms).items():
+                add(f"crossCup{bb}Rho", num(r))
+                add(f"crossCup{bb}P", pfmt(pv))
+                add(f"crossCup{bb}N", k)
+    except Exception as exc:  # noqa: BLE001
+        print(f"  crossed-design macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
     # --- is the dissociation a property of faithfulness, or of one metric? --
     from molsanity.benchmark.sensitivity import contradicts_universal_null
     g = _sens_grid()
@@ -1290,6 +1343,89 @@ def tab_ledger():
                  "No cell failed and none was skipped.")
     L.append("\\end{table}")
     write("tab_ledger.tex", "\n".join(L) + "\n")
+
+
+# ------------------------------------------------------- the crossed design
+def _crossed():
+    from molsanity.benchmark.crossed import load_arms
+
+    return load_arms(D.RES / "artifacts" / "crossed")
+
+
+def tab_crossed():
+    from molsanity.benchmark.crossed import (transport,
+                                             within_backbone_coupling)
+
+    arms = _crossed()
+    if not arms:
+        print("  no crossed-design artifacts; tab_crossed skipped")
+        return
+    bbs = sorted({a.backbone for a in arms})
+    seeds = sorted({a.seed for a in arms}, key=lambda s: (s is None, s))
+    ats = [a for a in ATTR_ORDER + ["GraphMask"]
+           if any(x.attributor == a for x in arms)]
+    look = {(a.backbone, a.attributor, a.seed): a for a in arms}
+    tr = {t.seed: t for t in transport(arms, "gt_auroc")}
+    cup = within_backbone_coupling(arms)
+
+    L = ["\\begin{table}[t]", "\\centering",
+         "\\caption{\\textbf{The attributor ranking does not transport between "
+         "backbones.} Every attributor audited on \\emph{both} backbones, same "
+         "dataset (MUTAG), same scaffold split, same molecules, "
+         + str(len(seeds)) + " seeds --- the smallest design that varies "
+         "attributor and backbone together, which the main sweep does not "
+         "(Table~\\ref{tab:coverage}). Entries are mean ground-truth AUROC over "
+         "the audited molecules, with occlusion $\\rho$ beneath. $\\rho_{\\mathrm{rank}}$ "
+         "is the Spearman correlation between the two backbones' orderings of "
+         "the attributors at that seed. The orderings are negatively "
+         "correlated at both seeds and the best attributor differs in every "
+         "case, so an attributor chosen on one backbone is not merely a weaker "
+         "choice on the other --- it is close to the reverse of the right one. "
+         "Both models fit comparably, so this is not one backbone failing.}",
+         "\\label{tab:crossed}",
+         "\\footnotesize",
+         "\\renewcommand{\\arraystretch}{1.25}",
+         "\\begin{tabular}{ll" + "r" * len(ats) + "}",
+         "\\toprule",
+         "\\textbf{seed} & \\textbf{backbone} & "
+         + " & ".join("\\textbf{" + SHORT.get(a, tex(a)) + "}" for a in ats)
+         + " \\\\",
+         "\\midrule"]
+    for s in seeds:
+        for bb in bbs:
+            cells = []
+            for a in ats:
+                arm = look.get((bb, a, s))
+                v = arm.metrics.get("gt_auroc") if arm else None
+                cells.append("--" if v is None else n(v))
+            L.append(f"{s} & {tex(bb)} & " + " & ".join(cells) + " \\\\")
+            occ = []
+            for a in ats:
+                arm = look.get((bb, a, s))
+                v = arm.metrics.get("occ_spearman") if arm else None
+                occ.append("" if v is None
+                           else "\\textcolor{gray}{\\scriptsize " + n(v) + "}")
+            L.append(" & & " + " & ".join(occ) + " \\\\")
+        t = tr.get(s)
+        if t is not None:
+            L.append("\\multicolumn{" + str(2 + len(ats)) + "}{l}{\\quad "
+                     "$\\rho_{\\mathrm{rank}}$ between backbones at seed "
+                     + str(s) + ": $" + n(t.rho) + "$ ($p=" + pfmt(t.p)
+                     + "$, $n=" + str(t.n_attributors) + "$); best on "
+                     + tex(t.backbone_a) + " " + SHORT.get(t.best_a, t.best_a)
+                     + ", best on " + tex(t.backbone_b) + " "
+                     + SHORT.get(t.best_b, t.best_b) + "} \\\\")
+        L.append("\\midrule" if s != seeds[-1] else "")
+    L = [x for x in L if x != ""]
+    L += ["\\bottomrule", "\\end{tabular}",
+          "\\\\[4pt]\\raggedright\\footnotesize Grey figures are occlusion "
+          "$\\rho$ for the same cell. Faithfulness and correctness within a "
+          "backbone: "
+          + "; ".join(f"{tex(b)} $\\rho={n(r)}$ ($p={pfmt(p)}$, $n={k}$)"
+                      for b, (r, p, k) in sorted(cup.items()))
+          + ". A dash marks a cell this design does not contain.",
+          "\\end{table}"]
+    write("tab_crossed.tex", "\n".join(L) + "\n")
 
 
 # -------------------------------------------------- metric sensitivity grid
@@ -1686,16 +1822,35 @@ def tab_regression():
                                       r["attributor"], r["split"]))
     vals = [r for r in REG if r["occ_spearman"] is not None]
     neg = [r for r in vals if r["occ_spearman"] < 0]
-    pos = sorted({f"{tex(r['dataset'])}$\\cdot${r['backbone']}" for r in vals
-                  if r["occ_spearman"] >= 0})
+    # The caption used to be written for the case where some cells run
+    # negative. With none of them negative it read "In 0 of the 12 cells the
+    # agreement is negative" and then named five cells, which a reader can
+    # only take as a contradiction -- and the five were the DISTINCT
+    # dataset-backbone pairs behind the twelve cells, so the counts did not
+    # reconcile either. Both halves are now derived from what actually holds.
+    def _pairs(rs):
+        return sorted({f"{tex(r['dataset'])}$\\cdot${r['backbone']}"
+                       for r in rs})
+
+    if neg:
+        verdict = ("In " + str(len(neg)) + " of the " + str(len(vals))
+                   + " committed regression cells the attribution--occlusion "
+                   "agreement is \\emph{negative} --- the atoms an attributor "
+                   "ranks highest are not the atoms whose removal moves the "
+                   "prediction most --- on "
+                   + ", ".join(_pairs(neg)) + ". ")
+    else:
+        verdict = ("All " + str(len(vals)) + " committed regression cells run "
+                   "\\emph{positive}: on none of them do the atoms an "
+                   "attributor ranks highest fail to be the atoms whose "
+                   "removal moves the prediction most. Those cells span "
+                   + str(len(_pairs(vals))) + " dataset--backbone pairs ("
+                   + ", ".join(_pairs(vals)) + "), each audited with several "
+                   "attributors. ")
     L = ["\\begin{table*}[t]", "\\centering",
          "\\caption{\\textbf{Molecular regression cells.} Occlusion "
          "faithfulness is computed in output space (predicted-value shift) "
-         "rather than probability space. In " + str(len(neg)) + " of the "
-         + str(len(vals)) + " committed regression cells the "
-         "attribution--occlusion agreement is \\emph{negative}: the atoms an "
-         "attributor ranks highest are not the atoms whose removal moves the "
-         "prediction most. " + ", ".join(pos) + " run positive. Note "
+         "rather than probability space. " + verdict + "Note "
          "the Fidelity$\\pm$ columns leave the $[-1,1]$ range a probability-space "
          "fidelity would occupy (up to " + n(max(r["fid+"] for r in REG
                                                  if r["fid+"] is not None), 2)
@@ -1784,6 +1939,7 @@ if __name__ == "__main__":
     tab_ledger()
     tab_coverage()
     tab_sensitivity()
+    tab_crossed()
     tab_tier1()
     tab_selection()
     tab_paired()

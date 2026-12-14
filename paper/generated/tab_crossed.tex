@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{The attributor ranking does not transport between backbones.} Every attributor audited on \emph{both} backbones, same dataset (MUTAG), same scaffold split, same molecules, 2 seeds --- the smallest design that varies attributor and backbone together, which the main sweep does not (Table~\ref{tab:coverage}). Entries are mean ground-truth AUROC over the audited molecules, with occlusion $\rho$ beneath. $\rho_{\mathrm{rank}}$ is the Spearman correlation between the two backbones' orderings of the attributors at that seed. The orderings are negatively correlated at both seeds and the best attributor differs in every case, so an attributor chosen on one backbone is not merely a weaker choice on the other --- it is close to the reverse of the right one. Both models fit comparably, so this is not one backbone failing.}
+\label{tab:crossed}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{seed} & \textbf{backbone} & \textbf{IG} & \textbf{Saliency} & \textbf{Input$\times$Grad} & \textbf{GuidedBP} & \textbf{GNNExpl.} & \textbf{GraphMask} \\
+\midrule
+0 & GINE & 0.873 & 0.181 & 0.518 & 0.300 & 0.518 & 0.226 \\
+ & & \textcolor{gray}{\scriptsize 0.686} & \textcolor{gray}{\scriptsize 0.761} & \textcolor{gray}{\scriptsize 0.725} & \textcolor{gray}{\scriptsize 0.742} & \textcolor{gray}{\scriptsize 0.542} & \textcolor{gray}{\scriptsize 0.912} \\
+0 & GPS & 0.053 & 0.155 & 0.062 & 0.106 & 0.445 & 0.140 \\
+ & & \textcolor{gray}{\scriptsize 0.664} & \textcolor{gray}{\scriptsize 0.643} & \textcolor{gray}{\scriptsize 0.624} & \textcolor{gray}{\scriptsize 0.656} & \textcolor{gray}{\scriptsize 0.528} & \textcolor{gray}{\scriptsize 0.738} \\
+\multicolumn{8}{l}{\quad $\rho_{\mathrm{rank}}$ between backbones at seed 0: $$-$0.429$ ($p=0.397$, $n=6$); best on GINE IG, best on GPS GNNExpl.} \\
+\midrule
+1 & GINE & 0.390 & 0.034 & 0.046 & 0.064 & 0.582 & 0.279 \\
+ & & \textcolor{gray}{\scriptsize 0.208} & \textcolor{gray}{\scriptsize 0.185} & \textcolor{gray}{\scriptsize 0.185} & \textcolor{gray}{\scriptsize 0.287} & \textcolor{gray}{\scriptsize 0.067} & \textcolor{gray}{\scriptsize 0.672} \\
+1 & GPS & 0.038 & 0.192 & 0.051 & 0.183 & 0.020 & -- \\
+ & & \textcolor{gray}{\scriptsize 0.762} & \textcolor{gray}{\scriptsize 0.717} & \textcolor{gray}{\scriptsize 0.710} & \textcolor{gray}{\scriptsize 0.703} & \textcolor{gray}{\scriptsize 0.837} &  \\
+\multicolumn{8}{l}{\quad $\rho_{\mathrm{rank}}$ between backbones at seed 1: $$-$0.900$ ($p=0.037$, $n=5$); best on GINE GNNExpl., best on GPS Saliency} \\
+\bottomrule
+\end{tabular}
+\\[4pt]\raggedright\footnotesize Grey figures are occlusion $\rho$ for the same cell. Faithfulness and correctness within a backbone: GINE $\rho=0.084$ ($p=0.795$, $n=12$); GPS $\rho=$-$0.527$ ($p=0.096$, $n=11$). A dash marks a cell this design does not contain.
+\end{table}

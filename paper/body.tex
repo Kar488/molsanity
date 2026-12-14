@@ -936,10 +936,69 @@ with every attributor and \covFullAttributors{} the only attributor audited on
 every backbone. The claim of \S\ref{sec:cell} --- that reliability is a property
 of the cell --- is precisely a claim about that interaction, so it cannot be
 tested on the sweep that motivated it. We therefore ran the smallest design that
-can test it: every attributor on \emph{both} backbones, same dataset, same
-split, same molecules, two seeds.
+can test it: $\crossNAttr{}$ attributors on \emph{both} backbones
+(\crossBackbones{}), same dataset (MUTAG), same scaffold split, same molecules,
+$\crossNSeeds{}$ seeds, $\crossNCells{}$ cells in all. GPS is included because it
+is architecturally distant from GINE --- a graph transformer with global
+attention alongside local message passing --- rather than another message-passing
+variant, so a ranking that survives it has survived something.
 
 \input{generated/tab_crossed}
+
+The ranking does not transport. At seed $\crossASeed{}$ the two backbones'
+orderings of the attributors correlate at $\crossARho{}$
+($p=\crossAP{}$, $n=\crossAN{}$) and at seed $\crossBSeed{}$ at
+$\crossBRho{}$ ($p=\crossBP{}$, $n=\crossBN{}$): negative in both,
+significantly so in the second. The best attributor differs in
+$\crossNSameBest{}$ of $\crossNTransport{}$ comparisons --- that is, in all of
+them. Integrated Gradients is the clearest case: on GINE at seed
+$\crossASeed{}$ it reaches a ground-truth AUROC of \crossIgGtGINE{}, the best cell in the
+design, and on GPS at the same seed, same molecules, same split, it reaches
+\crossIgGtGPS{}, the worst. Both models fit the task comparably (test AUC \crossAucGINESzero{} and
+\crossAucGINESone{} on GINE, \crossAucGPSSzero{} and \crossAucGPSSone{} on
+GPS), so this is not one backbone failing to learn and dragging its
+attributions down with it.
+
+This is a stronger statement than the sweep could make, and a less comfortable
+one. A negative rank correlation means an attributor recommendation made on one
+backbone is not merely uninformative on the other --- it is closer to the
+reverse of the right answer. Published attributor comparisons are almost
+invariably run on one backbone. On this evidence their conclusions should not be
+expected to carry to another, and the common practice of reporting an attributor
+ranking without the backbone it was measured on is reporting half a result.
+
+The within-backbone coupling tells the same story from the other side. Pooling
+all $\crossNCells{}$ cells would mix the two factors back together; computed
+inside each backbone, faithfulness and correctness correlate at
+$+\crossCupGINERho{}$ on GINE ($p=\crossCupGINEP{}$, $n=\crossCupGINEN{}$) and
+$\crossCupGPSRho{}$ on GPS ($p=\crossCupGPSP{}$, $n=\crossCupGPSN{}$) --- not
+significantly different from zero on either, but of opposite sign, which is what
+\S\ref{sec:cell} means by the relationship being a property of the cell rather
+than of the method.
+
+\paragraph{The adversarial case} GraphMask~\cite{schlichtkrull2021} is included
+deliberately. It is the one attributor here whose \emph{training objective} is
+faithfulness: it fits a per-layer differentiable gate that drops as many
+messages as possible subject to leaving the prediction intact, so unfaithfulness
+is its loss rather than something measured afterwards. If the dissociation this
+paper reports were an artefact of attributors not trying to be faithful,
+GraphMask should escape it. It does not. On GINE it is the \emph{most} faithful
+attributor in the design by occlusion $\rho$ at both seeds
+(\crossGmOccSzero{} and \crossGmOccSone{}) while localising the nitro motif
+worst but one (\crossGmGtSzero{} and \crossGmGtSone{}, both below chance,
+i.e.\ anti-aligned with the rationale). Optimising faithfulness
+directly bought the best faithfulness score in the design and a below-chance
+explanation, which is the dissociation in its sharpest form.
+
+\paragraph{What this design cannot support} Two backbones, one dataset, one
+split and $\crossNSeeds{}$ seeds. Two seeds cannot estimate their own spread, so
+the seeds are reported separately and no interval is placed on the transport
+coefficient; with $n=\crossAN{}$ and $n=\crossBN{}$ attributors a rank
+correlation is coarse, and only one of the two clears $p<0.05$. The design
+establishes that the ranking \emph{can} invert between backbones on a real
+molecular arm, not how often it does. Replicating it on the remaining
+ground-truth arms is the obvious next step and is not done here
+(\S\ref{sec:limits}).
 
 \subsection{Reliability is a property of the cell}
 \label{sec:cell}

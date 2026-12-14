@@ -249,6 +249,27 @@ current alongside RESULTS.md.
   MUTAG test AUC is 0.929–0.947 for both, while on MolMotifHard GINE reaches
   0.990–0.997 against GPS at 0.918–0.953, so the preserved ranking there is
   measured across a wider gap in predictive quality.
+- **GraphMask's records were computed against a perturbed predictor, and the
+  crossed finding is reported with a five-attributor sensitivity check.**
+  PyTorch Geometric's explainers instrument the model to inject edge masks
+  (an `explain` flag on every message-passing module) and `GraphMaskExplainer`
+  never removes it. The model is left altered: identical eval-mode forward
+  passes on the same frozen weights return different logits after an
+  attribution than before. Since the explained class defaults to the predicted
+  class, every molecule after the first in a GraphMask cell was explained with
+  respect to a prediction from a perturbed network. Measured consequence: in
+  every cell of the crossed design the five other attributors agree on an
+  identical prediction vector, GraphMask disagrees in 6 of 8 (backbone, seed)
+  combinations, and on MolMotifHard/GINE it records 0.53 and 0.55 accuracy
+  where the other five record 1.00 on the same weights. Fixed by a guard that
+  snapshots and restores training mode and per-module masking state, with a
+  regression test per attributor that fails on the unguarded code. The
+  committed GraphMask cells are left as computed and the conclusion is carried
+  by the five unaffected attributors: MUTAG −0.400/−0.900 against
+  MolMotifHard +0.900/+0.700, the same contrast as the six-attributor figures.
+  GraphMask's own numbers (including the "most faithful, below-chance
+  localisation" adversarial case) are being revalidated against the frozen
+  predictor; until that lands they should be read as provisional.
 - **The replication arm is near ceiling on GINE, so its "same best attributor"
   is a tie-break.** 4 of 6 attributors on MolMotifHard/GINE are not separated
   by two standard errors of their difference (spanning 0.016 in all), and the

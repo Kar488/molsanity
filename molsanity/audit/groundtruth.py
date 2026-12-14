@@ -183,6 +183,18 @@ def attribution_direction_scores(node_attr_signed, gt_values) -> dict | None:
         r = spearmanr(a, g).correlation
         rho = float(r) if r == r else float("nan")
 
+    # How many of the scored atoms the ATTRIBUTION calls positive and
+    # negative. Recorded because the share of single-signed maps was
+    # previously inferred from the score -- a map landing exactly on
+    # ``weighted_chance`` or its complement was taken to be single-signed.
+    # That is a sufficient condition, not a necessary or exclusive one: a
+    # mixed-sign map whose agreeing atoms happen to carry exactly the
+    # majority mass ties the same baseline. Counting the signs settles it
+    # directly instead of arguing from the score it produces.
+    a_nz = a[nz]
+    n_pos = int((a_nz > 0).sum())
+    n_neg = int((a_nz < 0).sum())
+
     return {
         "sign_agreement": float(agree.mean()),
         "weighted_sign_agreement": float(w[agree].sum() / w.sum())
@@ -192,4 +204,9 @@ def attribution_direction_scores(node_attr_signed, gt_values) -> dict | None:
         "chance": chance,
         "weighted_chance": (max(w_pos, 1.0 - w_pos)
                             if w_pos == w_pos else float("nan")),
+        "n_attr_positive": n_pos,
+        "n_attr_negative": n_neg,
+        # True single-signedness, measured rather than inferred. Atoms whose
+        # attribution is exactly zero count as neither.
+        "attr_single_signed": bool(n_pos == 0 or n_neg == 0),
     }

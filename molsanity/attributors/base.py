@@ -66,6 +66,59 @@ class _ExplainerWrapper(torch.nn.Module):
         return self.model(x, edge_index, edge_attr, batch)
 
 
+def frozen_predictor(model):
+    """Run an explainer without letting it leave the model altered.
+
+    PyG's explainers instrument the model to inject edge masks: they set
+    ``explain = True`` on every ``MessagePassing`` module and attach an
+    ``_edge_mask``. ``GraphMaskExplainer`` never undoes this, and its training
+    loop also leaves the model in training mode. Both persist after the call,
+    so every later forward pass -- including the ``pred`` recorded for the
+    next molecule -- runs through a perturbed network.
+
+    The damage was real and measurable. On the replication arm's GINE cells
+    the five other attributors all record an identical prediction vector at
+    0.997 accuracy, while GraphMask's cells, on the same frozen checkpoint,
+    record a different vector at 0.53. Because the explained target defaults
+    to the predicted class, those attributions were computed for the wrong
+    class on roughly half the molecules.
+
+    This context manager snapshots the training mode and every module's
+    ``explain`` flag and ``_edge_mask``, and restores them on the way out,
+    whatever the explainer did in between. An attributor is then a pure
+    function of (model, molecule) rather than something whose effect depends
+    on how many molecules preceded it.
+    """
+    import contextlib
+
+    from torch_geometric.nn import MessagePassing
+
+    @contextlib.contextmanager
+    def _ctx():
+        was_training = model.training
+        saved = []
+        for mod in model.modules():
+            if isinstance(mod, MessagePassing):
+                saved.append((mod,
+                              getattr(mod, "explain", None),
+                              getattr(mod, "_edge_mask", None)))
+        try:
+            yield model
+        finally:
+            for mod, explain, edge_mask in saved:
+                # ``explain`` is a property with a setter in current PyG; fall
+                # back to the instance dict if that ever changes, since the
+                # point is to leave the module exactly as it was found.
+                try:
+                    mod.explain = explain
+                except Exception:  # noqa: BLE001
+                    mod.__dict__["explain"] = explain
+                mod._edge_mask = edge_mask
+            model.train(was_training)
+
+    return _ctx()
+
+
 def _unpack_masks(explanation, num_nodes: int):
     """A PyG Explanation's node/edge masks as numpy arrays, magnitude and signed.
 
@@ -146,11 +199,12 @@ class BaseExplainerAttributor:
 
         gid = int(getattr(data, "graph_id", 0))
         torch.manual_seed(self.attribution_seed + (gid if gid >= 0 else 0))
-        explanation = self._explainer(
-            x=x_in, edge_index=data.edge_index,
-            target=torch.tensor([tgt], device=device),
-            edge_attr=edge_attr_in, batch=batch,
-        )
+        with frozen_predictor(self.model):
+            explanation = self._explainer(
+                x=x_in, edge_index=data.edge_index,
+                target=torch.tensor([tgt], device=device),
+                edge_attr=edge_attr_in, batch=batch,
+            )
         node_attr, edge_attr, node_signed, edge_signed = _unpack_masks(
             explanation, data.num_nodes)
         from ._arrays import reports_direction

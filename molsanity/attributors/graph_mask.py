@@ -116,13 +116,16 @@ class GraphMaskAttributor(BaseExplainerAttributor):
         # Seeded per molecule, so a gate fit cannot depend on how many
         # molecules were explained before this one.
         torch.manual_seed(self.attribution_seed + (gid if gid >= 0 else 0))
-        explanation = self._explainer(
-            x=data.x.float(), edge_index=data.edge_index,
-            target=torch.tensor([tgt], device=device),
-            edge_attr=(data.edge_attr.float()
-                       if getattr(data, "edge_attr", None) is not None else None),
-            batch=batch,
-        )
+        from .base import frozen_predictor
+        with frozen_predictor(self.model):
+            explanation = self._explainer(
+                x=data.x.float(), edge_index=data.edge_index,
+                target=torch.tensor([tgt], device=device),
+                edge_attr=(data.edge_attr.float()
+                           if getattr(data, "edge_attr", None) is not None
+                           else None),
+                batch=batch,
+            )
         n = int(data.num_nodes)
         edge_mask = explanation.get("edge_mask")
         node_attr = np.zeros(n, dtype=np.float64)

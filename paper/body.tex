@@ -1432,6 +1432,26 @@ best faithfulness score in the design and an explanation worse than guessing,
 which is the dissociation in its sharpest form and cannot be put down to the
 attributor not trying.
 
+\paragraph{A sensitivity check without GraphMask} GraphMask's records in this
+design are affected by an adapter defect described in
+\S\ref{sec:negative}: PyTorch Geometric's explainer leaves the model
+instrumented after it runs, so the predicted class GraphMask records --- and
+therefore the class it explains --- is drawn from a perturbed network rather
+than the frozen checkpoint. The other \crossFiveAN{} attributors agree on an
+identical prediction vector in every cell; GraphMask does not. The finding
+above should therefore not depend on it, and it does not. Recomputing the
+transport coefficient over the \crossFiveAN{} unaffected attributors gives
+$\crossFiveARho{}$ and $\crossFiveBRho{}$ on \crossDataset{}\ifHasCrossedReplication{}
+against $\crossRepFiveARho{}$ and $\crossRepFiveBRho{}$ on
+\crossRepDataset{}\fi{} --- the same contrast, slightly sharper, with the
+ordering still inverting in $\crossFiveNInverting{}$ of the
+\crossDataset{} comparisons\ifHasCrossedReplication{} and preserved in
+$\crossRepFiveNSameBest{}$ of the \crossRepDataset{} ones\fi. We report this
+as a labelled sensitivity check rather than re-basing the headline on
+\crossFiveAN{} attributors, because the six-attributor figures are what the
+committed artifacts contain and the check is what shows the conclusion does
+not rest on the affected cells.
+
 \paragraph{What this design cannot support} Two backbones,
 \ifHasCrossedReplication$\crossNArms{}$ datasets\else one dataset\fi, one
 split and $\crossNSeeds{}$ seeds per arm. Two seeds cannot estimate their own
@@ -2049,6 +2069,39 @@ plausible number, produced by canonical code, agreeing with the authors'
 hypothesis, and wrong. It was caught by asking whether the result could be an
 artefact of the adapter rather than a property of the method, and nothing in a
 faithfulness score would have revealed it.
+
+\paragraph{An explainer that left the model it was explaining perturbed}
+The same attributor carried a second and more consequential defect, found by
+checking something the audit records but never compared: the predicted class.
+Within a cell every attributor sees the same frozen checkpoint, so every
+attributor should record the same prediction for the same molecule. The
+\crossFiveAN{} gradient- and perturbation-family methods do, exactly, in every
+cell of the crossed design. GraphMask does not --- and on the replication
+arm's GINE cells it records a test accuracy near chance where the other
+\crossFiveAN{} record \crossRepGineAcc{} on the same weights.
+
+The cause is that PyTorch Geometric's explainers instrument the model to
+inject their edge masks, setting an \texttt{explain} flag on every
+message-passing module, and \texttt{GraphMaskExplainer} does not remove the
+instrumentation when it finishes. The model is left altered: an identical
+forward pass, in evaluation mode, on the same frozen weights, returns
+different logits after an attribution than before it. Because the class an
+explainer explains defaults to the class the model predicts, every molecule
+after the first in a GraphMask cell was explained with respect to a prediction
+taken from a perturbed network.
+
+The audit now runs every explainer inside a guard that snapshots the training
+mode and each module's masking state and restores both afterwards, so an
+attribution is a pure function of (model, molecule) rather than something
+whose effect depends on how many molecules preceded it. A regression test
+asserts for each attributor that eval-mode logits, module flags and training
+mode are unchanged across an attribution, and fails on the unguarded code.
+This is the second defect in the same adapter, which is itself the finding:
+both were invisible to every metric the audit computes, and both were found
+only by asking whether a number could be an artefact of our own plumbing.
+GraphMask's cells are reported as they were computed, with the
+\crossFiveAN{}-attributor sensitivity check of \S\ref{sec:crossed} as the
+statement that does not depend on them.
 
 \paragraph{What the crossed design does not settle} \S\ref{sec:crossed} varies
 attributor and backbone together on

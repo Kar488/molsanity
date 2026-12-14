@@ -1245,6 +1245,52 @@ def macros():
             add("crossAllNInverting", sum(1 for t in allts if t.inverts))
             add("crossAllNSameBest", sum(1 for t in allts if t.same_best))
 
+            # Sensitivity check: the same comparison with GraphMask removed.
+            # GraphMask's cells record a prediction from a model its own
+            # explainer training left perturbed, so the honest question is
+            # whether the finding needs it. It does not -- which is worth
+            # stating as a labelled check rather than quietly re-basing the
+            # headline on five methods.
+            for _pfx, _src in (("crossFive", _crossed(CROSSED_PRIMARY)),
+                               ("crossRepFive", rarms)):
+                _ts5 = transport([a for a in _src
+                                  if a.attributor != "GraphMask"], "gt_auroc")
+                for i, t in enumerate(_ts5):
+                    tag = f"{_pfx}{'ABCDEFGH'[i]}"
+                    add(tag + "Rho", num(t.rho))
+                    add(tag + "P", pfmt(t.p))
+                    add(tag + "N", t.n_attributors)
+                    add(tag + "Seed", str(t.seed))
+                if _ts5:
+                    add(_pfx + "NInverting",
+                        str(sum(1 for t in _ts5 if t.inverts)))
+                    add(_pfx + "NSameBest",
+                        str(sum(1 for t in _ts5 if t.same_best)))
+
+            # The consensus accuracy GraphMask's cells depart from, on the
+            # arm where the departure is largest.
+            try:
+                import json as _json
+                _accs = []
+                for _d in sorted((D.RES / "artifacts"
+                                  / "crossed_hard").glob("*__GINE__*")):
+                    if _d.name.split("__")[2] == "GraphMask":
+                        continue
+                    for _sd in sorted(_d.glob("seed-*")):
+                        _f = _sd / "records.json"
+                        if not _f.exists():
+                            continue
+                        _rs = [r for r in _json.loads(_f.read_text())
+                               if isinstance(r, dict)]
+                        if _rs:
+                            _accs.append(
+                                sum(1 for r in _rs if r.get("correct") == 1)
+                                / len(_rs))
+                if _accs:
+                    add("crossRepGineAcc", num(max(_accs)))
+            except Exception:  # noqa: BLE001
+                pass
+
             # Is the "best attributor" a winner or a tie-break? On the
             # replication arm it is the latter, and nothing in the manuscript
             # said so until a reviewer pointed it out. Reported for both arms

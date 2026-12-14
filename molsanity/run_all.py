@@ -144,7 +144,15 @@ SCAFFOLD_SPLIT_VERSION = 3
 #   atoms tied at the selection threshold, not a tie-corrected score, and the
 #   old name invited reading it as one. Records written under version 2 carry
 #   the old key, so the version is bumped rather than left to a silent miss.
-AUDIT_SCHEMA_VERSION = 4
+#   4 (2026-12-14): the signed ground truth and attribution direction scores.
+#   5 (2026-12-14): n_attr_positive, n_attr_negative and attr_single_signed.
+#   The share of single-signed attribution maps had been INFERRED from the
+#   score -- a map landing exactly on its chance baseline or the complement
+#   was taken to be single-signed. That is sufficient but not exclusive: a
+#   mixed-sign map whose agreeing atoms carry exactly the majority mass ties
+#   the same baseline. The counts settle it by measurement, so every cell
+#   that reports direction must recompute.
+AUDIT_SCHEMA_VERSION = 5
 
 
 def stage_config(cell: dict, split_kind: str, cfg: dict, seed: int) -> dict:

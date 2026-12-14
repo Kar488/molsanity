@@ -765,6 +765,94 @@ def fig_metric_sensitivity(out: Path):
     save(fig, out)
 
 
+def fig_direction(out: Path):
+    """The signed arm: is the attribution's sign right, and does location say?
+
+    Panel (a) plots each cell's weighted sign agreement against its own chance
+    baseline, with a line joining the two, so the quantity that matters -- the
+    gap -- is the thing the eye measures. Reporting the agreement alone would
+    put a cell that recovered nothing at 0.66 and a cell that recovered a
+    great deal at 0.66, and the figure would show them as equals.
+
+    Panel (b) asks whether the attributors that find the rationale are the
+    ones that get its sign right. If the cloud has no slope, no location-only
+    benchmark can stand in for a directional one.
+    """
+    from molsanity.benchmark.direction import load_direction_cells
+
+    cells = load_direction_cells(D.RES / "artifacts" / "crippen")
+    scored = [c for c in cells if c.has_direction and c.edge is not None]
+    if not scored:
+        print("  fig_direction skipped (no direction-arm artifacts)")
+        return
+
+    SPLIT_STYLE = {"scaffold": (ACCENT, "D", "scaffold shift"),
+                   "random": (MUTED, "o", "in distribution")}
+    atts = sorted({c.attributor for c in scored},
+                  key=lambda a: -max(c.edge for c in scored
+                                     if c.attributor == a))
+    ypos = {a: i for i, a in enumerate(atts)}
+
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.9),
+                             gridspec_kw={"width_ratios": [1.3, 1.0]})
+
+    # ---- panel (a): agreement against its own chance baseline -------------
+    ax = axes[0]
+    seen = set()
+    for c in scored:
+        colour, marker, lab = SPLIT_STYLE.get(c.split, (INK, "s", c.split))
+        off = 0.17 if c.split == "scaffold" else -0.17
+        y = ypos[c.attributor] + off + (0.06 if (c.seed or 0) % 2 else -0.06)
+        base = c.metrics["dir_weighted_chance"]
+        got = c.metrics["dir_weighted_sign_agreement"]
+        ax.plot([base, got], [y, y], lw=0.9,
+                color=colour if got > base else CARRIED_EDGE,
+                alpha=0.8, zorder=2)
+        ax.scatter([base], [y], s=16, marker="|", color=INK, zorder=3)
+        ax.scatter([got], [y], s=30, marker=marker, color=colour, zorder=4,
+                   label=None if lab in seen else lab)
+        seen.add(lab)
+    ax.set_yticks(list(ypos.values()))
+    ax.set_yticklabels([SHORT.get(a, a) for a in atts])
+    ax.set_ylim(-0.6, len(atts) - 0.4)
+    ax.invert_yaxis()
+    ax.set_xlabel("Weighted sign agreement (tick: this cell's chance baseline)")
+    ax.legend(loc="lower right", frameon=False, fontsize=6)
+    panel_label(ax, "a")
+    despine(ax)
+    ax.grid(axis="x", color=GRID, lw=0.5, zorder=0)
+
+    # ---- panel (b): does localisation predict direction? ------------------
+    ax = axes[1]
+    xs, ys = [], []
+    for c in scored:
+        auroc = c.metrics.get("gt_auroc")
+        if auroc is None:
+            continue
+        colour, marker, _lab = SPLIT_STYLE.get(c.split, (INK, "s", c.split))
+        ax.scatter([auroc], [c.edge], s=30, marker=marker, color=colour,
+                   zorder=3)
+        xs.append(auroc)
+        ys.append(c.edge)
+    ax.axhline(0.0, color=INK, lw=0.7, zorder=2)
+    ax.axvline(0.5, color=GRID, lw=0.7, ls=":", zorder=2)
+    if len(xs) >= 3:
+        from scipy.stats import spearmanr
+        r = spearmanr(xs, ys)
+        ax.text(0.03, 0.04,
+                f"$\\rho = {r.correlation:+.2f}$ ($p={r.pvalue:.2f}$, "
+                f"$n={len(xs)}$)",
+                transform=ax.transAxes, fontsize=6, color=INK)
+    ax.set_xlabel("Ground-truth AUROC (location)")
+    ax.set_ylabel("Edge over chance (direction)")
+    panel_label(ax, "b")
+    despine(ax)
+    ax.grid(color=GRID, lw=0.5, zorder=0)
+
+    fig.tight_layout()
+    save(fig, out)
+
+
 def fig_abstention(out: Path):
     """Coverage-reliability curves: the selective-prediction view of trust.
 
@@ -1097,5 +1185,6 @@ if __name__ == "__main__":
     fig_coverage(HERE / "fig_coverage.pdf")
     fig_abstention(HERE / "fig_abstention.pdf")
     fig_metric_sensitivity(HERE / "fig_metric_sensitivity.pdf")
+    fig_direction(HERE / "fig_direction.pdf")
     copy_pipeline_figures()
     print("done.")

@@ -423,3 +423,53 @@ Tier-1 target "if loadable" and they were never attempted.
       conspicuous. Report it either way; a third arm bunching at the ceiling is
       itself evidence about what these benchmarks can and cannot adjudicate.
 - Not yet in the paper. Nothing in the manuscript claims these arms exist.
+
+---
+
+## JCIM revision — status 2026-12-14
+
+Landed in this revision (all computed, all in the manuscript):
+
+- [x] **Metric sensitivity.** One pooled statistic recomputed under 4
+      faithfulness metrics x 2 splits on the same 47 cells, with
+      leave-one-arm-out. Withdraws the universal null: Fidelity+ (+0.450,
+      p=0.0015) and characterisation (+0.375, p=0.0095) under shift survive all
+      5 refits; the occlusion family survives none and its two baselines
+      disagree in sign in distribution. New §5.2, Table, Figure 7a.
+- [x] **Crossed attributor x backbone design.** 6 attributors x GINE/GPS x 2
+      seeds on MUTAG. Ranking correlates at -0.429 and -0.829 between
+      backbones; IG goes 0.873 -> 0.053 on the same molecules. New §5.4,
+      Table, Figure 7b.
+- [x] **Signed channel.** Reported alongside magnitude for the 4 attributors
+      that report a direction. Negative result (median -0.019 over 12 cells,
+      p=0.700) with a large per-cell spread (-0.172 to +0.288). New §5.3.
+- [x] **Coverage stated honestly.** 186/1260 factorial cells, 94/350 on the
+      ground-truth arms, and the cross-shaped design named as the reason
+      attributor and backbone are not separable from the sweep. New table, new
+      limitation, §4 rewritten.
+- [x] **Regime claim re-tested within cells.** Median -0.009 over 49 cells,
+      18 reversed, p=0.056; reported as composition in abstract and body.
+- [x] **Power and prediction interval.** Q has power 0.12-0.34 here; the
+      interval for an unaudited arm is -0.917 to +0.924.
+- [x] **GraphMask fixed and reporting.** PyG's inference readout returned an
+      all-zero mask; readout overridden, training path untouched. Now the
+      adversarial case: most faithful on GINE, below-chance localisation.
+
+Open, in priority order:
+
+- [ ] **Replicate the crossed design on a second arm.** It is MUTAG-only. The
+      claim is that a ranking *can* invert, not how often. MolMotifHard and
+      FluorideCarbonyl are the next two; same 6 attributors x 2 backbones x 2
+      seeds is ~12 h per arm at the measured rates.
+- [ ] **A signed ground truth.** Per-atom Crippen logP contributions are
+      computable from RDKit analytically and carry a real sign, which would
+      make direction auditable for the first time here. Nothing in the paper
+      currently tests whether an attributor's sign is right, and the paper says
+      so.
+- [ ] **Fill the factorial on the 5 GT arms.** 256 cells makes attributor and
+      backbone separable at the sweep level rather than only in the small
+      crossed design.
+- [ ] **Split-sensitivity at further train fractions.** Unblocked now that
+      `split_fracs` is in the cache key; previously 0.6 and 0.8 hashed
+      identically and the second run took a cache hit.
+- [ ] More seeds on the crossed design. Two cannot estimate their own spread.

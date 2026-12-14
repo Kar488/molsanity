@@ -48,14 +48,14 @@ A claim that *no* faithfulness metric tracks correctness is therefore not suppor
 
 ## Crossed attributor x backbone design
 
-23 cells: 6 attributors x 2 backbones x 2 seeds, one dataset, one split, the same molecules throughout. The smallest design that varies attributor and backbone together.
+24 cells: 6 attributors x 2 backbones x 2 seeds, one dataset, one split, the same molecules throughout. The smallest design that varies attributor and backbone together.
 
 ### Does the attributor ranking transport between backbones?
 
 | metric | seed | rho | p | n | best on A | best on B | same |
 | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
 | gt_auroc | 0 | -0.429 | 0.3965 | 6 | IntegratedGradients | GNNExplainer | no |
-| gt_auroc | 1 | -0.900 | 0.0374 | 5 | GNNExplainer | Saliency | no |
+| gt_auroc | 1 | -0.829 | 0.0416 | 6 | GNNExplainer | Saliency | no |
 
 Predictive quality, so a non-transporting ranking cannot be put down to one backbone fitting worse:
 
@@ -69,4 +69,4 @@ Predictive quality, so a non-transporting ranking cannot be put down to one back
 Computed inside each backbone: a coefficient pooled over a crossed design mixes the two factors back together.
 
 - GINE: rho = +0.084 (p = 0.7954, n = 12)
-- GPS: rho = -0.527 (p = 0.0956, n = 11)
+- GPS: rho = -0.531 (p = 0.0754, n = 12)

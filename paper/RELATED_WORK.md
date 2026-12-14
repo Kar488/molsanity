@@ -43,7 +43,7 @@ Legend: ✓ = core capability · ~ = partial / possible but not central · ✗ =
   is not evidence of a stable correctness ranking. Our crossed design sharpens
   that into a direct contrast with their architecture-independence result: on
   the same molecules, with two backbones of comparable predictive quality, the
-  **correctness** ranking of attributors correlates at −0.429 and −0.900
+  **correctness** ranking of attributors correlates at −0.429 and −0.829
   between architectures. Faithfulness rankings may well be
   architecture-independent, as they report; the ranking a chemist needs is not,
   and the two findings are compatible precisely because they rank different

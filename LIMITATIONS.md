@@ -230,7 +230,7 @@ current alongside RESULTS.md.
   0.12–0.34 to detect between-arm variance. The prediction interval for an arm
   the study has not audited runs from −0.917 to +0.924.
 - **The crossed design is one dataset, one split, two seeds.** It shows the
-  attributor ranking *can* invert between backbones (ρ = −0.429 and −0.900 on
+  attributor ranking *can* invert between backbones (ρ = −0.429 and −0.829 on
   MUTAG under shift), not how often. Two seeds cannot estimate their own
   spread; one of the two comparisons does not reach p<0.05.
 - **No signed ground truth exists in this audit.** The magnitude-vs-signed

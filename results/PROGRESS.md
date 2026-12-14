@@ -572,3 +572,13 @@ _Last run: `full.yaml` @ 20260805_191434._
 ## Blockers
 
 _None._
+
+## JCIM revision 2026-12-14 — analyses added outside the sweep
+
+Crossed attributor x backbone run (23 cells, MUTAG, scaffold split, GINE+GPS,
+seeds 0-1) is committed under `results/artifacts/crossed/` with its own
+config and RESULTS.md. Metric-sensitivity, coverage and crossed analyses
+regenerate into `results/AUDIT_ANALYSES.md` via
+`python -m molsanity.benchmark.audit_report`.
+
+All 24 cell-runs completed (12 cells x 2 seeds), none failed, none skipped.

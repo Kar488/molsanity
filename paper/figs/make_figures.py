@@ -635,6 +635,136 @@ def copy_pipeline_figures():
             print(f"  MISSING {p} — the qualitative figure will not build")
 
 
+def fig_metric_sensitivity(out: Path):
+    """The revision's headline: one statistic, four metrics, two verdicts.
+
+    Panel (a) is the pooled faithfulness--correctness correlation under every
+    faithfulness metric the audit records, computed on the same cells with the
+    same leave-one-arm-out test. Panel (b) is the crossed design, where the
+    attributor ranking is plotted on one backbone against the other, so a
+    non-transporting ranking is visible as a downward-sloping cloud rather
+    than read off a coefficient.
+    """
+    from pathlib import Path as _P
+
+    from molsanity.benchmark.crossed import load_arms, transport
+    from molsanity.benchmark.sensitivity import grid
+
+    g = grid(ROWS, list(D.MOLECULAR_GT),
+             root=D.RES / "artifacts" / "audit")
+    if not g:
+        print("  fig_metric_sensitivity skipped (no sensitivity grid)")
+        return
+
+    LABEL = {"occ_spearman": "Occlusion $\\rho$\\n(zero baseline)",
+             "occ_spearman_imputed": "Occlusion $\\rho$\\n(training-mean)",
+             "fidelity_plus": "Fidelity$+$",
+             "characterization": "Characterisation"}
+    ORDER = ["occ_spearman", "occ_spearman_imputed", "fidelity_plus",
+             "characterization"]
+    OURS = {"occ_spearman", "occ_spearman_imputed"}
+
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.9),
+                             gridspec_kw={"width_ratios": [1.35, 1.0]})
+    ax = axes[0]
+    by = {(e.metric, e.split): e for e in g}
+    metrics = [m for m in ORDER if any(k[0] == m for k in by)]
+    y = np.arange(len(metrics))
+    off = 0.19
+    for split, colour, marker, lab in (("random", MUTED, "o", "in distribution"),
+                                       ("scaffold", ACCENT, "D",
+                                        "scaffold shift")):
+        xs, ys, filled = [], [], []
+        for i, m in enumerate(metrics):
+            e = by.get((m, split))
+            if e is None:
+                continue
+            xs.append(e.rho)
+            ys.append(i + (off if split == "scaffold" else -off))
+            filled.append(e.significant and e.loo_survivors == len(e.loo))
+        xs, ys = np.array(xs), np.array(ys)
+        fl = np.array(filled, dtype=bool)
+        ax.scatter(xs[~fl], ys[~fl], s=34, marker=marker, facecolors="none",
+                   edgecolors=colour, lw=1.1, zorder=3, label=lab)
+        ax.scatter(xs[fl], ys[fl], s=38, marker=marker, color=colour,
+                   zorder=4, label=None)
+    for i, m in enumerate(metrics):
+        for split in ("random", "scaffold"):
+            e = by.get((m, split))
+            if e is None:
+                continue
+            yy = i + (off if split == "scaffold" else -off)
+            ax.text(e.rho + (0.035 if e.rho >= 0 else -0.035), yy,
+                    f"{e.loo_survivors}/{len(e.loo)}", va="center",
+                    ha="left" if e.rho >= 0 else "right", fontsize=5.6,
+                    color=INK)
+    ax.axvline(0.0, color=INK, lw=0.7, zorder=2)
+    ax.set_yticks(y)
+    ax.set_yticklabels([LABEL.get(m, m).replace("\\n", "\n")
+                        for m in metrics], fontsize=6.4)
+    for tick, m in zip(ax.get_yticklabels(), metrics):
+        tick.set_color(ACCENT if m in OURS else INK)
+    ax.set_xlabel("pooled faithfulness\u2013correctness $\\rho$"
+                  f"  ($n={g[0].n_cells}$ cells)")
+    ax.set_xlim(-0.55, 0.80)
+    ax.set_ylim(len(metrics) - 0.45, -0.75)
+    ax.grid(axis="x", lw=0.4, alpha=0.6)
+    ax.set_axisbelow(True)
+    # Placed above the data: at "lower right" it sat on top of the
+    # characterisation markers, which are the two points the panel exists for.
+    ax.legend(loc="upper right", fontsize=6.0, handlelength=1.0,
+              handletextpad=0.4, borderpad=0.25, frameon=False, ncol=2)
+    despine(ax)
+    ax.tick_params(axis="y", length=0)
+    panel_label(ax, "a")
+
+    ax = axes[1]
+    arms = load_arms(D.RES / "artifacts" / "crossed")
+    if arms:
+        bbs = sorted({a.backbone for a in arms})
+        look = {(a.backbone, a.attributor, a.seed): a for a in arms}
+        ts = {t.seed: t for t in transport(arms, "gt_auroc")}
+        for seed, marker in zip(sorted({a.seed for a in arms}), ("o", "s")):
+            xs, ys, names = [], [], []
+            for at in sorted({a.attributor for a in arms}):
+                p0 = look.get((bbs[0], at, seed))
+                p1 = look.get((bbs[1], at, seed))
+                if not p0 or not p1:
+                    continue
+                v0, v1 = p0.metrics.get("gt_auroc"), p1.metrics.get("gt_auroc")
+                if v0 is None or v1 is None:
+                    continue
+                xs.append(v0)
+                ys.append(v1)
+                names.append(at)
+            if not xs:
+                continue
+            t = ts.get(seed)
+            ax.scatter(xs, ys, s=30, marker=marker,
+                       color=ATTRIBUTOR_COLOR.get(names[0], ACCENT)
+                       if False else (ACCENT if seed == 0 else MUTED),
+                       zorder=3,
+                       label=f"seed {seed}"
+                             + (f"  $\\rho={t.rho:+.2f}$" if t else ""))
+        lo, hi = 0.0, 1.0
+        ax.plot([lo, hi], [lo, hi], color=GRID, lw=0.7, ls="--", zorder=1)
+        ax.axhline(0.5, color=INK, lw=0.5, alpha=0.5, zorder=1)
+        ax.axvline(0.5, color=INK, lw=0.5, alpha=0.5, zorder=1)
+        ax.set_xlim(-0.03, 1.0)
+        ax.set_ylim(-0.03, 1.0)
+        ax.set_xlabel(f"GT AUROC on {bbs[0]}")
+        ax.set_ylabel(f"GT AUROC on {bbs[1]}")
+        ax.legend(loc="upper right", fontsize=6.0, handlelength=1.0,
+                  handletextpad=0.4, borderpad=0.25, frameon=False)
+        ax.grid(lw=0.4, alpha=0.6)
+        ax.set_axisbelow(True)
+        despine(ax)
+        panel_label(ax, "b")
+    else:
+        ax.axis("off")
+    save(fig, out)
+
+
 def fig_abstention(out: Path):
     """Coverage-reliability curves: the selective-prediction view of trust.
 
@@ -966,5 +1096,6 @@ if __name__ == "__main__":
     fig_regime(HERE / "fig_regime.pdf")
     fig_coverage(HERE / "fig_coverage.pdf")
     fig_abstention(HERE / "fig_abstention.pdf")
+    fig_metric_sensitivity(HERE / "fig_metric_sensitivity.pdf")
     copy_pipeline_figures()
     print("done.")

@@ -928,6 +928,29 @@ positive result for any metric.
 faithfulness}
 \label{sec:sensitivity}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_metric_sensitivity.pdf}
+\caption{\textbf{Two findings this audit would have missed by fixing one
+metric and one backbone.} \textbf{(a)} The pooled
+faithfulness--correctness correlation of \S\ref{sec:fnotc}, recomputed under
+every faithfulness metric the audit records, on the same $\sensFidShiftN{}$
+cells of the same $\nArms{}$ ground-truth arms. Filled markers are
+significant at $p<0.05$ \emph{and} survive every leave-one-arm-out refit;
+open markers are not, and the annotation gives the surviving refits out of
+$\nArms{}$. Metric names in blue are this paper's own occlusion operators ---
+both show nothing, and in distribution they disagree in sign --- while the two
+externally defined metrics are both robustly positive under shift. A verdict on
+whether faithfulness is informative is therefore a verdict about a metric
+choice. \textbf{(b)} The crossed design of \S\ref{sec:crossed}: each point is
+one attributor's ground-truth localisation on GINE against the same
+attributor, the same molecules and the same split on a graph transformer. A
+ranking that transported would lie along the dashed diagonal; instead the
+cloud slopes downward at both seeds. Lines mark chance localisation on each
+axis.}
+\label{fig:sensitivity}
+\end{figure*}
+
 \input{generated/tab_sensitivity}
 
 Everything above is computed from one faithfulness metric: occlusion $\rho$
@@ -1036,7 +1059,8 @@ of the cell --- is precisely a claim about that interaction, so it cannot be
 tested on the sweep that motivated it. We therefore ran the smallest design that
 can test it: $\crossNAttr{}$ attributors on \emph{both} backbones
 (\crossBackbones{}), same dataset (MUTAG), same scaffold split, same molecules,
-$\crossNSeeds{}$ seeds, $\crossNCells{}$ cells in all. GPS is included because it
+$\crossNSeeds{}$ seeds, $\crossNCells{}$ cells in all
+(Table~\ref{tab:crossed}, Figure~\ref{fig:sensitivity}b). GPS is included because it
 is architecturally distant from GINE --- a graph transformer with global
 attention alongside local message passing --- rather than another message-passing
 variant, so a ranking that survives it has survived something.
@@ -1082,11 +1106,15 @@ is its loss rather than something measured afterwards. If the dissociation this
 paper reports were an artefact of attributors not trying to be faithful,
 GraphMask should escape it. It does not. On GINE it is the \emph{most} faithful
 attributor in the design by occlusion $\rho$ at both seeds
-(\crossGmOccSzero{} and \crossGmOccSone{}) while localising the nitro motif
-worst but one (\crossGmGtSzero{} and \crossGmGtSone{}, both below chance,
-i.e.\ anti-aligned with the rationale). Optimising faithfulness
-directly bought the best faithfulness score in the design and a below-chance
-explanation, which is the dissociation in its sharpest form.
+(\crossGmOccSzero{} and \crossGmOccSone{}) while scoring
+\emph{below chance} on the nitro motif at both (\crossGmGtSzero{} and
+\crossGmGtSone{}) --- that is, anti-aligned with the rationale. Its position in
+the correctness ordering is not stable across seeds, which is the behaviour
+\S\ref{sec:cell} would predict, but its combination of rank-one faithfulness
+with below-chance localisation is. Optimising faithfulness directly bought the
+best faithfulness score in the design and an explanation worse than guessing,
+which is the dissociation in its sharpest form and cannot be put down to the
+attributor not trying.
 
 \paragraph{What this design cannot support} Two backbones, one dataset, one
 split and $\crossNSeeds{}$ seeds. Two seeds cannot estimate their own spread, so

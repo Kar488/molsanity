@@ -116,7 +116,7 @@ Fidelity+ and GraphFramEx's characterisation score reach +0.450 (p=0.002) and
 on whether faithfulness is informative is thus decided by a choice that is
 seldom reported. Reliability also fails to transport across architecture: in a
 crossed design varying attributor and backbone together on identical
-molecules, the attributor ranking correlates at -0.429 and -0.900 between GINE
+molecules, the attributor ranking correlates at -0.429 and -0.829 between GINE
 and a graph transformer of comparable predictive quality, and Integrated
 Gradients moves from 0.873 to 0.053 ground-truth AUROC. Consistently with
 both, a faithfulness-only ranking picks an attributor other than the ground-

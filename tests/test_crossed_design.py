@@ -145,9 +145,12 @@ def test_coupling_is_computed_inside_each_backbone(tmp_path):
     })
     cup = within_backbone_coupling(load_arms(tmp_path))
     assert set(cup) == {"GINE", "GPS"}
-    for bb, (rho, _p, n) in cup.items():
+    for bb, (rho, p, n, exact) in cup.items():
         assert n == 4
         assert rho == pytest.approx(-1.0), bb
+        # n=4 is inside the exact range, so the p must be the permutation one.
+        assert exact is True, bb
+        assert p == pytest.approx(2 / 24), bb
 
 
 def test_records_without_the_metric_do_not_become_zero(tmp_path):
@@ -234,9 +237,23 @@ def test_the_critical_value_bounds_what_this_design_can_detect():
 
 
 def test_a_comparison_too_large_to_enumerate_says_so():
-    from molsanity.benchmark.crossed import exact_spearman_p
+    """Past the enumerable size the exact p is None, never an approximation.
 
-    assert exact_spearman_p(0.5, 9) is None, (
+    The cap moved from 8 to 10 when the distribution was rebinned on the
+    integer sum of squared rank differences instead of on Fractions, which is
+    what the within-backbone coupling at n=10 needed. 11! is forty times 10!
+    and is still refused.
+    """
+    from molsanity.benchmark.crossed import (_EXACT_MAX_N, exact_spearman_p)
+
+    assert exact_spearman_p(0.5, _EXACT_MAX_N + 1) is None, (
         "must return None rather than hand back an approximation under an "
         "exact name")
-    assert exact_spearman_p(0.5, 8) is not None
+    assert exact_spearman_p(0.5, _EXACT_MAX_N) is not None
+    # The values the manuscript quotes, so a change of binning cannot move
+    # them silently: at n=5 only a perfect coefficient clears 0.05, at n=10
+    # the threshold is reachable.
+    from molsanity.benchmark.crossed import exact_spearman_critical
+    assert exact_spearman_critical(5) == pytest.approx(1.0)
+    assert exact_spearman_critical(6) == pytest.approx(0.8857142857, abs=1e-9)
+    assert exact_spearman_critical(10) == pytest.approx(0.6484848485, abs=1e-9)

@@ -441,7 +441,9 @@ Landed in this revision (all computed, all in the manuscript):
       frozen-predictor defect carry every reported coefficient. Ranking
       correlates at -0.400 and -0.900 between backbones; IG goes 0.873 -> 0.053
       on the same molecules. New §5.4, Table, Figure 7b. (The six-attributor
-      -0.429/-0.829 are printed only in grey as superseded.)
+      -0.429/-0.829 appear only as explicitly superseded figures: in grey
+      under each table row, and once in the text under a heading that says
+      so.)
 - [x] **Signed channel.** Reported alongside magnitude for the 4 attributors
       that report a direction. Negative result (median -0.019 over 12 cells,
       p=0.700) with a large per-cell spread (-0.172 to +0.288). New §5.3.
@@ -509,9 +511,9 @@ Open, in priority order:
       markers are what makes that survivable. The `AUDIT_SCHEMA_VERSION` bump to 6
       invalidated their cached cells, so both recompute from scratch — which is
       what we want, since schema 6 is what carries the attribution sign counts.
-      Land each with `scripts/land_arm.py` only once it reports complete.
-      `crippen_gps` finished (20 cell-runs, 0 failed) and is landed at
-      `results/artifacts/crippen_gps`; `crossed_mm` is still running.
+      Both finished, 0 failed, and both are landed: `crippen_gps` (20
+      cell-runs) at `results/artifacts/crippen_gps` and `crossed_mm` (24
+      cell-runs) at `results/artifacts/crossed_mm`.
 - [ ] **Commit the CrippenLogP checkpoints, or their hashes, to the repo.**
       They live only under a volatile scratch path. The recount artifact now
       records a sha256 for each of the 8 it loaded, which is enough to verify a
@@ -531,8 +533,18 @@ Open, in priority order:
       schema-6 bump invalidated its cells, so it recomputes from scratch), so
       its GraphMask cells will not need this treatment; the committed `crossed`
       and `crossed_hard` arms still do.
-- [ ] **A third crossed arm, and more seeds.** Two arms give two opposite
-      answers and cannot say which is typical or what predicts the difference.
+- [x] **A third crossed arm.** Done: MolMotif, 24 cells, run under the
+      frozen-predictor guard. It gives +0.600 at seed 0 and -0.359 at seed 1
+      over the five unaffected attributors -- the two seeds disagree about the
+      sign -- on an arm whose two backbones fit as closely as MUTAG's (test AUC
+      1.000 against 0.984-0.992). The manuscript's "transport failure is a
+      property of the arm" is withdrawn as a result; across 3 arms and 6
+      comparisons the split is 3 inverting to 2 same-best. The arm is near
+      ceiling on correctness (3 of 5 attributors on GINE within two standard
+      errors), which is the likeliest reading of the flip.
+- [ ] **More seeds on the crossed design.** Three arms give answers that
+      disagree between arms and, on one arm, between seeds, and cannot say
+      which is typical or what predicts the difference.
       FluorideCarbonyl was named here as the next one and is **blocked**:
       `pip install git+https://github.com/mims-harvard/GraphXAI.git` fails to
       build a wheel, the same GraphXAI packaging failure already recorded in

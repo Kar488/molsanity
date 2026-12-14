@@ -166,8 +166,9 @@ def crossed_section() -> str:
             lines += ["Faithfulness vs correctness, within each backbone "
                       "(a coefficient pooled over a crossed design mixes the "
                       "two factors back together):", ""]
-            lines += [f"- {bb}: rho = {r:+.3f} (p = {p:.4f}, n = {k})"
-                      for bb, (r, p, k) in sorted(cup.items())]
+            lines += [f"- {bb}: rho = {r:+.3f} (p = {p:.4f}"
+                      f"{' exact' if ex else ' asymptotic'}, n = {k})"
+                      for bb, (r, p, k, ex) in sorted(cup.items())]
             lines += [""]
 
     if len(groups) > 1 and verdicts:

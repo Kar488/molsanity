@@ -282,9 +282,12 @@ current alongside RESULTS.md.
   committed GraphMask cells are left as computed but are no longer reported as
   a result anywhere: every coefficient in the abstract, the tables, the figures
   and the body is over the five unaffected attributors (MUTAG −0.400/−0.900
-  against MolMotifHard +0.900/+0.700). The six-attributor figures are printed
-  only in grey beneath each ρ row of the crossed table, so that the effect of
-  the exclusion stays visible. GraphMask's own numbers (including the "most
+  against MolMotifHard +0.900/+0.700). The superseded six-attributor transport
+  coefficients appear in grey beneath each ρ row of the crossed table and once
+  in the text under a heading that says what they are; the superseded
+  within-backbone coupling appears once beside its replacement. They are shown
+  so that the size of the exclusion is checkable, and reported nowhere as a
+  result. GraphMask's own numbers (including the "most
   faithful, below-chance localisation" adversarial case) are being revalidated
   against the frozen predictor; until that lands they are provisional and stay
   out of the headline.
@@ -504,10 +507,70 @@ not.
   question of how often it happens.
 - **The GPS arm's fit is comparable but not identical.** R² spans 0.499–0.820
   over its 4 fits against 0.621–0.815 on GINE, so its worst configuration fits
-  the label less well than GINE's worst. The direction conclusion does not turn
-  on that: the GPS arm's *best* cell is −0.036, i.e. still below its own
-  constant-sign baseline, and its best-fitting cells are not the ones with the
-  least negative edge.
+  the label less well than GINE's worst, and its mean R² is 0.648 against
+  0.725. The direction conclusion does not turn on that: the GPS arm's *best*
+  cell is −0.036, i.e. still below its own constant-sign baseline, and its
+  best-fitting cells are not the ones with the least negative edge. That is
+  the absence of the coincidence a fitting-failure account needs, not a clean
+  test of one: R² is confounded with the split within each arm (both scaffold
+  fits sit below both random fits), so fit quality and split cannot be
+  separated here. The body now says all of this; it used to say only "fit the
+  label comparably".
+- **"The failure deepens" is an aggregate statement.** Paired cell by cell, 12
+  of the 16 pairs are worse on the transformer and 4 are better. The deepening
+  is carried by GuidedBackprop and Deconvolution, whose near-zero GINE cells
+  collapse; Integrated Gradients improves slightly from an already strongly
+  negative position.
+- **Whether localisation forecasts direction differs between the two
+  backbones, and the paper reports both.** Pooled within a backbone, the rank
+  correlation between ground-truth AUROC and the edge is +0.012 (p=0.966) on
+  GINE and +0.485 (p=0.057) on GPS, over 16 dependent cells each. Neither
+  reaches p<0.05 and neither can be called a result, but an earlier draft
+  reported the GINE null unscoped while using the GPS arm to rule out a GINE
+  artefact in the sign result — using a backbone for the conclusion it supports
+  and omitting it from the one it does not. Both are now stated, in the
+  abstract, the contributions and the body.
+- **The within-backbone coupling p-values are now exact.** They came from
+  scipy's t-approximation at n=10 and n=12 while the crossed tables disavowed
+  that approximation for their n=5 coefficients. The exact permutation null is
+  now computed up to n=10 (10! = 3.6M, binned on the integer sum of squared
+  rank differences rather than on Fractions, which is what made n>8
+  unaffordable before): GINE p=0.682 and GPS p=0.081, against 0.676 and 0.074
+  asymptotic. The six-attributor n=12 version is past what can be enumerated
+  and is now reported without a p-value and labelled as such.
+- **Correctness on the replication arms is a within-positive-class statistic.**
+  The 20 of 40 molecules per cell that carry no ground-truth AUROC are exactly
+  the negative-label ones, which the captions now say (measured per arm, not
+  assumed: on MUTAG both labels carry an AUROC).
 - **4 directional attributors, not 5.** GNNExplainer reports no sign and is
   carried on both arms as the no-direction control, so it contributes to the
   localisation comparison and to neither edge count.
+
+## Third crossed arm 2026-12-14
+
+- **A third crossed arm shows the outcome is not reliably a property of the
+  arm either.** MolMotif, 24 cells, same two backbones, same attributors, same
+  split, same two seeds, run under the frozen-predictor guard (so its
+  GraphMask cells are not affected by the defect). Over the five unaffected
+  attributors the transport coefficient is +0.600 (p=0.350) at seed 0 and
+  −0.359 (p=0.517) at seed 1: **the two seeds disagree about the sign**.
+  Nothing distinguishes the two runs but the seed; the two backbones fit this
+  arm as closely as MUTAG's do (test AUC 1.000 on GINE against 0.984–0.992 on
+  GPS, a spread of 0.016). With two arms it was natural to call transport
+  failure a property of the arm, and the manuscript said so. That wording is
+  withdrawn: across 3 arms and 6 comparisons the split is 3 inverting to 2
+  same-best, and nothing we measure predicts which.
+- **The third arm is near ceiling on correctness, which is the likeliest
+  reading of the seed flip.** 3 of the 5 attributors on MolMotif/GINE are
+  within two standard errors of each other (GINE sits at 0.988–0.996 ground-
+  truth AUROC at seed 0), so the ordering is a tie-break at both seeds, and a
+  tie-break is exactly what a seed can flip. We report it as a limit on what a
+  ranking can carry rather than as a third substantive answer.
+- **`reps[0]` silently re-pointed every `\crossRep*` macro.** The replication
+  macros were keyed to the first non-primary dataset in dict order; the moment
+  the third arm landed, that became MolMotif while the prose still described
+  MolMotifHard. `CROSSED_REPLICATION` is now pinned, further arms get their own
+  macro family (`crossThird*`), and the pooled counts (`crossAllN*`,
+  `crossAllFiveN*`) are built from every arm on disk rather than from the
+  primary plus one. The generated tables are emitted in the same order as the
+  macros, so "the second arm" in the text and the second table agree.

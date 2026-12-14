@@ -73,8 +73,10 @@ need not be the right choice on the other%
 preserves the ranking instead ($\crossRepFiveARho{}$, $\crossRepFiveBRho{}$, on
 an arm near ceiling where the finer ordering is a tie-break). Whether an
 attributor ranking survives a change of backbone therefore varies between our
-two arms, which is a descriptive result and not evidence that the architecture
-caused either outcome; it is also not something a single-backbone study can
+arms, which is a descriptive result and not evidence that the architecture
+caused either outcome\ifHasCrossedThirdArm{}; on a third arm the two seeds
+disagree about it, so it is not reliably a property of the arm
+either\fi{} --- and it is not something a single-backbone study can
 report%
 \fi.
 Molecular property prediction is nonetheless deployed
@@ -151,12 +153,13 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
   two backbones are further apart in test AUROC
   ($\crossRepAucGINESone{}$--$\crossRepAucGINESzero{}$ against
   $\crossRepAucGPSSzero{}$--$\crossRepAucGPSSone{}$). Over the
-  $\crossAllFiveNComparisons{}$ comparisons the two arms give, the ranking
-  inverts in $\crossAllFiveNInverting{}$ and holds in
-  $\crossAllFiveNSameBest{}$. We report that descriptively: two benchmarks
-  disagree, so transport failure is not a general law and cannot be read off a
-  single backbone, but nothing here isolates architecture as its cause
-  (\nameref{sec:crossed}). Every coefficient quoted is over the
+  $\crossAllFiveNComparisons{}$ comparisons the $\crossNArms{}$ arms give, the
+  ranking inverts in $\crossAllFiveNInverting{}$ and holds in
+  $\crossAllFiveNSameBest{}$\ifHasCrossedThirdArm{}, and on
+  $\crossNArmsSignSplit{}$ arm the two seeds disagree about the sign\fi. We
+  report that descriptively: the benchmarks disagree, so transport failure is
+  not a general law and cannot be read off a single backbone, but nothing here
+  isolates architecture as its cause (\nameref{sec:crossed}). Every coefficient quoted is over the
   $\crossFiveAN{}$ attributors a frozen-predictor defect in GraphMask does not
   affect (\nameref{sec:crossed}).
   \else
@@ -182,10 +185,11 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
   ($\dirGpsNAboveChance{}$ of $\dirGpsNEdges{}$ cells above baseline, median
   $\dirGpsMedianEdge{}$, at a comparable $R^2$
   $\dirGpsRsqMin{}$--$\dirGpsRsqMax{}$), so the failure is not a GINE
-  artefact.\fi We could not detect a relationship between
-  localisation and direction ($\rho=\dirLocPooledRho{}$ over
-  $\dirLocPooledN{}$ dependent cells), and treat that as weak evidence of no
-  relationship rather than evidence of none. A location-only score ---
+  artefact.\fi Whether localisation forecasts direction is unsettled and
+  backbone-dependent: $\rho=\dirLocPooledRho{}$ on \dirPrimaryBackbone{} over
+  $\dirLocPooledN{}$ dependent cells\ifHasDirectionSecondBackbone{} against
+  $\dirGpsLocPooledRho{}$ ($p=\dirGpsLocPooledP{}$) on \dirGpsBackbone{}\fi,
+  neither reaching $p<0.05$, so we establish nothing either way. A location-only score ---
   which is every score in the literature --- therefore carries no information
   about whether the sign a chemist reads off the map is right
   (\nameref{sec:direction}).
@@ -302,8 +306,9 @@ arm is within $\crossAucSpread{}$ on
 $\crossRepFiveBRho{}$ on \crossRepDataset{}, where the models are near ceiling
 and further apart\fi. Faithfulness rankings may well
 transport across architectures, as they report; the ranking a chemist needs
-\ifHasCrossedReplication{}inverts on one of our two arms and holds, coarsely,
-on the other\else does not\fi, and the two statements rank different things. We take
+\ifHasCrossedReplication{}inverts on one of our arms, holds coarsely on
+another, and flips with the seed on a third\else does not\fi, and the two
+statements rank different things. We take
 this as the same distinction rather than a contradiction of their result: an
 architecture-independent faithfulness ranking is a reproducible proxy, and
 whether its target moves with the architecture is not settled by the proxy's
@@ -1354,17 +1359,31 @@ mass-majority direction lands exactly on its chance baseline. The pipeline
 recovers direction when direction is there to recover; on Crippen logP it is
 not recovering it.
 
-Localisation also does not visibly forecast direction, though here we are
-careful about what the evidence is. Pooled over the \dirLocPooledN{} scored
-cells, the rank correlation between ground-truth AUROC and the edge is
-\dirLocPooledRho{} ($p = \dirLocPooledP{}$); the per-block correlations in
-Table~\ref{tab:direction} are over \dirNAttr{} points each and are
-correspondingly uninformative. That is a null result from a small and
-dependent sample --- the \dirLocPooledN{} cells are \dirNAttr{} attributors
-re-measured over the same molecules and checkpoints at two splits and two
-seeds --- so by the standard this paper applies elsewhere
-(\S\ref{sec:limits}) it is weak evidence of no relationship, not evidence of
-none, and we do not treat it as established.
+Whether localisation forecasts direction is, on this evidence, unsettled, and
+the two backbones answer it differently. On \dirPrimaryBackbone{}, pooled over
+the \dirLocPooledN{} scored cells, the rank correlation between ground-truth
+AUROC and the edge is \dirLocPooledRho{} ($p = \dirLocPooledP{}$) --- no
+detectable relationship.
+\ifHasDirectionSecondBackbone
+On \dirGpsBackbone{}, the same statistic on the same molecules under the same
+audit code is $\dirGpsLocPooledRho{}$ ($p = \dirGpsLocPooledP{}$,
+$n=\dirGpsLocPooledN{}$), with the per-block coefficients running
+$\dirGpsLocBlockMin{}$ to $\dirGpsLocBlockMax{}$ over
+$\dirGpsLocBlockN{}$ blocks of $\dirGpsLocBlockEach{}$ points. Neither reaches
+$p<0.05$ and neither can at these sample sizes, so we claim nothing from
+either; what we will not do is report the \dirPrimaryBackbone{} null as the
+finding and leave the second backbone out of it, having just used that
+backbone to rule out a \dirPrimaryBackbone{} artefact in the sign result.
+The honest reading is the one \S\ref{sec:cell} would predict: this
+relationship, like the others, is a property of the cell, and two backbones
+are not enough to characterise it.
+\fi
+Both coefficients come from a small and dependent sample --- the
+\dirLocPooledN{} cells per backbone are \dirNAttr{} attributors re-measured
+over the same molecules and checkpoints at two splits and two seeds --- and
+the per-block correlations in Table~\ref{tab:direction} are over
+\dirNAttr{} points each and are correspondingly uninformative. By the standard
+this paper applies elsewhere (\S\ref{sec:limits}) neither is established.
 
 The conclusion that a location-only benchmark cannot stand in for a
 directional one does not rest on that correlation. It rests on two facts that
@@ -1383,21 +1402,46 @@ is right.
 objection to everything above is that it was measured on a single architecture.
 We therefore ran the identical arm --- same molecules, same splits, same seeds,
 same \dirGpsNAttr{} directional attributors, same audit code --- on a
-\dirGpsBackbone{} graph transformer. The failure does not soften; it deepens.
-The edge over each molecule's own constant-sign baseline is positive in
-$\dirGpsNAboveChance{}$ of $\dirGpsNEdges{}$ scored cells, against
-$\dirNAboveChance{}$ of $\dirNEdges{}$ on GINE, with a median of
-$\dirGpsMedianEdge{}$ against $\dirMedianEdge{}$ and a best cell of
+\dirGpsBackbone{} graph transformer. The failure does not soften; in aggregate
+it deepens. The edge over each molecule's own constant-sign baseline is
+positive in $\dirGpsNAboveChance{}$ of $\dirGpsNEdges{}$ scored cells, against
+$\dirNAboveChance{}$ of $\dirNEdges{}$ on \dirPrimaryBackbone{}, with a median
+of $\dirGpsMedianEdge{}$ against $\dirMedianEdge{}$ and a best cell of
 $\dirGpsBestEdge{}$ --- that is, \emph{no} cell on this backbone beats the
 baseline that ignores the attribution and assigns every atom the molecule's
-majority sign. The two backbones fit the label comparably ($R^2$
+majority sign. ``In aggregate'' is meant literally: paired cell by cell,
+$\dirGpsNPairedWorse{}$ of the $\dirGpsNPaired{}$ pairs are worse on the
+transformer and $\dirGpsNPairedBetter{}$ are better, and the deepening is
+carried by \dirGpsWorsenedMost{}, whose near-zero
+\dirPrimaryBackbone{} cells collapse, while \dirGpsImprovedAttr{} improves
+slightly from an already strongly negative position.
+
+The two backbones fit the label comparably but not identically ($R^2$
 $\dirGpsRsqMin{}$--$\dirGpsRsqMax{}$ over $\dirGpsNFits{}$ fits against
-$\dirRsqMin{}$--$\dirRsqMax{}$ on GINE), so the deeper failure is not bought by
-a worse regression. We do not pool the two sets of cells: they share the
+$\dirRsqMin{}$--$\dirRsqMax{}$ on \dirPrimaryBackbone{}, so the transformer's
+worst configuration fits less well than \dirPrimaryBackbone{}'s worst). The
+deeper failure is nonetheless not bought by a worse regression: the
+transformer's worst-fitting configuration is not its least-negative one, its
+best-fitting configuration contains its \emph{worst} cell, and across cells
+better fit goes with a \emph{more} negative edge on both backbones. We state
+that as the absence of the coincidence a fitting-failure account needs rather
+than as a clean test of it, because $R^2$ is confounded with the split within
+each arm --- both scaffold fits sit below both random fits --- so fit quality
+and split cannot be separated here. We do not pool the two sets of cells: they share the
 molecules and the splits, so a pooled count would count the same molecules
 twice. What the second backbone buys is the elimination of one explanation ---
-that the sign failure is a GINE artefact --- and not a second independent
-measurement of its size.
+that the sign failure is a \dirPrimaryBackbone{} artefact --- and not a second
+independent measurement of its size.
+
+Two things about the no-direction control are worth stating here rather than
+leaving a reader to find. \dirNoDirection{} records no sign at all, so it has
+no edge to exclude; entered at the only defensible value, exactly chance, it
+would be the best-scoring method on the transformer arm, ahead of all
+$\dirGpsNEdges{}$ directional cells. That embarrasses the attributors rather
+than the audit. And it is also the weakest localiser on both backbones
+(ground-truth AUROC \dirNoDirectionGt{} on \dirPrimaryBackbone{} and
+\dirGpsNoDirectionGt{} on \dirGpsBackbone{}, both below chance), so excluding
+it is not hiding a strong localiser that merely happens to carry no sign.
 
 \fi
 Two cautions bound the claim. The arm is one dataset%
@@ -1436,11 +1480,12 @@ is computed over the $\crossFiveAN{}$ attributors whose records are
 unaffected by the adapter defect of \S\ref{sec:negative}. GraphMask is
 audited in the design and appears in the tables, but its cells were computed
 against a perturbed predictor and are excluded from every reported
-$\rho_{\mathrm{rank}}$ until they are recomputed and verified. The
-superseded six-attributor coefficients are shown in grey beneath each row of
-Table~\ref{tab:crossed}, and are repeated once below, under a heading that
-says what they are, so that the size of the exclusion is checkable rather
-than taken on trust. Nothing in the abstract, the tables, the figures or the
+$\rho_{\mathrm{rank}}$ until they are recomputed and verified. The superseded
+six-attributor transport coefficients are shown in grey beneath each row of
+Table~\ref{tab:crossed} and repeated once below under a heading that says what
+they are; the superseded within-backbone coupling appears once in the text
+beside its replacement, for the same reason --- the size of the exclusion
+should be checkable rather than taken on trust. Nothing in the abstract, the tables, the figures or the
 conclusions depends on them.
 
 On MUTAG the two orderings disagree. At seed $\crossFiveASeed{}$ they
@@ -1523,13 +1568,14 @@ withdraw the general claim, but it is weaker evidence for preservation than
 the \crossDataset{} arm is for inversion.
 
 We therefore state the claim at the strength the data support, which is weaker
-than the MUTAG arm alone suggests. Transport failure is a property of the
-\emph{arm}, not a general law about architectures: an attributor ranking
-measured on one backbone can invert on another, and on a different dataset the
-same two backbones agree closely. Both outcomes are available from two arms of
-the same design, which is the point --- a single-backbone attributor
-comparison, which is almost all of them, cannot tell the reader which case it
-is in. The tables are reported side by side and deliberately not pooled: with
+than the MUTAG arm alone suggests. Transport failure is not a general law about
+architectures: an attributor ranking measured on one backbone can invert on
+another, and on a different dataset the same two backbones agree closely. Both
+outcomes are available from arms of one design, which is the point --- a
+single-backbone attributor comparison, which is almost all of them, cannot tell
+the reader which case it is in.\ifHasCrossedThirdArm{} Nor is the outcome even a
+property of the arm: on \crossSignSplitArms{} the two seeds disagree about the
+sign (below).\fi The tables are reported side by side and deliberately not pooled: with
 $\crossNSeeds{}$ seeds and $\crossNArms{}$ arms a replication is a
 replication, not an estimate of how often a ranking transports, and a pooled
 rate here would be a number with no sampling interpretation.
@@ -1543,6 +1589,36 @@ expected to carry to another, and the common practice of reporting an attributor
 ranking without the backbone it was measured on is reporting half a result.
 \fi
 
+\ifHasCrossedThirdArm
+\paragraph{A third arm, where the two seeds disagree with each other} The
+design was run a third time on \crossThirdDataset{} ($\crossThirdNCells{}$
+cells, same two backbones, same attributors, same split, the same
+$\crossNSeeds{}$ seeds), and it does something neither of the first two does:
+the two seeds give opposite signs. At seed $\crossThirdFiveASeed{}$ the
+orderings correlate at $\crossThirdFiveARho{}$
+($p=\crossThirdFiveAP{}$, $n=\crossThirdFiveAN{}$) and at seed
+$\crossThirdFiveBSeed{}$ at $\crossThirdFiveBRho{}$
+($p=\crossThirdFiveBP{}$, $n=\crossThirdFiveBN{}$). Nothing distinguishes the
+two runs but the seed: same molecules, same split, and two backbones that fit
+this arm as closely as \crossDataset{}'s do (test AUC
+$\crossThirdAucGINESzero{}$ on GINE against
+$\crossThirdAucGPSSzero{}$--$\crossThirdAucGPSSone{}$ on GPS).
+
+We report this against our own earlier framing. With two arms it was natural to
+call transport failure a property of the arm; a third arm whose two seeds
+disagree shows it need not be a property of the arm either. Taking all
+$\crossNArms{}$ arms together, the $\crossAllFiveNComparisons{}$ comparisons
+split $\crossAllFiveNInverting{}$ inverting to $\crossAllFiveNSameBest{}$ with
+the same best attributor, and we can predict neither from anything we measure.
+The arm is also near ceiling on correctness --- $\crossThirdTiedMax{}$ of
+$\crossThirdTiedOf{}$ attributors on GINE are within two standard errors of
+each other --- so its ordering is a tie-break at both seeds, and a tie-break is
+exactly the thing a seed can flip. That is the more useful reading of the
+disagreement than treating it as a third answer: where the measurement cannot
+separate the attributors, the ranking it reports is not stable enough to carry
+a recommendation, whichever backbone it came from.
+\fi
+
 The within-backbone coupling tells the same story from the other side. Pooling
 all $\crossNCells{}$ cells would mix the two factors back together; computed
 inside each backbone over the same $\crossFiveAN{}$ unaffected attributors,
@@ -1551,11 +1627,23 @@ faithfulness and correctness correlate at $+\crossCupFiveGINERho{}$ on GINE
 $\crossCupFiveGPSRho{}$ on GPS ($p=\crossCupFiveGPSP{}$,
 $n=\crossCupFiveGPSN{}$) --- not significantly different from zero on either,
 but of opposite sign, which is what \S\ref{sec:cell} means by the relationship
-being a property of the cell rather than of the method. The exclusion matters
-more here than it does for the transport coefficients, because GraphMask is the
-extreme occlusion-$\rho$ point on GINE; including it gives
-$+\crossCupGINERho{}$ and $\crossCupGPSRho{}$ at $n=\crossCupGINEN{}$ --- the
-same signs and the same non-significance.
+being a property of the cell rather than of the method. Those $p$ are exact
+permutation tests like the transport ones, and unlike the transport ones they
+are not resolution-limited: at $n=\crossCupFiveGINEN{}$ the smallest
+coefficient that can reach $p<0.05$ is $\crossCupFiveGINECritRho{}$, so the
+GPS coupling fell short of a reachable threshold rather than an unreachable
+one. The two seeds are pooled here, which this section declines to do for the
+transport coefficient, and for a reason that does not apply there: a rank
+correlation across attributors is computed \emph{within} a seed and would be
+undefined if the seeds were merged, whereas this coefficient is across cells
+and the seed is one of the things a cell is indexed by. The cost is that each
+attributor contributes two points, so $n=\crossCupFiveGINEN{}$ overstates the
+independent information. The exclusion matters more here than it does for the
+transport coefficients, because GraphMask is the extreme occlusion-$\rho$
+point on GINE; including it gives $+\crossCupGINERho{}$ and
+$\crossCupGPSRho{}$ at $n=\crossCupGINEN{}$, which is past the size this
+design can enumerate exactly --- the same signs and the same
+non-significance.
 
 \paragraph{The adversarial case, and why its figures are provisional}
 GraphMask~\cite{schlichtkrull2021} is included deliberately. It is the one
@@ -2371,10 +2459,12 @@ general. Attribution evaluation inherits the model's inductive limitations, so
 the correct object of study is the cell, (dataset, backbone, attributor,
 split), and not the attributor alone. The crossed design shows that the
 backbone term of that cell is not negligible: with the dataset, split and
-molecules held fixed, changing only the architecture can reverse the
-attributor ordering on one arm while leaving the coarse ordering intact on
-another (\S\ref{sec:crossed}), and a single-backbone comparison cannot tell
-which case it is in. It does not certify by how much, and nothing in the
+molecules held fixed, a change of backbone coincides with a reversed
+attributor ordering on one arm and with the coarse ordering intact on another
+(\S\ref{sec:crossed}), and a single-backbone comparison cannot tell which case
+it is in. ``Coincides with'' is deliberate: the two backbones differ in
+capacity, hyperparameters and training as well as in architecture, so the
+design cannot attribute the reversal to architecture itself. It does not certify by how much, and nothing in the
 design reaches $p<0.05$. One further layer sits above all of this, and
 \S\ref{sec:sensitivity} is our evidence for it --- the evaluation metric is
 itself part of the cell, and a reliability audit that fixes one metric and
@@ -2552,18 +2642,19 @@ power $\metaQPowerModest{}$--$\metaQPowerObserved{}$ and settles nothing, while
 the prediction interval for an arm this study has not audited runs from
 $\metaPredLo{}$ to $+\metaPredHi{}$ --- the relationship on an unseen dataset
 is, on this evidence, unpredictable. Third, an attributor ranking need not be
-the same on two backbones, and on our two arms whether it is depends on the
-benchmark: with dataset, split and molecules held fixed, the
+the same on two backbones, and nothing we measure predicts when it is: with
+dataset, split and molecules held fixed, the
 attributor ranking correlates at $\crossFiveARho{}$ and $\crossFiveBRho{}$
 between two backbones within $\crossAucSpread{}$ test AUC of each other on
 \crossDataset{}%
 \ifHasCrossedReplication{}, while on \crossRepDataset{} the same design
 preserves it ($\crossRepFiveARho{}$, $\crossRepFiveBRho{}$, on an arm near
 ceiling where the finer ordering is a tie-break and the two backbones are
-further apart) --- so on these two arms this is a property of the arm rather
-than a law, and which case a given arm is in cannot be read off a single
-backbone, though two arms cannot show that the architecture caused the
-difference%
+further apart)\ifHasCrossedThirdArm{}, and on \crossThirdDataset{} the two
+seeds disagree about the sign ($\crossThirdFiveARho{}$ against
+$\crossThirdFiveBRho{}$)\fi{} --- so this is not a law, which case a given arm
+is in cannot be read off a single backbone, and $\crossNArms{}$ arms cannot
+show that the architecture caused any of it%
 \fi. A reliability claim therefore has
 to be indexed to the cell, and to the metric that measured it; a single
 headline number about an attributor is the wrong shape of statement rather than

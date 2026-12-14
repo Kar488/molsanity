@@ -13,7 +13,7 @@ cells, our occlusion operator shows nothing surviving leave-one-arm-out
 ($\sensOccShiftRho{}$ under shift) while Fidelity$+$ and GraphFramEx's
 characterisation score reach $+\sensFidShiftRho{}$ and $+\sensCharShiftRho{}$
 ($p=\sensFidShiftP{}$, $p=\sensCharShiftP{}$) and survive every refit. An attributor ranking also need not
-agree between backbones, and whether it does varies by benchmark. Over the
+agree between backbones. Over the
 $\crossFiveAN{}$ unaffected attributors, the GINE and graph-transformer
 orderings correlate at $\crossFiveARho{}$ and
 $\crossFiveBRho{}$ on \crossDataset{}, whose two backbones sit within
@@ -21,9 +21,11 @@ $\crossAucSpread{}$ test AUC\ifHasCrossedReplication{}, and at
 $\crossRepFiveARho{}$ and $\crossRepFiveBRho{}$ on \crossRepDataset{}, where
 GINE is further ahead ($\crossRepAucGINESone{}$--$\crossRepAucGINESzero{}$ against
 $\crossRepAucGPSSzero{}$--$\crossRepAucGPSSone{}$) and near
-ceiling\fi. Descriptively: two benchmarks disagree, so the ranking is not a
-property of the attributor alone and cannot be read off one backbone.
-Nothing shows architecture \emph{caused} it, and nothing reaches $p<0.05$ by
+ceiling\ifHasCrossedThirdArm{}, and at $\crossThirdFiveARho{}$ against
+$\crossThirdFiveBRho{}$ on \crossThirdDataset{}, whose two seeds disagree in
+sign\fi\fi. Descriptively: the benchmarks disagree, so the ranking is not a
+property of the attributor alone, and cannot be read off one backbone or one
+seed. Nothing shows architecture \emph{caused} it; nothing reaches $p<0.05$ by
 exact permutation, where only $|\rho|=\crossFiveCritRho{}$ can at
 $n=\crossFiveCritN{}$. A faithfulness-only ranking misses the ground-truth-best attributor in
 $\nSelMismatch{}$ of $\nSelectionTests{}$ tests, no less often in
@@ -36,12 +38,12 @@ checkable: the edge over each molecule's own constant-sign baseline is
 positive in $\dirNAboveChance{}$ of $\dirNEdges{}$ cells (median
 $\dirMedianEdge{}$), on occlusion-faithful models at $R^2$
 $\dirRsqMin{}$--$\dirRsqMax{}$\ifHasDirectionSecondBackbone{}, and in
-$\dirGpsNAboveChance{}$ of $\dirGpsNEdges{}$ on a comparably fitted graph
-transformer\fi. Magnitude survives, sign does not;
+$\dirGpsNAboveChance{}$ of $\dirGpsNEdges{}$ on a graph transformer at $R^2$
+$\dirGpsRsqMin{}$--$\dirGpsRsqMax{}$\fi. Magnitude survives, sign does not;
 localisation and direction show no detectable relationship
 ($\rho=\dirLocPooledRho{}$, $n=\dirLocPooledN{}$ dependent cells).
 \fi
-The audit's own limits: it covers \covAudited{} of
-\covProduct{} factorial cells, a homogeneity test on $\nArmsHomog{}$ arms has
-power $\metaQPowerModest{}$--$\metaQPowerObserved{}$, an unaudited arm's
-prediction interval $\metaPredLo{}$--$+\metaPredHi{}$. All figures regenerate from committed artifacts.
+Limits: $\covAudited{}$ of $\covProduct{}$ factorial cells; homogeneity
+power $\metaQPowerModest{}$--$\metaQPowerObserved{}$ on $\nArmsHomog{}$ arms;
+an unaudited arm's prediction interval $\metaPredLo{}$--$+\metaPredHi{}$. All
+figures regenerate from committed artifacts.

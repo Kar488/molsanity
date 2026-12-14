@@ -146,29 +146,39 @@ def crossed_arms_by_dataset(parent: Path | str = Path("results") / "artifacts",
 #: Largest comparison for which the permutation distribution is enumerated
 #: outright. 8! = 40320 correlations is a fraction of a second; beyond that
 #: the asymptotic p-value is used and the caller is told so.
-_EXACT_MAX_N = 8
+# 10! = 3.6M permutations, enumerated in about half a minute and cached for
+# the process. 11! would be forty times that and 12! four hundred, so the
+# within-backbone coupling at n=12 has no exact p-value and is labelled as
+# asymptotic wherever it is reported.
+_EXACT_MAX_N = 10
 
 
 @lru_cache(maxsize=None)
 def _rho_distribution(n: int) -> tuple[tuple[float, int], ...]:
-    """The exact null distribution of Spearman's rho for *n* paired ranks.
+    r"""The exact null distribution of Spearman's rho for *n* paired ranks.
 
-    Enumerated in exact rational arithmetic, because the floating-point route
-    mis-bins the ties: many permutations share a rho, a ``>=`` comparison on
-    floats splits a tie group, and the resulting tail count was wrong by a
-    factor of nearly two when this was first computed that way.
+    Binned on the integer $\sum d_i^2$ rather than on rho, because the
+    floating-point route mis-bins the ties: many permutations share a rho, a
+    ``>=`` comparison on floats splits a tie group, and the resulting tail
+    count was wrong by a factor of nearly two when this was first computed
+    that way. Integer keys are exact by construction and, unlike the
+    ``Fraction`` arithmetic this replaced, cheap enough to reach n=10 --
+    Fractions in the inner loop made anything past n=8 unaffordable, which is
+    why this function used to refuse n=10 and the coupling p-values at that
+    size came from the t-approximation the tables disavow.
     """
     import itertools
     from collections import Counter
-    from fractions import Fraction
 
     base = range(n)
     denom = n * (n * n - 1)
     counts: Counter = Counter()
     for perm in itertools.permutations(base):
-        d2 = sum((a - b) ** 2 for a, b in zip(base, perm))
-        counts[Fraction(1) - Fraction(6 * d2, denom)] += 1
-    return tuple(sorted((float(v), c) for v, c in counts.items()))
+        counts[sum((a - b) ** 2 for a, b in zip(base, perm))] += 1
+    # rho = 1 - 6*d2/denom, computed once per distinct d2 rather than once per
+    # permutation, so the division cannot split a tie group.
+    return tuple(sorted((1.0 - 6.0 * d2 / denom, c)
+                        for d2, c in counts.items()))
 
 
 def exact_spearman_p(rho: float, n: int) -> float | None:
@@ -296,6 +306,12 @@ def within_backbone_coupling(arms: Iterable[Arm], x: str = "occ_spearman",
     Reported because a pooled correlation over a crossed design mixes the two
     factors back together: if the backbones differ in level on either axis, a
     pooled coefficient can be produced or destroyed by that offset alone.
+
+    Returns ``{backbone: (rho, p, n, p_is_exact)}``. The p-value is the exact
+    permutation one where ``n`` allows it and scipy's asymptotic one
+    otherwise, with the flag saying which: the crossed tables disavow the
+    t-approximation for their n=5 coefficients, so a coupling p-value from
+    that same approximation cannot be reported beside them unlabelled.
     """
     from scipy.stats import spearmanr
 
@@ -307,7 +323,12 @@ def within_backbone_coupling(arms: Iterable[Arm], x: str = "occ_spearman",
         if len(sub) < 4:
             continue
         r = spearmanr([a.metrics[x] for a in sub], [a.metrics[y] for a in sub])
-        out[bb] = (float(r.correlation), float(r.pvalue), len(sub))
+        rho = float(r.correlation)
+        exact = exact_spearman_p(rho, len(sub))
+        out[bb] = (rho,
+                   float(r.pvalue) if exact is None else exact,
+                   len(sub),
+                   exact is not None)
     return out
 
 

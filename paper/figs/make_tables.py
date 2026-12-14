@@ -1229,20 +1229,28 @@ def macros():
                 if _crit is not None:
                     add("crossCritRho", num(_crit))
                     add("crossCritN", str(next(iter(_ns))))
-            for bb, (r, pv, k) in within_backbone_coupling(carms).items():
+            for bb, (r, pv, k, ex) in within_backbone_coupling(carms).items():
                 add(f"crossCup{bb}Rho", num(r))
                 add(f"crossCup{bb}P", pfmt(pv))
                 add(f"crossCup{bb}N", k)
+                add_flag(f"CrossCup{bb}PExact", ex)
             # The same coupling with the affected attributor dropped. The
             # six-attributor version includes GraphMask, which is the extreme
             # faithfulness point on GINE and exactly the kind of point that
             # drives a faithfulness-correctness coefficient, so the prose
             # cannot claim the coupling holds without it unless it is shown.
             _five = [a for a in carms if a.attributor != "GraphMask"]
-            for bb, (r, pv, k) in within_backbone_coupling(_five).items():
+            for bb, (r, pv, k, ex) in within_backbone_coupling(_five).items():
                 add(f"crossCupFive{bb}Rho", num(r))
                 add(f"crossCupFive{bb}P", pfmt(pv))
                 add(f"crossCupFive{bb}N", k)
+                add_flag(f"CrossCupFive{bb}PExact", ex)
+                # What a coupling at this n could certify at all, so the
+                # non-significance is a statement about resolution and not
+                # about the effect. Unlike n=5 this threshold is reachable.
+                _ccrit = exact_spearman_critical(k)
+                if _ccrit is not None:
+                    add(f"crossCupFive{bb}CritRho", num(_ccrit))
             # How far the affected attributor's recorded predictions actually
             # diverged. Measured per (dataset, backbone, split, seed) across
             # every crossed arm on disk, not asserted.
@@ -1298,8 +1306,12 @@ def macros():
             # the kind of thing prose then asserts by accident.
             add("crossRepNComparisons", len(rts))
             # Pooled across arms only as a count of replications, never as an
-            # estimate: two arms and two seeds cannot support a rate.
-            allts = rts + list(transport(_crossed(CROSSED_PRIMARY), "gt_auroc"))
+            # estimate: a handful of arms at two seeds cannot support a rate.
+            # Built from EVERY arm on disk. It used to be primary + reps[0],
+            # which silently dropped a third arm from a count the prose reads
+            # as "over the comparisons the arms give".
+            allts = [t for d in [CROSSED_PRIMARY] + reps
+                     for t in transport(_crossed(d), "gt_auroc")]
             add("crossAllNComparisons", len(allts))
             add("crossAllNInverting", sum(1 for t in allts if t.inverts))
             add("crossAllNSameBest", sum(1 for t in allts if t.same_best))
@@ -1311,9 +1323,18 @@ def macros():
             # every reported coefficient until recomputed and verified; the
             # six-attributor figures above are printed only in grey, so that
             # the effect of the exclusion stays visible.
+            from molsanity.benchmark.crossed import top_cluster
             _all5 = []
-            for _pfx, _src in (("crossFive", _crossed(CROSSED_PRIMARY)),
-                               ("crossRepFive", rarms)):
+            # One family per arm: the primary, the pinned replication, then
+            # any further arms as crossThirdFive, crossFourthFive, ...
+            _fams = [("crossFive", _crossed(CROSSED_PRIMARY)),
+                     ("crossRepFive", rarms)]
+            _ordinals = ["Third", "Fourth", "Fifth", "Sixth"]
+            for _i, _d in enumerate(reps[1:]):
+                if _i >= len(_ordinals):
+                    break
+                _fams.append((f"cross{_ordinals[_i]}Five", _crossed(_d)))
+            for _pfx, _src in _fams:
                 _ts5 = transport([a for a in _src
                                   if a.attributor != "GraphMask"], "gt_auroc")
                 # What a five-attributor comparison can certify at all: at
@@ -1339,6 +1360,43 @@ def macros():
                     add(_pfx + "NSameBest",
                         str(sum(1 for t in _ts5 if t.same_best)))
                 _all5.extend(_ts5)
+            # Further arms: named, sized and scored, so the prose cannot cite
+            # a third arm's coefficient without the reader being able to see
+            # how well its backbones fit or how separable its attributors are.
+            add_flag("HasCrossedThirdArm", len(reps) > 1)
+            for _i, _d in enumerate(reps[1:]):
+                if _i >= len(_ordinals):
+                    break
+                _ord = _ordinals[_i]
+                _dar = _crossed(_d)
+                add(f"cross{_ord}Dataset", tex(_d))
+                add(f"cross{_ord}NCells", str(len(_dar)))
+                for (bb, sd), auc in sorted(
+                        predictive_quality(_crossed_root(_d)).items()):
+                    if sd in words:
+                        add(f"cross{_ord}Auc{bb}{words[sd]}", num(auc))
+                _dtc = top_cluster([a for a in _dar
+                                    if a.attributor != "GraphMask"],
+                                   "gt_auroc")
+                _dg = [v for (bb, _s), v in _dtc.items() if bb == "GINE"]
+                if _dg:
+                    add(f"cross{_ord}TiedMax", str(max(v[0] for v in _dg)))
+                    add(f"cross{_ord}TiedOf", str(_dg[0][1]))
+            # Arms whose two seeds disagree about the SIGN of the coefficient.
+            # This is the sharpest limit on the design: when it happens, the
+            # answer is not even a property of the arm.
+            _sign_split = []
+            for _d in [CROSSED_PRIMARY] + reps:
+                _ts = [t for t in transport(
+                    [a for a in _crossed(_d) if a.attributor != "GraphMask"],
+                    "gt_auroc") if t.rho is not None]
+                if len(_ts) > 1 and len({t.rho > 0 for t in _ts}) > 1:
+                    _sign_split.append(_d)
+            add("crossNArmsSignSplit", str(len(_sign_split)))
+            if _sign_split:
+                add("crossSignSplitArms",
+                    " and ".join(tex(d) for d in _sign_split))
+            add_flag("HasCrossedSignSplit", bool(_sign_split))
             # Pooled across arms as a count of replications only, exactly as
             # for the six-attributor version: two arms and two seeds cannot
             # support a rate, and nothing here isolates architecture.
@@ -1529,6 +1587,7 @@ def macros():
             # two architectures mixes an attributor effect with a backbone
             # effect, which is the error sec:crossed exists to avoid.
             from scipy.stats import spearmanr
+            add("dirPrimaryBackbone", tex(DIRECTION_PRIMARY_BACKBONE))
             for bb in sorted({c.backbone for c in scored}):
                 pooled = [(c.metrics.get("gt_auroc"), c.edge) for c in scored
                           if c.backbone == bb and c.edge is not None
@@ -1778,6 +1837,59 @@ def macros():
                     add("dirGpsRsqMin", num(min(v[1] for v in _gf.values())))
                     add("dirGpsRsqMax", num(max(v[1] for v in _gf.values())))
                     add("dirGpsNFits", str(len(_gf)))
+                # Paired cell by cell, so "it fails harder" cannot be read
+                # as "every cell is worse". It is not: a third of the
+                # gradient-family cells improve.
+                _ge = {(c.attributor, c.split, c.seed): c.edge for c in _gs}
+                _pe = {(c.attributor, c.split, c.seed): c.edge
+                       for c in scored if c.edge is not None}
+                _pk = sorted(set(_ge) & set(_pe))
+                if _pk:
+                    add("dirGpsNPaired", str(len(_pk)))
+                    add("dirGpsNPairedWorse",
+                        str(sum(1 for k in _pk if _ge[k] < _pe[k])))
+                    add("dirGpsNPairedBetter",
+                        str(sum(1 for k in _pk if _ge[k] > _pe[k])))
+                    _by = {}
+                    for k in _pk:
+                        _by.setdefault(k[0], []).append(_ge[k] - _pe[k])
+                    _med = sorted(_by, key=lambda a: _median(_by[a]))
+                    add("dirGpsWorsenedMost",
+                        " and ".join(SHORT.get(a, tex(a)) for a in _med[:2]))
+                    add("dirGpsImprovedAttr",
+                        " and ".join(SHORT.get(a, tex(a)) for a in _med[-1:]))
+                # The no-direction control's localisation on this backbone,
+                # so excluding it cannot be read as hiding a strong localiser
+                # that happens to carry no sign.
+                _gnd = [c.metrics.get("gt_auroc") for c in _g
+                        if not c.has_direction
+                        and c.metrics.get("gt_auroc") is not None]
+                if _gnd:
+                    add("dirGpsNoDirectionGt",
+                        f"{num(min(_gnd))}--{num(max(_gnd))}")
+                # The SAME statistic the prose quotes for GINE, computed on
+                # the second backbone. Omitting it would use the second
+                # backbone to generalise the conclusion it supports (the sign
+                # failure) while hiding the one it does not: on GPS the
+                # location-direction coefficient is not near zero.
+                from scipy.stats import spearmanr as _sp2
+                _gp = [(c.metrics.get("gt_auroc"), c.edge) for c in _gs
+                       if c.edge is not None
+                       and c.metrics.get("gt_auroc") is not None]
+                if len(_gp) >= 3:
+                    _pr = _sp2([a for a, _ in _gp], [e for _, e in _gp])
+                    add("dirGpsLocPooledRho", num(float(_pr.statistic)))
+                    add("dirGpsLocPooledP", pfmt(float(_pr.pvalue)))
+                    add("dirGpsLocPooledN", str(len(_gp)))
+                    _blocks = direction_vs_location(_g)
+                    if _blocks:
+                        add("dirGpsLocBlockMax",
+                            num(max(v[0] for v in _blocks.values())))
+                        add("dirGpsLocBlockMin",
+                            num(min(v[0] for v in _blocks.values())))
+                        add("dirGpsLocBlockN", str(len(_blocks)))
+                        add("dirGpsLocBlockEach",
+                            str(max(v[2] for v in _blocks.values())))
     except Exception as exc:  # noqa: BLE001
         print(f"  direction-arm macros unavailable "
               f"({type(exc).__name__}: {exc})")
@@ -2190,7 +2302,17 @@ def tab_signed():
 # ------------------------------------------------------- the crossed design
 #: The arm the crossed design was first run on. Named once so the primary
 #: table and the replication table cannot disagree about which is which.
+# The largest test-AUC spread across an arm's (backbone, seed) cells that the
+# captions will describe as the two models fitting "comparably". An editorial
+# line, not a measurement; the captions always print the measured spread too.
+COMPARABLE_AUC_SPREAD = 0.03
+
 CROSSED_PRIMARY = "MUTAG"
+# The replication the manuscript's prose is written about. Pinned, not taken
+# as ``reps[0]``: the moment a third arm landed, dict order made ``reps[0]``
+# a different dataset, which would have silently re-pointed every
+# ``crossRep*`` macro at an arm the prose does not describe.
+CROSSED_REPLICATION = "MolMotifHard"
 # The backbone the direction prose is written about. A second backbone adds
 # its own macro family rather than redefining this one.
 DIRECTION_PRIMARY_BACKBONE = "GINE"
@@ -2207,11 +2329,20 @@ def _crossed(dataset: str | None = CROSSED_PRIMARY):
 
 
 def _crossed_replications() -> list[str]:
-    """Datasets the design was replicated on, primary arm excluded."""
+    """Datasets the design was replicated on, primary arm excluded.
+
+    ``CROSSED_REPLICATION`` first when it exists, so that ``reps[0]`` -- which
+    every ``crossRep*`` macro is keyed to -- stays the arm the prose
+    describes however many further arms land.
+    """
     from molsanity.benchmark.crossed import crossed_arms_by_dataset
 
-    return [d for d in crossed_arms_by_dataset(D.RES / "artifacts")
+    reps = [d for d in crossed_arms_by_dataset(D.RES / "artifacts")
             if d != CROSSED_PRIMARY]
+    if CROSSED_REPLICATION in reps:
+        reps = ([CROSSED_REPLICATION]
+                + [d for d in reps if d != CROSSED_REPLICATION])
+    return reps
 
 
 from molsanity.benchmark.crossed import transport  # noqa: E402
@@ -2259,26 +2390,41 @@ def _crossed_claim(ts) -> str:
 
 
 def _gt_coverage(root):
-    """(molecules with a ground-truth AUROC, molecules audited) per cell.
+    """(with a ground-truth AUROC, audited, scored-set is exactly the positives).
 
     A molecule with no positive rationale atom has no AUROC to compute, so a
     cell's "mean ground-truth AUROC" can be a mean over a strict subset of the
-    molecules it audited. Returns (None, None) unless every cell under ``root``
-    agrees on both counts, since a figure that varies by cell is not something
-    a caption can state.
+    molecules it audited. Returns (None, None, False) unless every cell under
+    ``root`` agrees on both counts, since a figure that varies by cell is not
+    something a caption can state.
+
+    The third value is measured, not assumed: on one arm the molecules with an
+    AUROC are exactly the positive-label ones, which makes correctness there a
+    within-positive-class statistic, and on another both labels carry one.
+    A caption asserting the first without checking would be a guess.
     """
     import json as _j
     import math as _m
-    fin, tot = set(), set()
+
+    def _fin(r):
+        v = r.get("gt_auroc")
+        return isinstance(v, (int, float)) and not _m.isnan(v)
+
+    fin, tot, pos_only = set(), set(), set()
     for f in sorted(Path(root).glob("*/seed-*/records.json")):
         rs = _j.loads(f.read_text())
         tot.add(len(rs))
-        fin.add(sum(1 for r in rs
-                    if isinstance(r.get("gt_auroc"), (int, float))
-                    and not _m.isnan(r["gt_auroc"])))
+        fin.add(sum(1 for r in rs if _fin(r)))
+        labs = [k for k in ("label", "y", "target") if k in (rs[0] if rs else {})]
+        if labs:
+            k = labs[0]
+            pos_only.add(({r[k] for r in rs if _fin(r)} == {1}
+                          and {r[k] for r in rs if not _fin(r)} <= {0}))
+        else:
+            pos_only.add(False)
     if len(fin) == 1 and len(tot) == 1:
-        return next(iter(fin)), next(iter(tot))
-    return None, None
+        return next(iter(fin)), next(iter(tot)), pos_only == {True}
+    return None, None, False
 
 
 def _crossed_table(dataset: str, arms, label: str, primary: bool,
@@ -2293,6 +2439,29 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
     # table has to say that one of its columns predates the frozen-predictor
     # guard, and how much of the top of the ordering the measurement can
     # actually separate.
+    def _fit_note(q_) -> str:
+        """Whether this arm's two backbones fit the task comparably.
+
+        Measured, not asserted: the sentence used to be emitted whenever any
+        predictive quality existed at all, which was true of the primary arm
+        by luck. On the replication arm the same code would have claimed
+        comparability of 0.997 against 0.918.
+        """
+        if not q_:
+            return ""
+        spread = max(q_.values()) - min(q_.values())
+        # 0.03 is a stated editorial threshold, not a measured quantity: it is
+        # the largest AUC gap we are willing to call "comparable" in prose. It
+        # is the one number in this caption pipeline that is not derived from
+        # data, so it is named here rather than buried, and the caption prints
+        # the measured spread either way so a reader can disagree with it.
+        if spread <= COMPARABLE_AUC_SPREAD:
+            return (" Both models fit comparably (test AUC within "
+                    f"{spread:.3f}), so this is not one backbone failing.")
+        return (" The two models do \\emph{not} fit comparably here (test AUC "
+                f"spans {spread:.3f}), so part of the ordering may follow the "
+                "fit rather than the architecture.")
+
     def _caveats(arms_, tr_) -> str:
         """Caveats on the coefficients printed above, from the same cells.
 
@@ -2321,12 +2490,18 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
         # How many of the audited molecules the entries are actually a mean
         # over. On an arm where half the molecules carry no positive rationale
         # atom, "mean over the audited molecules" is a mean over half of them.
-        _fin, _tot = _gt_coverage(_crossed_root(dataset))
+        _fin, _tot, _pos_only = _gt_coverage(_crossed_root(dataset))
         if _fin is not None and _fin < _tot:
             out += (" Only " + str(_fin) + " of the " + str(_tot)
                     + " audited molecules per cell carry a ground-truth AUROC "
-                    "on this arm (the rest have no positive rationale atom); "
-                    "it is the same " + str(_fin) + " in every cell, so the "
+                    "on this arm")
+            if _pos_only:
+                out += (": they are exactly the positive-label molecules, so "
+                        "correctness here is measured entirely within the "
+                        "positive class")
+            else:
+                out += " (the rest have no positive rationale atom)"
+            out += ("; it is the same " + str(_fin) + " in every cell, so the "
                     "ranking is like-for-like within the arm.")
         return out
 
@@ -2387,21 +2562,7 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
                 + str(_n) + " attributors no coefficient below $|\\rho| = "
                 + f"{_crit:.3f}" + "$ can reach $p<0.05$, so the coefficients "
                 "are read as effect sizes rather than tested.")
-        # Measured, not asserted: this sentence was emitted whenever any
-        # predictive quality existed at all, which was true of MUTAG by luck.
-        # On the replication arm the same code would have claimed comparability
-        # of 0.997 against 0.918.
-        if q:
-            _spread = max(q.values()) - min(q.values())
-            if _spread <= 0.03:
-                caption += (" Both models fit comparably (test AUC within "
-                            f"{_spread:.3f}), so this is not one backbone "
-                            "failing.")
-            else:
-                caption += (" The two models do \\emph{not} fit comparably "
-                            f"here (test AUC spans {_spread:.3f}), so part of "
-                            "the ordering may follow the fit rather than the "
-                            "architecture.")
+        caption += _fit_note(q)
         caption += _caveats(_unaffected, list(tr5.values()))
     else:
         caption = (
@@ -2410,9 +2571,10 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
             "different molecules, different label, the same two backbones and "
             "the same " + str(len(seeds)) + " seeds. "
             + _crossed_claim(list(tr5.values()))
-            + "The two arms are reported side by side and not pooled; with "
+            + "The arms are reported side by side and not pooled; with "
             "this many seeds a replication is a replication, not an estimate "
             "of how often the ranking transports."
+            + _fit_note(q)
             + _caveats(_unaffected, list(tr5.values())))
 
     L = ["\\begin{table}[t]", "\\centering",
@@ -2467,13 +2629,30 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
         note += ("Faithfulness and correctness within a backbone, over the "
                  "unaffected attributors: "
                  + "; ".join(f"{tex(b)} $\\rho={nm(r)}$ ($p={pfmt(pv)}$, $n={k}$)"
-                             for b, (r, pv, k) in sorted(cup.items()))
+                             for b, (r, pv, k, _ex) in sorted(cup.items()))
                  + ". ")
+        # Says which null each p came from. The transport p-values above are
+        # exact permutation tests and the caption says so; a coupling p from
+        # the t-approximation printed beside them without a label was reading
+        # as exact too.
+        _cex = {ex for (_r, _p, _k, ex) in cup.values()}
+        _ck = {k for (_r, _p, k, _e) in cup.values()}
+        if _cex == {True}:
+            _ccrit = (exact_spearman_critical(next(iter(_ck)))
+                      if len(_ck) == 1 else None)
+            note += ("Those $p$ are exact permutation tests"
+                     + (f"; at $n={next(iter(_ck))}$ the smallest $|\\rho|$ "
+                        f"that can reach $p<0.05$ is ${_ccrit:.3f}$"
+                        if _ccrit is not None else "")
+                     + ". ")
+        elif _cex == {False}:
+            note += ("Those $p$ are scipy's asymptotic approximation; $n$ is "
+                     "too large to enumerate exactly. ")
     if cup6 and cup6 != cup:
         note += ("With GraphMask included: "
                  + "; ".join(f"{tex(b)} $\\rho={nm(r)}$"
-                             for b, (r, _pv, _k) in sorted(cup6.items()))
-                 + ". ")
+                             for b, (r, _pv, _k, _ex) in sorted(cup6.items()))
+                 + " (no $p$: $n$ is too large to enumerate exactly). ")
     if q:
         note += ("Test AUC: "
                  + "; ".join(f"{tex(bb)} seed {sd} {v:.3f}"
@@ -2503,8 +2682,11 @@ def tab_crossed():
     if not groups:
         print("  no crossed-design artifacts; tab_crossed skipped")
         return
+    # Primary, then the replication the prose describes, then any further
+    # arms -- the same order the macros use, so "the second arm" in the text
+    # and the second table are the same arm.
     order = ([CROSSED_PRIMARY] if CROSSED_PRIMARY in groups else []) + [
-        d for d in groups if d != CROSSED_PRIMARY]
+        d for d in _crossed_replications() if d in groups]
     # Labels are computed up front so the primary caption can point at the
     # replication tables by name. Hard-coding one arm's label there breaks the
     # moment a third arm changes the ordering.

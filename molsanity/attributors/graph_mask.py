@@ -18,6 +18,28 @@ trying to be faithful.
 Either outcome is reportable, which is why it is worth running. Wrapped from
 ``torch_geometric.explain`` rather than reimplemented, like every other
 attributor here.
+
+One deviation, forced and documented. PyG's ``GraphMaskExplainer`` trains its
+gates correctly but destroys them when it reads them back out. At inference
+``_hard_concrete`` maps each gate logit ``z`` to ``sigmoid(z + 2) * 1.4 - 0.2``,
+clamps to ``[0, 1]``, and then binarises with ``clipped_s > (min + max) / 2`` --
+a *strict* comparison against the midpoint of the clamped values' own range.
+GraphMask's objective closes gates: on every backbone and dataset measured here
+the logits sit near ``-5`` to ``-10``, so every edge clamps to exactly ``0``,
+``min == max == 0``, and ``0 > 0`` is false for every edge. The returned edge
+mask is identically zero -- on each of 2 backbones x 2 seeds, and at 40, 150 and
+400 epochs, so it is not under-training. Aggregated to nodes it gives a Gini of
+0.0000 with every atom tied, which looks exactly like a real finding ("the
+faithfulness-optimal explainer localises nothing") and is not one.
+
+The gate values themselves are intact: 32 distinct logits per layer before the
+clamp, 1 after. ``_ContinuousGateGraphMask`` therefore overrides the *readout
+only* -- at inference it returns the gate probability ``sigmoid(z + 2)``
+directly, leaving PyG's training path, loss, penalty schedule and per-layer
+averaging untouched. The cost is that the mask is the gate's retention
+probability rather than its thresholded keep/drop decision; for ranking atoms,
+which is all the audit does with it, that is the more informative of the two and
+the only one that is not constant.
 """
 from __future__ import annotations
 
@@ -47,7 +69,7 @@ class GraphMaskAttributor(BaseExplainerAttributor):
         import torch
 
         _annotate_channel_dims(self.model)
-        from torch_geometric.explain import Explainer, GraphMaskExplainer
+        from torch_geometric.explain import Explainer
 
         # The gates are fitted, so the fit must not depend on how many
         # molecules were explained before this one -- the defect that made
@@ -57,11 +79,12 @@ class GraphMaskAttributor(BaseExplainerAttributor):
                 else "regression")
         return Explainer(
             model=_ExplainerWrapper(self.model),
-            algorithm=GraphMaskExplainer(self.num_layers, epochs=self.epochs,
-                                         log=False),
+            algorithm=_build_algorithm(self.num_layers, self.epochs),
             explanation_type="model",
-            # No node_mask_type: the node mask this algorithm returns does not
-            # depend on the model, so asking for one invites reading it.
+            # No node_mask_type: the node mask this algorithm returns is the
+            # randn-initialised feature mask passed through post-processing. It
+            # is identical across different models, so asking for one only
+            # invites reading it.
             edge_mask_type="object",
             model_config=dict(mode=mode, task_level="graph", return_type="raw"),
         )
@@ -121,6 +144,42 @@ class GraphMaskAttributor(BaseExplainerAttributor):
 
     def _extra_meta(self) -> dict:
         return {"epochs": self.epochs, "num_layers": self.num_layers}
+
+
+def _build_algorithm(num_layers: int, epochs: int):
+    """PyG's GraphMaskExplainer with a non-degenerate inference readout.
+
+    Subclassed rather than monkey-patched so that nothing else in the process
+    sees a modified PyG, and so that the override is visible at the call site.
+    """
+    import torch
+    from torch_geometric.explain import GraphMaskExplainer
+
+    class _ContinuousGateGraphMask(GraphMaskExplainer):
+        """Reads the gate probability instead of its midpoint-thresholded form.
+
+        Only the ``training=False`` branch is replaced. Training calls
+        ``_hard_concrete`` with ``training=True`` and is routed to PyG's
+        implementation unchanged, so the gates are fitted exactly as upstream
+        fits them; this changes what is read off the fitted gates, not how they
+        are fitted. See the module docstring for why upstream's own readout
+        returns an all-zero mask.
+        """
+
+        def _hard_concrete(self, input_element, summarize_penalty=True,
+                           beta=1 / 3, gamma=-0.2, zeta=1.2, loc_bias=2,
+                           min_val=0, max_val=1, training=True):
+            if training:
+                return super()._hard_concrete(
+                    input_element, summarize_penalty, beta, gamma, zeta,
+                    loc_bias, min_val, max_val, training)
+            gate = torch.sigmoid(input_element + loc_bias)
+            penalty = torch.zeros_like(input_element)
+            if summarize_penalty:
+                penalty = penalty.mean()
+            return gate, penalty
+
+    return _ContinuousGateGraphMask(num_layers, epochs=epochs, log=False)
 
 
 def _infer_num_layers(model) -> int:

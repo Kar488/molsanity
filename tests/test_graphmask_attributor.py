@@ -120,6 +120,79 @@ def test_its_attributions_depend_on_the_model():
         "adapter is reading an array that does not depend on the model")
 
 
+def test_the_attributions_are_not_all_tied():
+    """The second defect that produced a result shaped like a finding.
+
+    PyG's own inference readout binarises each gate with
+    ``clipped_s > (min + max) / 2`` after clamping to ``[0, 1]``. GraphMask's
+    objective closes gates, so every logit lands below the clamp's lower cut,
+    every edge clamps to exactly ``0``, ``min == max``, and the strict ``>``
+    is false for all of them: the edge mask comes back identically zero. Node
+    attributions were then uniformly ``0.0`` with a Gini of ``0.0000`` -- on
+    both backbones, both seeds, and at 40, 150 and 400 epochs, which is how it
+    was established that this is not under-training.
+
+    An attribution in which every atom is tied ranks nothing, and scores a
+    tie-corrected AUROC of exactly chance on every molecule. That is
+    indistinguishable from the paper's headline claim, which is why it is
+    asserted against here rather than left to be noticed.
+    """
+    m, g = _model_and_graph()
+    a = build_attributor("GraphMask", m, task="graph-classification",
+                         gm_epochs=3).attribute(g)
+    assert np.any(a.node_attr != 0), "every atom scored zero"
+    assert len(np.unique(np.round(a.node_attr, 8))) > 1, (
+        "every atom received the same score; the readout has collapsed the "
+        "gates and the attribution ranks nothing")
+
+
+def test_closed_gates_still_produce_a_usable_ranking():
+    """Pins the readout at the point upstream loses the information.
+
+    Fed gate logits that are distinct but uniformly negative -- the regime
+    GraphMask's own loss drives them to -- upstream returns all zeros while
+    the readout used here preserves their order. Asserted directly on
+    ``_hard_concrete`` so a regression names the cause, not just the symptom.
+    """
+    from molsanity.attributors.graph_mask import _build_algorithm
+
+    alg = _build_algorithm(num_layers=2, epochs=3)
+    logits = torch.tensor([-9.6, -8.4, -5.1, -4.8, -7.2])
+
+    upstream, _ = super(type(alg), alg)._hard_concrete(logits, training=False)
+    assert torch.unique(upstream).numel() == 1, (
+        "upstream no longer collapses closed gates; re-check whether this "
+        "override is still needed")
+
+    ours, _ = alg._hard_concrete(logits, training=False)
+    assert torch.unique(ours).numel() == logits.numel()
+    # Order preserved: a less-closed gate must outrank a more-closed one.
+    assert torch.equal(torch.argsort(ours), torch.argsort(logits))
+    assert ((ours > 0) & (ours < 1)).all()
+
+
+def test_training_still_uses_pygs_own_sampler():
+    """The override must change the readout only, not how gates are fitted.
+
+    If the ``training=True`` path stopped routing to PyG, this would no longer
+    be GraphMask -- it would be a reimplementation, which is exactly what the
+    brief forbids and what wrapping the canonical code is meant to avoid.
+    """
+    from molsanity.attributors.graph_mask import _build_algorithm
+
+    alg = _build_algorithm(num_layers=2, epochs=3)
+    torch.manual_seed(0)
+    logits = torch.randn(6)
+
+    torch.manual_seed(7)
+    ours, pen_ours = alg._hard_concrete(logits, training=True)
+    torch.manual_seed(7)
+    upstream, pen_up = super(type(alg), alg)._hard_concrete(logits,
+                                                            training=True)
+    assert torch.equal(ours, upstream)
+    assert torch.equal(pen_ours, pen_up)
+
+
 def test_the_same_check_for_every_attributor_that_wraps_pyg():
     """Generalised, because this class of defect is not GraphMask-specific."""
     import numpy as np

@@ -65,19 +65,31 @@ class _CountingAttributor:
 
 
 class _OrderSensitiveAttributor(_CountingAttributor):
-    """Deliberately wrong: its output depends on how many calls preceded it.
+    """Deliberately wrong: its output depends on state the molecule does not fix.
 
     This is the failure the equality test must be able to detect. If the test
     passes for this class too, it is not testing anything.
+
+    The perturbation has two terms on purpose. ``calls`` is the order
+    dependence itself. The process identity is added because a call-count
+    canary alone is not a reliable detector: the pool dispatches with
+    ``chunksize=1``, so under CPU contention one worker can win every task,
+    see the same 1..n call sequence the serial path sees, and return
+    byte-identical results -- which made this test flake on a loaded machine
+    rather than report a real equivalence. Keying on the process as well means
+    any execution that leaves the parent is detected whatever the work
+    distribution turns out to be, so the meta-test is deterministic.
     """
 
     def __init__(self):
         self.calls = 0
 
     def attribute(self, data):
+        import os
+
         self.calls += 1
         out = super().attribute(data)
-        out.node_attr = out.node_attr + self.calls
+        out.node_attr = out.node_attr + self.calls + (os.getpid() % 997) * 1000.0
         return out
 
 

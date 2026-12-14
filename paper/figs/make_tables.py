@@ -1437,8 +1437,10 @@ def macros():
             # it in magnitude. Without these the reader cannot tell a sign
             # failure from a model that fit nothing.
             # Part of why the arm fails: an attribution with one sign across
-            # every atom cannot express direction at all, and scores its own
-            # chance baseline by construction.
+            # every atom cannot express direction at all. Which of the two
+            # constant-sign branches it lands on is a separate question,
+            # handled below -- it does NOT score its own chance baseline by
+            # construction.
             from molsanity.benchmark.direction import single_sign_share
             ss = single_sign_share(D.RES / "artifacts" / "crippen")
             if ss:
@@ -1451,6 +1453,59 @@ def macros():
                 add("dirSingleSignMinAttr", SHORT.get(best, tex(best)))
                 add("dirSingleSignNMol", max(n for _k, n in ss.values()))
                 add("dirSingleSignNAttr", len(ss))
+
+            # The share above is DETECTED from the score, and detection is
+            # sufficient but not exclusive: a mixed-sign map whose agreeing
+            # atoms carry exactly the majority contribution mass ties the same
+            # baseline. These macros come from counting the signs directly,
+            # on the same molecules, so the prose can say how loose that
+            # bound actually is instead of only conceding that it is one.
+            from molsanity.benchmark.sign_recount import (compare_with_detector,
+                                                          load_sign_recount)
+            rc = load_sign_recount(D.RES / "artifacts" / "crippen")
+            if rc and ss:
+                summ = rc["summary"]
+                one = {a: r["one_sign_share"] for a, r in summ.items()
+                       if r["one_sign_share"] is not None}
+                nost = {a: r["no_sign_structure_share"] for a, r in summ.items()
+                        if r["no_sign_structure_share"] is not None}
+                if one:
+                    hi = max(one, key=one.get)
+                    lo = min(one, key=one.get)
+                    add("dirCountOneSignMaxPct", f"{100 * one[hi]:.0f}\\%")
+                    add("dirCountOneSignMinPct", f"{100 * one[lo]:.0f}\\%")
+                    add("dirCountOneSignMaxAttr", SHORT.get(hi, tex(hi)))
+                    add("dirCountOneSignMinAttr", SHORT.get(lo, tex(lo)))
+                    add("dirCountNMol", max(r["n"] for r in summ.values()))
+                    add("dirCountNAttr", len(one))
+                if nost:
+                    hi2 = max(nost, key=nost.get)
+                    add("dirCountNoStructMaxPct", f"{100 * nost[hi2]:.0f}\\%")
+                    add("dirCountNoStructMaxAttr", SHORT.get(hi2, tex(hi2)))
+                # All-zero maps: single-signed in the vacuous sense, invisible
+                # to the detector because they tie no baseline. Reported
+                # separately so the two sources of disagreement cannot be
+                # confused with each other.
+                zero = {a: r["all_zero"] for a, r in summ.items()
+                        if r["all_zero"]}
+                add("dirCountNAllZero", sum(r["all_zero"]
+                                            for r in summ.values()))
+                add("dirCountNAllZeroAttr", len(zero))
+                if zero:
+                    za = max(zero, key=zero.get)
+                    add("dirCountAllZeroAttr", SHORT.get(za, tex(za)))
+                    add("dirCountAllZeroMax", zero[za])
+                cmp = compare_with_detector(summ, ss)
+                if cmp:
+                    deltas = [c["detector_minus_counted"]
+                              for c in cmp.values()]
+                    # Positive means the detector flagged maps that really do
+                    # carry both signs, i.e. the bound was loose. Zero means
+                    # it was exact.
+                    add("dirCountOverCountMax", max(deltas))
+                    add("dirCountNAgree",
+                        sum(1 for d in deltas if d == 0))
+                    add("dirCountNCompared", len(deltas))
 
             # The two branches of a single-signed attribution, which the
             # share above adds together: right constant (edge zero) and wrong

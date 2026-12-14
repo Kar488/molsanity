@@ -154,11 +154,24 @@ def stage_config(cell: dict, split_kind: str, cfg: dict, seed: int) -> dict:
     ``audit_schema`` is included so that adding a statistic invalidates every
     cell. Without it a resume reuses cells computed before the statistic
     existed, leaves its column blank, and reports the run complete.
+
+    ``split_fracs`` is included for the same reason one level down: the kind
+    of split is in the key but its proportions were not, so varying the train
+    fraction -- the sensitivity analysis the reviewers want -- would have
+    reused cells from the original ratio and reported them as a new result.
     """
     eff = effective_budget(cfg.get("budget"), cell["attributor"])
     out = {"cell": cell, "split": split_kind, "budget": hashable_budget(eff),
            "model": cfg["model"], "train": cfg["train"], "seed": seed,
            "audit_schema": AUDIT_SCHEMA_VERSION}
+    # The partition's *shape*, not just its name. "split" above is the kind
+    # ("scaffold"/"random"), so without this a run at frac_train 0.8 reuses
+    # every cell computed at 0.6 -- which is exactly the sensitivity analysis
+    # the reviewers asked for, silently answered with the original ratio.
+    sp = cfg.get("split") or {}
+    out["split_fracs"] = tuple(
+        round(float(sp[k]), 6) for k in ("frac_train", "frac_val", "frac_test")
+        if isinstance(sp.get(k), (int, float)))
     if split_kind == "scaffold":
         out["split_version"] = SCAFFOLD_SPLIT_VERSION
     return out

@@ -28,7 +28,20 @@ comparable predictive quality, and Integrated Gradients moves from
 $\crossIgGtGINE{}$ to $\crossIgGtGPS{}$ ground-truth AUROC. Consistently with
 both, a faithfulness-only ranking picks an attributor other than the
 ground-truth-best one in $\nSelMismatch{}$ of $\nSelectionTests{}$ selection
-tests, no less often in distribution than under shift. We state what the audit
+tests, no less often in distribution than under shift.
+\ifHasDirectionArm
+All of this scores where an attribution points, not which way it pushes --- as
+does every benchmark we are aware of, because a binary rationale mask cannot
+express a sign. On the one arm where direction is answerable, real molecules
+relabelled with Crippen logP so that signed per-atom contributions sum exactly
+to the label, the edge over each molecule's own constant-sign baseline is
+positive in $\dirNAboveChance{}$ of $\dirNEdges{}$ scored cells (median
+$\dirMedianEdge{}$, worst $\dirWorstEdge{}$), while those same checkpoints
+reach $R^2$ $\dirRsqMin{}$--$\dirRsqMax{}$ and occlusion faithfulness is
+positive in all $\dirOccN{}$: the attributions track the model in magnitude
+while carrying nothing recoverable about sign, and localisation does not
+predict direction ($\rho=\dirLocPooledRho{}$, $p=\dirLocPooledP{}$).
+\fi We state what the audit
 cannot identify: the sweep covers \covAudited{} of \covProduct{} factorial
 cells and never varies attributor and backbone together, a homogeneity test on
 $\nArmsHomog{}$ arms has power $\metaQPowerModest{}$--$\metaQPowerObserved{}$,

@@ -132,6 +132,26 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
   (\nameref{sec:crossed}). Integrated Gradients moves from
   $\crossIgGtGINE{}$ to $\crossIgGtGPS{}$ ground-truth AUROC on the same
   molecules. Published attributor comparisons are almost all single-backbone.
+\ifHasDirectionArm
+\item We make attribution \emph{direction} auditable and report that it is not
+  recovered. Every benchmark here and every one we are aware of scores
+  \emph{location} --- whether an atom belongs to the rationale --- because a
+  binary mask cannot express which way an atom pushes the prediction. Relabelling
+  real molecules with Crippen logP~\cite{wildman1999} gives a target whose
+  signed per-atom contributions sum to the label exactly (the arm refuses to
+  build above a $10^{-6}$ residual), so sign becomes checkable. Against each
+  molecule's own constant-sign baseline --- the null the raw agreement rate
+  lacks --- the edge is positive in $\dirNAboveChance{}$ of $\dirNEdges{}$
+  scored cells, median $\dirMedianEdge{}$, with the gradient$\times$input
+  methods anti-correlated with the true sign at $\dirWorstEdge{}$. The same
+  checkpoints reach $R^2$ $\dirRsqMin{}$--$\dirRsqMax{}$ with occlusion
+  faithfulness positive in all $\dirOccN{}$ cells, so this is a sign failure
+  and not a fitting failure, and localisation does not predict direction
+  ($\rho=\dirLocPooledRho{}$, $p=\dirLocPooledP{}$). A location-only score ---
+  which is every score in the literature --- therefore carries no information
+  about whether the sign a chemist reads off the map is right
+  (\nameref{sec:direction}).
+\fi
 \item Using \nRecords{} per-molecule audit records, we
   stratify reliability by confidence/correctness regime and test the
   calibration-linkage hypothesis directly. It holds per cell

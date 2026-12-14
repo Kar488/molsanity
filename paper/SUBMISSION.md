@@ -121,11 +121,20 @@ and a graph transformer of comparable predictive quality, and Integrated
 Gradients moves from 0.873 to 0.053 ground-truth AUROC. Consistently with
 both, a faithfulness-only ranking picks an attributor other than the ground-
 truth-best one in 26 of 30 selection tests, no less often in distribution than
-under shift. We state what the audit cannot identify: the sweep covers 186 of
-1260 factorial cells and never varies attributor and backbone together, a
-homogeneity test on 5 arms has power 0.12-0.34, and the prediction interval
-for an unaudited arm runs from -0.917 to +0.924. Every number, figure and
-table regenerates from the committed artifacts.
+under shift. All of this scores where an attribution points, not which way it
+pushes - as does every benchmark we are aware of, because a binary rationale
+mask cannot express a sign. On the one arm where direction is answerable, real
+molecules relabelled with Crippen logP so that signed per-atom contributions
+sum exactly to the label, the edge over each molecule's own constant-sign
+baseline is positive in 1 of 16 scored cells (median -0.111, worst -0.433),
+while those same checkpoints reach R^2 0.621-0.815 and occlusion faithfulness
+is positive in all 20: the attributions track the model in magnitude while
+carrying nothing recoverable about sign, and localisation does not predict
+direction (rho=0.012, p=0.966). We state what the audit cannot identify: the
+sweep covers 186 of 1260 factorial cells and never varies attributor and
+backbone together, a homogeneity test on 5 arms has power 0.12-0.34, and the
+prediction interval for an unaudited arm runs from -0.917 to +0.924. Every
+number, figure and table regenerates from the committed artifacts.
 
 ## Collection *(journal only)*
 

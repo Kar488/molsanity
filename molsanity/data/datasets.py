@@ -56,7 +56,8 @@ def dataset_checksum(dataset) -> str:
     return h.hexdigest()
 
 
-def _write_provenance(spec: DatasetSpec, dataset, cache_dir: Path, checksum: str) -> dict:
+def _write_provenance(spec: DatasetSpec, dataset, cache_dir: Path, checksum: str,
+                      build_stats: dict | None = None) -> dict:
     prov = {
         "name": spec.name,
         "tier": spec.tier,
@@ -68,6 +69,11 @@ def _write_provenance(spec: DatasetSpec, dataset, cache_dir: Path, checksum: str
         "checksum_sha256": checksum,
         "notes": spec.notes,
     }
+    # A loader that checks an invariant while building records the measured
+    # value here, so the cached artifact carries its own evidence instead of
+    # the claim resting on a log line from a run nobody kept.
+    if build_stats:
+        prov["build"] = build_stats
     write_json(cache_dir / "provenance.json", prov)
     return prov
 
@@ -197,16 +203,18 @@ def _load_crippen(spec: DatasetSpec) -> LoadedDataset:
 
     extras = spec.extras or {}
     src = load_dataset(extras.get("source_dataset", "BBBP"))
+    stats: dict = {}
     graphs = build_crippen_arm(
         src.dataset,
         max_graphs=int(extras.get("max_graphs", 600)),
         seed=int(extras.get("seed", 0)),
         require_mixed_signs=bool(extras.get("require_mixed_signs", True)),
         min_atoms=int(extras.get("min_atoms", 5)),
+        stats=stats,
     )
     cache_dir = DATA_ROOT / spec.name
     checksum = _verify_or_record_checksum(spec, graphs, cache_dir)
-    prov = _write_provenance(spec, graphs, cache_dir, checksum)
+    prov = _write_provenance(spec, graphs, cache_dir, checksum, build_stats=stats)
     log.info("Loaded CrippenLogP: %d molecules with signed node ground truth",
              len(graphs))
     return LoadedDataset(spec, graphs, prov)

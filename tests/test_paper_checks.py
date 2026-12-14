@@ -135,7 +135,10 @@ def test_every_cross_reference_has_a_label():
         text = "\n".join(ln for ln in text.splitlines()
                          if not ln.lstrip().startswith("%"))
         labels |= set(re.findall(r"\\label\{([^}]+)\}", text))
-        for target in re.findall(r"\\(?:auto|c|eq)?ref\{([^}]+)\}", text):
+        # \nameref is included: the manuscript's contribution list uses it to
+        # pull section titles, and a dangling one is just as silent.
+        for target in re.findall(r"\\(?:auto|c|eq|name|page)?ref\{([^}]+)\}",
+                                 text):
             refs.setdefault(target, src.name)
 
     dangling = sorted((t, where) for t, where in refs.items()

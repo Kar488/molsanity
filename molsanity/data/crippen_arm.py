@@ -25,7 +25,7 @@ log = logging.getLogger("molsanity")
 
 def build_crippen_arm(source_dataset, max_graphs: int = 600, seed: int = 0,
                       require_mixed_signs: bool = True,
-                      min_atoms: int = 5) -> list:
+                      min_atoms: int = 5, stats: dict | None = None) -> list:
     """Relabel real molecules with Crippen logP and attach signed per-atom targets.
 
     ``require_mixed_signs`` keeps only molecules whose atom contributions are
@@ -37,6 +37,12 @@ def build_crippen_arm(source_dataset, max_graphs: int = 600, seed: int = 0,
     Molecules RDKit cannot type are skipped and counted, never scored at zero:
     zero is a legitimate contribution value here, so a failure that defaulted
     to it would enter the ground truth as data.
+
+    ``stats``, if given, is filled with the build's own counters -- including
+    ``worst_residual``, the largest $|\\sum(\\text{per-atom}) -
+    \\text{MolLogP}|$ seen. The caller writes it into the dataset's
+    provenance, so the arm's central invariant is recorded in the cached
+    artifact and not only in a log line that scrolls past.
     """
     import torch
 
@@ -113,6 +119,16 @@ def build_crippen_arm(source_dataset, max_graphs: int = 600, seed: int = 0,
             "not hold and it must not be audited")
     if not graphs:
         raise ValueError("Crippen arm: no molecule survived filtering")
+    if stats is not None:
+        stats.update({
+            "n_graphs": len(graphs),
+            "worst_additivity_residual": worst_residual,
+            "additivity_tolerance": 1e-6,
+            "n_skipped_unparsed": n_unparsed,
+            "n_skipped_untypable": n_untyped,
+            "n_skipped_single_signed": n_single_sign,
+            "n_skipped_too_small": n_small,
+        })
     return graphs
 
 

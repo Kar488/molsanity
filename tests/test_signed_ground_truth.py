@@ -220,3 +220,54 @@ def test_the_arm_refuses_to_build_when_additivity_fails():
             arm_mod.build_crippen_arm([g], max_graphs=1)
     finally:
         crippen_mod.signed_ground_truth = real
+
+
+def test_the_build_reports_its_additivity_residual_to_the_caller():
+    """The invariant must survive in the artifact, not only in a log line.
+
+    ``build_crippen_arm`` raises when additivity fails, which protects the
+    run. It does not, by itself, leave any record of how close the margin
+    was on a run that passed -- so a reader of the cached dataset has to take
+    the claim on trust. The build fills ``stats`` instead, and the loader
+    writes it into provenance.json.
+    """
+    from torch_geometric.utils import from_smiles
+
+    from molsanity.data.crippen_arm import build_crippen_arm
+
+    graphs = []
+    for smiles in ("CC(C)Cc1ccc(cc1)C(C)C(=O)O", "c1ccccc1Cl",
+                   "CN1C=NC2=C1C(=O)N(C)C(=O)N2C"):
+        g = from_smiles(smiles)
+        g.x = g.x.float()
+        g.edge_attr = g.edge_attr.float()
+        graphs.append(g)
+
+    stats: dict = {}
+    built = build_crippen_arm(graphs, max_graphs=len(graphs), min_atoms=1,
+                              stats=stats)
+    assert built, "fixture molecules should survive filtering"
+    assert stats["n_graphs"] == len(built)
+    assert "worst_additivity_residual" in stats
+    assert stats["worst_additivity_residual"] <= stats["additivity_tolerance"]
+    # Counters are reported even when nothing was skipped, so a zero is
+    # distinguishable from a key that was never written.
+    for key in ("n_skipped_unparsed", "n_skipped_untypable",
+                "n_skipped_single_signed", "n_skipped_too_small"):
+        assert key in stats
+
+
+def test_the_cached_arm_carries_its_measured_residual():
+    """The committed provenance must show the invariant was measured."""
+    import json
+    from pathlib import Path
+
+    prov = (Path(__file__).resolve().parents[1] / "data" / "CrippenLogP"
+            / "provenance.json")
+    if not prov.exists():
+        pytest.skip("CrippenLogP cache not built in this checkout")
+    build = json.loads(prov.read_text()).get("build")
+    assert build, (
+        "the cached arm records no build stats, so its additivity claim "
+        "rests on nothing a reader of the artifact can check")
+    assert build["worst_additivity_residual"] <= build["additivity_tolerance"]

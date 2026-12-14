@@ -156,8 +156,9 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
   ($\crossRepAucGINESone{}$--$\crossRepAucGINESzero{}$ against
   $\crossRepAucGPSSzero{}$--$\crossRepAucGPSSone{}$). Over the
   $\crossAllFiveNComparisons{}$ comparisons the $\crossNArms{}$ arms give, the
-  ranking inverts in $\crossAllFiveNInverting{}$ and holds in
-  $\crossAllFiveNSameBest{}$\ifHasCrossedSignSplit{}, and on
+  ranking inverts in $\crossAllFiveNInverting{}$, holds in
+  $\crossAllFiveNSameBest{}$ and does neither in
+  $\crossAllFiveNNeither{}$\ifHasCrossedSignSplit{}, and on
   $\crossNArmsSignSplit{}$ of $\crossNArms{}$ arms the seeds disagree about the
   sign\fi. We
   report that descriptively: the benchmarks disagree, so transport failure is
@@ -188,11 +189,13 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
   ($\dirGpsNAboveChance{}$ of $\dirGpsNEdges{}$ cells above baseline, median
   $\dirGpsMedianEdge{}$, at a comparable $R^2$
   $\dirGpsRsqMin{}$--$\dirGpsRsqMax{}$), so the failure is not a GINE
-  artefact.\fi Whether localisation forecasts direction is unsettled and
-  backbone-dependent: $\rho=\dirLocPooledRho{}$ on \dirPrimaryBackbone{} over
-  $\dirLocPooledN{}$ dependent cells\ifHasDirectionSecondBackbone{} against
+  artefact.\fi Whether localisation forecasts direction is unsettled:
+  $\rho=\dirLocPooledRho{}$ ($p=\dirLocPooledP{}$) on \dirPrimaryBackbone{}
+  over $\dirLocPooledN{}$ dependent cells\ifHasDirectionSecondBackbone{} and
   $\dirGpsLocPooledRho{}$ ($p=\dirGpsLocPooledP{}$) on \dirGpsBackbone{}\fi,
-  neither reaching $p<0.05$, so we establish nothing either way. A location-only score ---
+  neither reaching $p<0.05$, so we establish nothing either way --- including
+  nothing about whether the two backbones differ, since both coefficients
+  point the same way and neither is distinguishable from zero. A location-only score ---
   which is every score in the literature --- therefore carries no information
   about whether the sign a chemist reads off the map is right
   (\nameref{sec:direction}).
@@ -722,8 +725,10 @@ instead when no ground truth exists (\S\ref{sec:abstention}), the regimes in
 which attributions fail, and the arms and axes on which the audit found
 nothing, which we report at the same length as the ones where it did.
 Supplementary notes and the summary tables behind these sections are
-Additional file~1; the complete per-cell audit matrix every figure and quoted
-statistic is computed from is Additional file~2.
+the Supporting Information
+(\texttt{Additional\_file\_1.pdf}); the complete per-cell audit matrix every
+figure and quoted statistic is computed from is
+\texttt{Additional\_file\_2.csv}.
 
 \input{generated/tab_regression}
 \input{generated/tab_paired}
@@ -1020,17 +1025,25 @@ choice. \textbf{(b)} The crossed design of \S\ref{sec:crossed}, on
 \crossDataset{} only: each point is one attributor's ground-truth
 localisation on GINE against the same attributor, the same molecules and the
 same split on a graph transformer. A ranking that transported would lie along
-the dashed diagonal; instead the cloud slopes downward at both seeds. Lines
-mark chance localisation on each axis. This is the arm on which the ranking
-inverts\ifHasCrossedReplication{}; the same design on \crossRepDataset{}
-preserves it, and the panel is not
+the dashed diagonal. All \crossFiveNSeeds{} seeds are plotted, and they do not
+agree: the cloud slopes downward at \crossFiveNInverting{} of them and upward
+at the rest. Lines mark chance localisation on each axis. This is the arm on
+which the ranking inverts at most seeds, and the seed that does not is drawn
+here rather than
+omitted\ifHasCrossedReplication{}; the same design on \crossRepDataset{}
+preserves the ranking at both of its seeds, and the panel is not
 evidence that a ranking always inverts, nor that the architecture caused the
-difference\fi. The GraphMask point predates the frozen-predictor guard of
-\S\ref{sec:negative}\ifGmRevalDone{} and is superseded: recomputed under the
-guard its occlusion $\rho$ falls by \gmRevalPriOccDropMin{} to
-\gmRevalPriOccDropMax{} on this arm, so the plotted position is the wrong one
-and is kept only to show which point the exclusion removes\else{} and is
-provisional\fi: it is drawn hollow and is
+difference\fi. The GraphMask points at
+\ifHasCrossGmNativeSeed{}seeds \crossGmPreGuardSeeds{} predate\else{}every
+seed predate\fi{} the frozen-predictor guard of
+\S\ref{sec:negative}\ifGmRevalDone{} and are superseded: recomputed under the
+guard their occlusion $\rho$ falls by \gmRevalPriOccDropMin{} to
+\gmRevalPriOccDropMax{} on this arm, so the plotted positions are the wrong
+ones and are kept only to show which points the exclusion removes\else{} and
+are provisional\fi.\ifHasCrossGmNativeSeed{} Seed \crossGmNativeSeeds{} ran
+under the guard from the start and needed no recomputation; it is excluded
+from the coefficient for comparability with the others, not because it is
+affected, and the legend says which is which.\fi{} They are drawn hollow and
 \emph{excluded} from the annotated $\rho_{\mathrm{rank}}$, which is over the
 $\crossFiveAN{}$ unaffected attributors, as everywhere else in this paper.}
 \label{fig:sensitivity}
@@ -1106,8 +1119,10 @@ raw attribution and we report the comparison rather than assert that magnitude
 is the right choice.
 
 It makes no systematic difference. Over $\nSignedCells{}$ cells --- the
-$\nSignedMethods{}$ attributors that report a direction, on both backbones, at
-both seeds --- the median shift from ranking by $\tilde a$ instead of $a$ is
+$\nSignedTableMethods{}$ attributors of the crossed arm that report a
+direction, on $\nSignedTableBackbones{}$ backbones, at all
+$\nSignedTableSeeds{}$ seeds --- the median shift from ranking by $\tilde a$
+instead of $a$ is
 $\signedMedianDelta{}$, the signed channel is ahead in $\nSignedBetter{}$ of
 $\nSignedCells{}$, mean localisation is $\signedMeanMag{}$ against
 $\signedMeanSigned{}$, and a paired test does not separate them
@@ -1149,8 +1164,8 @@ is not done here.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_direction.pdf}
-\caption{\textbf{Direction is not recovered, and localisation does not predict
-it.} \textbf{(a)} Weighted sign agreement for every scored cell, joined by a
+\caption{\textbf{Direction is not recovered; whether localisation predicts
+it is unsettled.} \textbf{(a)} Weighted sign agreement for every scored cell, joined by a
 line to that cell's own chance baseline (tick) --- the score an attribution
 earns by giving every atom the molecule's majority sign. A marker to the
 \emph{left} of its tick is a cell below chance, which is
@@ -1526,9 +1541,26 @@ attributor is shared at \crossFiveNSameBest{}. None of the three is
 significant. The third seed is the reason this is phrased as a count rather
 than as a finding about the arm: with the first two in hand we wrote that the
 ordering is negative at \emph{both} seeds, which read as a property of MUTAG,
-and a third run of the identical configuration with nothing changed but the
-seed returned a positive coefficient and the same best attributor on both
-backbones. We report all \crossFiveNSeeds{} and draw the weaker conclusion.
+and a third run returned a positive coefficient and the same best attributor on
+both backbones. We report all \crossFiveNSeeds{} and draw the weaker
+conclusion.
+\ifHasCrossSchemaSplit{}
+That third run's configuration differs from the first two in the seed and in
+nothing else, line for line, but its \emph{audit code} is not the same
+version: on \crossSchemaArm{} the records written at seed \crossSchemaOldSeeds{}
+carry \crossSchemaNOld{} fields and those at seed \crossSchemaNewSeeds{} carry
+\crossSchemaNNew{} --- \crossSchemaNAdded{} fields added for the signed channel
+of \S\ref{sec:direction} and \crossSchemaNRenamed{} renamed. This is the same
+confound this section treats as disqualifying for the revalidation arm
+(\emph{The adversarial case, and what recomputing it showed}, below), and we
+hold the third seed to that standard too: the seed and the code
+version are not separated here, so the positive coefficient is reported as the
+third reading of this arm and not as an isolated seed effect. It weakens the
+original claim either way --- a coefficient that moves when the seed and the
+code move together is no better support for ``the ranking inverts on MUTAG''
+than one that moves with the seed alone. \crossSchemaNArmsUniform{} of the
+\crossNArms{} arms were written entirely under one schema; this one was not.
+\fi{}
 Those $p$-values are exact, enumerated over all rank permutations rather than
 taken from the $t$-approximation, which at this $n$ is not trustworthy and on
 this design is anticonservative.\ifHasCrossedTie{} Exact against the observed
@@ -1545,8 +1577,22 @@ direction: at this $n$ a tie can push $p$ either way, which is itself a reason
 not to reason about these nulls by intuition. Neither reading changes a
 conclusion and neither comparison is one the argument rests on, but a caption
 that advertises an exact test should be exact about which null it enumerated.
-Where a comparison is tied the resolution limit quoted next is optimistic,
-since a tie puts a perfect coefficient out of reach.\fi{} The
+The resolution limit quoted next is
+the tie-free one, and where a comparison is tied that is not the limit it is
+measured against: the tied comparison's own null puts its smallest significant
+$|\rho|$ at $\crossTieCritRho{}$ against a tie-free
+$\crossTieCritFreeRho{}$, which is \crossTieDirection{}%
+\ifCrossTieFreeUnreachable{} --- the largest coefficient those ranks can reach
+at all is $\crossTieReachRho{}$, so the tie-free figure is not a stricter
+threshold but an unreachable one\fi{}. We had written that a tie makes the
+quoted limit optimistic; it does not, and the direction is computed here rather
+than argued.\ifHasCrossCupTie{} \crossCupTieNTied{} of the
+\crossCupTieN{} within-backbone couplings is tied as well ---
+\crossCupTieDataset{} on \crossCupTieBackbone{}, by the same two
+attributors\ifHasCrossCupTieCrit{}, at $n=\crossCupTieNObs{}$, where the
+tie-aware limit is $\crossCupTieCritRho{}$ against a tie-free
+$\crossCupTieCritFreeRho{}$ and the largest coefficient those ranks can reach
+is $\crossCupTieReachRho{}$, i.e. \crossCupTieDirection{}\fi{}.\fi{} The
 resolution limit is severe and worth
 stating before anything is read off these numbers: with $\crossFiveCritN{}$
 attributors \emph{only} a perfect $|\rho| = \crossFiveCritRho{}$ can reach
@@ -1576,7 +1622,7 @@ $\crossRepNCells{}$ cells --- gives the opposite answer. Over the same
 $\crossFiveAN{}$ unaffected attributors the orderings correlate at
 \crossRepFiveRhoList{} over its \crossRepFiveNSeeds{} seeds ($p=$
 \crossRepFivePList{}), and the best attributor is the same on both backbones
-at \crossRepFiveNSameBest{} of \crossRepFiveNSeeds{}. Taking the two arms
+at \crossRepFiveNSameBest{} of \crossRepFiveNSeeds{}. Taking these two arms
 together, the ordering inverts at \crossFiveNInverting{} of
 \crossFiveNSeeds{} \crossDataset{} seeds and at \crossRepFiveNInverting{} of
 \crossRepFiveNSeeds{} on \crossRepDataset{}.
@@ -1665,7 +1711,8 @@ call transport failure a property of the arm; an arm whose seeds
 disagree shows it need not be a property of the arm either. Taking all
 $\crossNArms{}$ arms together, the $\crossAllFiveNComparisons{}$ comparisons
 split $\crossAllFiveNInverting{}$ inverting to $\crossAllFiveNSameBest{}$ with
-the same best attributor, and we can predict neither from anything we measure.
+the same best attributor and $\crossAllFiveNNeither{}$ neither, and we can
+predict which from nothing we measure.
 The arm is also near ceiling on correctness --- $\crossThirdTiedMax{}$ of
 $\crossThirdTiedOf{}$ attributors on GINE are within two standard errors of
 each other --- so its ordering is a tie-break at every seed, and a tie-break is
@@ -1741,6 +1788,7 @@ will promote to a finding at twice that. They are reported because suppressing
 them would be the selection this paragraph is about.\fi
 
 \paragraph{The adversarial case, and what recomputing it showed}
+\label{sec:graphmask}
 GraphMask~\cite{schlichtkrull2021} is included deliberately. It is the one
 attributor here whose \emph{training objective} is faithfulness: it fits a
 per-layer differentiable gate that drops as many messages as possible subject
@@ -1793,8 +1841,11 @@ GraphMask's recorded predictions differ from the consensus in
 \gmRevalDisagreeBefore{} as committed and \gmRevalDisagreeAfter{}
 after\ifGmRevalCoversAllDisagreements{}, and those \gmRevalDisagreeBefore{} are
 every disagreeing cell in the design --- the remaining arm ran under the guard
-from the start\fi. Every cell is comparable, so no cell was dropped from that
-count; what it does not weigh is \emph{how far} each cell disagreed, which
+from the start\fi. All \gmRevalNCells{} are comparable, so none was dropped
+from that count, and the count is scoped to the recomputed cells rather than to
+every cell of the two arms (\gmRevalDisagreeBeforeArm{} of
+\gmRevalComparableArmN{}, which adds the cells that needed no recomputation);
+what neither weighs is \emph{how far} each cell disagreed, which
 ranges from \gmRevalNPredChangedMinNonzero{} molecules of
 \gmRevalNMolecules{} to \gmRevalNPredChangedMax{}. What the repair costs is
 the adversarial case. \ifGmRevalPrimaryDone On \crossDataset{} GraphMask led
@@ -1870,10 +1921,25 @@ dissociate --- is carried by the unaffected attributors, over which every
 coefficient in this section is computed.
 
 \paragraph{What the superseded figures were} For completeness, including
-GraphMask would give $\crossARho{}$ and $\crossBRho{}$ on
-\crossDataset{}\ifHasCrossedReplication{} against $\crossRepARho{}$ and
-$\crossRepBRho{}$ on \crossRepDataset{}\fi{} --- the same qualitative
-contrast at $n=\crossAN{}$. We report those nowhere as a result. They are
+GraphMask would give \crossRhoList{} on
+\crossDataset{}\ifHasCrossedReplication{} against \crossRepRhoList{} on
+\crossRepDataset{}\fi{}, at $n=\crossAN{}$.
+\ifCrossSixSignSplitMatchesFive These divide across arms exactly as the
+five-attributor coefficients do: the sign splits on the same
+\crossNArmsSignSplitSix{} of \crossNArms{} arms, and
+\crossAllSixNInverting{} of \crossAllSixNComparisons{} comparisons
+invert.\else{}They do not divide across arms the way the five-attributor
+coefficients do: the sign splits on \crossNArmsSignSplitSix{} of
+\crossNArms{} arms against \crossNArmsSignSplit{} of \crossNArms{} on the
+five, and \crossAllSixNInverting{} of \crossAllSixNComparisons{} comparisons
+invert against \crossAllFiveNInverting{}. Which is one more reason to report
+them nowhere: a single attributor's cells move both counts.\fi{} An earlier
+version of this
+sentence enumerated two seeds by hand and called the result ``the same
+qualitative contrast'' between a negative arm and a positive one; the third
+seed made the primary arm's six-attributor coefficients sign-split too, so the
+contrast it described no longer existed. We report those nowhere as a result.
+They are
 printed in grey beneath each $\rho_{\mathrm{rank}}$ row of every crossed table
 only so that the effect of the exclusion is visible.
 \ifGmRevalDone Recomputing GraphMask's cells on the \gmRevalArms{} arms
@@ -1904,18 +1970,21 @@ had.
 
 \paragraph{What this design cannot support} Two backbones,
 \ifHasCrossedReplication$\crossNArms{}$ datasets\else one dataset\fi, one
-split and $\crossNSeeds{}$ seeds per arm. Two seeds cannot estimate their own
-spread, so the seeds are reported separately and no interval is placed on the
-transport coefficient; with $n=\crossFiveAN{}$ attributors a rank correlation
+split and\ifCrossSeedsUniform{} $\crossNSeeds{}$ seeds per arm\else{}
+\crossSeedsPerArm{}\fi. $\crossNSeedsMin{}$ or $\crossNSeedsMax{}$ seeds
+cannot estimate their own spread, so the seeds are reported separately and no
+interval is placed on the transport coefficient; with $n=\crossFiveAN{}$ attributors a rank correlation
 is coarse, and \emph{none} of the $\crossAllFiveNComparisons{}$ comparisons
 clears $p<0.05$ under an exact permutation test --- at this $n$ only a perfect
 $|\rho| = \crossFiveCritRho{}$ can, so the design is incapable of certifying a
 transport coefficient and the comparisons are read as effect sizes. Nothing in
 it holds label, molecules, separability and predictive fit constant while
-architecture varies either, so an inversion is a description of the two arms
-and not an architectural cause. The design establishes that
-the ranking \emph{can} invert between backbones on a real molecular arm and
-\emph{can} be preserved on another, not how often either happens.
+architecture varies either, so an inversion is a description of the
+$\crossNArms{}$ arms and not an architectural cause. The design establishes
+that the ranking \emph{can} invert between backbones on a real molecular arm
+and \emph{can} be preserved on another, not how often either happens --- and,
+since the seeds disagree on $\crossNArmsSignSplit{}$ of $\crossNArms{}$ arms,
+not even that a given arm has one answer.
 \ifHasCrossedReplication
 Which of the two a given arm produces is not predicted by anything we measure,
 and $\crossNArms{}$ arms cannot support a model of it; the remaining
@@ -2569,15 +2638,18 @@ predictor and verified.
 \paragraph{What the crossed design does not settle} \S\ref{sec:crossed} varies
 attributor and backbone together on
 \ifHasCrossedReplication$\crossNArms{}$ datasets\else one dataset\fi, one split
-and $\crossNSeeds{}$ seeds per arm. Two seeds cannot estimate their own spread,
-so they are reported separately and no interval is placed on the transport
-coefficient; with $\crossFiveAN{}$ attributors the rank correlation is coarse,
+and\ifCrossSeedsUniform{} $\crossNSeeds{}$ seeds per arm\else{}
+\crossSeedsPerArm{}\fi. $\crossNSeedsMin{}$ or $\crossNSeedsMax{}$ seeds
+cannot estimate their own spread, so they are reported separately and no
+interval is placed on the transport coefficient; with $\crossFiveAN{}$ attributors the rank correlation is coarse,
 and \emph{none} of the
 \ifHasCrossedReplication$\crossAllFiveNComparisons{}$\else two\fi{} comparisons
 reaches $p<0.05$ under an exact permutation test --- at this $n$ only a perfect
 $|\rho| = \crossFiveCritRho{}$ can. Nor does the design isolate architecture:
 the arms differ in label, molecules, attributor separability and how closely
-each backbone fits, so what it shows is that two benchmarks disagree. The design establishes that an attributor
+each backbone fits, so what it shows is that the benchmarks disagree --- and, on
+$\crossNArmsSignSplit{}$ of $\crossNArms{}$ arms, that the seeds within an arm
+do too. The design establishes that an attributor
 ranking \emph{can} invert between backbones on a real molecular
 arm\ifHasCrossedReplication{} and \emph{can} survive on another\fi, not how
 often either happens, and further arms are the clearest next step. The same applies to the metric-sensitivity grid
@@ -2669,7 +2741,10 @@ backbone term of that cell is not negligible: with the dataset, split and
 molecules held fixed, a change of backbone coincides with a reversed
 attributor ordering on one arm and with the coarse ordering intact on another
 (\S\ref{sec:crossed}), and a single-backbone comparison cannot tell which case
-it is in. ``Coincides with'' is deliberate: the two backbones differ in
+it is in. It is weaker than a dichotomy, in fact: on
+$\crossNArmsSignSplit{}$ of $\crossNArms{}$ arms the seeds disagree about the
+sign, so an arm need not have one answer either, and the cell is indexed by the
+seed as much as by the backbone. ``Coincides with'' is deliberate: the two backbones differ in
 capacity, hyperparameters and training as well as in architecture, so the
 design cannot attribute the reversal to architecture itself. It does not certify by how much, and nothing in the
 design reaches $p<0.05$. One further layer sits above all of this, and
@@ -2750,7 +2825,8 @@ scores $\mutShiftGtBestVal{}$ in the audited seed against an across-seed mean
 of $\mutShiftGtBestSeedMean{}\pm\mutShiftGtBestSeedSd{}$. The ordering is the
 same and the mismatch conclusion does not depend on the seed, but the number
 does, and we report both rather than only the one that supports the claim more
-comfortably. The full per-cell across-seed spread is Additional file~3. What is \emph{not} varied is the
+comfortably. The full per-cell across-seed spread is
+\texttt{Additional\_file\_3.csv} of the Supporting Information. What is \emph{not} varied is the
 split rule itself: each regime is one deterministic partition, so no interval
 here covers the variance of choosing a different scaffold-split implementation
 or ratio. Per-cell molecule counts are also modest where the dataset is
@@ -2784,7 +2860,7 @@ backbone and every backbone comparison at one attributor; the two factors
 are not varied together anywhere in it, so no decomposition of reliability
 over them is identifiable from the sweep however many cells are added to
 it. The crossed design of \S\ref{sec:crossed} exists precisely to vary
-them together, on two arms, which is why it is reported separately from
+them together, on $\crossNArms{}$ arms, which is why it is reported separately from
 the sweep rather than as part of it. This bears
 directly on the paper's own central claim, since ``reliability is a property of
 the cell'' is a claim about exactly that interaction.
@@ -2805,7 +2881,8 @@ claim about search-based attribution outside the ground-truth arms is
 unsupported here. The per-cell scores behind this comparison, including the
 field-standard Fidelity$\pm$, sparsity, the GraphFramEx characterisation score
 and the PyG/DIG unfaithfulness metric computed on the same molecules, are
-Additional file~4. This is a real coverage limit, and it is the same selection
+\texttt{Additional\_file\_4.csv} of the Supporting Information. This is a real
+coverage limit, and it is the same selection
 pressure --- expensive attributors get benchmarked less --- that the audit is
 meant to make visible rather than inherit silently.
 
@@ -2861,7 +2938,11 @@ further apart)\ifHasCrossedSignSplit{}, and on \crossNArmsSignSplit{} of
 \crossNArms{} arms (\crossSignSplitArms{}) the seeds disagree about the
 sign\fi{} --- so this is not a law, which case a given arm
 is in cannot be read off a single backbone, and $\crossNArms{}$ arms cannot
-show that the architecture caused any of it%
+show that the architecture caused any of it. Those coefficients are over
+$\crossFiveAN{}$ attributors and
+\ifHasCrossedReplication{}none of the $\crossAllFiveNComparisons{}$
+comparisons\else{}neither comparison\fi{} reaches $p<0.05$ under an exact
+permutation test, so they are read as effect sizes and not as findings%
 \fi. A reliability claim therefore has
 to be indexed to the cell, and to the metric that measured it; a single
 headline number about an attributor is the wrong shape of statement rather than
@@ -2887,10 +2968,26 @@ artifacts as the grid fills in.
 invocation of \texttt{\runConfig{}}, seeds \runSeedList{}, launched at git
 revision \texttt{\runGitRev{}} --- the revision the manifest records, and the
 state of the pipeline when the sweep started; its outputs were committed
-afterwards, so that revision is not itself a reproducible checkout. The code,
-configurations and results together are archived at tag
-\texttt{v1.0.0-jcheminf}, which is the version of record for this manuscript
-and the state a reader should obtain. The run was on Python~\runPython{} with
+afterwards, so that revision is not itself a reproducible checkout.
+\ifHasReproTagMeasurement
+The code, configurations and results of the main sweep are archived at tag
+\reproTag{}.
+\ifHasReproTagGap That tag is \emph{not} the state this manuscript was built
+from, and we say so rather than let the reader discover it: of the
+\reproNArms{} artifact arms on disk only \reproNArmsInTag{} is in its tree,
+and the \reproNArmsNotInTag{} that are not --- \reproArmsNotInTag{} --- carry
+the crossed design, the signed-oracle arm and the GraphMask revalidation,
+which is to say most of what this paper claims
+beyond the main sweep.\ifHasReproCommitsSinceTag{} There are
+\reproNCommitsSinceTag{} commits between that tag and the revision these pages
+were typeset from.\fi{} A reader who wants the state behind the numbers here
+should take the head of the repository until a tag is cut at submission; the
+existing tag is kept unrenamed because the Zenodo deposit is keyed to it. The
+number of arms it is missing is computed by \texttt{make\_\-tables.py} from
+\texttt{git ls-tree} on each build, so this sentence cannot silently go
+stale.\else{} Its tree holds every artifact arm this manuscript reads.\fi
+\fi
+The run was on Python~\runPython{} with
 torch~\runTorch{}, PyTorch Geometric~\runPyG{}, RDKit~\runRDKit{},
 Captum~\runCaptum{}, NumPy~\runNumpy{} and scikit-learn~\runSklearn{}. The run
 manifest records all of these, the seed, the platform string and the CUDA
@@ -2972,6 +3069,32 @@ per-cell sample and the number of cells reduced instead, which makes the
 coverage limit explicit (\S\ref{sec:limits}) rather than hiding it inside a
 confidence interval.\fi{}
 
+\section{Supporting Information}
+\label{sec:si}
+
+The Supporting Information is available free of charge at the publisher's
+website.
+
+\begin{itemize}\itemsep2pt
+\item Supplementary notes and summary tables: ground-truth benchmark summary
+  per dataset and split, the rationale-use partition testing the Faber
+  objection, and the abstention coverage--reliability analysis
+  (\texttt{Additional\_file\_1.pdf}) (PDF)
+\item Per-cell audit matrix, one row per (dataset, backbone, attributor,
+  split, seed) combination --- the table every figure and quoted statistic in
+  this manuscript is computed from (\texttt{Additional\_file\_2.csv}) (CSV)
+\item Across-seed mean, standard deviation, minimum and maximum per cell over
+  the $\nPooledSeeds{}$ seeds (\texttt{Additional\_file\_3.csv}) (CSV)
+\item Head-to-head benchmark: every audited cell scored on the MolSanity axes
+  alongside Fidelity$\pm$, sparsity, the GraphFramEx characterisation score
+  and the PyG/DIG unfaithfulness metric, computed on the same molecules
+  (\texttt{Additional\_file\_4.csv}) (CSV)
+\end{itemize}
+
+All four are generated from the committed artifacts by
+\texttt{paper/make\_\-additional\_\-files.py}, so they cannot describe a
+different run from the manuscript.
+
 \section{Acknowledgements}
 
 This work was carried out at La Trobe University. It builds directly on
@@ -2997,36 +3120,21 @@ content.
 All code, configurations, trained checkpoints, per-combination results,
 per-molecule audit records and the run manifest (seed, library versions,
 hardware, and the per-combination outcome ledger) are available at
-\url{https://github.com/Kar488/molsanity}, released under the MIT licence. The
-state corresponding to this manuscript is tag \texttt{v1.0.0-jcheminf}, from
-which a versioned archive including the trained weights is deposited to
-Zenodo; the repository carries \texttt{CITATION.cff} and
+\url{https://github.com/Kar488/molsanity}, released under the MIT licence.
+\ifHasReproTagMeasurement
+Tag \reproTag{} archives the main sweep and is the tag the Zenodo deposit of
+the trained weights is keyed to\ifHasReproTagGap{}; it predates
+\reproNArmsNotInTag{}, so it is not the state behind every number here
+(\S\ref{sec:repro})\fi.
+\else
+Tag \texttt{v1.0.0-jcheminf} archives the main sweep, from
+which a versioned archive including the trained weights is deposited to Zenodo.
+\fi
+The repository carries \texttt{CITATION.cff} and
 \texttt{.zenodo.json} so that archive is generated from the tagged release
 rather than assembled by hand. Continuous integration rebuilds every figure,
 table and quoted statistic in this manuscript from the committed results on
 each change, so a divergence between the two fails the build.
-
-\paragraph{Additional files}
-\begin{itemize}\itemsep2pt
-\item \textbf{Additional file 1} --- \texttt{Additional\_file\_1.pdf}.
-  Supplementary notes and summary tables: the ground-truth benchmark summary
-  per dataset and split, the rationale-use partition testing the Faber
-  objection, and the abstention coverage--reliability analysis.
-\item \textbf{Additional file 2} --- \texttt{Additional\_file\_2.csv}.
-  Per-cell audit matrix, one row per (dataset, backbone, attributor, split,
-  seed) combination; the table every figure and quoted statistic in this
-  manuscript is computed from.
-\item \textbf{Additional file 3} --- \texttt{Additional\_file\_3.csv}.
-  Across-seed mean, standard deviation, minimum and maximum per cell over the
-  $\nPooledSeeds{}$ seeds.
-\item \textbf{Additional file 4} --- \texttt{Additional\_file\_4.csv}.
-  Head-to-head benchmark: every audited cell scored on the MolSanity axes
-  alongside Fidelity$\pm$, sparsity, the GraphFramEx characterisation score and
-  the PyG/DIG unfaithfulness metric, computed on the same molecules.
-\end{itemize}
-All four are generated from the committed artifacts by
-\texttt{paper/make\_\-additional\_\-files.py}, so they cannot describe a
-different run from the manuscript.
 
 Every figure and table in this paper is generated from those artifacts by
 \texttt{paper/figs/make\_\-figures.py} and

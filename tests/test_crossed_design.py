@@ -413,3 +413,187 @@ def test_the_primary_arm_no_longer_claims_one_sign():
     assert len({t.rho > 0 for t in ts}) > 1, (
         "the primary arm's seeds agree on the sign again; the manuscript "
         "says they do not and the prose must be rechecked")
+
+
+def test_the_schema_audit_sees_the_code_change_behind_the_third_seed():
+    """The confound the manuscript now discloses must be measured, not typed.
+
+    The third seed on the primary arm was described as "nothing changed but
+    the seed". Its configuration differs only in the seed; its record schema
+    does not. This pins the measurement so the next seed landed on an existing
+    arm cannot reintroduce the claim silently.
+    """
+    import pathlib
+
+    from molsanity.benchmark.crossed import schema_provenance
+
+    root = pathlib.Path("results") / "artifacts"
+    if not (root / "crossed").is_dir():
+        pytest.skip("no crossed arm committed in this checkout")
+    sp = schema_provenance(root)
+    assert "crossed" in sp
+    primary = sp["crossed"]
+    if len(primary["seeds"]) < 3:
+        pytest.skip("fewer than three seeds landed on the primary arm")
+    assert not primary["uniform"], (
+        "the primary arm now reads as one schema; if the older seeds were "
+        "recomputed, the manuscript's disclosure of the confound is stale "
+        "and must be removed rather than this test relaxed")
+    # The specific shape of the change, so a different drift is not silently
+    # described by the sentence written for this one.
+    assert primary["removed"] == ["gt_topk_tied"]
+    assert all(f.startswith("dir_") for f in primary["added"]
+               if f != "gt_topk_n_tied")
+    assert primary["oldest"] == [0, 1] and primary["newest"] == [2]
+
+
+def test_a_uniform_arm_reads_as_uniform():
+    """The audit must not flag an arm that has no drift."""
+    import pathlib
+
+    from molsanity.benchmark.crossed import schema_provenance
+
+    root = pathlib.Path("results") / "artifacts"
+    sp = schema_provenance(root)
+    uniform = [k for k, v in sp.items() if v["uniform"]]
+    if not uniform:
+        pytest.skip("every committed arm is split")
+    for k in uniform:
+        assert sp[k]["added"] == [] and sp[k]["removed"] == []
+        assert len(set(sp[k]["seeds"].values())) == 1
+
+
+def test_reproduction_diff_reports_zero_against_itself(tmp_path):
+    """An arm diffed against a copy of itself has nothing to report.
+
+    The control for the schema audit is a recomputation diff, so the diff has
+    to read zero when nothing differs -- including on a NaN, which is why it
+    goes through the same equality the revalidation uses.
+    """
+    import json
+    import math
+
+    from molsanity.benchmark.crossed import reproduction_diff
+
+    recs = [{"gt_auroc": 0.7, "pred": 1, "occ_spearman": math.nan},
+            {"gt_auroc": math.nan, "pred": 0, "occ_spearman": 0.3}]
+    for root in ("a", "b"):
+        d = tmp_path / root / "MUTAG__GINE__IntegratedGradients__scaffold" / "seed-0"
+        d.mkdir(parents=True)
+        (d / "records.json").write_text(json.dumps(recs))
+    got = reproduction_diff(tmp_path / "a", tmp_path / "b")
+    assert got["n_cells"] == 1 and got["n_records"] == 2
+    assert got["n_differing"] == 0 and got["fields"] == {}
+    assert got["missing"] == []
+
+
+def test_reproduction_diff_counts_the_field_and_the_molecule(tmp_path):
+    """And it must report *which* field moved, not only that something did."""
+    import json
+
+    from molsanity.benchmark.crossed import reproduction_diff
+
+    base = [{"gt_auroc": 0.7, "pred": 1}, {"gt_auroc": 0.5, "pred": 0}]
+    moved = [{"gt_auroc": 0.7, "pred": 1}, {"gt_auroc": 0.6, "pred": 1}]
+    for root, recs in (("a", base), ("b", moved)):
+        d = tmp_path / root / "MUTAG__GINE__Saliency__scaffold" / "seed-1"
+        d.mkdir(parents=True)
+        (d / "records.json").write_text(json.dumps(recs))
+    got = reproduction_diff(tmp_path / "a", tmp_path / "b")
+    assert got["fields"] == {"gt_auroc": 1, "pred": 1}
+    assert got["n_differing"] == 2
+    assert got["cells"][("MUTAG__GINE__Saliency__scaffold", 1)] == 2
+    # Restricted to one field, only that field is counted.
+    one = reproduction_diff(tmp_path / "a", tmp_path / "b", ("gt_auroc",))
+    assert one["fields"] == {"gt_auroc": 1} and one["n_differing"] == 1
+
+
+def test_the_tied_resolution_limit_is_lower_not_higher():
+    """The direction two drafts asserted wrongly, pinned by measurement.
+
+    Both drafts said a tie makes the quoted tie-free limit "optimistic". On
+    both tied comparisons in this design the limit computed from the observed
+    ranks is *lower* than the tie-free one -- and at n=5 the tie-free limit is
+    a perfect coefficient the ranks cannot reach at all, so quoting it says the
+    comparison can never be significant when its own extreme can.
+    """
+    from molsanity.benchmark.crossed import (
+        exact_spearman_critical, exact_spearman_critical_from_values)
+
+    # The real tied pattern: average ranks (1, 3.5, 3.5, 2, 5) against a
+    # tie-free ranking, as it occurs on MolMotif seed 1.
+    xs = [0.10, 0.30, 0.30, 0.20, 0.40]
+    ys = [0.40, 0.20, 0.10, 0.30, 0.35]
+    got = exact_spearman_critical_from_values(xs, ys)
+    assert got is not None
+    crit, reach, tied = got
+    assert tied
+    free = exact_spearman_critical(5)
+    assert free == 1.0
+    assert crit < free, "the tie-aware limit is not lower; the prose asserts it is"
+    assert reach < free, (
+        "the tie-free limit is reachable by these ranks, so the manuscript's "
+        "'unreachable' clause is wrong")
+    assert crit == pytest.approx(reach), (
+        "at n=5 the only significant value under this tied null is the "
+        "extreme; if that changed, the sentence built on it must be rechecked")
+
+
+def test_a_tie_free_comparison_gets_the_tie_free_limit():
+    """And the new entry point must not disturb the untied case."""
+    from molsanity.benchmark.crossed import (
+        exact_spearman_critical, exact_spearman_critical_from_values)
+
+    for n in (5, 6, 8, 10):
+        xs = list(range(n))
+        ys = [x * 1.7 + 0.3 for x in xs]
+        got = exact_spearman_critical_from_values(xs, ys)
+        assert got is not None
+        crit, reach, tied = got
+        assert not tied
+        assert crit == pytest.approx(exact_spearman_critical(n))
+        assert reach == pytest.approx(1.0)
+
+
+def test_the_coupling_tie_audit_finds_the_coupling_the_other_audit_missed():
+    """`tie_audit` iterates transport() only; one coupling is tied as well."""
+    import pathlib
+
+    from molsanity.benchmark.crossed import (coupling_tie_audit, load_arms,
+                                             tie_audit)
+
+    parent = pathlib.Path("results") / "artifacts"
+    arms = [a for root in sorted(parent.glob("crossed*"))
+            for a in load_arms(root) if a.attributor != "GraphMask"]
+    if not arms:
+        pytest.skip("no crossed arms committed in this checkout")
+    cup = {}
+    for root in sorted(parent.glob("crossed*")):
+        sub = [a for a in load_arms(root) if a.attributor != "GraphMask"]
+        if sub:
+            got = coupling_tie_audit(sub)
+            cup[root.name] = got
+    assert any(v["n_tied"] for v in cup.values()), (
+        "no coupling reads as tied; if the data changed, the body's coupling "
+        "tie sentence is stale and must be removed rather than this relaxed")
+    # And the transport audit, which covers a different set, still reports its
+    # own tie -- the two audits are not substitutes for one another.
+    assert tie_audit(arms, "gt_auroc")["n_tied"] >= 1
+
+
+def test_two_disagreeing_reports_in_one_arm_raise(tmp_path):
+    """A stray RESULTS file must not silently supply an arm's test AUC."""
+    from molsanity.benchmark.crossed import predictive_quality
+
+    table = ("| backbone | seed | auc |\n| --- | --- | --- |\n"
+             "| GINE | 0 | {} |\n")
+    (tmp_path / "RESULTS.md").write_text(table.format("0.943"))
+    assert predictive_quality(tmp_path) == {("GINE", 0): 0.943}
+    # A backup file is ignored by the exact pattern.
+    (tmp_path / "RESULTS_OLD.md").write_text(table.format("0.111"))
+    assert predictive_quality(tmp_path) == {("GINE", 0): 0.943}
+    # A per-seed report that contradicts the main one is an error, not a
+    # silent first-wins.
+    (tmp_path / "RESULTS_seed0.md").write_text(table.format("0.222"))
+    with pytest.raises(ValueError, match="disagree"):
+        predictive_quality(tmp_path)

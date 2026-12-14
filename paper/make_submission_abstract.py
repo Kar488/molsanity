@@ -58,6 +58,11 @@ def _detex(s: str, macros: dict[str, str]) -> str:
                    r"\1", s)
         if s == before:
             break
+    # An inter-sentence space written as a backslash at end of line. The
+    # literal r"\ " replacement below only matches backslash-SPACE, so
+    # "vs.\" followed by a newline survived every pass and shipped a lone
+    # backslash into the abstract box.
+    s = re.sub(r"\\(?=\s)", " ", s)
     replacements = {
         r"\times": "×", r"\pm": "+/-", r"\%": "%", r"\&": "&", r"\_": "_",
         r"\,": " ", r"\ ": " ", r"\small": "", r"\rho": "rho",

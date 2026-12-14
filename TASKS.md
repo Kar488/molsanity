@@ -132,9 +132,15 @@ four are now rewritten from the regenerated macros and cross-checked against
       in the abstract: their finding is that *faithfulness* ordering is stable
       across **architectures**; ours is that *correctness* ordering is unstable
       across **splits**. Not a contradiction, but a reviewer will land on it.
-- [ ] Target venue: Journal of Cheminformatics, "AI and XAI in Drug Discovery"
-      collection, deadline 13 January 2027. Check whether an APC waiver or a
-      read-and-publish agreement applies before committing.
+- [x] ~~Target venue: Journal of Cheminformatics, "AI and XAI in Drug
+      Discovery" collection, deadline 13 January 2027.~~ **Superseded.** The
+      manuscript was rejected there on 2026-12-12. The target is now JCIM, an
+      ACS journal with no such collection and no deadline attached to this
+      submission. The APC question moves with it: ACS's licence and open-access
+      options are **not established** from its author guidelines (see
+      `paper/SUBMISSION.md`), so whether a waiver or a read-and-publish
+      agreement applies has to be checked against ACS's own pages, not
+      Springer Nature's.
 
 ### Done this session
 
@@ -495,10 +501,11 @@ Open, in priority order:
       at both seeds. (The 0.042/0.072 first recorded here came from scipy's
       t-approximation, which at n=6 is anticonservative; nothing reaches
       p<0.05 on this design, and at n=5 only a perfect |rho|=1.000 could.)
-      MUTAG inverted (-0.400, -0.900). The paper states the contrast
-      descriptively -- two benchmarks disagree -- rather than as a law or as an
-      architectural cause, and the two arms are reported side by side, never
-      pooled.
+      MUTAG inverted at 2 of its 3 seeds (-0.400, -0.900, +0.300; the third
+      seed was landed later -- see the 2026-12-14 entry below). The paper
+      states the contrast descriptively -- the benchmarks disagree and so do
+      seeds within an arm -- rather than as a law or as an architectural
+      cause, and the arms are reported side by side, never pooled.
 - [x] **Count the attribution signs instead of detecting them.** Done. The
       published single-signed share came from the score (a map tying its
       constant-sign baseline was taken to carry one sign), which is sufficient
@@ -578,13 +585,14 @@ Open, in priority order:
       over the five unaffected attributors -- the two seeds disagree about the
       sign -- on an arm whose two backbones fit as closely as MUTAG's (test AUC
       1.000 against 0.984-0.992). The manuscript's "transport failure is a
-      property of the arm" is withdrawn as a result; across 3 arms and 6
-      comparisons the split is 3 inverting to 2 same-best. The arm is near
+      property of the arm" is withdrawn as a result; across 3 arms and 7
+      comparisons the split is 3 inverting to 3 same-best, with 1 neither. The
+      arm is near
       ceiling on correctness (3 of 5 attributors on GINE within two standard
       errors), which is the likeliest reading of the flip.
 - [ ] **More seeds on the crossed design.** Three arms give answers that
-      disagree between arms and, on one arm, between seeds, and cannot say
-      which is typical or what predicts the difference.
+      disagree between arms and, on 2 of the 3 arms, between seeds, and cannot
+      say which is typical or what predicts the difference.
       FluorideCarbonyl was named here as the next one and is **blocked**:
       `pip install git+https://github.com/mims-harvard/GraphXAI.git` fails to
       build a wheel, the same GraphXAI packaging failure already recorded in
@@ -614,7 +622,9 @@ Open, in priority order:
 - [ ] **Split-sensitivity at further train fractions.** Unblocked now that
       `split_fracs` is in the cache key; previously 0.6 and 0.8 hashed
       identically and the second run took a cache hit.
-- [ ] More seeds on the crossed design. Two cannot estimate their own spread.
+- [~] More seeds on the crossed design. Superseded by the section below: a
+      third seed landed on the primary arm (and changed the finding); the
+      other two arms are still at two seeds and are tracked there.
 
 ## Crossed design, third seed — landed 2026-12-14
 
@@ -637,3 +647,55 @@ Open, in priority order:
       raise `_EXACT_MAX_N` (11! is forty times 10!, 12! four hundred — likely
       impractical in pure Python), report the coupling per seed instead of
       pooled, or keep the approximation and the label. Currently labelled.
+
+## Independent recomputation pass, and the JCIM retarget — 2026-12-14
+
+- [x] **Fix the figure that dropped a seed.** `fig_metric_sensitivity` panel
+      (b) truncated its seed loop against a two-marker tuple and omitted the
+      third seed — the one that inverts the sign — from the published figure.
+      It now raises rather than truncates, and
+      `tests/test_crossed_figure_plots_every_seed.py` pins plotted seeds ==
+      landed seeds, against both a synthetic arm and the built PDF.
+- [x] **Restore the macro-typo guard.** The f-string wildcard in
+      `tests/test_macros_resolve.py` accepted any name ending in `Rho`, `N`,
+      `P`, `Dataset` or `Backbone`. Replaced with an explicit `CONDITIONAL`
+      list; detection re-verified against three planted names.
+- [x] **State the audit-code difference behind the third seed.**
+      `schema_provenance()` reports it per arm, `RESULTS.md` tabulates it, and
+      the body says it where it reports the seed.
+- [x] **Audit the couplings for ties too,** and stop asserting which way the
+      correction moves. `coupling_tie_audit` and
+      `exact_spearman_critical_from_values` compute it; both tied comparisons
+      move the resolution limit *down*, which is the opposite of what two
+      earlier drafts claimed.
+- [x] **Retarget the submission package to JCIM,** from the current ACS
+      guidelines, with every requirement marked verified or not established.
+- [x] **Say in the abstract what the headline numbers exclude.** The crossed
+      coefficients were already computed over the five unaffected attributors
+      and the tables already printed the six-attributor figures as superseded,
+      but the abstract said only ``the \crossFiveAN{} unaffected attributors''
+      without saying unaffected by what. It now names the GraphMask
+      instrumentation fault and says the method is held out until revalidated.
+      The four-sentence draft in `SUBMISSION.md` says the same. Trimmed three
+      sentences elsewhere to stay under the 350-word ceiling the test enforces
+      (348).
+- [ ] **Resolve the four open JCIM questions** listed under *Open items before
+      submitting* in `paper/SUBMISSION.md`: manuscript file format, licence,
+      abstract length, TOC graphic. Each needs a page fetched or a form read;
+      none should be answered from memory.
+- [ ] **Cut a fresh release tag at submission and deposit it to Zenodo.** The
+      existing `v1.0.0-jcheminf` holds one of the seven artifact arms; the six
+      it is missing carry the crossed design, the signed-oracle arm and the
+      GraphMask revalidation. The manuscript now says so rather than claiming
+      otherwise, but until a new tag exists there is no immutable archive
+      behind most of the abstract. Do **not** rename the old tag — the
+      existing Zenodo archive is keyed to it; add a second one.
+- [ ] **Decide the abstract.** JCIM's stated instruction is 3–4 sentences and
+      ours is ~350 words. A four-sentence draft is in `SUBMISSION.md`. Whether
+      the instruction is enforced for Articles was not checked.
+- [ ] **Re-run a landed seed under one code version.** The reproduction run
+      for the primary arm's seeds 0 and 1 under today's code was started on
+      2026-12-14; when it finishes, diff it against the committed records with
+      `reproduction_diff()`. If it reproduces, the schema confound on the third
+      seed is bounded by measurement rather than by argument. Future seeds on
+      an existing arm should be landed with that diff attached.

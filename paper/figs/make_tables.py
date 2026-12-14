@@ -203,6 +203,53 @@ def macros():
     add("nRunSeeds", _ns)
     add("runSeedList", ", ".join(str(i) for i in range(_ns)))
 
+    # --- what the archived tag actually holds ------------------------------
+    # The availability section used to say the release tag was "the state
+    # corresponding to this manuscript". It is not: the tag was cut for the
+    # Journal of Cheminformatics submission and the arms added since -- the
+    # crossed design, the Crippen direction arm, the GraphMask revalidation --
+    # are not in its tree, so a reader who fetched it could not reproduce the
+    # second half of the abstract. Measure the gap instead of asserting there
+    # is none, and let the prose branch on it.
+    try:
+        import subprocess as _sp
+
+        _tag = "v1.0.0-jcheminf"
+        _out = _sp.run(
+            ["git", "ls-tree", "-r", "--name-only", _tag, "--",
+             "results/artifacts"],
+            cwd=D.REPO, capture_output=True, text=True, timeout=60)
+        if _out.returncode != 0:
+            raise RuntimeError(_out.stderr.strip()[:200] or "git ls-tree failed")
+        _in_tag = {p.split("/")[2] for p in _out.stdout.split()
+                   if p.count("/") >= 3}
+        _on_disk = {p.name for p in (D.REPO / "results" / "artifacts").iterdir()
+                    if p.is_dir() and p.name != "checkpoints"}
+        _missing = sorted(_on_disk - _in_tag)
+        _rev = _sp.run(["git", "rev-list", "--count", f"{_tag}..HEAD"],
+                       cwd=D.REPO, capture_output=True, text=True, timeout=60)
+        add("reproTag", r"\texttt{" + tex(_tag) + "}")
+        add("reproNArms", len(_on_disk))
+        add("reproNArmsInTag", len(_on_disk & _in_tag))
+        add("reproNArmsNotInTag", len(_missing))
+        add("reproArmsNotInTag",
+            _andlist([r"\texttt{" + tex(a) + "}" for a in _missing]))
+        if _rev.returncode == 0 and _rev.stdout.strip().isdigit():
+            add("reproNCommitsSinceTag", int(_rev.stdout.strip()))
+            add_flag("HasReproCommitsSinceTag", True)
+        else:
+            add_flag("HasReproCommitsSinceTag", False)
+        add_flag("HasReproTagGap", bool(_missing))
+        add_flag("HasReproTagMeasurement", True)
+    except Exception as exc:  # noqa: BLE001
+        # No git, a shallow clone, or the tag not fetched. Say nothing rather
+        # than claim the tag is current.
+        print(f"  release-tag macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+        add_flag("HasReproTagGap", False)
+        add_flag("HasReproCommitsSinceTag", False)
+        add_flag("HasReproTagMeasurement", False)
+
     led = COV["ledger"]
     add("nDone", led["done"])
     add("nFailed", led["failed"])
@@ -1167,6 +1214,16 @@ def macros():
         if pairs:
             deltas = [g - m for _a, m, g in pairs]
             add("nSignedCells", len(pairs))
+            # The attributors and seeds this table actually covers, which is
+            # NOT \nSignedMethods: that counts every attributor in the code
+            # that can report a direction, and one of them (Deconvolution)
+            # never ran on the crossed arm. The prose multiplied
+            # \nSignedMethods x 2 backbones x "both seeds" and got 16 against
+            # a stated 18, so the sentence contradicted its own macro twice
+            # over -- once on the methods and once on the seeds.
+            add("nSignedTableMethods", len({a.attributor for a, _m, _g in pairs}))
+            add("nSignedTableBackbones", len({a.backbone for a, _m, _g in pairs}))
+            add("nSignedTableSeeds", len({a.seed for a, _m, _g in pairs}))
             add("signedMedianDelta", num(st.median(deltas)))
             add("nSignedBetter", sum(1 for d in deltas if d > 0))
             add("signedDeltaMin", num(min(deltas)))
@@ -1193,6 +1250,20 @@ def macros():
         if carms:
             add("crossNCells", len(carms))
             add("crossNSeeds", len({a.seed for a in carms}))
+            # \crossNSeeds is the PRIMARY arm's seed count and was being used
+            # as though it described all of them. It did until a third seed
+            # landed on one arm only; the sentence "2 backbones, 3 datasets,
+            # one split and 3 seeds per arm" then became false for two arms.
+            # This says what each arm actually has, and whether they agree.
+            _per_arm = {}
+            for _d in [CROSSED_PRIMARY] + _crossed_replications():
+                _per_arm[_d] = len({a.seed for a in _crossed(_d)})
+            _counts = sorted(set(_per_arm.values()))
+            add_flag("CrossSeedsUniform", len(_counts) == 1)
+            add("crossNSeedsMin", str(min(_counts)) if _counts else "0")
+            add("crossNSeedsMax", str(max(_counts)) if _counts else "0")
+            add("crossSeedsPerArm",
+                _andlist([f"{n} on {tex(d)}" for d, n in _per_arm.items()]))
             add("crossNAttr", len({a.attributor for a in carms}))
             add("crossBackbones",
                 " and ".join(sorted({a.backbone for a in carms})))
@@ -1286,6 +1357,17 @@ def macros():
                 add("crossDataset", tex(next(iter(_cds))))
             add("crossNInverting", sum(1 for t in ts if t.inverts))
             add("crossNSameBest", sum(1 for t in ts if t.same_best))
+            # Every seed's six-attributor coefficient as one list. The
+            # five-attributor families got this treatment when a third seed
+            # landed; these did not, and the sentence that compares the two
+            # readings went on printing seeds A and B only -- so the reader
+            # was shown two negative coefficients and told they were "the same
+            # qualitative contrast" as the replication's two positive ones,
+            # while the third, +0.371, sat in macros.tex unquoted.
+            if ts:
+                add("crossRhoList", _andlist([f"${snum(t.rho)}$" for t in ts]))
+                add("crossPList", _andlist([f"${pfmt(t.p)}$" for t in ts]))
+                add("crossNSeedsSix", str(len(ts)))
             # The complement of same_best, so prose can say "differs in N"
             # without negating a counter whose name reads the other way --
             # which is exactly the slip that produced "differs in 0 of 2
@@ -1403,15 +1485,22 @@ def macros():
                 add("gmRevalNArms", len(_rv["arms"]))
                 add("gmRevalArms", " and ".join(_armname(k)
                                                 for k in sorted(_rv["arms"])))
-                add("gmRevalDisagreeBefore", _rv["before"][0])
-                add("gmRevalDisagreeAfter", _rv["after"][0])
-                add("gmRevalComparableN", _rv["after"][1])
+                # Scoped to the cells an overlay actually replaced, because
+                # the sentence that quotes these says "over the N recomputed
+                # cells". The arm-wide counts are kept beside them for the
+                # separate question of how far the defect reached.
+                add("gmRevalDisagreeBefore", _rv["before_recomputed"][0])
+                add("gmRevalDisagreeAfter", _rv["after_recomputed"][0])
+                add("gmRevalComparableN", _rv["after_recomputed"][1])
+                add("gmRevalDisagreeBeforeArm", _rv["before"][0])
+                add("gmRevalDisagreeAfterArm", _rv["after"][0])
+                add("gmRevalComparableArmN", _rv["after"][1])
                 # Does the revalidation cover every cell the defect touched?
                 # It does, because the arm that was not recomputed ran under
                 # the guard from the start -- but the prose must not assert
                 # that, so the two counts are compared here.
                 add_flag("GmRevalCoversAllDisagreements",
-                         _gm_d == _rv["before"][0])
+                         _gm_d == _rv["before_recomputed"][0])
 
                 def _reval_cell_macros(cells, pre):
                     """Before/after statistics over one set of revalidated cells.
@@ -1616,6 +1705,11 @@ def macros():
                 add(tag + "BestB", SHORT.get(t.best_b, t.best_b))
             add("crossRepNInverting", sum(1 for t in rts if t.inverts))
             add("crossRepNSameBest", sum(1 for t in rts if t.same_best))
+            if rts:
+                add("crossRepRhoList",
+                    _andlist([f"${snum(t.rho)}$" for t in rts]))
+                add("crossRepPList",
+                    _andlist([f"${pfmt(t.p)}$" for t in rts]))
             # The replication arm's predictive quality, so the prose can say
             # that its two backbones are NOT as comparable as the primary
             # arm's. "A graph transformer of similar accuracy" is true of the
@@ -1722,6 +1816,106 @@ def macros():
             add_flag("HasCrossedTie",
                      tie_audit(_allarms, "gt_auroc",
                                drop="GraphMask")["n_tied"] > 0)
+            # What the tie does to the resolution limit, as opposed to the
+            # p-value. An earlier draft asserted that a tie makes the quoted
+            # tie-free limit "optimistic". It does not: at n=5 the tie-free
+            # limit is a perfect coefficient, a tied ranking cannot attain
+            # one, and the limit computed from the tied ranks themselves comes
+            # out LOWER and is attainable. The direction is computed here
+            # rather than reasoned about, because reasoning about it has been
+            # wrong twice.
+            from molsanity.benchmark.crossed import (
+                exact_spearman_critical_from_values)
+            for _tt in transport([a for a in _allarms
+                                  if a.attributor != "GraphMask"],
+                                 "gt_auroc"):
+                _ks = sorted(_tt.values_a)
+                _xs = [_tt.values_a[k] for k in _ks]
+                _ys = [_tt.values_b[k] for k in _ks]
+                _got = exact_spearman_critical_from_values(_xs, _ys)
+                if _got is None or not _got[2]:
+                    continue
+                _free = exact_spearman_critical(_tt.n_attributors)
+                add("crossTieCritRho", num(_got[0], 4))
+                add("crossTieReachRho", num(_got[1], 4))
+                if _free is not None:
+                    add("crossTieCritFreeRho", num(_free, 4))
+                    add("crossTieDirection",
+                        "lower and attainable" if _got[0] < _free
+                        else ("higher" if _got[0] > _free else "unchanged"))
+                    add_flag("CrossTieFreeUnreachable", _got[1] < _free - 1e-9)
+                break
+            # The tie audit the first version left out: the within-backbone
+            # couplings. `tie_audit` iterates transport() only, so a footnote
+            # under a coupling table went on quoting the tie-free resolution
+            # limit beside a coupling that is itself tied -- by the same pair
+            # of attributors, on the same arm. Where the tied null is
+            # enumerable the limit is recomputed from it, which on this
+            # design turns out to be LOWER than the tie-free one, i.e. the
+            # correction ran the other way from the n=5 transport tie.
+            from molsanity.benchmark.crossed import coupling_tie_audit
+            _cta_n = _cta_tied = 0
+            _cta_rows: list = []
+            for _d in [CROSSED_PRIMARY] + reps:
+                _cta = coupling_tie_audit([a for a in _crossed(_d)],
+                                          drop="GraphMask")
+                _cta_n += _cta["n"]
+                _cta_tied += _cta["n_tied"]
+                for _bb, _k, _crit, _reach in _cta["tied"]:
+                    _cta_rows.append((_d, _bb, _k, _crit, _reach))
+            add("crossCupTieN", str(_cta_n))
+            add("crossCupTieNTied", str(_cta_tied))
+            add_flag("HasCrossCupTie", bool(_cta_rows))
+            if _cta_rows:
+                _d, _bb, _k, _crit, _reach = _cta_rows[0]
+                add("crossCupTieDataset", tex(_d))
+                add("crossCupTieBackbone", tex(_bb))
+                add("crossCupTieNObs", str(_k))
+                add_flag("HasCrossCupTieCrit", _crit is not None)
+                if _crit is not None:
+                    add("crossCupTieCritRho", num(_crit))
+                    add("crossCupTieReachRho", num(_reach))
+                    _free = exact_spearman_critical(_k)
+                    if _free is not None:
+                        add("crossCupTieCritFreeRho", num(_free))
+                        # Which way the correction moved here, computed
+                        # rather than asserted: the manuscript spent a
+                        # paragraph asserting a direction for the transport
+                        # tie and had to withdraw it.
+                        add("crossCupTieDirection",
+                            "conservative" if _crit < _free else
+                            ("optimistic" if _crit > _free else "unchanged"))
+            # Which generation of the audit code wrote each seed of each arm.
+            # The primary arm's third seed was landed months after its first
+            # two and described as "nothing changed but the seed". The
+            # configuration claim is exact; the code claim was not, and the
+            # paper already treats this same confound as disqualifying on the
+            # revalidation arm. Emitted so the discrepancy is a number in the
+            # manuscript rather than something a reviewer has to diff.
+            from molsanity.benchmark.crossed import schema_provenance
+            _sp = schema_provenance(D.RES / "artifacts")
+            _sp_split = sorted(k for k, v in _sp.items() if not v["uniform"])
+            add("crossNArmsSchemaSplit", str(len(_sp_split)))
+            add_flag("HasCrossSchemaSplit", bool(_sp_split))
+            if _sp_split:
+                _v = _sp[_sp_split[0]]
+                _ds = {a.dataset for a in _crossed(CROSSED_PRIMARY)}
+                add("crossSchemaArm",
+                    tex(next(iter(_ds))) if len(_ds) == 1
+                    else tex(_sp_split[0]))
+                add("crossSchemaOldSeeds",
+                    _andlist([str(s) for s in _v["oldest"]]))
+                add("crossSchemaNewSeeds",
+                    _andlist([str(s) for s in _v["newest"]]))
+                add("crossSchemaNOld", str(min(_v["seeds"].values())))
+                add("crossSchemaNNew", str(max(_v["seeds"].values())))
+                # Added minus renamed, so "six added fields and one renamed"
+                # is two counts rather than one number that means neither.
+                _renamed = len(_v["removed"])
+                add("crossSchemaNAdded", str(len(_v["added"]) - _renamed))
+                add("crossSchemaNRenamed", str(_renamed))
+                add("crossSchemaNArmsUniform",
+                    str(sum(1 for v in _sp.values() if v["uniform"])))
             # Further arms: named, sized and scored, so the prose cannot cite
             # a third arm's coefficient without the reader being able to see
             # how well its backbones fit or how separable its attributors are.
@@ -1768,6 +1962,35 @@ def macros():
                     str(sum(1 for t in _all5 if t.inverts)))
                 add("crossAllFiveNSameBest",
                     str(sum(1 for t in _all5 if t.same_best)))
+                # The two counts do not partition the comparisons: a
+                # comparison can be positively correlated and still disagree
+                # about the best attributor. "N inverting to M same-best" out
+                # of a larger total left one comparison unaccounted for and a
+                # reader to wonder which claim was wrong.
+                add("crossAllFiveNNeither",
+                    str(sum(1 for t in _all5
+                            if not t.inverts and not t.same_best)))
+            # The same two counts in the six-attributor reading, so the
+            # sentence that compares the two readings can say how the arms
+            # actually divide rather than assert "the same qualitative
+            # contrast" from two hand-picked seeds. With a third seed the
+            # primary arm's six-attributor coefficients are themselves
+            # sign-split, so that assertion had stopped being true.
+            _all6 = [t for _d in [CROSSED_PRIMARY] + reps
+                     for t in transport(_crossed(_d), "gt_auroc")]
+            _split6 = []
+            for _d in [CROSSED_PRIMARY] + reps:
+                _t6 = [t for t in transport(_crossed(_d), "gt_auroc")
+                       if t.rho == t.rho]
+                if len(_t6) > 1 and len({t.rho > 0 for t in _t6}) > 1:
+                    _split6.append(_d)
+            if _all6:
+                add("crossAllSixNComparisons", str(len(_all6)))
+                add("crossAllSixNInverting",
+                    str(sum(1 for t in _all6 if t.inverts)))
+                add("crossNArmsSignSplitSix", str(len(_split6)))
+                add_flag("CrossSixSignSplitMatchesFive",
+                         sorted(_split6) == sorted(_sign_split))
 
             # The consensus accuracy GraphMask's cells depart from, on the
             # arm where the departure is largest.
@@ -2789,6 +3012,42 @@ def _median(xs):
     return _st.median(list(xs))
 
 
+#: How a replication table refers to its own position. It said "on a second
+#: arm" for every non-primary arm, so the third arm's table called itself the
+#: second. The seed count beside it said "the same N seeds", which stopped
+#: being true the moment the primary arm gained a third.
+_ORDINALS = {2: "a second arm", 3: "a third arm", 4: "a fourth arm",
+             5: "a fifth arm"}
+
+
+def _crossed_title(dataset: str, ts, tex_) -> str:
+    """The caption's BOLD lead-in, computed rather than typed.
+
+    It read "On <dataset> the attributor ranking does not transport between
+    backbones" -- scoped to the arm after a second arm falsified the
+    unconditional version, but still a verdict about the whole arm. A third
+    SEED then did to the arm-scoped title exactly what the second arm did to
+    the unconditional one: the ranking transports at one of three seeds, and
+    the bold sentence a skimming reader takes as the table's verdict said
+    otherwise. Derived from the same transport results as the body of the
+    caption, so the two cannot disagree again.
+    """
+    name = tex_(dataset)
+    if not ts:
+        return "\\textbf{The crossed design on " + name + ".} "
+    inv = sum(1 for t in ts if t.inverts)
+    n = len(ts)
+    if inv == n:
+        verdict = ("the attributor ranking does not transport between "
+                   "backbones at any seed")
+    elif inv == 0:
+        verdict = "the attributor ranking transports between backbones"
+    else:
+        verdict = (f"the attributor ranking inverts between backbones at "
+                   f"{inv} of {n} seeds and transports at {n - inv}")
+    return "\\textbf{On " + name + " " + verdict + ".} "
+
+
 def _crossed_claim(ts) -> str:
     """The caption's verdict, computed from the transport results it describes.
 
@@ -2821,7 +3080,28 @@ def _crossed_claim(ts) -> str:
         # the body says so.
         what.append("the best attributor agrees across backbones at each "
                     "seed")
-    return " and ".join(what) + ". "
+    out = " and ".join(what) + ". "
+    # Whether any of these comparisons contains a tie, and therefore whether
+    # the exactness claim the primary caption makes needs qualifying here too.
+    # RESULTS.md carries a `tie` column per comparison; the captions carried
+    # nothing, so the one tie-aware p in the tables read as tie-free.
+    from molsanity.benchmark.crossed import average_ranks, has_ties
+    tied = []
+    for t in ts:
+        ks = sorted(t.values_a)
+        if (has_ties(average_ranks([t.values_a[k] for k in ks]))
+                or has_ties(average_ranks([t.values_b[k] for k in ks]))):
+            tied.append(t.seed)
+    if tied:
+        out += ("At seed " + _andlist([str(x) for x in tied])
+                + " two attributors tie on the cell mean, so that "
+                + ("coefficient's" if len(tied) == 1 else "coefficients'")
+                + " exact null is computed from the observed ranks rather "
+                "than from tie-free permutations (\\S\\ref{sec:crossed}). ")
+    else:
+        out += ("No two attributors tie on the cell mean here, so the exact "
+                "null is the tie-free permutation one. ")
+    return out
 
 
 def _gt_coverage(root):
@@ -2863,7 +3143,8 @@ def _gt_coverage(root):
 
 
 def _crossed_table(dataset: str, arms, label: str, primary: bool,
-                   others: list[tuple[str, str]] | None = None) -> str:
+                   others: list[tuple[str, str]] | None = None,
+                   ordinal: int = 1) -> str:
     from molsanity.benchmark.crossed import (exact_spearman_critical,
                                              predictive_quality,
                                              within_backbone_coupling)
@@ -3010,8 +3291,8 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
         # which a second arm falsified while leaving the title untouched --
         # two adjacent tables then made opposite universal claims.
         caption = (
-            "\\textbf{On " + tex(dataset) + " the attributor ranking does not "
-            "transport between backbones.} Every attributor audited on "
+            _crossed_title(dataset, list(tr5.values()), tex)
+            + "Every attributor audited on "
             "\\emph{both} backbones, "
             "same dataset (" + tex(dataset) + "), same "
             + " and ".join(tex(x) for x in splits) + " split, same molecules, "
@@ -3024,10 +3305,14 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
             "$\\rho_{\\mathrm{rank}}$ is the Spearman correlation between the "
             "two backbones' orderings of the attributors at that seed. "
             + _crossed_claim(list(tr5.values()))
-            + "On this arm an attributor chosen on one backbone is therefore "
-            "not merely a weaker choice on the other. This is a descriptive "
-            "comparison of two orderings, not a demonstration that the "
-            "architecture caused the difference.")
+            # The sentence that used to sit here -- "an attributor chosen on
+            # one backbone is therefore not merely a weaker choice on the
+            # other" -- was dropped when a third seed made this table 50%
+            # taller than the page could hold. It restated the bold lead-in
+            # and is made at length in the section body, so it was the
+            # cheapest line to lose.
+            + "This is a descriptive comparison of two orderings, not a "
+            "demonstration that the architecture caused the difference.")
         if others:
             # What the OTHER arms show, derived from their own coefficients.
             # This clause was a fixed string reading "where the ranking is
@@ -3073,9 +3358,10 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
     else:
         caption = (
             "\\textbf{The crossed design, replicated on " + tex(dataset)
-            + ".} The same design as Table~\\ref{tab:crossed} on a second arm: "
-            "different molecules, different label, the same two backbones and "
-            "the same " + str(len(seeds)) + " seeds. "
+            + ".} The same design as Table~\\ref{tab:crossed} on "
+            + _ORDINALS.get(ordinal, f"arm {ordinal}")
+            + ": different molecules, different label, the same two backbones "
+            "and " + str(len(seeds)) + " seeds. "
             + _crossed_claim(list(tr5.values()))
             + "The arms are reported side by side and not pooled; with "
             "this many seeds a replication is a replication, not an estimate "
@@ -3083,11 +3369,19 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
             + _fit_note(q)
             + _caveats(_unaffected, list(tr5.values())))
 
+    # Row spacing scales with the design, because the page does not. Each
+    # seed contributes two backbone rows, each of those two printed lines, and
+    # two summary rows -- so a third seed adds half again to the height of a
+    # table that already carried a long caption, and LaTeX reported the float
+    # as too large for any page by 49pt rather than shrinking it. Derived from
+    # the seed count so that a fourth seed tightens it again instead of
+    # silently overflowing.
+    _stretch = 1.25 if len(seeds) < 3 else 1.05
     L = ["\\begin{table}[t]", "\\centering",
          "\\caption{" + caption + "}",
          "\\label{" + label + "}",
          "\\footnotesize",
-         "\\renewcommand{\\arraystretch}{1.25}",
+         "\\renewcommand{\\arraystretch}{%.2f}" % _stretch,
          "\\begin{tabular}{ll" + "r" * len(ats) + "}",
          "\\toprule",
          "\\textbf{seed} & \\textbf{backbone} & "
@@ -3154,6 +3448,22 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
         elif _cex == {False}:
             note += ("Those $p$ are scipy's asymptotic approximation; $n$ is "
                      "too large to enumerate exactly. ")
+            # If one of them crosses 0.05, say here that we do not treat it as
+            # significant. The body argues this at length, but the table is
+            # where a skimming reader meets the number, and it sat next to a
+            # sentence disavowing the very approximation that produced it.
+            _sub = [(b, pv) for b, (_r, pv, _k, _e) in sorted(cup.items())
+                    if pv is not None and pv < 0.05]
+            if _sub:
+                note += ("The " + " and ".join(tex(b) for b, _ in _sub)
+                         + (" coupling crosses" if len(_sub) == 1
+                            else " couplings cross")
+                         + " $p<0.05$ on that approximation and "
+                         + ("is" if len(_sub) == 1 else "are")
+                         + " \\emph{not} reported as significant: the same "
+                         "approximation is anticonservative on this design "
+                         "where an exact null is available "
+                         "(\\S\\ref{sec:crossed}). ")
     if cup6 and cup6 != cup:
         note += ("With GraphMask included: "
                  + "; ".join(f"{tex(b)} $\\rho={nm(r)}$"
@@ -3206,7 +3516,8 @@ def tab_crossed():
         others = ([(labels[d], d) for d in order if d != dataset]
                   if i == 0 else [])
         blocks.append(_crossed_table(dataset, groups[dataset],
-                                     labels[dataset], i == 0, others))
+                                     labels[dataset], i == 0, others,
+                                     ordinal=i + 1))
     write("tab_crossed.tex", "\n\n".join(blocks) + "\n")
 
 

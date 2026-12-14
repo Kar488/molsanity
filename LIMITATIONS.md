@@ -238,18 +238,20 @@ current alongside RESULTS.md.
   design's dimensions (5 arms, 9.4 cells per arm), Cochran's Q has power
   0.12–0.34 to detect between-arm variance. The prediction interval for an arm
   the study has not audited runs from −0.917 to +0.924.
-- **The crossed design is two datasets, one split, two seeds each, and the two
-  disagree.** On MUTAG the attributor ranking inverts between backbones
-  (ρ = −0.400, −0.900 over the five unaffected attributors); on MolMotifHard,
-  same design, it is preserved (ρ = +0.900, +0.700, same best attributor on
-  both backbones at both seeds). So transport failure is a property of the
-  arm, not a general law, and four comparisons cannot say how often it happens
-  or predict which arms it happens on. Nothing in the design holds label,
-  molecules, attributor separability and predictive fit constant while
-  architecture varies, so the contrast is descriptive and not an architectural
-  cause. Two seeds cannot estimate their own spread, and **none of the four
-  comparisons reaches p<0.05 under an exact permutation test**. The p-values
-  were previously taken from scipy's t-approximation, which at n = 6 is
+- **The crossed design is three datasets, one split, two or three seeds each,
+  and they disagree with each other and with themselves.** Over the five
+  unaffected attributors the transport coefficient is −0.400, −0.900 and
+  +0.300 on MUTAG; +0.900 and +0.700 on MolMotifHard; +0.600 and −0.359 on
+  MolMotif. Across those 7 comparisons the ranking inverts in 3 and keeps the
+  same best attributor in 3, with 1 neither, and **2 of the 3 arms flip sign
+  between seeds**. An earlier version of this bullet read "transport failure is
+  a property of the arm"; the third seed on MUTAG removed that, and it is
+  withdrawn in full — see *A third seed on the primary crossed arm* below.
+  Nothing in the design holds label, molecules, attributor separability and
+  predictive fit constant while architecture varies, so the contrast is
+  descriptive and not an architectural cause. **None of the 7 comparisons
+  reaches p<0.05 under an exact permutation test.** The p-values were
+  previously taken from scipy's t-approximation, which at n = 6 is
   anticonservative: it put the two strongest six-attributor coefficients at
   0.042, where enumerating all 720 rank permutations puts them at 0.058. At
   the reported n = 5 **only** a perfect |ρ| = 1.000 can reach p<0.05 (the
@@ -258,9 +260,9 @@ current alongside RESULTS.md.
   reported as effect sizes. Note that excluding GraphMask moved MUTAG seed 1
   from −0.829 to −0.900 while its p rose from 0.058 to 0.083: the larger
   coefficient is a coarser lattice, not stronger evidence. The arms are
-  reported side by side and deliberately not pooled: a rate computed from two
+  reported side by side and deliberately not pooled: a rate computed from three
   arms has no sampling interpretation.
-  Note also that the two arms differ in how comparable the backbones are: on
+  Note also that the arms differ in how comparable the backbones are: on
   MUTAG test AUC is 0.929–0.947 for both, while on MolMotifHard GINE reaches
   0.990–0.997 against GPS at 0.918–0.953, so the preserved ranking there is
   measured across a wider gap in predictive quality.
@@ -274,7 +276,7 @@ current alongside RESULTS.md.
   class, every molecule after the first in a GraphMask cell was explained with
   respect to a prediction from a perturbed network. Measured consequence: in
   every cell of the crossed design the five other attributors agree on an
-  identical prediction vector, GraphMask disagrees in 6 of 8 (backbone, seed)
+  identical prediction vector, GraphMask disagrees in 6 of 14 (backbone, seed)
   combinations, and on MolMotifHard/GINE it records 0.53 and 0.55 accuracy
   where the other five record 1.00 on the same weights. Fixed by a guard that
   snapshots and restores training mode and per-module masking state, with a
@@ -425,10 +427,11 @@ fixed:
   `prediction_consensus` / `suspect_disagreement` in
   `molsanity.benchmark.crossed`: the unaffected attributors record exactly one
   prediction vector per cell across every committed crossed arm, and
-  GraphMask's differs in 6 of 12 comparable cells across the three arms (6 of
-  the 8 on the two arms that predate the guard; 0 of 4 on the arm that ran
-  under it). Previously the body said "the other five agree in every cell;
-  GraphMask does not", which overstates it — GraphMask agrees in six.
+  GraphMask's differs in 6 of 14 comparable cells across the three arms (2 of 6
+  on MUTAG, 4 of 4 on MolMotifHard, 0 of 4 on MolMotif; the MUTAG arm's seed-2
+  cells ran under the guard from the start and agree). Previously the body said
+  "the other five agree in every cell; GraphMask does not", which overstates it
+  — GraphMask agrees in eight.
 - **Every crossed table now says what its GraphMask column is**, and how much
   of the top of the ordering the measurement separates. The caption is
   derived per arm: the two arms that predate the guard say so and print their
@@ -642,8 +645,9 @@ not.
   arm as closely as MUTAG's do (test AUC 1.000 on GINE against 0.984–0.992 on
   GPS, a spread of 0.016). With two arms it was natural to call transport
   failure a property of the arm, and the manuscript said so. That wording is
-  withdrawn: across 3 arms and 6 comparisons the split is 3 inverting to 2
-  same-best, and nothing we measure predicts which.
+  withdrawn: across 3 arms the split was then 3 inverting to 2 same-best over 6
+  comparisons, and nothing we measure predicts which. (A third seed on the
+  primary arm has since made it 3 inverting, 3 same-best and 1 neither over 7.)
 - **The third arm is near ceiling on correctness, which is the likeliest
   reading of the seed flip.** 3 of the 5 attributors on MolMotif/GINE are
   within two standard errors of each other (GINE sits at 0.988–0.996 ground-
@@ -680,12 +684,27 @@ not.
   shorter tail. Both directions occur at n=5 and `tests/test_crossed_design.py`
   pins one of each. The manuscript quotes the measured move for its own
   comparison instead of asserting a direction.
-- **The resolution limit we quote is a tie-free statement.** At n=5 and n=6
-  the smallest coefficient that can reach p<0.05 is a perfect |rho|, which a
-  tied comparison cannot attain at all. The body says so where a tie is
-  present; `exact_spearman_critical` still returns the tie-free threshold,
-  which is the right statement about the *design* and the wrong one about that
-  one comparison.
+- **The resolution limit we quote is a tie-free statement, and the tie makes
+  it stricter, not laxer.** The first attempt at this bullet said the tie-free
+  limit is "optimistic" beside a tied comparison. It is not, and that is the
+  second time a direction was asserted here and had to be withdrawn.
+  `exact_spearman_critical_from_values` now computes the limit from the
+  observed ranks, and on both tied comparisons in the design it comes out
+  **below** the tie-free one: 0.9747 against 1.0000 on the tied transport
+  comparison at n=5, and 0.6444 against 0.6485 on the tied coupling at n=10.
+  At n=5 the consequence is sharper than "optimistic": the tie-free limit is a
+  perfect coefficient, which those ranks cannot produce at all, so quoting it
+  says the comparison can never reach p<0.05 when its own extreme reaches
+  p=0.033. The body quotes both numbers and the computed direction word; no
+  sentence in the manuscript now asserts which way a tie moves anything.
+- **The tie audit covered the transport comparisons and not the couplings.**
+  `tie_audit` iterated `transport()` only, so it reported "1 of 7 comparisons
+  is tied" while a footnote under a coupling table went on quoting the
+  tie-free threshold beside a coupling that is itself tied — MolMotif on GINE
+  at n=10, by the same two attributors. `coupling_tie_audit` now covers those,
+  both are tabulated in `RESULTS.md`, and the body reports the coupling tie
+  where it reports the transport one. No number was wrong: that coupling's
+  p-value was already computed tie-aware. The footnote was.
 - **Nothing in the paper's conclusions moves.** Neither reading of the
   affected comparison is near 0.05, and it is not a comparison any claim rests
   on. This is recorded because a caption that says "exact" has to be exact
@@ -702,7 +721,7 @@ not.
   same `iftex` branch as `main.tex`, the builder compiles under whichever
   engines are installed, and it **prints the name of any engine it could not
   check**. SUBMISSION.md no longer says both engines were exercised: the
-  shipped archive is verified under pdfLaTeX (46 pages, matching the main
+  shipped archive is verified under pdfLaTeX (page count matching the main
   build) and XeLaTeX is stated as untested on this machine.
 
 ## A third seed on the primary crossed arm 2026-12-14
@@ -713,9 +732,26 @@ not.
   (`results/artifacts/crossed/config_seed2.yaml`; the diff was checked, not
   assumed). Over the five unaffected attributors the transport coefficient is
   **+0.300 (p=0.683)** with the **same best attributor on both backbones** —
-  against −0.400 and −0.900 at seeds 0 and 1. Nothing differed but the seed.
+  against −0.400 and −0.900 at seeds 0 and 1.
   The earlier wording, "negative at both seeds", read as a property of MUTAG
   and is withdrawn: the arm inverts at 2 of 3 seeds and we report the count.
+- **But "nothing differed but the seed" was wrong, and we said it twice.** The
+  *configuration* differs only in the seed — that part was checked line by
+  line. The *audit code* does not match: the committed seed-0 and seed-1
+  records carry 30 fields and the seed-2 records carry 36, being the six
+  `dir_*` fields of the signed channel plus `gt_topk_tied` renamed to
+  `gt_topk_n_tied` (`schema_provenance()` reports this per arm; the other two
+  arms were written entirely under the newer schema). This is precisely the
+  confound this file and §5 call disqualifying for the GraphMask revalidation
+  arm — "the audit code differs as well as the guard" — and we applied that
+  standard to the revalidation and not to the seed whose result withdrew a
+  finding. The manuscript now states the code difference where it states the
+  seed, and the conclusion does not change: a coefficient that moves when the
+  seed and the code move together is no stronger support for the original
+  claim than one that moves with the seed alone. It was caught by an
+  independent recomputation pass, not by us, and nothing in the build would
+  have surfaced it — which is why the check is now a generated number rather
+  than a diff someone has to think to run.
 - **Two of three arms now sign-split across seeds, the primary among them.**
   MolMotif was described as the one arm whose seeds disagree; MUTAG has joined
   it. Pooled over the three arms and seven comparisons the split is 3
@@ -762,3 +798,162 @@ not.
   seed lands while describing two thirds of the arm. Every such passage now
   uses a generated `...RhoList` / `...PList` macro and a count, so adding a
   seed changes the sentence instead of leaving it quietly incomplete.
+
+## What an independent recomputation pass found 2026-12-14
+
+Two reviewer agents were run against the committed revision with instructions
+to recompute every number from the raw `records.json` using their own code.
+One of them reproduced all 14 transport coefficients, all 12 couplings, the
+tie audit in both readings, the per-molecule diffs on all 8 recomputed cells
+and the six test AUCs exactly — and then reported ten findings the build did
+not catch. They are recorded here because the pattern is the point: the
+arithmetic was sound and the *prose* had not finished catching up with it.
+
+- **The published Figure 6(b) omitted the seed that refutes its caption.** The
+  seed loop read `zip(sorted(seeds), ("o", "s"))`, written when the arm had two
+  seeds. `zip` truncates, so when the third seed landed — the one whose
+  coefficient is positive — it was dropped from the plot while the caption
+  still read "the cloud slopes downward at both seeds". No test failed and no
+  warning was printed. The loop now raises rather than truncates,
+  `tests/test_crossed_figure_plots_every_seed.py` asserts that every seed on
+  disk reaches the canvas, and a second test checks the built PDF against the
+  committed seeds. This is the worst defect in the project's history: a figure
+  that omits the disconfirming replicate.
+- **The macro-typo guard had been widened until it caught nothing.** A check
+  exists because `check_macros.py` reads `main.log` and therefore cannot see a
+  macro inside a skipped `\if` branch. To stop it flagging conditionally
+  emitted macros, the f-string templates in `make_tables.py` were turned into
+  regexes with `{...}` replaced by `[A-Za-z]+` — which compiles
+  `add(f"{_pre}{_bb}Rho", ...)` into "any name ending in Rho". Templates
+  ending in `N`, `P`, `Dataset` and `Backbone` were close to universal.
+  `\crossTotallyMadeUpN` and `\gmRevalNonsenseRho` both passed. Exactly one
+  macro in the prose depended on the wildcard, so the wildcard was replaced
+  with an explicit two-name list and typo detection was re-verified against
+  three planted names.
+- **"Nothing changed but the seed" was wrong** — see the third-seed section
+  above.
+- **A leftover two-seed enumeration in the superseded-figures paragraph.** It
+  printed the six-attributor coefficients for seeds 0 and 1 and called the
+  result "the same qualitative contrast" with the replication arm. With the
+  third seed the primary arm's six-attributor coefficients are themselves
+  sign-split, so the contrast no longer existed. The paragraph now prints a
+  generated list and a generated count of how the arms divide.
+- **"At both seeds" in the signed-channel paragraph, with arithmetic that did
+  not close.** `\nSignedCells` had moved 12 → 18, so "both seeds" was wrong;
+  and the sentence read `\nSignedMethods` (4, every attributor in the code
+  that can report a direction) against a table covering 3 (Deconvolution never
+  ran on the crossed arm), so its own product was 16 against a stated 18. The
+  table now emits its own method, backbone and seed counts.
+- **`LIMITATIONS.md` contradicted its own withdrawal.** The crossed-design
+  bullet still read "two datasets, two seeds each", "four comparisons" and
+  "transport failure is a property of the arm" — 470 lines above the section
+  that withdraws exactly that. Rewritten from the generated numbers.
+- **Three denominators for one statistic.** The GraphMask consensus count
+  appeared as 6 of 12, 6 of 8 and 6 of 14 in the same file. It is 6 of 14
+  across three arms, 6 of 10 on the two revalidated arms and 6 of 8 over the
+  recomputed cells; each is now stated with its scope.
+- **`gmRevalDisagreeBefore/After` were arm-wide while the sentence quoting
+  them said "over the N recomputed cells".** The two coincide today because
+  every disagreement happens to fall inside the recomputed set, so no number
+  on the page was wrong — and nothing would have said when that stopped being
+  true. `revalidation()` now returns both scopes and the body names which it
+  is quoting.
+- **`predictive_quality` globbed `RESULTS*.md` and kept the first value.** Any
+  stray file in an arm directory — a backup, a partial re-land — could supply
+  a (backbone, seed) test AUC that silently shadowed the real one. The pattern
+  is now exact and two reports that disagree about the same key raise.
+- **A latent `+−` rendering hazard.** Sixteen prose sites write `$+\macro$`
+  with a hard-coded plus in front of a value `num()` prints unsigned. All
+  sixteen are positive today; if one goes negative on a future run the
+  sentence renders `+-0.450` with no LaTeX error.
+  `tests/test_signed_macro_prefixes.py` fails on that rather than printing it.
+- **`__all__` omitted everything added since it was written.** Updated, and
+  `_has_ties` promoted to `has_ties` now that the report generator uses it.
+
+## Retargeted from Journal of Cheminformatics to JCIM 2026-12-14
+
+- **`paper/SUBMISSION.md` was addressed to the journal that rejected the
+  paper.** It named the "AI and XAI in Drug Discovery" collection, BMC's file
+  mechanics, and recorded the licence as "CC BY 4.0 — matches the licence
+  Journal of Cheminformatics publishes under". JCIM is an ACS journal and that
+  last sentence would have been wrong on the form. The file was rebuilt from
+  the current ACS author guidelines rather than patched, every requirement is
+  marked `[verified]` with the page and the date it was read, and everything
+  the page does not state is marked `[not established]` rather than filled in
+  from memory. The superseded package is kept at the end of the file so
+  nothing from it is reused by accident.
+- **What is still unresolved, and is in the file as such:** whether a PDF is
+  accepted as the manuscript file at initial submission, which licence options
+  ACS offers and which is the default, whether an Article needs a Table of
+  Contents graphic and to what specification, and whether JCIM's "an abstract
+  of 3–4 sentences is required" is enforced for Articles — our abstract is
+  ~350 words. A four-sentence alternative is drafted in `SUBMISSION.md` for
+  the author to choose between. None of these was guessed.
+- **The manuscript's supplementary section was BMC-shaped.** ACS requires the
+  section to be "labeled Supporting Information", to "appear before the
+  Acknowledgement and Reference sections", and each file to carry "a brief,
+  nonsentence description ... including the file type extension". It was an
+  "Additional files" list of full sentences sitting after the
+  acknowledgements. Moved and recast. The generated filenames are kept,
+  because the guidelines state no naming convention and inventing one would be
+  a guess.
+- **One loose end left deliberately.** The availability section cites
+  repository tag `v1.0.0-jcheminf`. The tag exists and is the version of
+  record for the Zenodo archive, so the statement is true; the suffix just
+  names the wrong journal. Renaming it would break the archive, so the choice
+  — leave it or cut a fresh tag at submission — is recorded in
+  `SUBMISSION.md` rather than made here. **That reading of the problem was
+  too mild, and is superseded by the section below.**
+
+## The archived tag was not the state the manuscript was built from 2026-12-14
+
+- **The claim.** §Reproducibility said the release tag was "the version of
+  record for this manuscript and the state a reader should obtain", and §Data
+  and code availability said "the state corresponding to this manuscript is
+  tag `v1.0.0-jcheminf`". Neither was true.
+- **What `git ls-tree` says.** Of the seven artifact arms under
+  `results/artifacts/` (excluding `checkpoints`), the tag's tree holds one:
+  `audit`. The six it does not hold — `crippen`, `crippen_gps`, `crossed`,
+  `crossed_hard`, `crossed_mm`, `gm_revalidation` — are the crossed design,
+  the signed-oracle arm and the GraphMask revalidation, i.e. most of what the
+  abstract claims beyond the main sweep. There are 67 commits between the tag
+  and the revision the current PDF was typeset from.
+- **Consequence, stated plainly.** A reviewer who fetched the tag to check the
+  crossed-design or direction numbers would have found no artifacts behind
+  them. This is a traceability failure of the same kind as an uncomputed
+  number, and it is recorded here as one rather than filed as a naming
+  nitpick.
+- **What changed.** Both sentences now state the gap, and every figure in them
+  — the arm counts, the arm names, the commit count — is generated by
+  `paper/figs/make_tables.py` from `git ls-tree` and `git rev-list` on each
+  build, so the sentence cannot go stale when the next arm lands.
+  `tests/test_release_tag_claim.py` fails if the prose asserts the tag is this
+  manuscript's state while its tree is missing an arm the manuscript reads,
+  and separately if the generated counts and names disagree with git. Both
+  skip rather than pass where git or the tag is unavailable.
+- **Not fixed.** The honest fix is a fresh tag and a second Zenodo deposit at
+  submission; that is an author action and is listed in `TASKS.md`. Until then
+  the manuscript points a reader at the head of the repository, which is not
+  an immutable archive.
+
+## The documented build command produced a manuscript with numbers missing 2026-12-14
+
+- **Every artifact reader took a working-directory-relative default path.**
+  `CROSSED_ROOT`, `REVALIDATION_ROOT`, `DIRECTION_ROOT`, `SEED_VARIANCE` and
+  `audit_report.RESULTS` were all `Path("results") / ...`, which resolves
+  correctly only while the process is started from the repository root. The
+  command the README and the Makefile document is `make -C paper`, which is
+  not. Run that way, `revalidation()` returned no arms, `load_arms()` found no
+  cells, and `make_tables.py` wrote a `macros.tex` with the **entire GraphMask
+  revalidation family absent** — around 90 macros the prose quotes.
+- **Nothing raised, and the main PDF still built.** It built from the
+  macros.tex of the previous, correct run. The defect surfaced only because
+  `make submission-files` regenerates the tables and then compiles the
+  flattened archive, which reported four undefined control sequences. Had the
+  archive not been rebuilt in the same session, a manuscript with sentences
+  like "($p=$ and $p=$)" would have been the shipped one.
+- **Fixed by resolving the defaults from `__file__`** rather than from the
+  cwd, and pinned by `tests/test_artifact_roots_are_not_cwd_relative.py`,
+  which runs the readers from the repository root, from `paper/`, and from a
+  temporary directory and requires the same answer. The failure mode of a
+  relative default is silence, so it cannot be left to a reviewer to notice.

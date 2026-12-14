@@ -35,7 +35,21 @@ import statistics as st
 from pathlib import Path
 from typing import Iterable, NamedTuple
 
-DIRECTION_ROOT = Path("results") / "artifacts" / "crippen"
+#: The repository's ``results/`` directory, resolved from this file rather
+#: than from the working directory.
+#:
+#: These defaults used to be ``_RESULTS / ...``, which is only correct
+#: while the process happens to be started from the repository root. The
+#: documented build command is ``make -C paper``, which is not: run that way,
+#: every reader below silently found nothing, ``revalidation()`` returned no
+#: arms, and ``make_tables.py`` wrote a ``macros.tex`` with the whole GraphMask
+#: revalidation family missing -- so the manuscript's own build produced
+#: sentences with no numbers in them, and only the flattened-archive compile
+#: caught it. A default path must not depend on where the process was
+#: launched.
+_RESULTS = Path(__file__).resolve().parents[2] / "results"
+
+DIRECTION_ROOT = _RESULTS / "artifacts" / "crippen"
 
 #: The arm's own statistics, paired with the baselines they must be read
 #: against. A mean with no baseline beside it is not interpretable here.

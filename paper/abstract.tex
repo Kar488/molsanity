@@ -1,49 +1,50 @@
 \small
 \textbf{Abstract.}
-Feature attributions justify molecular GNN predictions to chemists but are
-rarely audited for \emph{reliability}: existing frameworks ask whether an
-explanation is faithful to the model, not whether it recovers the chemistry or
-where it stops being trusted. \textbf{MolSanity} audits attributions rather than proposing one, scoring
-every (dataset × backbone × attributor × split) cell on six axes: coherence,
-faithfulness, ground-truth localisation, stability and calibration under
-scaffold shift.
+Feature attributions justify molecular GNN predictions but are rarely audited for \emph{reliability}: existing frameworks ask whether an
+explanation is faithful to the model, not whether it recovers the chemistry
+or where it stops being trusted. \textbf{MolSanity} audits attributions rather than proposing one, scoring
+every (dataset × backbone × attributor × split) cell on six axes including coherence,
+faithfulness, ground-truth localisation, stability and calibration.
 Whether faithfulness tracks correctness depends on \emph{which metric is
 asked}: across $\nSensMetrics{}$ metrics on $\sensFidShiftN{}$ ground-truth
 cells, nothing survives leave-one-arm-out under our occlusion operator
-($\sensOccShiftRho{}$ under shift) while Fidelity$+$ and GraphFramEx's
+($\sensOccShiftRho{}$) while Fidelity$+$ and GraphFramEx's
 characterisation score reach $+\sensFidShiftRho{}$ and $+\sensCharShiftRho{}$
-($p=\sensFidShiftP{}$, $p=\sensCharShiftP{}$) and survive every refit. Rankings also need not agree between backbones. Over the
-$\crossFiveAN{}$ unaffected attributors, the GINE and graph-transformer
+($p=\sensFidShiftP{}$ and $\sensCharShiftP{}$), surviving every refit. Rankings also need not agree between backbones. Over the
+$\crossFiveAN{}$ of $\crossAN{}$ attributors free of an instrumentation
+fault we found in GraphMask (held out until revalidated), GINE
+and graph-transformer
 orderings correlate at \crossFiveRhoList{} over \crossFiveNSeeds{} seeds on
-\crossDataset{}, its backbones within $\crossAucSpread{}$ test AUC\ifHasCrossedReplication{}, at
+\crossDataset{}, backbones within $\crossAucSpread{}$ test AUC\ifHasCrossedReplication{}, at
 \crossRepFiveRhoList{} on \crossRepDataset{}, where
-GINE leads near ceiling ($\crossRepAucGINESone{}$--$\crossRepAucGINESzero{}$ against
+GINE leads near ceiling ($\crossRepAucGINESone{}$--$\crossRepAucGINESzero{}$ vs.\
 $\crossRepAucGPSSzero{}$--$\crossRepAucGPSSone{}$)\ifHasCrossedThirdArm{}, and at \crossThirdFiveRhoList{}
 on \crossThirdDataset{}\fi\fi: inverting in $\crossAllFiveNInverting{}$ of
 $\crossAllFiveNComparisons{}$ comparisons and flipping sign between seeds on
-$\crossNArmsSignSplit{}$ of $\crossNArms{}$ arms. Benchmarks disagree, and so
-do seeds within an arm: the ranking is not a property of the attributor.
+$\crossNArmsSignSplit{}$ of $\crossNArms{}$ arms. Descriptively: benchmarks and
+seeds within an arm disagree, so the ranking cannot be read off one backbone
+or one seed.
 Nothing shows architecture \emph{caused} it, and nothing reaches $p<0.05$ by
 exact permutation, where only $|\rho|=\crossFiveCritRho{}$ can at
 $n=\crossFiveCritN{}$. A faithfulness-only ranking misses the ground-truth-best attributor in
 $\nSelMismatch{}$ of $\nSelectionTests{}$ tests, no less often in
 distribution than under shift.
 \ifHasDirectionArm
-All this scores where an attribution points, not its direction: a mask cannot
-express a sign. Crippen logP, whose signed per-atom contributions sum
+All this scores where an attribution points, not its sign: a mask cannot
+express one. Crippen logP, whose signed per-atom contributions sum
 exactly to the label, makes sign checkable: the edge over each molecule's
-constant-sign baseline is positive in $\dirNAboveChance{}$ of $\dirNEdges{}$ (median
-$\dirMedianEdge{}$), on occlusion-faithful models at $R^2$
-$\dirRsqMin{}$--$\dirRsqMax{}$\ifHasDirectionSecondBackbone{}, and in
+constant-sign baseline is positive in $\dirNAboveChance{}$ of $\dirNEdges{}$
+at $R^2$
+$\dirRsqMin{}$--$\dirRsqMax{}$\ifHasDirectionSecondBackbone{}, and
 $\dirGpsNAboveChance{}$ of $\dirGpsNEdges{}$ on a graph transformer at $R^2$
 $\dirGpsRsqMin{}$--$\dirGpsRsqMax{}$\fi. Magnitude survives, sign does not.
-Whether localisation predicts direction is backbone-dependent:
-$\rho=\dirLocPooledRho{}$ on \dirPrimaryBackbone{}\ifHasDirectionSecondBackbone{}
-against $\dirGpsLocPooledRho{}$ ($p=\dirGpsLocPooledP{}$) on the
-transformer\fi, $\dirLocPooledN{}$ dependent cells each, neither
-significant.
+Whether localisation predicts direction is unsettled:
+$\rho=\dirLocPooledRho{}$ ($p=\dirLocPooledP{}$) on
+\dirPrimaryBackbone{}\ifHasDirectionSecondBackbone{} and
+$\dirGpsLocPooledRho{}$ ($p=\dirGpsLocPooledP{}$) on the
+transformer\fi, $\dirLocPooledN{}$ cells each.
 \fi
-Limits: $\covAudited{}$ of $\covProduct{}$ factorial cells; homogeneity
-power $\metaQPowerModest{}$--$\metaQPowerObserved{}$ on $\nArmsHomog{}$ arms;
-an unaudited arm's prediction interval $\metaPredLo{}$--$+\metaPredHi{}$.
+Limits: $\covAudited{}$ of $\covProduct{}$ factorial cells; homogeneity power
+$\metaQPowerModest{}$--$\metaQPowerObserved{}$ on $\nArmsHomog{}$ arms; an
+unaudited arm's prediction interval $\metaPredLo{}$--$+\metaPredHi{}$.
 Figures regenerate from committed artifacts.

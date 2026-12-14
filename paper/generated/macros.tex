@@ -14,6 +14,18 @@
 \newcommand{\runDevices}{1}
 \newcommand{\nRunSeeds}{3}
 \newcommand{\runSeedList}{0, 1, 2}
+\newcommand{\reproTag}{\texttt{v1.0.0-jcheminf}}
+\newcommand{\reproNArms}{7}
+\newcommand{\reproNArmsInTag}{1}
+\newcommand{\reproNArmsNotInTag}{6}
+\newcommand{\reproArmsNotInTag}{\texttt{crippen}, \texttt{crippen\_gps}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm} and \texttt{gm\_revalidation}}
+\newcommand{\reproNCommitsSinceTag}{67}
+\newif\ifHasReproCommitsSinceTag
+\HasReproCommitsSinceTagtrue
+\newif\ifHasReproTagGap
+\HasReproTagGaptrue
+\newif\ifHasReproTagMeasurement
+\HasReproTagMeasurementtrue
 \newcommand{\nDone}{558}
 \newcommand{\nFailed}{0}
 \newcommand{\nSkipped}{0}
@@ -961,6 +973,9 @@
 \newcommand{\metaBootCiHi}{0.425}
 \newcommand{\metaBootP}{0.686}
 \newcommand{\nSignedCells}{18}
+\newcommand{\nSignedTableMethods}{3}
+\newcommand{\nSignedTableBackbones}{2}
+\newcommand{\nSignedTableSeeds}{3}
 \newcommand{\signedMedianDelta}{\ensuremath{-0.005}}
 \newcommand{\nSignedBetter}{8}
 \newcommand{\signedDeltaMin}{\ensuremath{-0.172}}
@@ -973,6 +988,11 @@
 \newcommand{\signedBiggestSigned}{0.334}
 \newcommand{\crossNCells}{36}
 \newcommand{\crossNSeeds}{3}
+\newif\ifCrossSeedsUniform
+\CrossSeedsUniformfalse
+\newcommand{\crossNSeedsMin}{2}
+\newcommand{\crossNSeedsMax}{3}
+\newcommand{\crossSeedsPerArm}{3 on MUTAG, 2 on MolMotifHard and 2 on MolMotif}
 \newcommand{\crossNAttr}{6}
 \newcommand{\crossBackbones}{GINE and GPS}
 \newcommand{\crossASeed}{0}
@@ -1023,6 +1043,9 @@
 \newcommand{\crossDataset}{MUTAG}
 \newcommand{\crossNInverting}{2}
 \newcommand{\crossNSameBest}{1}
+\newcommand{\crossRhoList}{$\ensuremath{-0.429}$, $\ensuremath{-0.829}$ and $\ensuremath{+0.371}$}
+\newcommand{\crossPList}{$0.419$, $0.058$ and $0.497$}
+\newcommand{\crossNSeedsSix}{3}
 \newcommand{\crossNDiffBest}{2}
 \newcommand{\crossNTransport}{3}
 \newcommand{\crossCritRho}{0.886}
@@ -1077,7 +1100,10 @@
 \newcommand{\gmRevalArms}{MUTAG and MolMotifHard}
 \newcommand{\gmRevalDisagreeBefore}{6}
 \newcommand{\gmRevalDisagreeAfter}{0}
-\newcommand{\gmRevalComparableN}{10}
+\newcommand{\gmRevalComparableN}{8}
+\newcommand{\gmRevalDisagreeBeforeArm}{6}
+\newcommand{\gmRevalDisagreeAfterArm}{0}
+\newcommand{\gmRevalComparableArmN}{10}
 \newif\ifGmRevalCoversAllDisagreements
 \GmRevalCoversAllDisagreementstrue
 \newcommand{\gmRevalNCells}{8}
@@ -1192,6 +1218,8 @@
 \newcommand{\crossRepBBestB}{Saliency}
 \newcommand{\crossRepNInverting}{0}
 \newcommand{\crossRepNSameBest}{2}
+\newcommand{\crossRepRhoList}{$\ensuremath{+0.829}$ and $\ensuremath{+0.771}$}
+\newcommand{\crossRepPList}{$0.058$ and $0.103$}
 \newcommand{\crossRepAucGINESzero}{0.997}
 \newcommand{\crossRepAucGINESone}{0.990}
 \newcommand{\crossRepAucGPSSzero}{0.918}
@@ -1262,6 +1290,36 @@
 \newcommand{\crossTieSixWorstPAware}{0.672}
 \newif\ifHasCrossedTie
 \HasCrossedTietrue
+\newcommand{\crossTieCritRho}{0.9747}
+\newcommand{\crossTieReachRho}{0.9747}
+\newcommand{\crossTieCritFreeRho}{1.0000}
+\newcommand{\crossTieDirection}{lower and attainable}
+\newif\ifCrossTieFreeUnreachable
+\CrossTieFreeUnreachabletrue
+\newcommand{\crossCupTieN}{6}
+\newcommand{\crossCupTieNTied}{1}
+\newif\ifHasCrossCupTie
+\HasCrossCupTietrue
+\newcommand{\crossCupTieDataset}{MolMotif}
+\newcommand{\crossCupTieBackbone}{GINE}
+\newcommand{\crossCupTieNObs}{10}
+\newif\ifHasCrossCupTieCrit
+\HasCrossCupTieCrittrue
+\newcommand{\crossCupTieCritRho}{0.644}
+\newcommand{\crossCupTieReachRho}{0.997}
+\newcommand{\crossCupTieCritFreeRho}{0.648}
+\newcommand{\crossCupTieDirection}{conservative}
+\newcommand{\crossNArmsSchemaSplit}{1}
+\newif\ifHasCrossSchemaSplit
+\HasCrossSchemaSplittrue
+\newcommand{\crossSchemaArm}{MUTAG}
+\newcommand{\crossSchemaOldSeeds}{0 and 1}
+\newcommand{\crossSchemaNewSeeds}{2}
+\newcommand{\crossSchemaNOld}{30}
+\newcommand{\crossSchemaNNew}{36}
+\newcommand{\crossSchemaNAdded}{6}
+\newcommand{\crossSchemaNRenamed}{1}
+\newcommand{\crossSchemaNArmsUniform}{2}
 \newif\ifHasCrossedThirdArm
 \HasCrossedThirdArmtrue
 \newcommand{\crossThirdDataset}{MolMotif}
@@ -1279,6 +1337,12 @@
 \newcommand{\crossAllFiveNComparisons}{7}
 \newcommand{\crossAllFiveNInverting}{3}
 \newcommand{\crossAllFiveNSameBest}{3}
+\newcommand{\crossAllFiveNNeither}{1}
+\newcommand{\crossAllSixNComparisons}{7}
+\newcommand{\crossAllSixNInverting}{2}
+\newcommand{\crossNArmsSignSplitSix}{1}
+\newif\ifCrossSixSignSplitMatchesFive
+\CrossSixSignSplitMatchesFivefalse
 \newcommand{\crossRepGineAcc}{1.000}
 \newcommand{\crossGtNFinite}{40}
 \newcommand{\crossGtNAudited}{40}

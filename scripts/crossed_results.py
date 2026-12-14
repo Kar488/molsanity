@@ -35,11 +35,13 @@ def _fmt(v, nd: int = 3) -> str:
 
 
 def build() -> str:
-    from molsanity.benchmark.crossed import (average_ranks, _has_ties,
+    from molsanity.benchmark.crossed import (average_ranks, has_ties,
+                                             coupling_tie_audit,
                                              discover_crossed_roots, load_arms,
                                              predictive_quality,
                                              prediction_consensus,
-                                             revalidation, suspect_disagreement,
+                                             revalidation, schema_provenance,
+                                             suspect_disagreement,
                                              transport,
                                              within_backbone_coupling)
 
@@ -69,8 +71,8 @@ def build() -> str:
         ds = sorted({a.dataset for a in arms})[0]
         for t in transport(arms, "gt_auroc"):
             ks = sorted(t.values_a)
-            tied = (_has_ties(average_ranks([t.values_a[k] for k in ks]))
-                    or _has_ties(average_ranks([t.values_b[k] for k in ks])))
+            tied = (has_ties(average_ranks([t.values_a[k] for k in ks]))
+                    or has_ties(average_ranks([t.values_b[k] for k in ks])))
             out.append(
                 f"| `{root.name}` | {ds} | {t.seed} | {t.n_attributors} | "
                 f"{_fmt(t.rho)} | {t.p:.3f} | yes | "
@@ -104,6 +106,77 @@ def build() -> str:
         ds = sorted({a.dataset for a in arms})[0]
         for (bb, sd), auc in sorted(predictive_quality(root).items()):
             out.append(f"| `{root.name}` | {ds} | {bb} | {sd} | {auc:.3f} |")
+    out.append("")
+
+    out.append("### Audit-schema provenance per arm")
+    out.append("")
+    out.append(
+        "Records carry no schema version, so the generation of the audit code "
+        "that wrote each seed is identified by its set of record fields. This "
+        "matters because the third seed on the primary arm was landed long "
+        "after the first two and was described in an earlier draft as "
+        "\"nothing changed but the seed\": the *configuration* differs only "
+        "in the seed, but the *code* does not match. An arm marked `split` has "
+        "its seed and its code version confounded; the manuscript says so "
+        "where it reports that arm.")
+    out.append("")
+    out.append("| arm | fields per seed | uniform | added | renamed |")
+    out.append("| --- | --- | --- | --- | --- |")
+    for name, sp in sorted(schema_provenance().items()):
+        seeds = ", ".join(f"{s}:{n}" for s, n in sorted(sp["seeds"].items()))
+        renamed = ", ".join(sp["removed"]) or "—"
+        added = ", ".join(a for a in sp["added"]
+                          if a not in sp["removed"]) or "—"
+        out.append(f"| `{name}` | {seeds} | "
+                   f"{'yes' if sp['uniform'] else '**split**'} | "
+                   f"{added} | {renamed} |")
+    out.append("")
+
+    out.append("### Ties in the exact nulls")
+    out.append("")
+    out.append(
+        "An exact permutation test enumerated over tie-free rankings is the "
+        "wrong null as soon as two attributors land on an identical cell-mean "
+        "score. The first version of this audit covered the transport "
+        "comparisons only; the couplings are included here because one of "
+        "them is tied as well, by the same pair of attributors. The "
+        "correction has no fixed direction and is reported rather than "
+        "reasoned about: on this design it widened one p-value (0.517 to "
+        "0.633) while moving both affected resolution limits *down*, so the "
+        "tie-free critical value quoted beside a tied comparison is not "
+        "optimistic -- at n=5 it is simply unreachable by those ranks.")
+    out.append("")
+    out.append("| arm | comparison | backbone | n | tied | "
+               "critical rho (tie-aware) | critical rho (tie-free) | "
+               "largest rho reachable |")
+    out.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    from molsanity.benchmark.crossed import (
+        exact_spearman_critical, exact_spearman_critical_from_values)
+    for root in roots:
+        arms = [a for a in load_arms(root) if a.attributor != "GraphMask"]
+        if not arms:
+            continue
+        ds = sorted({a.dataset for a in arms})[0]
+        for t_ in transport(arms, "gt_auroc"):
+            ks = sorted(t_.values_a)
+            xs = [t_.values_a[k] for k in ks]
+            ys = [t_.values_b[k] for k in ks]
+            tied = has_ties(average_ranks(xs)) or has_ties(average_ranks(ys))
+            got = exact_spearman_critical_from_values(xs, ys)
+            free = exact_spearman_critical(t_.n_attributors)
+            out.append(
+                f"| {ds} | transport, seed {t_.seed} | both | "
+                f"{t_.n_attributors} | {'yes' if tied else 'no'} | "
+                f"{'—' if got is None else f'{got[0]:.4f}'} | "
+                f"{'—' if free is None else f'{free:.4f}'} | "
+                f"{'—' if got is None else f'{got[1]:.4f}'} |")
+        cta = coupling_tie_audit(arms)
+        for bb, k, crit, reach in cta["tied"]:
+            out.append(
+                f"| {ds} | coupling | {bb} | {k} | yes | "
+                f"{'—' if crit is None else f'{crit:.4f}'} | "
+                f"{'—' if exact_spearman_critical(k) is None else f'{exact_spearman_critical(k):.4f}'} | "
+                f"{'—' if reach is None else f'{reach:.4f}'} |")
     out.append("")
 
     out.append("### GraphMask prediction-consensus defect, and its repair")

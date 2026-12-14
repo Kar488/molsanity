@@ -150,6 +150,31 @@ Recomputed from `results/artifacts/crossed*/` by `scripts/crossed_results.py`, n
 | `crossed_mm` | MolMotif | GPS | 0 | 0.984 |
 | `crossed_mm` | MolMotif | GPS | 1 | 0.992 |
 
+### Audit-schema provenance per arm
+
+Records carry no schema version, so the generation of the audit code that wrote each seed is identified by its set of record fields. This matters because the third seed on the primary arm was landed long after the first two and was described in an earlier draft as "nothing changed but the seed": the *configuration* differs only in the seed, but the *code* does not match. An arm marked `split` has its seed and its code version confounded; the manuscript says so where it reports that arm.
+
+| arm | fields per seed | uniform | added | renamed |
+| --- | --- | --- | --- | --- |
+| `crossed` | 0:30, 1:30, 2:36 | **split** | dir_chance, dir_n_scored, dir_sign_agreement, dir_signed_spearman, dir_weighted_chance, dir_weighted_sign_agreement, gt_topk_n_tied | gt_topk_tied |
+| `crossed_hard` | 0:36, 1:36 | yes | — | — |
+| `crossed_mm` | 0:36, 1:36 | yes | — | — |
+
+### Ties in the exact nulls
+
+An exact permutation test enumerated over tie-free rankings is the wrong null as soon as two attributors land on an identical cell-mean score. The first version of this audit covered the transport comparisons only; the couplings are included here because one of them is tied as well, by the same pair of attributors. The correction has no fixed direction and is reported rather than reasoned about: on this design it widened one p-value (0.517 to 0.633) while moving both affected resolution limits *down*, so the tie-free critical value quoted beside a tied comparison is not optimistic -- at n=5 it is simply unreachable by those ranks.
+
+| arm | comparison | backbone | n | tied | critical rho (tie-aware) | critical rho (tie-free) | largest rho reachable |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| MUTAG | transport, seed 0 | both | 5 | no | 1.0000 | 1.0000 | 1.0000 |
+| MUTAG | transport, seed 1 | both | 5 | no | 1.0000 | 1.0000 | 1.0000 |
+| MUTAG | transport, seed 2 | both | 5 | no | 1.0000 | 1.0000 | 1.0000 |
+| MolMotifHard | transport, seed 0 | both | 5 | no | 1.0000 | 1.0000 | 1.0000 |
+| MolMotifHard | transport, seed 1 | both | 5 | no | 1.0000 | 1.0000 | 1.0000 |
+| MolMotif | transport, seed 0 | both | 5 | no | 1.0000 | 1.0000 | 1.0000 |
+| MolMotif | transport, seed 1 | both | 5 | yes | 0.9747 | 1.0000 | 0.9747 |
+| MolMotif | coupling | GINE | 10 | yes | 0.6444 | 0.6485 | 0.9970 |
+
 ### GraphMask prediction-consensus defect, and its repair
 
 Within one (dataset, backbone, split, seed) the checkpoint and the molecules are identical, so every attributor must record the same predicted classes. A PyG explainer that leaves its `explain` flag set does not. `disagree` counts cells where GraphMask's prediction vector differs from the other five's consensus.

@@ -45,12 +45,13 @@ def test_the_seed_variance_report_is_in_the_bundle():
     assert (BUNDLE / "SEED_VARIANCE.md").exists()
     # LaTeX wraps prose, so normalise whitespace before looking for a phrase.
     body = " ".join((ROOT / "paper" / "body.tex").read_text().split())
-    # The manuscript now names the numbered additional file rather than the
-    # generic phrase: BMC requires each file to be cited by its number, and
-    # "supplementary material" satisfies no technical check.
-    assert "Additional file~3" in body or "Additional file 3" in body, (
+    # The manuscript names the file itself rather than a generic phrase.
+    # It used to cite "Additional file 3", BMC's numbering; ACS calls this
+    # Supporting Information and states no numbering scheme, so the citation
+    # is by file name, which is what a reader actually has to look for.
+    assert "Additional\\_file\\_3.csv" in body, (
         "the across-seed spread is bundled but the manuscript never points a "
-        "reader at it by number")
+        "reader at the file that holds it")
 
 
 def test_no_working_document_is_bundled():
@@ -104,57 +105,85 @@ def test_bundled_reports_carry_no_in_progress_language():
         "\n  ".join(hits)
 
 
-def test_additional_files_are_numbered_declared_and_cited_in_order():
-    """BMC's additional-file rules, which a .md bundle did not satisfy.
+def test_the_supporting_information_follows_the_acs_rules():
+    """ACS states these three rules, and the manuscript has to meet them.
 
-    The submission form takes numbered "Additional file N" items, each listed
-    in the manuscript with its file name and a description, and each cited in
-    sequence in the main text. The previous bundle was five raw .md reports:
-    unnumbered, undeclared, uncited, and in a format BMC does not list. This
-    asserts the three rules that a reader or a technical check would apply.
+    Verified against the JCIM author guidelines (read 2026-12-14): the section
+    must be "labeled Supporting Information", it "should appear before the
+    Acknowledgement and Reference sections", and each file needs "a brief,
+    nonsentence description of the actual contents of each file, including the
+    file type extension".
+
+    This replaces a test that enforced BMC's numbered "Additional file N"
+    convention, which is what the manuscript carried when it was aimed at the
+    Journal of Cheminformatics. The rules are different, not absent, so the
+    test was retargeted rather than deleted -- and the old one would have gone
+    on passing a section that is wrong for the journal we are now submitting
+    to, which is the failure mode worth keeping a test for.
     """
     import re
 
     paper = ROOT / "paper"
-    body = " ".join((paper / "body.tex").read_text().split())
+    raw = (paper / "body.tex").read_text()
 
-    declared = set(int(n) for n in re.findall(
-        r"\\textbf\{Additional file (\d+)\}", body))
-    assert declared, "the manuscript declares no additional files"
-    assert declared == set(range(1, max(declared) + 1)), \
-        f"additional files are not numbered consecutively: {sorted(declared)}"
+    si = raw.find(r"\section{Supporting Information}")
+    assert si > 0, "the manuscript has no section labelled Supporting Information"
+    ack = raw.find(r"\section{Acknowledgements}")
+    assert ack > 0, "no acknowledgements section to order against"
+    assert si < ack, (
+        "Supporting Information must appear before the acknowledgements; ACS "
+        "says so explicitly and it currently sits after them")
+    assert r"\paragraph{Additional files}" not in raw, (
+        "the BMC-style 'Additional files' heading is back")
 
-    # Citations in the body, excluding the declaration list itself.
-    decl_at = body.find(r"\paragraph{Additional files}")
-    prose = body[:decl_at] if decl_at > 0 else body
-    cited = [int(n) for n in re.findall(r"Additional file~?\\?~?(\d+)", prose)]
-    first = []
-    for n in cited:
-        if n not in first:
-            first.append(n)
-    assert first == sorted(first), (
-        f"additional files are not cited in sequence: first mentions {first}")
-    assert set(first) == declared, (
-        f"declared {sorted(declared)} but cited {sorted(set(first))}")
+    # Each item carries a file name with an extension and a parenthesised
+    # format, and is not written as a sentence.
+    block = raw[si:ack]
+    items = re.findall(r"\\item (.+?)(?=\n\\item |\n\\end\{itemize\})",
+                       block, re.S)
+    assert len(items) >= 1, "the Supporting Information section lists no files"
+    for it in items:
+        one = " ".join(it.split())
+        assert re.search(r"Additional\\_file\\_\d+\.(pdf|csv)", one), (
+            f"no file name with an extension in: {one[:90]!r}")
+        assert re.search(r"\((PDF|CSV)\)\s*$", one), (
+            f"item does not end with its file type in parentheses: "
+            f"{one[-60:]!r}")
+        # "Nonsentence" is not mechanically checkable, but a description that
+        # ends in a full stop before its format marker is prose.
+        assert not re.search(r"\.\s*\((PDF|CSV)\)\s*$", one), (
+            f"description reads as a sentence rather than a label: "
+            f"{one[-60:]!r}")
+
+    # Every file named in the section is cited somewhere in the main text, and
+    # every file cited in the main text is named in the section.
+    named = set(re.findall(r"Additional\\_file\\_(\d+)\.(?:pdf|csv)", block))
+    cited = set(re.findall(r"Additional\\_file\\_(\d+)\.(?:pdf|csv)",
+                           raw[:si]))
+    assert named, "no files named in the Supporting Information section"
+    assert cited == named, (
+        f"named {sorted(named)} in the section but cited {sorted(cited)} in "
+        f"the text")
 
     out = paper / "submission"
     if not out.exists():
-        pytest.skip("submission package not built; run 'make -C paper submission-files'")
-    for n in sorted(declared):
+        pytest.skip("submission package not built; "
+                    "run 'make -C paper submission-files'")
+    for n in sorted(named):
         hits = list(out.glob(f"Additional_file_{n}.*"))
-        assert hits, f"Additional file {n} is declared but not built"
-        for f in hits:
-            assert f.stat().st_size <= 20 * 1024 * 1024, \
-                f"{f.name} exceeds BMC's 20 MB per-file limit"
+        assert hits, f"Additional_file_{n} is declared but not built"
 
 
 def test_the_manuscript_upload_is_an_editable_source_archive():
-    """The submission form does not take a PDF as the manuscript file.
+    """If a source archive is uploaded, it has to build on the other side.
 
-    It takes a Word document, or LaTeX with figures compressed into a .zip
-    which the publisher compiles. A PDF-only delivery cannot be submitted, so
-    the package has to carry sources that build on their side: every file
-    main.tex \\input{}s must be inside the archive.
+    The Journal of Cheminformatics form took an editable manuscript file and
+    not a PDF. Whether JCIM, the current target, accepts a PDF at initial
+    submission is NOT established from its author guidelines and is recorded
+    as an open item in SUBMISSION.md -- so this no longer asserts that a PDF
+    cannot be submitted. What it does assert is unchanged and still worth
+    asserting: the archive we ship is self-contained, because an archive that
+    is missing a file it \\input{}s is broken whichever venue takes it.
 
     Compared by basename, because the archive is deliberately flat -- publisher
     compile services extract into one working directory and are unreliable
@@ -284,11 +313,15 @@ def test_the_abstract_fits_the_journal_word_limit():
     """The abstract is held to 350 words.
 
     That figure is Journal of Cheminformatics', verified against its author
-    guidelines. JCIM, the current target, states a combined word count for
-    Letters but no separate abstract cap for Articles that we could find in
-    its public guidelines, so the stricter known limit is kept rather than a
-    guessed one: it satisfies the verified cap and leaves no room for an
-    over-length abstract to reach a technical check at either venue. The
+    guidelines. JCIM, the current target, states no word cap for an Article's
+    abstract -- its 75-word limit belongs to Letters and its 4000-word limit
+    to Application Notes (guidelines read 2026-12-14). What it does say is "An
+    abstract of 3-4 sentences is required", which ours is not and which no
+    word count can check; that is recorded as an open decision in
+    SUBMISSION.md, with a four-sentence alternative drafted there. The
+    stricter known word limit is kept here rather than a guessed one: it
+    satisfies the verified cap and leaves no room for an over-length abstract
+    to reach a technical check at either venue. The
     submission form takes the abstract separately and requires it to match the
     manuscript, so length is enforced there rather than noticed by a reader.
     Ours was 518 words when the limit was first looked up and 541 after the

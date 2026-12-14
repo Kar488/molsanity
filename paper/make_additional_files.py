@@ -1,18 +1,29 @@
 #!/usr/bin/env python3
-"""Build the submission package in the form BMC/Journal of Cheminformatics asks for.
+"""Build the submission package: a flat source archive and four data files.
 
-Two things the previous bundle got wrong.
+Written for BMC / Journal of Cheminformatics, where the manuscript was
+submitted and rejected. The target is now JCIM, and the parts of this that were
+BMC-specific are called out below rather than quietly re-labelled, because
+JCIM's own requirements on two of them are **not established** from its author
+guidelines -- see ``paper/SUBMISSION.md``, which marks every requirement
+verified or not.
 
-First, the manuscript. The submission form takes an *editable* file: a Word
-document, or LaTeX with figures compressed into a .zip which the publisher
-compiles. A PDF is not a manuscript upload, so ``latex_sources`` emits the
-sources and figures the compile service needs.
+First, the manuscript. The BMC form took an *editable* file: a Word document,
+or LaTeX with figures compressed into a .zip which the publisher compiles. A
+PDF was not a manuscript upload there, so ``latex_sources`` emits the sources
+and figures a compile service needs. Whether JCIM accepts a PDF at initial
+submission is open; the archive is built either way, because it costs nothing
+and an archive that does not compile is worth knowing about.
 
-Second, the supplementary. Five raw ``.md`` files is not a BMC additional-file
-set: they must be numbered ``Additional file N``, listed in the manuscript with
-name/format/title/description, and cited in order in the text. BMC also asks
-for datasets in a machine-readable format -- spreadsheets rather than PDFs --
-so the split here is narrative to PDF, tables to CSV:
+Second, the supplementary. Five raw ``.md`` files is not a supplementary set
+at either venue: BMC wanted them numbered ``Additional file N``, listed with
+name/format/title/description and cited in order; ACS wants a section labelled
+Supporting Information, placed before the acknowledgements, with a brief
+nonsentence description of each file including its extension (that one is
+verified, and the manuscript now follows it). Neither states a file-naming
+convention, so the generated names are kept. Both ask for data in a
+machine-readable format -- spreadsheets rather than PDFs -- so the split here
+is narrative to PDF, tables to CSV:
 
     Additional file 1  .pdf   supplementary notes and the small summary tables
     Additional file 2  .csv   per-cell audit matrix (the ground-truth rows)
@@ -467,12 +478,15 @@ def latex_sources(zip_path: Path) -> int:
         "standalone. The bibliography is inline (thebibliography), so there is\n"
         "no .bib file and no BibTeX pass.\n")
 
-    # Compile the staged tree exactly as the publisher will: a flat directory,
-    # nothing else on the path. pdfLaTeX first and always -- Journal of
-    # Cheminformatics' submission system runs pdfLaTeX and rejected an earlier
-    # archive with "fontspec requires either XeTeX or LuaTeX", so that engine
-    # is the one the archive has to satisfy. XeLaTeX is checked too, because
-    # main.tex claims to build under both and an untested claim is not one.
+    # Compile the staged tree exactly as a publisher would: a flat directory,
+    # nothing else on the path. pdfLaTeX first and always -- the Journal of
+    # Cheminformatics submission system ran pdfLaTeX and rejected an earlier
+    # archive with "fontspec requires either XeTeX or LuaTeX". Whether JCIM,
+    # the current target, even takes a source archive is not established from
+    # its author guidelines, so pdfLaTeX is kept as the engine the archive has
+    # to satisfy: it is the one requirement we have actually seen enforced.
+    # XeLaTeX is checked too, because main.tex claims to build under both and
+    # an untested claim is not one.
     pages = {}
     engines = available_engines()
     for skipped in [e for e in ENGINES if e not in engines]:

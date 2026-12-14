@@ -170,7 +170,9 @@ def test_a_revalidation_of_an_arm_that_is_not_there_is_skipped(tmp_path):
 def test_no_revalidation_directory_reports_nothing_rather_than_failing(
         tmp_path):
     got = revalidation(tmp_path / "absent", tmp_path)
-    assert got == {"arms": {}, "before": [0, 0], "after": [0, 0]}
+    assert got == {"arms": {}, "before": [0, 0], "after": [0, 0],
+                   "before_recomputed": [0, 0],
+                   "after_recomputed": [0, 0]}
 
 
 def test_the_committed_revalidation_reproduces_the_published_figures():

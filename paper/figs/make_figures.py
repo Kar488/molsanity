@@ -735,7 +735,36 @@ def fig_metric_sensitivity(out: Path):
         ts = {t.seed: t
               for t in transport([a for a in arms if a.attributor != SUSPECT],
                                  "gt_auroc")}
-        for seed, marker in zip(sorted({a.seed for a in arms}), ("o", "s")):
+        # Which seeds' suspect cells predate the frozen-predictor guard. Not
+        # all of them do: a seed added later ran under the guard from the
+        # start and is excluded only for comparability with the others, which
+        # is a different statement from "computed against a perturbed
+        # predictor". Labelling all of them the same way would say something
+        # false about the newest one.
+        try:
+            from molsanity.benchmark.crossed import revalidation
+            _pre = {sd for _n, _a in revalidation()["arms"].items()
+                    if _n == "crossed"
+                    for (_bb, sd), _c in _a["cells"].items()
+                    if _c["recomputed"]}
+        except Exception:                                   # noqa: BLE001
+            _pre = set()
+        # One marker per seed, and the list must cover every seed on disk.
+        # It was a two-element tuple against `zip`, which silently truncated:
+        # the moment a third seed landed -- the one that inverted the sign and
+        # falsified this panel's caption -- it was dropped from the plot while
+        # the caption still read "at both seeds". A figure that omits the
+        # disconfirming replicate is the one defect this paper cannot ship, so
+        # this now raises rather than truncates.
+        _seeds = sorted({a.seed for a in arms})
+        MARKERS = ("o", "s", "^", "D", "v", "P", "X", "*")
+        if len(_seeds) > len(MARKERS):
+            raise SystemExit(
+                f"fig_metric_sensitivity: {len(_seeds)} seeds but only {len(MARKERS)} "
+                f"markers; add markers rather than dropping seeds")
+        _plotted = []
+        for seed, marker in zip(_seeds, MARKERS):
+            _plotted.append(seed)
             xs, ys, sxs, sys = [], [], [], []
             for at in sorted({a.attributor for a in arms}):
                 p0 = look.get((bbs[0], at, seed))
@@ -750,7 +779,7 @@ def fig_metric_sensitivity(out: Path):
             if not xs and not sxs:
                 continue
             t = ts.get(seed)
-            col = ACCENT if seed == 0 else MUTED
+            col = (ACCENT, MUTED, INK)[_seeds.index(seed) % 3]
             if xs:
                 ax.scatter(xs, ys, s=30, marker=marker, color=col, zorder=3,
                            label=f"seed {seed}"
@@ -758,7 +787,14 @@ def fig_metric_sensitivity(out: Path):
             if sxs:
                 ax.scatter(sxs, sys, s=30, marker=marker, facecolors="none",
                            edgecolors=col, lw=0.8, zorder=3,
-                           label=f"{SUSPECT}, excluded (seed {seed})")
+                           label=f"{SUSPECT}, excluded (seed {seed}"
+                                 + (", pre-guard)" if seed in _pre
+                                    else ", under guard)"))
+        if set(_plotted) != set(_seeds):
+            raise SystemExit(
+                f"fig_metric_sensitivity: plotted seeds {sorted(_plotted)} "
+                f"but the arm has {_seeds}; the panel would understate the "
+                f"design")
         lo, hi = 0.0, 1.0
         ax.plot([lo, hi], [lo, hi], color=GRID, lw=0.7, ls="--", zorder=1)
         ax.axhline(0.5, color=INK, lw=0.5, alpha=0.5, zorder=1)

@@ -24,11 +24,20 @@ pytest.importorskip("numpy")
 
 
 class _T(NamedTuple):
-    """Just enough of a Transport for the claim to be derived from."""
+    """Just enough of a Transport for the claim to be derived from.
+
+    ``seed``, ``values_a`` and ``values_b`` are here because the claim grew a
+    tie statement: it now reads the observed per-attributor scores to say
+    whether the exact null it quotes was the tie-free one. The defaults keep
+    the existing cases tie-free, which is what they were written to describe.
+    """
 
     rho: float
     best_a: str
     best_b: str
+    seed: int = 0
+    values_a: dict = {"IG": 0.9, "Saliency": 0.8, "GNN": 0.7}
+    values_b: dict = {"IG": 0.6, "Saliency": 0.5, "GNN": 0.4}
 
     @property
     def inverts(self) -> bool:

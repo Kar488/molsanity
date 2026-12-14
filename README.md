@@ -124,7 +124,7 @@ model yet fail to recover the true motif. On MUTAG under a **scaffold split**
   and ShapeGGen are not molecules, so their scaffold split is flagged
   degenerate and excluded — and unsaturated, where MolMotif sits at GT AUROC
   ≈0.99 and ranking attributors is noise around a ceiling. See
-  [`SEED_VARIANCE.md`](SEED_VARIANCE.md) and [`LIMITATIONS.md`](LIMITATIONS.md).
+  [`results/SEED_VARIANCE.md`](results/SEED_VARIANCE.md) and [`LIMITATIONS.md`](LIMITATIONS.md).
 - **An attributor ranking need not transport between backbones — and need not
   be a property of the benchmark or the seed either.** The crossed design
   (attributor × backbone, same molecules, same split) runs on three arms. Over
@@ -137,7 +137,7 @@ model yet fail to recover the true motif. On MUTAG under a **scaffold split**
   tables are in [`RESULTS.md`](RESULTS.md) under *Crossed design*, regenerated
   by `python scripts/crossed_results.py`.
 
-The capstone figure for that last point is
+The capstone figure for the faithfulness/correctness point above is
 [`figures/key/dissociation.pdf`](figures/key/dissociation.pdf). (MUTAG's motif
 "ground truth" is a chemically motivated nitro-group *proxy*, clearly labelled as
 such — see [`LIMITATIONS.md`](LIMITATIONS.md). Exact ground truth comes from the

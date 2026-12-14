@@ -61,13 +61,31 @@ NEWLEN_DEF = re.compile(r"\\newlength\s*\{\\([A-Za-z]+)\}")
 #: with an \ifHas... flag; that is legitimate, unlike a typo or a name LaTeX
 #: cannot represent.
 GEN_ADD = re.compile(r"""add(?:_flag)?\(\s*["']([A-Za-z]+)["']""")
-#: The same, for an f-string whose name is assembled from a variable, e.g.
-#: ``add(f"crossCupFive{bb}CritRho", ...)``. These were invisible to the
-#: literal pattern above, so a conditional macro built this way read as a typo
-#: the moment the run stopped emitting it -- which is exactly when the check
-#: is supposed to stay quiet. The braces become a wildcard.
-GEN_ADD_F = re.compile(
-    r"""add(?:_flag)?\(\s*f["']((?:[A-Za-z]|\{[^"'{}]*\})+)["']""")
+#: Macro names the generator assembles from an f-string AND emits only under
+#: a run-dependent condition, so they are absent from ``macros.tex`` today
+#: while the prose still quotes them inside a matching ``\ifHas`` branch.
+#:
+#: This was a set of regexes derived from the f-string templates, with the
+#: braces replaced by ``[A-Za-z]+``. That accepted far too much: a template
+#: like ``add(f"{_pre}{_bb}Rho", ...)`` compiles to "any name ending in Rho",
+#: and templates ending in ``N``, ``P``, ``Dataset`` or ``Backbone`` were
+#: close to universal -- so ``\crossTotallyMadeUpN`` and
+#: ``\gmRevalNonsenseRho`` both passed. The check exists to catch exactly that
+#: kind of typo in a branch ``check_macros.py`` cannot see, because TeX does
+#: not expand a skipped ``\if``, so there was nothing left guarding the one
+#: case it was written for.
+#:
+#: An explicit list costs one line whenever a conditional macro is added, and
+#: that is the right trade: the alternative accepted every misspelling of
+#: every macro in the manuscript.
+CONDITIONAL = {
+    # Emitted only while the primary arm's coupling is small enough to
+    # enumerate (n <= 10). A third seed took it to n=15, so there is no exact
+    # null and no critical value; the prose quotes it under
+    # \ifCrossCupFiveGINEPExact, which is false in the same runs.
+    "crossCupFiveGINECritRho",
+    "crossCupFiveGPSCritRho",
+}
 
 
 def _defined() -> set[str]:
@@ -85,18 +103,9 @@ def _defined() -> set[str]:
     return out
 
 
-def _generator_patterns() -> list[re.Pattern]:
-    """Regexes for macro names the generator assembles from f-strings."""
-    gen = PAPER / "figs" / "make_tables.py"
-    if not gen.exists():
-        return []
-    out = []
-    for tmpl in set(GEN_ADD_F.findall(gen.read_text())):
-        body = re.sub(r"\{[^{}]*\}", "[A-Za-z]+", re.sub(
-            r"([A-Za-z]+)", lambda m: re.escape(m.group(1)), tmpl))
-        for stem in (body, "if" + body):
-            out.append(re.compile(r"\A" + stem + r"\Z"))
-    return out
+def _conditional() -> set[str]:
+    """Names allowed to be missing because a branch did not emit them."""
+    return CONDITIONAL | {"if" + n for n in CONDITIONAL}
 
 
 def _generator_knows() -> set[str]:
@@ -124,13 +133,14 @@ def test_every_macro_the_prose_uses_is_known():
     fine, because the prose guards those with an \\ifHas flag and TeX does not
     expand a skipped branch.
     """
-    known = _defined() | BUILTIN | _generator_knows()
-    pats = _generator_patterns()
+    known = _defined() | BUILTIN | _generator_knows() | _conditional()
     unknown = sorted(m for m in set(MACRO_USE.findall(_prose()))
-                     if m not in known and not any(p.match(m) for p in pats))
+                     if m not in known)
     assert not unknown, (
         "the prose uses macros no part of the build defines or emits: "
-        + ", ".join("\\" + m for m in unknown))
+        + ", ".join("\\" + m for m in unknown)
+        + ". If one is emitted only under a run-dependent condition, add it "
+          "to CONDITIONAL in this file with a note saying which condition.")
 
 
 @pytest.mark.skipif(not GENERATED.exists(),

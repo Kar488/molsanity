@@ -22,12 +22,27 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import statistics as st
 from functools import lru_cache
 from pathlib import Path
 from typing import Iterable, NamedTuple, Sequence
 
-CROSSED_ROOT = Path("results") / "artifacts" / "crossed"
+#: The repository's ``results/`` directory, resolved from this file rather
+#: than from the working directory.
+#:
+#: These defaults used to be ``_RESULTS / ...``, which is only correct
+#: while the process happens to be started from the repository root. The
+#: documented build command is ``make -C paper``, which is not: run that way,
+#: every reader below silently found nothing, ``revalidation()`` returned no
+#: arms, and ``make_tables.py`` wrote a ``macros.tex`` with the whole GraphMask
+#: revalidation family missing -- so the manuscript's own build produced
+#: sentences with no numbers in them, and only the flattened-archive compile
+#: caught it. A default path must not depend on where the process was
+#: launched.
+_RESULTS = Path(__file__).resolve().parents[2] / "results"
+
+CROSSED_ROOT = _RESULTS / "artifacts" / "crossed"
 #: Where replications of the design live: ``crossed`` (the first arm) and
 #: ``crossed_<arm>`` for each replication. Discovered rather than listed, so a
 #: new arm is reported by copying its artifacts in -- the alternative, a
@@ -140,7 +155,7 @@ def load_arms(root: Path | str = CROSSED_ROOT,
                                       a.attributor))
 
 
-def discover_crossed_roots(parent: Path | str = Path("results") / "artifacts",
+def discover_crossed_roots(parent: Path | str = _RESULTS / "artifacts",
                            ) -> list[Path]:
     """Every crossed-design artifact directory that actually holds records."""
     from ..audit.paths import iter_record_files
@@ -152,7 +167,7 @@ def discover_crossed_roots(parent: Path | str = Path("results") / "artifacts",
     return out
 
 
-def crossed_arms_by_dataset(parent: Path | str = Path("results") / "artifacts",
+def crossed_arms_by_dataset(parent: Path | str = _RESULTS / "artifacts",
                             **kw) -> dict[str, list[Arm]]:
     """All replications of the crossed design, grouped by the arm they ran on.
 
@@ -228,8 +243,14 @@ def average_ranks(vals: Sequence[float]) -> tuple[float, ...]:
     return tuple(out)
 
 
-def _has_ties(ranks: Sequence[float]) -> bool:
+def has_ties(ranks: Sequence[float]) -> bool:
+    """Whether a rank vector contains a tie, i.e. an average rank repeated."""
     return len(set(ranks)) != len(ranks)
+
+
+#: Retained because the report generator imported the private name before this
+#: was part of the public surface.
+_has_ties = has_ties
 
 
 @lru_cache(maxsize=None)
@@ -329,12 +350,19 @@ def exact_spearman_critical(n: int, alpha: float = 0.05) -> float | None:
     design's resolution and not about the effect.
 
     This is the threshold for two TIE-FREE rankings, which is the right
-    statement about the design but an optimistic one about a comparison that
-    happens to contain a tie: tied average ranks shrink the reachable range of
-    rho, so at the n=5 and n=6 sizes here -- where the threshold is a perfect
-    coefficient -- a tied comparison cannot reach it at all. Where a
-    comparison is tied, :func:`tie_audit` reports it and the caption says so
-    rather than quoting this number as if it applied.
+    statement about the design and the wrong one about any particular
+    comparison that contains a tie. It is NOT reliably optimistic there, which
+    is how an earlier version of this docstring had it: tied average ranks
+    shrink the reachable range of rho, and the threshold computed from the
+    tied ranks themselves comes out *lower* in both cases this design contains
+    -- 0.9747 against 1.000 on the tied transport comparison at n=5 and 0.6444
+    against 0.6485 on the tied coupling at n=10. At n=5 the consequence is
+    sharper than "optimistic": the tie-free threshold is a perfect
+    coefficient, which those ranks cannot attain at all, so quoting it says
+    the comparison can never be significant when in fact its own extreme
+    reaches p=0.033. Use :func:`exact_spearman_critical_from_values` for a
+    comparison whose ranks are in hand; :func:`tie_audit` and
+    :func:`coupling_tie_audit` report which ones are tied.
     """
     if n < 2 or n > _EXACT_MAX_N:
         return None
@@ -346,9 +374,56 @@ def exact_spearman_critical(n: int, alpha: float = 0.05) -> float | None:
     return None
 
 
+def exact_spearman_critical_from_values(xs: Sequence[float],
+                                        ys: Sequence[float],
+                                        alpha: float = 0.05,
+                                        ) -> tuple[float, float, bool] | None:
+    r"""The resolution limit of *this* comparison, tie pattern and all.
+
+    Returns ``(critical, reachable, had_ties)``: the smallest $|\rho|$ that
+    reaches *alpha* under the null the observed rank vectors actually
+    generate, and the largest $|\rho|$ those vectors can produce at all.
+    ``None`` outside the enumerable range or on a constant ranking.
+
+    :func:`exact_spearman_critical` answers the same question for two
+    *tie-free* rankings. Quoting it next to a tied comparison states a
+    threshold the comparison is not being measured against, and the nature of
+    the error is not what it looks like: on both tied comparisons in this
+    design the tie-aware threshold is *lower* than the tie-free one, so the
+    tie-free figure is the stricter number, not the laxer one. At $n=5$ it is
+    stricter than the ranks can reach at all -- a perfect coefficient, which a
+    tied vector cannot attain -- so the tie-free reading says the comparison
+    can never be significant while its own extreme reaches $p=0.033$.
+    ``reachable`` is reported alongside for exactly that: a threshold above it
+    is unreachable rather than merely demanding, which is a different thing to
+    tell a reader. Nothing here assumes a direction; both numbers are
+    returned.
+    """
+    n = len(xs)
+    if n != len(ys) or n < 2 or n > _EXACT_MAX_N:
+        return None
+    rx, ry = average_ranks(xs), average_ranks(ys)
+    if len(set(rx)) < 2 or len(set(ry)) < 2:
+        return None
+    tied = has_ties(rx) or has_ties(ry)
+    dist = _tied_rho_distribution(rx, ry) if tied else _rho_distribution(n)
+    if not dist:
+        return None
+    total = sum(c for _, c in dist)
+    reachable = max(abs(v) for v, _ in dist)
+    for v in sorted({abs(v) for v, _ in dist}):
+        if sum(c for w, c in dist if abs(w) >= v - 1e-9) / total <= alpha:
+            return v, reachable, tied
+    return None
+
+
 def tie_audit(arms: Iterable[Arm], metric: str = "gt_auroc",
               drop: str | None = None) -> dict:
     """Which transport comparisons contain a tie, and what the tie costs.
+
+    Scope: the *transport* comparisons only, one per (dataset, seed). The
+    within-backbone couplings are audited by :func:`coupling_tie_audit`; they
+    were left out of the first version of this and one of them is tied.
 
     A caption that advertises an exact permutation test has to be able to say
     whether the null it used was the right one. Reported per comparison as
@@ -505,6 +580,44 @@ def within_backbone_coupling(arms: Iterable[Arm], x: str = "occ_spearman",
     return out
 
 
+def coupling_tie_audit(arms: Iterable[Arm], x: str = "occ_spearman",
+                       y: str = "gt_auroc", drop: str | None = None) -> dict:
+    """The tie audit :func:`tie_audit` does not cover: the couplings.
+
+    Returns ``{"n": int, "n_tied": int, "tied": [(backbone, n, critical,
+    reachable), ...]}`` over the same (backbone) couplings
+    :func:`within_backbone_coupling` reports, with the resolution limit
+    computed from each tied comparison's own null rather than from the
+    tie-free one. Couplings too large to enumerate contribute to ``n`` and
+    can still be tied, so ``critical`` is ``None`` for those.
+
+    This exists because the first tie audit iterated ``transport()`` alone,
+    reported "1 of 7 comparisons is tied", and the footnote under a coupling
+    table went on quoting the tie-free threshold beside a coupling that is
+    itself tied -- by the same pair of attributors, on the same arm.
+    """
+    arms = [a for a in arms
+            if (drop is None or a.attributor != drop)
+            and a.metrics.get(x) is not None and a.metrics.get(y) is not None]
+    n = n_tied = 0
+    tied: list[tuple] = []
+    for bb in sorted({a.backbone for a in arms}):
+        sub = [a for a in arms if a.backbone == bb]
+        if len(sub) < 4:
+            continue
+        n += 1
+        xs = [a.metrics[x] for a in sub]
+        ys = [a.metrics[y] for a in sub]
+        if not (has_ties(average_ranks(xs)) or has_ties(average_ranks(ys))):
+            continue
+        n_tied += 1
+        got = exact_spearman_critical_from_values(xs, ys)
+        tied.append((bb, len(sub),
+                     None if got is None else got[0],
+                     None if got is None else got[1]))
+    return {"n": n, "n_tied": n_tied, "tied": tied}
+
+
 def prediction_consensus(root: Path | str = CROSSED_ROOT,
                          suspect: str = "GraphMask",
                          overlay: Path | str | None = None) -> dict:
@@ -576,7 +689,7 @@ def suspect_disagreement(consensus: dict) -> tuple[int, int]:
 #: Recomputed cells live beside the arms rather than inside them, under a name
 #: the crossed-arm glob does not match, so a revalidation is never counted as
 #: another arm of the design.
-REVALIDATION_ROOT = Path("results") / "artifacts" / "gm_revalidation"
+REVALIDATION_ROOT = _RESULTS / "artifacts" / "gm_revalidation"
 
 #: Per-molecule fields that are functions of the attribution vector and the
 #: fixed ground-truth mask alone -- no forward pass. If every one of these is
@@ -622,7 +735,7 @@ def _field_diff(before: list, after: list, fields: Iterable[str]) -> int | None:
 
 
 def revalidation(reval_root: Path | str = REVALIDATION_ROOT,
-                 parent: Path | str = Path("results") / "artifacts",
+                 parent: Path | str = _RESULTS / "artifacts",
                  suspect: str = "GraphMask",
                  metric: str = "gt_auroc",
                  rank_by: str = "occ_spearman") -> dict:
@@ -641,7 +754,8 @@ def revalidation(reval_root: Path | str = REVALIDATION_ROOT,
     reported without the thing it repaired is an assertion.
     """
     reval_root = Path(reval_root)
-    out: dict = {"arms": {}, "before": [0, 0], "after": [0, 0]}
+    out: dict = {"arms": {}, "before": [0, 0], "after": [0, 0],
+                 "before_recomputed": [0, 0], "after_recomputed": [0, 0]}
     if not reval_root.is_dir():
         return out
     for sub in sorted(p for p in reval_root.iterdir() if p.is_dir()):
@@ -715,8 +829,29 @@ def revalidation(reval_root: Path | str = REVALIDATION_ROOT,
                 # not evidence that recomputation works.
                 "recomputed": key in diffs,
             }
+        # The same two counts restricted to the cells an overlay actually
+        # replaced. The unrestricted ones run over every comparable cell of
+        # the arm, which is right for "how far did the defect reach" and wrong
+        # for the sentence that reads "over the N recomputed cells, GraphMask
+        # disagreed in B before and A after". Today the two coincide, because
+        # every disagreement happens to fall inside the recomputed set -- so
+        # nothing on the page is wrong, and nothing would have told us when
+        # that stopped being true. This is the same drift that silently took
+        # the recomputed-cell count from 8 to 10.
+        _rk = set(diffs)
+        d_br, n_br = suspect_disagreement(
+            {k: v for k, v in c_before.items() if (k[1], k[3]) in _rk})
+        d_ar, n_ar = suspect_disagreement(
+            {k: v for k, v in c_after.items() if (k[1], k[3]) in _rk})
+        out["before_recomputed"][0] += d_br
+        out["before_recomputed"][1] += n_br
+        out["after_recomputed"][0] += d_ar
+        out["after_recomputed"][1] += n_ar
+
         out["arms"][sub.name] = {
             "n_cells": sum(1 for _ in _record_files(sub)),
+            "disagree_before_recomputed": (d_br, n_br),
+            "disagree_after_recomputed": (d_ar, n_ar),
             "datasets": sorted(datasets),
             "disagree_before": (d_b, n_b),
             "disagree_after": (d_a, n_a),
@@ -726,14 +861,14 @@ def revalidation(reval_root: Path | str = REVALIDATION_ROOT,
             "coupling_before": within_backbone_coupling(before, rank_by, metric),
             "coupling_after": within_backbone_coupling(after, rank_by, metric),
         }
-    out["before"] = tuple(out["before"])
-    out["after"] = tuple(out["after"])
+    for k in ("before", "after", "before_recomputed", "after_recomputed"):
+        out[k] = tuple(out[k])
     return out
 
 
 @lru_cache(maxsize=4)
 def revalidated_datasets(reval_root: Path | str = REVALIDATION_ROOT,
-                         parent: Path | str = Path("results") / "artifacts",
+                         parent: Path | str = _RESULTS / "artifacts",
                          ) -> frozenset:
     """Datasets whose suspect cells have been recomputed under the guard.
 
@@ -744,6 +879,117 @@ def revalidated_datasets(reval_root: Path | str = REVALIDATION_ROOT,
     return frozenset(
         d for a in revalidation(reval_root, parent)["arms"].values()
         for d in a.get("datasets", ()))
+
+
+def schema_provenance(parent: Path | str = _RESULTS / "artifacts",
+                      pattern: str = CROSSED_ROOT_GLOB) -> dict:
+    """Which generation of the audit code wrote each seed of each arm.
+
+    Records carry no schema version, so the generation is identified by the
+    set of fields present -- which is enough, because the schema changed by
+    adding and renaming fields. Returns ``{arm: {"seeds": {seed: n_fields},
+    "uniform": bool, "added": [...], "removed": [...], "newest": [seeds],
+    "oldest": [seeds]}}`` with ``added``/``removed`` the difference from the
+    oldest generation present to the newest.
+
+    This exists because a seed landed on the primary arm months after the
+    others and the manuscript described it as "a third run of the identical
+    configuration with nothing changed but the seed". The configuration claim
+    is true to the line. The code claim was not: the later run wrote six
+    ``dir_*`` fields the earlier ones do not have and renamed a seventh. The
+    paper already treats exactly this confound as disqualifying for the
+    revalidation arm, and had no way to notice it had the same problem on the
+    arm whose conclusion turns on it. Measuring it here means a future seed
+    cannot be landed without the discrepancy appearing in a generated number.
+    """
+    out: dict[str, dict] = {}
+    for root in sorted(Path(parent).glob(pattern)):
+        if not root.is_dir():
+            continue
+        per_seed: dict = {}
+        for path in sorted(Path(root).glob("*/seed-*/records.json")):
+            try:
+                recs = json.loads(path.read_text())
+            except (OSError, json.JSONDecodeError):
+                continue
+            if not recs:
+                continue
+            try:
+                seed = int(path.parent.name.split("-")[1])
+            except (IndexError, ValueError):
+                continue
+            per_seed.setdefault(seed, set()).update(frozenset(recs[0].keys()))
+        if not per_seed:
+            continue
+        sizes = {s: len(f) for s, f in sorted(per_seed.items())}
+        oldest = min(sizes.values())
+        newest = max(sizes.values())
+        old_f: set = set.intersection(
+            *[f for s, f in per_seed.items() if sizes[s] == oldest])
+        new_f: set = set.intersection(
+            *[f for s, f in per_seed.items() if sizes[s] == newest])
+        out[Path(root).name] = {
+            "seeds": sizes,
+            "uniform": oldest == newest,
+            "added": sorted(new_f - old_f),
+            "removed": sorted(old_f - new_f),
+            "oldest": sorted(s for s, n in sizes.items() if n == oldest),
+            "newest": sorted(s for s, n in sizes.items() if n == newest),
+        }
+    return out
+
+
+def reproduction_diff(committed: Path | str, recomputed: Path | str,
+                      fields: Iterable[str] | None = None) -> dict:
+    """Field-by-field diff of two runs of the same cells, molecule by molecule.
+
+    ``committed`` and ``recomputed`` are two arm roots holding the same
+    ``<cell>/seed-<n>/records.json`` layout. Returns ``{"n_cells", "n_records",
+    "n_fields", "n_differing", "fields": {field: n_differing_records},
+    "cells": {(cell, seed): n_differing_records}, "missing": [...]}`` over the
+    fields both runs have in common, or over ``fields`` if given.
+
+    This is the control for :func:`schema_provenance`. Knowing that a later
+    seed was written by later code says nothing on its own about whether the
+    code moved any reported number; recomputing a seed that already exists,
+    under the same configuration and today's code, measures it. NaNs compare
+    equal here, for the reason :func:`_same_value` gives.
+    """
+    committed, recomputed = Path(committed), Path(recomputed)
+    cells: dict = {}
+    per_field: dict = {}
+    missing: list = []
+    n_records = 0
+    common: set | None = None
+    for path in sorted(recomputed.glob("*/seed-*/records.json")):
+        rel = path.relative_to(recomputed)
+        old_path = committed / rel
+        if not old_path.exists():
+            missing.append(str(rel))
+            continue
+        old = json.loads(old_path.read_text())
+        new = json.loads(path.read_text())
+        if not old or not new or len(old) != len(new):
+            missing.append(f"{rel} (length {len(old)} vs {len(new)})")
+            continue
+        keys = set(old[0]) & set(new[0])
+        if fields is not None:
+            keys &= set(fields)
+        common = keys if common is None else (common & keys)
+        seed = int(path.parent.name.split("-")[1])
+        n_cell = 0
+        for f in sorted(keys):
+            d = sum(1 for a, b in zip(old, new)
+                    if not _same_value(a.get(f), b.get(f)))
+            if d:
+                per_field[f] = per_field.get(f, 0) + d
+            n_cell += d
+        cells[(path.parent.parent.name, seed)] = n_cell
+        n_records += len(old)
+    return {"n_cells": len(cells), "n_records": n_records,
+            "n_fields": len(common or ()), "n_differing": sum(cells.values()),
+            "fields": dict(sorted(per_field.items())), "cells": cells,
+            "missing": missing}
 
 
 def _rank_of(arms: Iterable[Arm], attributor: str, metric: str) -> int | None:
@@ -769,16 +1015,26 @@ def predictive_quality(root: Path | str = CROSSED_ROOT) -> dict:
     so the figures in the manuscript and the figures in the artifact cannot
     drift apart.
 
-    Every ``RESULTS*.md`` in the arm root is read, not just ``RESULTS.md``. A
-    seed added to an arm later arrives as its own run with its own report, and
-    reading only the original file left that seed with no test AUC at all --
-    silently, because an unemitted ``crossAuc...Stwo`` macro is just a macro
-    the prose does not mention. Files are read in sorted order and the first
-    value for a (backbone, seed) wins, so re-landing a seed cannot overwrite
-    the arm's own earlier reading of it.
+    ``RESULTS.md`` and ``RESULTS_seed<N>.md`` in the arm root are read, not
+    just ``RESULTS.md``. A seed added to an arm later arrives as its own run
+    with its own report, and reading only the original file left that seed
+    with no test AUC at all -- silently, because an unemitted
+    ``crossAuc...Stwo`` macro is just a macro the prose does not mention.
+
+    The pattern is exact rather than ``RESULTS*.md``: under a glob any stray
+    file in an arm directory -- a backup, a partial re-land, a
+    ``RESULTS_OLD.md`` -- sorts into the sequence and can supply the AUC for a
+    (backbone, seed) that the real report also carries, with no error. Two
+    files that disagree about the same key now raise, because the arm's test
+    AUC is the number the manuscript uses to answer "one backbone just fits
+    worse", and a silently shadowed one is worse than none.
     """
     out: dict[tuple, float] = {}
-    for path in sorted(Path(root).glob("RESULTS*.md")):
+    root = Path(root)
+    paths = [p for p in sorted(root.glob("RESULTS*.md"))
+             if p.name == "RESULTS.md"
+             or re.fullmatch(r"RESULTS_seed\d+\.md", p.name)]
+    for path in paths:
         header: list[str] | None = None
         for line in path.read_text().splitlines():
             if not line.startswith("|"):
@@ -793,9 +1049,16 @@ def predictive_quality(root: Path | str = CROSSED_ROOT) -> dict:
             row = dict(zip(header, parts))
             try:
                 key = (row["backbone"], int(row["seed"]))
-                out.setdefault(key, float(row["auc"]))
+                val = float(row["auc"])
             except (KeyError, ValueError):
                 continue
+            if key in out and out[key] != val:
+                raise ValueError(
+                    f"{root}: two reports disagree on the test AUC for "
+                    f"{key}: {out[key]} and {val} (from {path.name}). The "
+                    f"arm's own reports have to agree before either is "
+                    f"quoted; remove or rename the stale one.")
+            out.setdefault(key, val)
     return out
 
 
@@ -810,9 +1073,16 @@ def format_transport(ts: Iterable[Transport]) -> str:
     return "\n".join(lines)
 
 
-__all__ = ["CROSSED_ROOT", "CROSSED_ROOT_GLOB", "Arm", "Transport",
+__all__ = ["CROSSED_ROOT", "CROSSED_ROOT_GLOB", "REVALIDATION_ROOT",
+           "ATTRIBUTION_ONLY_FIELDS", "Arm", "Transport",
            "load_arms", "transport", "discover_crossed_roots",
            "crossed_arms_by_dataset",
+           "average_ranks", "has_ties",
+           "exact_spearman_p", "exact_spearman_p_from_values",
+           "exact_spearman_critical", "exact_spearman_critical_from_values",
+           "tie_audit", "coupling_tie_audit", "top_cluster",
            "predictive_quality", "prediction_consensus",
            "suspect_disagreement",
+           "revalidation", "revalidated_datasets",
+           "schema_provenance", "reproduction_diff",
            "within_backbone_coupling", "format_transport"]

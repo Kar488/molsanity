@@ -1440,6 +1440,17 @@ best faithfulness score in the design and an explanation worse than guessing,
 which is the dissociation in its sharpest form and cannot be put down to the
 attributor not trying.
 
+These particular figures are provisional. GraphMask's cells were computed
+before we found that its upstream explainer leaves the model instrumented
+(\S\ref{sec:negative}), so the class each molecule was explained against came
+from a perturbed network rather than the frozen checkpoint. The guard that
+fixes it is in place and validated, but these cells predate it and are being
+recomputed. We flag the result rather than withdraw or quietly drop it,
+because the dissociation it illustrates is also visible in attributors with no
+such defect; what is in doubt is the sharpness of this one instance, not the
+pattern. Every claim in \S\ref{sec:crossed} is stated so that it holds over
+the \crossFiveAN{} unaffected attributors alone.
+
 \paragraph{A sensitivity check without GraphMask} GraphMask's records in this
 design are affected by an adapter defect described in
 \S\ref{sec:negative}: PyTorch Geometric's explainer leaves the model

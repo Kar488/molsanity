@@ -1264,9 +1264,15 @@ def macros():
                         num(c.metrics["dir_weighted_sign_agreement"]))
                     add(tag.replace("dirEdge", "dirChance", 1),
                         num(c.metrics["dir_weighted_chance"]))
-            for (split, seed), (r, pv, k) in direction_vs_location(dcells).items():
+            # One macro family per backbone, so adding a backbone adds names
+            # rather than silently redefining the existing ones.
+            dbb = sorted({c.backbone for c in dcells})
+            for (bb, split, seed), (r, pv, k) in direction_vs_location(
+                    dcells).items():
                 if seed in words:
-                    tag = f"dirLoc{split.capitalize()}{words[seed]}"
+                    stem = f"{split.capitalize()}{words[seed]}"
+                    tag = (f"dirLoc{stem}" if len(dbb) < 2
+                           else f"dirLoc{tex(bb)}{stem}")
                     add(tag + "Rho", num(r))
                     add(tag + "P", pfmt(pv))
                     add(tag + "N", k)
@@ -1277,19 +1283,31 @@ def macros():
                 add("dirShiftMedian", num(_median(deltas)))
                 add("dirShiftNWorse", sum(1 for d in deltas if d < 0))
 
-            # Location against direction pooled over every scored cell. The
-            # per-block correlations above are over 4 points each, which is
-            # too few to read; pooling is still only 16, but it is the number
-            # the figure annotates and the prose should quote the same one.
-            pooled = [(c.metrics.get("gt_auroc"), c.edge) for c in scored
-                      if c.edge is not None
-                      and c.metrics.get("gt_auroc") is not None]
-            if len(pooled) >= 3:
-                from scipy.stats import spearmanr
+            # Location against direction pooled over the scored cells of one
+            # backbone. The per-block correlations above are over 4 points
+            # each, which is too few to read; pooling over splits and seeds
+            # gives the number the figure annotates and the prose quotes.
+            #
+            # Pooled WITHIN a backbone, never across: a coefficient taken over
+            # two architectures mixes an attributor effect with a backbone
+            # effect, which is the error sec:crossed exists to avoid.
+            from scipy.stats import spearmanr
+            for bb in sorted({c.backbone for c in scored}):
+                pooled = [(c.metrics.get("gt_auroc"), c.edge) for c in scored
+                          if c.backbone == bb and c.edge is not None
+                          and c.metrics.get("gt_auroc") is not None]
+                if len(pooled) < 3:
+                    continue
                 pr = spearmanr([a for a, _ in pooled], [e for _, e in pooled])
-                add("dirLocPooledRho", num(float(pr.statistic)))
-                add("dirLocPooledP", pfmt(float(pr.pvalue)))
-                add("dirLocPooledN", len(pooled))
+                for stem, val in (("Rho", num(float(pr.statistic))),
+                                  ("P", pfmt(float(pr.pvalue))),
+                                  ("N", len(pooled))):
+                    add(f"dirLocPooled{tex(bb)}{stem}", val)
+                    if bb == DIRECTION_PRIMARY_BACKBONE:
+                        # The unqualified name keeps pointing at the backbone
+                        # the prose was written about, so adding a second one
+                        # cannot silently change what the abstract claims.
+                        add(f"dirLocPooled{stem}", val)
 
             # The arm's negative result only means something if the model
             # actually learned the label and the attributions are faithful to
@@ -1739,6 +1757,9 @@ def tab_signed():
 #: The arm the crossed design was first run on. Named once so the primary
 #: table and the replication table cannot disagree about which is which.
 CROSSED_PRIMARY = "MUTAG"
+# The backbone the direction prose is written about. A second backbone adds
+# its own macro family rather than redefining this one.
+DIRECTION_PRIMARY_BACKBONE = "GINE"
 
 
 def _crossed(dataset: str | None = CROSSED_PRIMARY):

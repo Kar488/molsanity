@@ -106,12 +106,16 @@ def load_direction_cells(root: Path | str = DIRECTION_ROOT,
 
 
 def edge_over_chance(cells: Iterable[DirectionCell]) -> dict:
-    """Per (split, seed), each directional attributor's edge over chance.
+    """Per (backbone, split, seed), each attributor's edge over chance.
 
-    Returned keyed by split and seed rather than pooled, and attributors that
-    report no direction are listed separately instead of entering the table at
-    zero -- a method that cannot answer must not be averaged with ones that
-    can.
+    Returned keyed rather than pooled, and attributors that report no
+    direction are listed separately instead of entering the table at zero --
+    a method that cannot answer must not be averaged with ones that can.
+
+    The backbone is part of the key. Without it a second backbone's cells
+    silently overwrite the first's, which is the same mistake the crossed
+    design exists to avoid one level up: an attributor effect and a backbone
+    effect collapsed into one number.
     """
     cells = list(cells)
     out: dict = {"with_direction": {}, "without_direction": sorted(
@@ -119,7 +123,8 @@ def edge_over_chance(cells: Iterable[DirectionCell]) -> dict:
     for c in cells:
         if not c.has_direction or c.edge is None:
             continue
-        out["with_direction"].setdefault((c.split, c.seed), {})[c.attributor] = (
+        key = (c.backbone, c.split, c.seed)
+        out["with_direction"].setdefault(key, {})[c.attributor] = (
             c.edge, c.metrics["dir_weighted_sign_agreement"],
             c.metrics["dir_weighted_chance"])
     return out
@@ -128,27 +133,34 @@ def edge_over_chance(cells: Iterable[DirectionCell]) -> dict:
 def direction_vs_location(cells: Iterable[DirectionCell]) -> dict:
     """Does getting the rationale's *location* right predict its *sign*?
 
-    Computed within (split, seed) over the directional attributors only. A
-    weak or negative association is the result that matters: it would mean a
-    location-only benchmark -- which is every other benchmark here and
+    Computed within (backbone, split, seed) over the directional attributors
+    only. A weak or negative association is the result that matters: it would
+    mean a location-only benchmark -- which is every other benchmark here and
     everywhere else -- cannot be read as evidence about direction.
+
+    The backbone is held fixed rather than pooled over, for the reason
+    \S\ref{sec:crossed} gives: a coefficient computed across backbones mixes
+    an attributor effect with a backbone effect and is not a statement about
+    either.
     """
     from scipy.stats import spearmanr
 
     out: dict = {}
     cells = [c for c in cells if c.has_direction]
-    for split in sorted({c.split for c in cells}):
-        for seed in sorted({c.seed for c in cells},
-                           key=lambda s: (s is None, s)):
-            sub = [c for c in cells if c.split == split and c.seed == seed
-                   and c.edge is not None
-                   and c.metrics.get("gt_auroc") is not None]
-            if len(sub) < 3:
-                continue
-            r = spearmanr([c.metrics["gt_auroc"] for c in sub],
-                          [c.edge for c in sub])
-            out[(split, seed)] = (float(r.correlation), float(r.pvalue),
-                                  len(sub))
+    for backbone in sorted({c.backbone for c in cells}):
+        for split in sorted({c.split for c in cells}):
+            for seed in sorted({c.seed for c in cells},
+                               key=lambda s: (s is None, s)):
+                sub = [c for c in cells
+                       if c.backbone == backbone and c.split == split
+                       and c.seed == seed and c.edge is not None
+                       and c.metrics.get("gt_auroc") is not None]
+                if len(sub) < 3:
+                    continue
+                r = spearmanr([c.metrics["gt_auroc"] for c in sub],
+                              [c.edge for c in sub])
+                out[(backbone, split, seed)] = (float(r.correlation),
+                                                float(r.pvalue), len(sub))
     return out
 
 
@@ -158,18 +170,21 @@ def shift_effect(cells: Iterable[DirectionCell]) -> dict:
     The paper's whole thesis is that reliability is conditional on the split,
     so the arm reports direction under both rather than assuming the finding
     carries over from location.
+
+    Paired within a backbone as well as within a seed: the difference is only
+    a split effect if nothing else moved between the two numbers.
     """
     cells = [c for c in cells if c.has_direction and c.edge is not None]
-    byk = {(c.attributor, c.seed, c.split): c.edge for c in cells}
+    byk = {(c.backbone, c.attributor, c.seed, c.split): c.edge for c in cells}
     out = {}
-    for (att, seed, split) in list(byk):
+    for (bb, att, seed, split) in list(byk):
         if split != "scaffold":
             continue
-        rnd = byk.get((att, seed, "random"))
+        rnd = byk.get((bb, att, seed, "random"))
         if rnd is None:
             continue
-        out[(att, seed)] = (byk[(att, seed, "scaffold")], rnd,
-                            byk[(att, seed, "scaffold")] - rnd)
+        sc = byk[(bb, att, seed, "scaffold")]
+        out[(bb, att, seed)] = (sc, rnd, sc - rnd)
     return dict(sorted(out.items()))
 
 

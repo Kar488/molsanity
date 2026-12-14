@@ -272,21 +272,23 @@ def direction_section() -> str:
                   "If it does not, no location-only benchmark -- which is "
                   "every other benchmark in this paper and in the "
                   "literature -- can be read as evidence about direction.", ""]
-        lines += [f"- {split}, seed {seed}: rho = {r:+.3f} "
+        lines += [f"- {bb}, {split}, seed {seed}: rho = {r:+.3f} "
                   f"(p = {p:.4f}, n = {k})"
-                  for (split, seed), (r, p, k) in sorted(
-                      dv.items(), key=lambda kv: (kv[0][0], kv[0][1] is None,
-                                                  kv[0][1]))]
+                  for (bb, split, seed), (r, p, k) in sorted(
+                      dv.items(), key=lambda kv: (kv[0][0], kv[0][1],
+                                                  kv[0][2] is None,
+                                                  kv[0][2]))]
         lines += [""]
 
     eff = shift_effect(cells)
     if eff:
         lines += ["### Under scaffold shift", "",
                   "Each attributor's edge on the scaffold split minus its own "
-                  "edge on the random split, paired within a seed.", ""]
-        lines += [f"- {att}, seed {seed}: {sc:+.3f} (scaffold) vs "
+                  "edge on the random split, paired within a backbone and a "
+                  "seed.", ""]
+        lines += [f"- {bb}, {att}, seed {seed}: {sc:+.3f} (scaffold) vs "
                   f"{rn:+.3f} (random), delta {d:+.3f}"
-                  for (att, seed), (sc, rn, d) in eff.items()]
+                  for (bb, att, seed), (sc, rn, d) in eff.items()]
         lines += [""]
     return "\n".join(lines)
 

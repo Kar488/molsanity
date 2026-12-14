@@ -151,20 +151,20 @@ The cells furthest *below* chance are the ones that do vary the sign and get it 
 
 If it does not, no location-only benchmark -- which is every other benchmark in this paper and in the literature -- can be read as evidence about direction.
 
-- random, seed 0: rho = -0.200 (p = 0.8000, n = 4)
-- random, seed 1: rho = +0.200 (p = 0.8000, n = 4)
-- scaffold, seed 0: rho = -0.400 (p = 0.6000, n = 4)
-- scaffold, seed 1: rho = -0.400 (p = 0.6000, n = 4)
+- GINE, random, seed 0: rho = -0.200 (p = 0.8000, n = 4)
+- GINE, random, seed 1: rho = +0.200 (p = 0.8000, n = 4)
+- GINE, scaffold, seed 0: rho = -0.400 (p = 0.6000, n = 4)
+- GINE, scaffold, seed 1: rho = -0.400 (p = 0.6000, n = 4)
 
 ### Under scaffold shift
 
-Each attributor's edge on the scaffold split minus its own edge on the random split, paired within a seed.
+Each attributor's edge on the scaffold split minus its own edge on the random split, paired within a backbone and a seed.
 
-- Deconvolution, seed 0: -0.088 (scaffold) vs -0.024 (random), delta -0.064
-- Deconvolution, seed 1: -0.089 (scaffold) vs +0.014 (random), delta -0.103
-- GuidedBackprop, seed 0: -0.127 (scaffold) vs -0.055 (random), delta -0.073
-- GuidedBackprop, seed 1: -0.094 (scaffold) vs -0.005 (random), delta -0.089
-- InputXGradient, seed 0: -0.176 (scaffold) vs -0.433 (random), delta +0.256
-- InputXGradient, seed 1: -0.231 (scaffold) vs -0.418 (random), delta +0.187
-- IntegratedGradients, seed 0: -0.173 (scaffold) vs -0.347 (random), delta +0.173
-- IntegratedGradients, seed 1: -0.087 (scaffold) vs -0.351 (random), delta +0.264
+- GINE, Deconvolution, seed 0: -0.088 (scaffold) vs -0.024 (random), delta -0.064
+- GINE, Deconvolution, seed 1: -0.089 (scaffold) vs +0.014 (random), delta -0.103
+- GINE, GuidedBackprop, seed 0: -0.127 (scaffold) vs -0.055 (random), delta -0.073
+- GINE, GuidedBackprop, seed 1: -0.094 (scaffold) vs -0.005 (random), delta -0.089
+- GINE, InputXGradient, seed 0: -0.176 (scaffold) vs -0.433 (random), delta +0.256
+- GINE, InputXGradient, seed 1: -0.231 (scaffold) vs -0.418 (random), delta +0.187
+- GINE, IntegratedGradients, seed 0: -0.173 (scaffold) vs -0.347 (random), delta +0.173
+- GINE, IntegratedGradients, seed 1: -0.087 (scaffold) vs -0.351 (random), delta +0.264

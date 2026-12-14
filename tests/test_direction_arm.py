@@ -85,13 +85,15 @@ def test_an_attributor_without_direction_is_listed_not_scored(arm):
 def test_splits_and_seeds_are_not_pooled(arm):
     e = edge_over_chance(load_direction_cells(arm))
     keys = set(e["with_direction"])
-    assert {("scaffold", 0), ("random", 0)} == keys
+    # The backbone is part of the key too, so a second one cannot overwrite
+    # the first; see the two-backbone tests at the end of this file.
+    assert {("GINE", "scaffold", 0), ("GINE", "random", 0)} == keys
 
 
 def test_direction_tracks_location_when_it_is_built_to(arm):
     """The fixture is monotone by construction, so the reader must see it."""
     out = direction_vs_location(load_direction_cells(arm))
-    rho, _p, n = out[("scaffold", 0)]
+    rho, _p, n = out[("GINE", "scaffold", 0)]
     assert n == 3
     assert rho == pytest.approx(1.0), (
         "the fixture orders the three attributors identically on location and "
@@ -100,16 +102,16 @@ def test_direction_tracks_location_when_it_is_built_to(arm):
 
 def test_the_shift_effect_pairs_each_attributor_with_itself(arm):
     eff = shift_effect(load_direction_cells(arm))
-    assert eff[("IntegratedGradients", 0)][2] == pytest.approx(-0.10)
-    assert eff[("Deconvolution", 0)][2] == pytest.approx(-0.08)
-    assert ("GNNExplainer", 0) not in eff
+    assert eff[("GINE", "IntegratedGradients", 0)][2] == pytest.approx(-0.10)
+    assert eff[("GINE", "Deconvolution", 0)][2] == pytest.approx(-0.08)
+    assert ("GINE", "GNNExplainer", 0) not in eff
 
 
 def test_a_cell_present_on_one_split_only_is_dropped_from_the_shift(arm):
     _write(arm, "CrippenLogP__GINE__Saliency__scaffold", 0,
            [_rec(0.75, 0.60)] * 4)
     eff = shift_effect(load_direction_cells(arm))
-    assert ("Saliency", 0) not in eff, (
+    assert ("GINE", "Saliency", 0) not in eff, (
         "an unpaired cell must narrow the comparison, not be differenced "
         "against another attributor's random-split value")
 
@@ -158,3 +160,62 @@ def test_single_sign_share_is_empty_without_an_arm(tmp_path):
     from molsanity.benchmark.direction import single_sign_share
 
     assert single_sign_share(tmp_path) == {}
+
+
+# --------------------------------------------------------------------------- #
+# Two backbones must stay apart.
+#
+# The arm shipped as GINE-only. Every grouping below was keyed by
+# (split, seed) or (attributor, seed), so a second backbone's cells would have
+# silently overwritten the first's, or been pooled into one coefficient that
+# mixes an attributor effect with a backbone effect -- the exact error
+# sec:crossed exists to avoid, one level down. These pin the separation.
+# --------------------------------------------------------------------------- #
+
+def _two_backbone_arm(tmp_path):
+    root = tmp_path / "crippen"
+    for bb, edge in (("GINE", 0.80), ("GPS", 0.30)):
+        for att in ("IntegratedGradients", "InputXGradient", "GuidedBackprop"):
+            for split, seed in (("scaffold", 0), ("random", 0)):
+                _write(root, f"CrippenLogP__{bb}__{att}__{split}", seed,
+                       [_rec(edge, 0.60, auroc=0.70)] * 4)
+    return root
+
+
+def test_two_backbones_do_not_overwrite_each_other(tmp_path):
+    from molsanity.benchmark.direction import edge_over_chance
+
+    cells = load_direction_cells(_two_backbone_arm(tmp_path))
+    assert {c.backbone for c in cells} == {"GINE", "GPS"}
+    e = edge_over_chance(cells)["with_direction"]
+    backbones = {k[0] for k in e}
+    assert backbones == {"GINE", "GPS"}, (
+        "edge_over_chance must key on the backbone; without it the second "
+        f"backbone replaces the first. Got keys: {sorted(e)}")
+    # Both backbones' numbers survive, and they are the ones written.
+    gine = e[("GINE", "scaffold", 0)]["IntegratedGradients"][0]
+    gps = e[("GPS", "scaffold", 0)]["IntegratedGradients"][0]
+    assert gine == pytest.approx(0.20)
+    assert gps == pytest.approx(-0.30)
+
+
+def test_location_vs_direction_is_computed_within_a_backbone(tmp_path):
+    cells = load_direction_cells(_two_backbone_arm(tmp_path))
+    dv = direction_vs_location(cells)
+    assert dv, "expected at least one block"
+    for key in dv:
+        assert len(key) == 3 and key[0] in {"GINE", "GPS"}, (
+            f"block key {key} does not name a backbone, so the coefficient "
+            "pools two architectures into one number")
+    # Three attributors per (backbone, split, seed) block, not six pooled.
+    assert all(k == 3 for (_r, _p, k) in dv.values())
+
+
+def test_shift_effect_pairs_within_a_backbone(tmp_path):
+    cells = load_direction_cells(_two_backbone_arm(tmp_path))
+    eff = shift_effect(cells)
+    assert eff
+    for key in eff:
+        assert len(key) == 3 and key[0] in {"GINE", "GPS"}, (
+            f"{key} does not name a backbone, so a scaffold-vs-random "
+            "difference could be taken across two architectures")

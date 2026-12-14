@@ -12,10 +12,12 @@ from dataclasses import asdict, dataclass, field
 import numpy as np
 
 from ..data.chem import mol_from_data
-from ..data.groundtruth import ground_truth_mask, has_ground_truth
+from ..data.groundtruth import (ground_truth_mask, has_ground_truth,
+                                signed_ground_truth)
 from ..utils import get_logger
 from .coherence import coherence_battery
-from .groundtruth import (attribution_gt_scores,
+from .groundtruth import (attribution_direction_scores,
+                          attribution_gt_scores,
                           attribution_gt_scores_signed,
                           attribution_gt_topk)
 from .motifs import decompose
@@ -50,6 +52,21 @@ class MoleculeAuditRecord:
     #: plausible 1.025 for something bounded by 1 only if it were a score.
     #: Renamed so the name states the type.
     gt_topk_n_tied: int = 0
+    #: DIRECTION, scorable only on an arm with a signed per-atom target (see
+    #: ``molsanity.data.groundtruth.signed_ground_truth``). NaN means one of
+    #: two things that must not be conflated with a bad score: the arm has no
+    #: signed target, or the attributor reports no direction. Quote
+    #: ``dir_weighted_sign_agreement`` against ``dir_weighted_chance`` -- the
+    #: raw rate has no fixed null, since a molecule whose atoms mostly push
+    #: one way rewards a constant-sign attribution for nothing.
+    dir_sign_agreement: float = float("nan")
+    dir_weighted_sign_agreement: float = float("nan")
+    dir_signed_spearman: float = float("nan")
+    dir_chance: float = float("nan")
+    dir_weighted_chance: float = float("nan")
+    #: Atoms with a non-zero target, i.e. how many had a direction to recover.
+    #: A COUNT, not a score.
+    dir_n_scored: int = 0
     atom_gini: float = float("nan")
     top20_mass: float = float("nan")
     salient_cc_frac: float = float("nan")
@@ -170,6 +187,20 @@ def audit_molecule(model, data, attribution, dataset_name: str,
             rec.gt_topk = tk["overlap"]
             rec.gt_topk_n_tied = tk["n_tied_at_threshold"]
 
+    # Direction is scored against the signed target, never against the mask,
+    # and only where the arm actually has one.
+    gt_signed = signed_ground_truth(dataset_name, data)
+    if gt_signed is not None:
+        dsc = attribution_direction_scores(
+            getattr(attribution, "node_attr_signed", None), gt_signed)
+        if dsc is not None:
+            rec.dir_sign_agreement = dsc["sign_agreement"]
+            rec.dir_weighted_sign_agreement = dsc["weighted_sign_agreement"]
+            rec.dir_signed_spearman = dsc["signed_spearman"]
+            rec.dir_chance = dsc["chance"]
+            rec.dir_weighted_chance = dsc["weighted_chance"]
+            rec.dir_n_scored = dsc["n_scored"]
+
     return rec
 
 
@@ -187,6 +218,8 @@ def aggregate_records(records: list[MoleculeAuditRecord], seed: int = 0) -> dict
         "occ_spearman_imputed", "rationale_reliance", "rationale_delta_gt",
         "sparsity", "characterization",
         "unfaithfulness", "stability", "confidence",
+        "dir_sign_agreement", "dir_weighted_sign_agreement",
+        "dir_signed_spearman", "dir_chance", "dir_weighted_chance",
     ]
     agg = {m: summarise(col(m), name=m, seed=seed) for m in metrics}
     agg["n_molecules"] = len(records)

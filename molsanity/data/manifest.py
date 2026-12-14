@@ -117,6 +117,36 @@ MANIFEST: dict[str, DatasetSpec] = {
                "exact-but-non-molecular (SynthMotifs, BA-2Motifs). Easy by "
                "design: a probe of the audit, not a hard benchmark."),
     ),
+    "CrippenLogP": DatasetSpec(
+        name="CrippenLogP",
+        tier=1,
+        task="graph-regression",
+        source="MoleculeNet BBBP molecules, relabelled by RDKit Crippen logP",
+        licence="MoleculeNet (open) + RDKit (BSD-3)",
+        loader="crippen",
+        has_ground_truth=True,
+        extras={"source_dataset": "BBBP", "max_graphs": 600, "seed": 0,
+                "require_mixed_signs": True, "min_atoms": 5},
+        notes=("The only arm in this audit with a SIGNED per-atom ground "
+               "truth. Every other benchmark marks where a rationale is, not "
+               "which way each atom pushes the prediction, so whether an "
+               "attributor recovers DIRECTION is untestable on them. Crippen "
+               "logP is an additive atom-typing scheme whose per-atom "
+               "contributions sum exactly to the molecule's logP (hydrogens "
+               "folded onto their heavy neighbour), so a model trained on "
+               "this label has a target that IS the sum of the per-atom "
+               "targets -- the ground truth is the decomposition of the "
+               "label, not an annotator's account of it. "
+               "THE LIMIT, which must be quoted with any result from this "
+               "arm: an additive label is the easiest possible attribution "
+               "problem. A good score here is necessary for trusting an "
+               "attributor, not sufficient. A bad score is the informative "
+               "outcome, because an attributor that cannot recover an "
+               "exactly additive, exactly known decomposition has no claim "
+               "on a harder one. Molecules whose contributions are all one "
+               "sign are excluded: there, ranking by magnitude recovers the "
+               "direction for free."),
+    ),
     "MolMotifHard": DatasetSpec(
         name="MolMotifHard",
         tier=1,

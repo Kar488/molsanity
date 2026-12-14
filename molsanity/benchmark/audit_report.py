@@ -114,37 +114,126 @@ def sensitivity_section() -> str:
 
 
 def crossed_section() -> str:
-    from .crossed import (format_transport, load_arms, predictive_quality,
+    """Every replication of the crossed design, one block per arm.
+
+    Arms are discovered, not listed. The first version of this function read
+    one hard-coded directory, which is how a single-arm result came to be
+    described as the crossed design rather than as its first arm.
+    """
+    from .crossed import (crossed_arms_by_dataset, discover_crossed_roots,
+                          format_transport, load_arms, predictive_quality,
                           transport, within_backbone_coupling)
 
-    root = RESULTS / "artifacts" / "crossed"
-    arms = load_arms(root)
-    if not arms:
+    parent = RESULTS / "artifacts"
+    groups = crossed_arms_by_dataset(parent)
+    if not groups:
         return ("## Crossed attributor x backbone design\n\n"
                 "No crossed-design artifacts present.\n")
+
+    # The root each arm came from, so its own RESULTS.md can be read for the
+    # predictive quality of that arm's models.
+    root_of = {}
+    for root in discover_crossed_roots(parent):
+        for a in load_arms(root):
+            root_of.setdefault(a.dataset, root)
+
     lines = ["## Crossed attributor x backbone design", "",
-             f"{len(arms)} cells: "
-             f"{len({a.attributor for a in arms})} attributors x "
-             f"{len({a.backbone for a in arms})} backbones x "
-             f"{len({a.seed for a in arms})} seeds, one dataset, one split, "
-             "the same molecules throughout. The smallest design that varies "
-             "attributor and backbone together.", "",
-             "### Does the attributor ranking transport between backbones?",
-             "", format_transport(transport(arms, "gt_auroc")), ""]
-    q = predictive_quality(root)
-    if q:
-        lines += ["Predictive quality, so a non-transporting ranking cannot be "
-                  "put down to one backbone fitting worse:", ""]
-        lines += [f"- {bb}, seed {s}: test AUC {v:.3f}"
-                  for (bb, s), v in sorted(q.items())]
+             f"{len(groups)} arm(s): {', '.join(groups)}. Each varies "
+             "attributor and backbone together on one dataset, one split, the "
+             "same molecules and the same seeds -- the smallest design that "
+             "can tell an attributor effect from a backbone effect.", ""]
+
+    verdicts = []
+    for dataset, arms in groups.items():
+        ts = transport(arms, "gt_auroc")
+        lines += [f"### {dataset}", "",
+                  f"{len(arms)} cells: "
+                  f"{len({a.attributor for a in arms})} attributors x "
+                  f"{len({a.backbone for a in arms})} backbones x "
+                  f"{len({a.seed for a in arms})} seeds.", "",
+                  format_transport(ts), ""]
+        for t in ts:
+            verdicts.append((dataset, t))
+        q = predictive_quality(root_of.get(dataset, parent / "crossed"))
+        if q:
+            lines += ["Predictive quality, so a non-transporting ranking "
+                      "cannot be put down to one backbone fitting worse:", ""]
+            lines += [f"- {bb}, seed {s}: test AUC {v:.3f}"
+                      for (bb, s), v in sorted(q.items())]
+            lines += [""]
+        cup = within_backbone_coupling(arms)
+        if cup:
+            lines += ["Faithfulness vs correctness, within each backbone "
+                      "(a coefficient pooled over a crossed design mixes the "
+                      "two factors back together):", ""]
+            lines += [f"- {bb}: rho = {r:+.3f} (p = {p:.4f}, n = {k})"
+                      for bb, (r, p, k) in sorted(cup.items())]
+            lines += [""]
+
+    if len(groups) > 1 and verdicts:
+        same = sum(1 for _d, t in verdicts if t.same_best)
+        neg = sum(1 for _d, t in verdicts if t.inverts)
+        lines += ["### Across arms", "",
+                  f"Over {len(verdicts)} (arm, seed) comparisons: the "
+                  f"best-localising attributor is the same on both backbones "
+                  f"in {same}, and the ranking is negatively correlated in "
+                  f"{neg}. The arms are not pooled -- different molecules and "
+                  "different label semantics -- so this is a count of "
+                  "replications, not an estimate.", ""]
+    return "\n".join(lines)
+
+
+def direction_section() -> str:
+    """The signed arm: is the *sign* of an attribution right, not just its place?"""
+    from .direction import (direction_vs_location, edge_over_chance,
+                            format_direction, load_direction_cells,
+                            shift_effect)
+
+    root = RESULTS / "artifacts" / "crippen"
+    cells = load_direction_cells(root)
+    if not cells:
+        return ("## Direction, not just location\n\n"
+                "No signed-ground-truth artifacts present.\n")
+
+    lines = ["## Direction, not just location", "",
+             "Crippen logP relabels real molecules with a target that is "
+             "*exactly* the sum of analytic per-atom contributions, each with "
+             "a sign. It is the only arm here on which attribution direction "
+             "is answerable at all; every other ground truth is a 0/1 "
+             "location mask, which has nothing to say about sign.", "",
+             "Read the edge column, not the raw agreement: sign agreement has "
+             "no fixed null, so on a molecule whose atoms mostly push one way "
+             "a constant-sign attribution scores high while recovering "
+             "nothing.", "",
+             format_direction(cells), ""]
+
+    e = edge_over_chance(cells)
+    if e["without_direction"]:
+        lines += ["Reporting no direction at all, so not scored above: "
+                  + ", ".join(f"`{m}`" for m in e["without_direction"])
+                  + ".", ""]
+
+    dv = direction_vs_location(cells)
+    if dv:
+        lines += ["### Does location predict direction?", "",
+                  "If it does not, no location-only benchmark -- which is "
+                  "every other benchmark in this paper and in the "
+                  "literature -- can be read as evidence about direction.", ""]
+        lines += [f"- {split}, seed {seed}: rho = {r:+.3f} "
+                  f"(p = {p:.4f}, n = {k})"
+                  for (split, seed), (r, p, k) in sorted(
+                      dv.items(), key=lambda kv: (kv[0][0], kv[0][1] is None,
+                                                  kv[0][1]))]
         lines += [""]
-    cup = within_backbone_coupling(arms)
-    if cup:
-        lines += ["### Faithfulness vs correctness, within each backbone", "",
-                  "Computed inside each backbone: a coefficient pooled over a "
-                  "crossed design mixes the two factors back together.", ""]
-        lines += [f"- {bb}: rho = {r:+.3f} (p = {p:.4f}, n = {k})"
-                  for bb, (r, p, k) in sorted(cup.items())]
+
+    eff = shift_effect(cells)
+    if eff:
+        lines += ["### Under scaffold shift", "",
+                  "Each attributor's edge on the scaffold split minus its own "
+                  "edge on the random split, paired within a seed.", ""]
+        lines += [f"- {att}, seed {seed}: {sc:+.3f} (scaffold) vs "
+                  f"{rn:+.3f} (random), delta {d:+.3f}"
+                  for (att, seed), (sc, rn, d) in eff.items()]
         lines += [""]
     return "\n".join(lines)
 
@@ -161,6 +250,7 @@ def write(path: str | Path = "results/AUDIT_ANALYSES.md") -> Path:
         coverage_section(),
         sensitivity_section(),
         crossed_section(),
+        direction_section(),
     ])
     out = Path(path)
     out.write_text(body)

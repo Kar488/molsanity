@@ -1,0 +1,203 @@
+"""Does an attribution get the *direction* of each atom's effect right?
+
+Every other correctness number in this project scores **location**: is this
+atom part of the rationale. That is all a 0/1 annotation can support, and it
+is what GraphXAI, GraphFramEx and the MoleculeNet-derived arms all provide.
+Location says nothing about whether an attributor knows that a hydroxyl pushes
+logP *down* while a chlorine pushes it *up*, and a practitioner reading an
+attribution map to decide which group to change needs exactly that.
+
+This module reads the one arm where the question is answerable: molecules
+relabelled with Crippen logP, whose per-atom contributions RDKit computes
+analytically, carry a genuine sign, and sum exactly to the label.
+
+Three things are computed, and the second and third matter more than the first:
+
+1. the mean weighted sign agreement per cell;
+2. the same quantity **minus its own chance baseline**, because sign agreement
+   has no fixed null -- on a molecule where most atoms push one way, a
+   constant-sign attribution scores high while recovering nothing. The first
+   cell audited here scored 0.658 and had a chance baseline of 0.658, to the
+   fourth decimal, because the attributor gave every atom the same sign;
+3. whether direction tracks location, i.e. whether the attributors that find
+   the rationale are the ones that get its sign right. If they are not, a
+   location-only benchmark cannot stand in for a directional one -- which is
+   the claim this arm exists to test.
+
+Nothing here pools the two splits or the two seeds. Both are reported
+separately, for the reason given in ``crossed``: two seeds cannot support an
+estimate of their own spread.
+"""
+from __future__ import annotations
+
+import json
+import statistics as st
+from pathlib import Path
+from typing import Iterable, NamedTuple
+
+DIRECTION_ROOT = Path("results") / "artifacts" / "crippen"
+
+#: The arm's own statistics, paired with the baselines they must be read
+#: against. A mean with no baseline beside it is not interpretable here.
+DIRECTION_FIELDS = ("dir_weighted_sign_agreement", "dir_weighted_chance",
+                    "dir_sign_agreement", "dir_chance",
+                    "dir_signed_spearman")
+
+
+class DirectionCell(NamedTuple):
+    """One (backbone, attributor, split, seed) cell of the direction arm."""
+
+    dataset: str
+    backbone: str
+    attributor: str
+    split: str
+    seed: int | None
+    n_molecules: int
+    #: Molecules on which direction was scored at all. Fewer than
+    #: ``n_molecules`` for an attributor that reports no direction -- zero, in
+    #: fact -- and the distinction is the point: no score, not a bad score.
+    n_scored: int
+    metrics: dict
+
+    @property
+    def has_direction(self) -> bool:
+        return self.n_scored > 0
+
+    @property
+    def edge(self) -> float | None:
+        """Weighted sign agreement above its own chance baseline.
+
+        The headline. Zero means the attribution recovered nothing a
+        constant-sign guess would not have; negative means it did worse than
+        guessing the majority direction.
+        """
+        got = self.metrics.get("dir_weighted_sign_agreement")
+        base = self.metrics.get("dir_weighted_chance")
+        if got is None or base is None:
+            return None
+        return got - base
+
+
+def load_direction_cells(root: Path | str = DIRECTION_ROOT,
+                         ) -> list[DirectionCell]:
+    """Per-cell means of the direction arm, one row per (cell, seed)."""
+    from ..audit.paths import iter_record_files
+
+    out: list[DirectionCell] = []
+    for rf in iter_record_files(Path(root)):
+        parts = rf.cell_id.split("__")
+        if len(parts) != 4:
+            continue
+        try:
+            recs = json.loads(rf.path.read_text())
+        except Exception:  # noqa: BLE001 - a partial write must not kill a report
+            continue
+        recs = [r for r in recs if isinstance(r, dict)]
+        vals: dict = {}
+        for field in DIRECTION_FIELDS + ("gt_auroc", "occ_spearman"):
+            got = [r[field] for r in recs
+                   if isinstance(r.get(field), (int, float))
+                   and r[field] == r[field]]
+            vals[field] = st.mean(got) if got else None
+        scored = sum(1 for r in recs if int(r.get("dir_n_scored", 0) or 0) > 0)
+        out.append(DirectionCell(*parts, rf.seed, len(recs), scored, vals))
+    return sorted(out, key=lambda c: (c.split, c.attributor,
+                                      (c.seed is None, c.seed)))
+
+
+def edge_over_chance(cells: Iterable[DirectionCell]) -> dict:
+    """Per (split, seed), each directional attributor's edge over chance.
+
+    Returned keyed by split and seed rather than pooled, and attributors that
+    report no direction are listed separately instead of entering the table at
+    zero -- a method that cannot answer must not be averaged with ones that
+    can.
+    """
+    cells = list(cells)
+    out: dict = {"with_direction": {}, "without_direction": sorted(
+        {c.attributor for c in cells if not c.has_direction})}
+    for c in cells:
+        if not c.has_direction or c.edge is None:
+            continue
+        out["with_direction"].setdefault((c.split, c.seed), {})[c.attributor] = (
+            c.edge, c.metrics["dir_weighted_sign_agreement"],
+            c.metrics["dir_weighted_chance"])
+    return out
+
+
+def direction_vs_location(cells: Iterable[DirectionCell]) -> dict:
+    """Does getting the rationale's *location* right predict its *sign*?
+
+    Computed within (split, seed) over the directional attributors only. A
+    weak or negative association is the result that matters: it would mean a
+    location-only benchmark -- which is every other benchmark here and
+    everywhere else -- cannot be read as evidence about direction.
+    """
+    from scipy.stats import spearmanr
+
+    out: dict = {}
+    cells = [c for c in cells if c.has_direction]
+    for split in sorted({c.split for c in cells}):
+        for seed in sorted({c.seed for c in cells},
+                           key=lambda s: (s is None, s)):
+            sub = [c for c in cells if c.split == split and c.seed == seed
+                   and c.edge is not None
+                   and c.metrics.get("gt_auroc") is not None]
+            if len(sub) < 3:
+                continue
+            r = spearmanr([c.metrics["gt_auroc"] for c in sub],
+                          [c.edge for c in sub])
+            out[(split, seed)] = (float(r.correlation), float(r.pvalue),
+                                  len(sub))
+    return out
+
+
+def shift_effect(cells: Iterable[DirectionCell]) -> dict:
+    """Per attributor and seed, the edge on the scaffold split minus random.
+
+    The paper's whole thesis is that reliability is conditional on the split,
+    so the arm reports direction under both rather than assuming the finding
+    carries over from location.
+    """
+    cells = [c for c in cells if c.has_direction and c.edge is not None]
+    byk = {(c.attributor, c.seed, c.split): c.edge for c in cells}
+    out = {}
+    for (att, seed, split) in list(byk):
+        if split != "scaffold":
+            continue
+        rnd = byk.get((att, seed, "random"))
+        if rnd is None:
+            continue
+        out[(att, seed)] = (byk[(att, seed, "scaffold")], rnd,
+                            byk[(att, seed, "scaffold")] - rnd)
+    return dict(sorted(out.items()))
+
+
+def format_direction(cells: Iterable[DirectionCell]) -> str:
+    lines = ["| split | seed | attributor | weighted sign agr. | chance | "
+             "edge | GT AUROC | n |",
+             "| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |"]
+    for c in cells:
+        if not c.has_direction:
+            lines.append(f"| {c.split} | {c.seed} | {c.attributor} | "
+                         "— | — | — | "
+                         f"{_f(c.metrics.get('gt_auroc'))} | {c.n_molecules} |")
+            continue
+        lines.append(
+            f"| {c.split} | {c.seed} | {c.attributor} | "
+            f"{_f(c.metrics.get('dir_weighted_sign_agreement'))} | "
+            f"{_f(c.metrics.get('dir_weighted_chance'))} | "
+            f"{_f(c.edge, sign=True)} | {_f(c.metrics.get('gt_auroc'))} | "
+            f"{c.n_scored} |")
+    return "\n".join(lines)
+
+
+def _f(v, sign: bool = False) -> str:
+    if v is None or v != v:
+        return "—"
+    return f"{v:+.3f}" if sign else f"{v:.3f}"
+
+
+__all__ = ["DIRECTION_ROOT", "DIRECTION_FIELDS", "DirectionCell",
+           "load_direction_cells", "edge_over_chance", "direction_vs_location",
+           "shift_effect", "format_direction"]

@@ -137,7 +137,12 @@ def synth_motifs_node_mask(data) -> np.ndarray | None:
 # scoring zero ground-truth molecules, which reads as "no signal" rather than
 # "not wired up". That cost an experiment once already.
 _NODE_GT_DATASETS = {"ShapeGGen", "Benzene", "FluorideCarbonyl",
-                     "AlkaneCarbonyl"}
+                     "AlkaneCarbonyl", "CrippenLogP"}
+
+# Datasets carrying a SIGNED per-atom target, not just a location mask. Every
+# other arm marks WHERE a rationale is; only these say which way each atom
+# pushes, so only on these is attribution *direction* testable at all.
+_SIGNED_GT_DATASETS = {"CrippenLogP"}
 
 
 def ground_truth_mask(dataset_name: str, data) -> np.ndarray | None:
@@ -158,6 +163,29 @@ def ground_truth_mask(dataset_name: str, data) -> np.ndarray | None:
     return None
 
 
+def signed_ground_truth(dataset_name: str, data) -> np.ndarray | None:
+    """Signed per-atom targets for a graph, or None when the arm has none.
+
+    Distinct from ``ground_truth_mask`` on purpose. The mask answers "is this
+    atom part of the rationale"; these values answer "how much, and in which
+    direction, does this atom move the label". Returning the mask here when no
+    signed target exists would silently score every arm's direction against a
+    non-negative vector, which is exactly the mistake the separate name is
+    here to prevent.
+    """
+    if dataset_name not in _SIGNED_GT_DATASETS:
+        return None
+    val = getattr(data, "node_gt_signed", None)
+    if val is None:
+        return None
+    arr = val.detach().cpu().numpy().astype(np.float64).reshape(-1)
+    return arr if arr.shape[0] == int(data.num_nodes) else None
+
+
+def has_signed_ground_truth(dataset_name: str) -> bool:
+    return dataset_name in _SIGNED_GT_DATASETS
+
+
 def has_ground_truth(dataset_name: str) -> bool:
     # Any SynthMotifs* or MolMotif* variant carries an exact node_gt mask.
     return (dataset_name in {"MUTAG", "BA-2Motifs"} | _NODE_GT_DATASETS
@@ -171,5 +199,7 @@ __all__ = [
     "ba2motifs_trailing_motif_mask",
     "ground_truth_mask",
     "has_ground_truth",
+    "signed_ground_truth",
+    "has_signed_ground_truth",
     "MUTAG_ATOMS",
 ]

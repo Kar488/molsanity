@@ -191,6 +191,27 @@ def _load_molmotif(spec: DatasetSpec) -> LoadedDataset:
     return LoadedDataset(spec, graphs, prov)
 
 
+def _load_crippen(spec: DatasetSpec) -> LoadedDataset:
+    """Real molecules relabelled with Crippen logP and signed per-atom targets."""
+    from .crippen_arm import build_crippen_arm
+
+    extras = spec.extras or {}
+    src = load_dataset(extras.get("source_dataset", "BBBP"))
+    graphs = build_crippen_arm(
+        src.dataset,
+        max_graphs=int(extras.get("max_graphs", 600)),
+        seed=int(extras.get("seed", 0)),
+        require_mixed_signs=bool(extras.get("require_mixed_signs", True)),
+        min_atoms=int(extras.get("min_atoms", 5)),
+    )
+    cache_dir = DATA_ROOT / spec.name
+    checksum = _verify_or_record_checksum(spec, graphs, cache_dir)
+    prov = _write_provenance(spec, graphs, cache_dir, checksum)
+    log.info("Loaded CrippenLogP: %d molecules with signed node ground truth",
+             len(graphs))
+    return LoadedDataset(spec, graphs, prov)
+
+
 def _load_shapeggen(spec: DatasetSpec) -> LoadedDataset:
     """ShapeGGen as a graph-classification task, via k-hop enclosing subgraphs.
 
@@ -652,6 +673,7 @@ _LOADERS = {
     "moleculenet": _load_moleculenet,
     "shapeggen": _load_shapeggen,
     "molmotif": _load_molmotif,
+    "crippen": _load_crippen,
     "tdc": _load_tdc,
     "graphxai_mol": _load_graphxai_mol,
 }

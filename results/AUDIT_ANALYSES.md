@@ -48,9 +48,11 @@ A claim that *no* faithfulness metric tracks correctness is therefore not suppor
 
 ## Crossed attributor x backbone design
 
-24 cells: 6 attributors x 2 backbones x 2 seeds, one dataset, one split, the same molecules throughout. The smallest design that varies attributor and backbone together.
+1 arm(s): MUTAG. Each varies attributor and backbone together on one dataset, one split, the same molecules and the same seeds -- the smallest design that can tell an attributor effect from a backbone effect.
 
-### Does the attributor ranking transport between backbones?
+### MUTAG
+
+24 cells: 6 attributors x 2 backbones x 2 seeds.
 
 | metric | seed | rho | p | n | best on A | best on B | same |
 | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
@@ -64,9 +66,11 @@ Predictive quality, so a non-transporting ranking cannot be put down to one back
 - GPS, seed 0: test AUC 0.939
 - GPS, seed 1: test AUC 0.947
 
-### Faithfulness vs correctness, within each backbone
-
-Computed inside each backbone: a coefficient pooled over a crossed design mixes the two factors back together.
+Faithfulness vs correctness, within each backbone (a coefficient pooled over a crossed design mixes the two factors back together):
 
 - GINE: rho = +0.084 (p = 0.7954, n = 12)
 - GPS: rho = -0.531 (p = 0.0754, n = 12)
+
+## Direction, not just location
+
+No signed-ground-truth artifacts present.

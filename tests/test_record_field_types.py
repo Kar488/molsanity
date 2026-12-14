@@ -22,7 +22,7 @@ from molsanity.audit.run import MoleculeAuditRecord, aggregate_records  # noqa: 
 #: measure of attribution quality.
 DIAGNOSTIC_FIELDS = frozenset({
     "graph_id", "n_atoms", "n_motifs", "label", "pred", "target", "correct",
-    "regime", "gt_topk_n_tied",
+    "regime", "gt_topk_n_tied", "dir_n_scored",
 })
 
 

@@ -26,6 +26,12 @@ from pathlib import Path
 from typing import Iterable, NamedTuple
 
 CROSSED_ROOT = Path("results") / "artifacts" / "crossed"
+#: Where replications of the design live: ``crossed`` (the first arm) and
+#: ``crossed_<arm>`` for each replication. Discovered rather than listed, so a
+#: new arm is reported by copying its artifacts in -- the alternative, a
+#: hard-coded list, is how the first arm came to be quoted as though it were
+#: the whole design.
+CROSSED_ROOT_GLOB = "crossed*"
 
 
 class Arm(NamedTuple):
@@ -97,6 +103,35 @@ def load_arms(root: Path | str = CROSSED_ROOT,
         out.append(Arm(*parts, rf.seed, len(recs), vals))
     return sorted(out, key=lambda a: (a.seed is not None, a.seed, a.backbone,
                                       a.attributor))
+
+
+def discover_crossed_roots(parent: Path | str = Path("results") / "artifacts",
+                           ) -> list[Path]:
+    """Every crossed-design artifact directory that actually holds records."""
+    from ..audit.paths import iter_record_files
+
+    out = []
+    for d in sorted(Path(parent).glob(CROSSED_ROOT_GLOB)):
+        if d.is_dir() and any(True for _ in iter_record_files(d)):
+            out.append(d)
+    return out
+
+
+def crossed_arms_by_dataset(parent: Path | str = Path("results") / "artifacts",
+                            **kw) -> dict[str, list[Arm]]:
+    """All replications of the crossed design, grouped by the arm they ran on.
+
+    Keyed by dataset because that is what distinguishes one replication from
+    another: same two backbones, same attributors, same seeds, different
+    molecules. Grouping by directory instead would silently merge two arms
+    that happened to be copied into one place, and a rank correlation across
+    arms answers no question anybody asked.
+    """
+    groups: dict[str, list[Arm]] = {}
+    for root in discover_crossed_roots(parent):
+        for a in load_arms(root, **kw):
+            groups.setdefault(a.dataset, []).append(a)
+    return {k: groups[k] for k in sorted(groups)}
 
 
 def transport(arms: Iterable[Arm], metric: str = "gt_auroc",
@@ -198,6 +233,8 @@ def format_transport(ts: Iterable[Transport]) -> str:
     return "\n".join(lines)
 
 
-__all__ = ["CROSSED_ROOT", "Arm", "Transport", "load_arms", "transport",
+__all__ = ["CROSSED_ROOT", "CROSSED_ROOT_GLOB", "Arm", "Transport",
+           "load_arms", "transport", "discover_crossed_roots",
+           "crossed_arms_by_dataset",
            "predictive_quality",
            "within_backbone_coupling", "format_transport"]

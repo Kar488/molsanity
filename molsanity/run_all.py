@@ -144,7 +144,7 @@ SCAFFOLD_SPLIT_VERSION = 3
 #   atoms tied at the selection threshold, not a tie-corrected score, and the
 #   old name invited reading it as one. Records written under version 2 carry
 #   the old key, so the version is bumped rather than left to a silent miss.
-AUDIT_SCHEMA_VERSION = 3
+AUDIT_SCHEMA_VERSION = 4
 
 
 def stage_config(cell: dict, split_kind: str, cfg: dict, seed: int) -> dict:

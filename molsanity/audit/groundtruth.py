@@ -119,3 +119,77 @@ def attribution_gt_topk(node_attr, gt_mask) -> dict:
         hits += budget * float(gt[tied].sum()) / n_tied
     return {"overlap": hits / k, "k": k, "n_tied_at_threshold": n_tied,
             "chance": float(k / gt.size), "reason": ""}
+
+
+def attribution_direction_scores(node_attr_signed, gt_values) -> dict | None:
+    """Does the attribution get the *direction* of each atom's effect right?
+
+    Only answerable against a signed per-atom target. ``gt_values`` are signed
+    contributions (see ``molsanity.data.crippen``), not a 0/1 location mask,
+    and the statistics here are undefined on a mask -- which is why every
+    other correctness metric in this module scores location instead.
+
+    Returns ``None`` when the attributor reports no direction, for the same
+    reason ``attribution_gt_scores_signed`` does: a non-negative importance
+    mask has nothing to say about sign, and scoring it at chance would let a
+    method that cannot answer be averaged in with ones that can.
+
+    Three statistics, because they fail differently:
+
+    ``sign_agreement``
+        Share of atoms where the attribution and the target share a sign.
+        Atoms whose target is exactly zero are excluded -- they have no
+        direction to recover -- and the count that remains is reported so a
+        high rate on three atoms is visible as such.
+    ``signed_spearman``
+        Rank correlation between the signed attribution and the signed
+        target. Sign agreement can be high while the ordering is wrong;
+        this catches that.
+    ``weighted_sign_agreement``
+        Sign agreement weighted by |target|, so getting the direction right
+        on the atoms that actually move the label counts for more than
+        getting it right on a near-zero carbon. This is the one to quote if
+        only one is quoted.
+
+    A chance baseline is returned alongside, because sign agreement has no
+    fixed null: on a molecule where 90% of atoms push the same way, a
+    constant-sign attribution scores 0.9 while recovering nothing.
+    """
+    if node_attr_signed is None:
+        return None
+    import numpy as np
+
+    a = np.asarray(node_attr_signed, dtype=np.float64)
+    g = np.asarray(gt_values, dtype=np.float64)
+    if a.shape != g.shape or a.size == 0:
+        return None
+
+    nz = g != 0.0
+    n = int(nz.sum())
+    if n == 0:
+        return None
+
+    agree = np.sign(a[nz]) == np.sign(g[nz])
+    w = np.abs(g[nz])
+    # The majority sign of the target is what a direction-blind attributor
+    # would score by guessing one sign everywhere.
+    pos = float((g[nz] > 0).sum()) / n
+    chance = max(pos, 1.0 - pos)
+    w_pos = float(w[g[nz] > 0].sum()) / float(w.sum()) if w.sum() else float("nan")
+
+    rho = float("nan")
+    if a.size >= 3 and np.std(a) > 0 and np.std(g) > 0:
+        from scipy.stats import spearmanr
+        r = spearmanr(a, g).correlation
+        rho = float(r) if r == r else float("nan")
+
+    return {
+        "sign_agreement": float(agree.mean()),
+        "weighted_sign_agreement": float(w[agree].sum() / w.sum())
+        if w.sum() else float("nan"),
+        "signed_spearman": rho,
+        "n_scored": n,
+        "chance": chance,
+        "weighted_chance": (max(w_pos, 1.0 - w_pos)
+                            if w_pos == w_pos else float("nan")),
+    }

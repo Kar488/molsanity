@@ -11,8 +11,21 @@ attributor, scoring every (dataset × backbone × attributor × split) cell on s
 axes: motif-native coherence, occlusion--attribution faithfulness, ground-truth
 localisation where node labels exist, cross-checkpoint stability, calibration
 linkage, and confidence/correctness regime stratification.
-Our central finding is that \emph{faithfulness is not correctness}: across
-this matrix the two show no dependable relationship in either regime. In
+Our central finding is that whether faithfulness tracks correctness
+\emph{depends on which faithfulness metric is asked}, and that this paper's own
+occlusion operator is among those that say it does not. Recomputing one pooled
+statistic under $\nSensMetrics{}$ faithfulness metrics on the same
+$\sensFidShiftN{}$ cells, the occlusion family shows no relationship that
+survives leave-one-arm-out under either baseline ($\sensOccShiftRho{}$,
+$p=\sensOccShiftP{}$ under shift; the two baselines even disagree in sign in
+distribution, $+\sensOccIndRho{}$ against $\sensOccImpIndRho{}$), whereas
+Fidelity$+$ and GraphFramEx's characterisation score are both significantly
+positive under scaffold shift ($+\sensFidShiftRho{}$, $p=\sensFidShiftP{}$ and
+$+\sensCharShiftRho{}$, $p=\sensCharShiftP{}$) and survive every one of the
+five refits. A practitioner's conclusion about whether faithfulness is
+informative is therefore determined by a metric choice that is rarely reported,
+which we regard as the more useful finding and the one this audit exists to
+expose. In
 $\nSelectionTests{}$ selection tests --- $\nArms{}$ molecular ground-truth arms
 $\times$ two splits $\times$ $\mutShiftNMetrics{}$ ranking metrics --- a
 faithfulness-only ranking picks an attributor other than the ground-truth-best
@@ -27,17 +40,24 @@ distribution ($p=\pooledIndP{}$) and $\pooledShiftRho{}$ under shift
 ($p=\pooledShiftP{}$), neither distinguishable from zero, while per arm under
 shift it runs from $\armShiftRhoMin{}$ to $+\armShiftRhoMax{}$ --- a spread
 $\nArmsHomog{}$ arms cannot separate from noise ($Q=\armHomogQ{}$,
-$p=\armHomogP{}$). Either way no pooled figure survives leave-one-arm-out, so
-a reliability claim must be indexed to the individual (dataset, backbone,
-attributor, split) cell. Restricted to the $\nPooledPriorArms{}$ arms of an
+$p=\armHomogP{}$, and a homogeneity test on $\nArmsHomog{}$ arms has too little
+power to be read as agreement). Neither occlusion figure survives
+leave-one-arm-out, so an occlusion-based reliability claim must be indexed to
+the individual (dataset, backbone, attributor, split) cell. Restricted to the $\nPooledPriorArms{}$ arms of an
 earlier analysis it gives $\pooledPriorShiftRho{}$
 ($p=\pooledPriorShiftP{}$); two externally authored rationale benchmarks remove
 the effect, and we report the $\nPooledArms{}$-arm result.
 Faithfulness itself does not fall under shift --- it \emph{rises}, from
 $\pooledIndFaith{}$ to $\pooledShiftFaith{}$, while localisation
 does not move --- so the metric gives no warning. Over \nRecords{}
-per-molecule records, localisation degrades on confidently-wrong predictions
-($\regCCGt{}$ to $\regCEGt{}$) while their faithfulness
-\emph{improves}, and the calibration--reliability link attenuates from a
-per-cell median of $\medCalibRho{}$ to $\pooledCalibRho{}$ when pooled. Every
-number, figure and table regenerates from the committed artifacts.
+per-molecule records, localisation is lower on confidently-wrong predictions
+than on confidently-correct ones ($\regCCGt{}$ to $\regCEGt{}$) while their
+faithfulness is \emph{higher}; computed within cells rather than pooled across
+them, however, that gap is largely composition --- a median within-cell shift of
+$\regPairedGtMedian{}$ over $\regPairedGtN{}$ cells, reversed in
+$\regPairedGtReversed{}$ of them ($p=\regPairedGtP{}$) --- so it describes which
+cells produce confident errors more than what happens inside one. The
+calibration--reliability link likewise attenuates from a per-cell median of
+$\medCalibRho{}$ to $\pooledCalibRho{}$ when pooled. Every
+number, figure and table regenerates from the committed artifacts, and the
+cell-level coverage each claim rests on is stated with it.

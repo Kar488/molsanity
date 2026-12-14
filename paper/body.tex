@@ -250,15 +250,34 @@ A molecule is a graph $G=(V,E)$ with node features $X\in\mathbb{R}^{|V|\times d}
 and edge features $Z\in\mathbb{R}^{|E|\times d'}$. A trained model
 $f_\theta$ maps $G$ to logits $f_\theta(G)\in\mathbb{R}^{C}$ (classification) or
 a scalar (regression); $t$ indexes the explained output. An \emph{attributor}
-is a map $A:(f_\theta,G,t)\mapsto a\in\mathbb{R}^{|V|}$ assigning a real score
-to every atom.
+is a map $A:(f_\theta,G,t)\mapsto a\in\mathbb{R}_{\ge0}^{|V|}$ assigning an
+\emph{importance magnitude} to every atom.
+
+Non-negativity is a property of the quantity audited, not a convenience, and it
+is worth stating plainly because it bounds what the correctness statistics can
+mean. Attributors return per-atom, per-feature scores of differing kinds: a
+gradient-based method returns a signed contribution per feature, a
+mask-based method a non-negative selection weight. To put them on one footing
+the audit reduces each atom to $a_v=\sum_{j}|a_{vj}|$, so every statistic in
+this paper ranks atoms by \emph{how much} they matter and none of them reads
+\emph{in which direction}. A signed channel $\tilde a_v=\sum_j a_{vj}$ is
+recorded alongside it for the \nSignedMethods{} attributors that report a
+direction at all (\signedMethodList{}); the remainder produce non-negative
+masks for which no signed channel exists, and recording one would have
+misdescribed them. Results for the signed channel are reported separately
+(\S\ref{sec:signed}) and never mixed into the magnitude ones.
+
+Because $a$ is non-negative by construction, a positive part $\max(a_v,0)$ is
+the identity on it. Earlier versions of this manuscript wrote the motif score
+with such a positive part, which implied a sign handling the implementation did
+not perform; the expression below is the one the code computes.
 
 RDKit decomposes $G$ into a motif cover
 $\mathcal{M}(G)=\{M_1,\dots,M_K\}$, $M_k\subseteq V$, from SSSR rings, the
-Bemis--Murcko scaffold~\cite{murcko} and BRICS-style fragments. Writing
-$a^+_v=\max(a_v,0)$, the motif-level score is
+Bemis--Murcko scaffold~\cite{murcko} and BRICS-style fragments. The motif-level
+score is
 \begin{equation}
-  s_k \;=\; \sum_{v\in M_k} a^+_v ,
+  s_k \;=\; \sum_{v\in M_k} a_v ,
   \qquad k=1,\dots,K .
   \label{eq:motifscore}
 \end{equation}
@@ -291,7 +310,7 @@ than an uninformative explanation. Undefined cases ($K<2$, or zero variance in
 either argument) are recorded as missing, never as $0$.
 
 We also reproduce the field-standard fidelity pair~\cite{gnnsurvey}. With
-$\tau$ the $80$th percentile of $a^+$ and $S_\tau=\{v: a^+_v\ge\tau\}$ the
+$\tau$ the $80$th percentile of $a$ and $S_\tau=\{v: a_v\ge\tau\}$ the
 salient set, and $p_t(\cdot)$ the softmax probability of the explained class,
 \begin{align}
   \mathrm{Fid}^{+} &= p_t(G) - p_t(G\!\setminus\!S_\tau), \label{eq:fidplus}\\
@@ -330,7 +349,7 @@ degenerate ($\sum_v g_v\in\{0,|V|\}$) the quantity is undefined and reported as
 such.
 
 \paragraph{(iii) Coherence} Concentration and connectedness of the attribution
-mass: the Gini coefficient of $a^+$, the fraction of mass in the top $20\%$ of
+mass: the Gini coefficient of $a$, the fraction of mass in the top $20\%$ of
 atoms, the largest-connected-component fraction of $S_\tau$ in the induced
 subgraph, and the motif top-1 share $\max_k s_k/\sum_k s_k$. These are
 descriptive; \nameref{sec:crosstask} shows they carry little reliability
@@ -500,23 +519,44 @@ uses inverse-frequency class weighting and AUC-based model selection. Every
 comparison in this paper that is labelled ``shift'' versus ``in-distribution''
 is these two splits on the same dataset.
 
-\paragraph{Scale of the study} The sweep trains every (dataset, backbone)
-pair on both splits and audits every (dataset, backbone, attributor, split)
-combination, giving \nDone{} audited combinations and \nRecords{} per-molecule
-audit records in total. Audited samples are $\nMolMin{}$--$\nMolMax{}$ molecules per combination,
-drawn from the held-out test fold. Exact software versions, hardware, seed and
-the per-combination outcome ledger are recorded with the released artifacts
+\paragraph{Scale of the study} The sweep trains every (dataset, backbone) pair
+on both splits and audits \nDone{} (dataset, backbone, attributor, split)
+combinations, giving \nRecords{} per-molecule audit records in total. Audited
+samples are $\nMolMin{}$--$\nMolMax{}$ molecules per combination, drawn from the
+held-out test fold. Exact software versions, hardware, seed and the
+per-combination outcome ledger are recorded with the released artifacts
 (\nameref{sec:availability}).
 
 \input{generated/tab_ledger}
+\input{generated/tab_coverage}
 
-\paragraph{Coverage} All \nAttempted{} planned combinations completed:
-\nDone{} done, none failed, none skipped (Table~\ref{tab:ledger}). Earlier
-sweeps of this study carried rows forward from a reduced-budget CPU run where a
-cell had failed; this one carries \nCarried{}, so every number in this paper
-comes from the single run reported here. Collapsing the \nPooledSeeds{} seeds,
-the matrix holds \nClsRows{} classification and \nRegRows{} regression rows, of
-which \nGtCells{} carry a node-level ground truth.
+\paragraph{Coverage, and what it does not support} Every combination the sweep
+planned completed --- \nDone{} done, none failed, none skipped
+(Table~\ref{tab:ledger}) --- and earlier sweeps carried rows forward from a
+reduced-budget CPU run where a cell had failed, where this one carries
+\nCarried{}, so every number in this paper comes from the single run reported
+here. That is a statement about completion, not about design, and the two are
+easy to conflate. The planned set is not a factorial: it covers
+\covAudited{} of the \covProduct{} cells the full
+$\covNDatasets{}\times\covNBackbones{}\times\covNAttributors{}\times 2$ product
+would contain, and \covGtAudited{} of \covGtProduct{} on the ground-truth arms
+(Table~\ref{tab:coverage}). Collapsing the \nPooledSeeds{} seeds, the matrix
+holds \nClsRows{} classification and \nRegRows{} regression rows, of which
+\nGtCells{} carry a node-level ground truth.
+
+The shape of that coverage, not its size, is what constrains the claims.
+\covFullBackbones{} is the only backbone audited with every attributor and
+\covFullAttributors{} the only attributor audited on every backbone, so the
+design is a cross rather than a grid: every attributor comparison reported
+below is made at a single backbone, every backbone comparison at a single
+attributor, and \covOneBackboneArms{} of the \covNDatasets{} datasets carry one
+backbone only. Attributor and backbone are therefore never varied together, and
+no decomposition of reliability over the two is identifiable from this sweep at
+any cell count. This matters directly for the paper's own thesis: a reader is
+entitled to ask whether ``reliability is a property of the cell''
+(\S\ref{sec:cell}) means the attributor, the backbone, or their interaction,
+and the sweep alone cannot answer. \S\ref{sec:crossed} reports a smaller
+crossed design, run for this purpose, that can.
 
 \section{Results}
 
@@ -564,7 +604,9 @@ statistic is computed from is Additional file~2.
 \input{generated/tab_molecular_1}
 \input{generated/tab_molecular_2}
 
-\subsection{Faithfulness is not correctness}
+\subsection{Faithfulness is not correctness --- under this paper's occlusion
+operator}
+\label{sec:fnotc}
 
 \begin{figure*}[t]
 \centering
@@ -801,9 +843,13 @@ field-standard ones. Occlusion $\rho$ mismatches the ground-truth-best
 attributor on $\nSelMismatchInd{}$ in-distribution and
 $\nSelMismatchShift{}$ shift arms just as Fidelity+ and the characterisation
 score do, so we make no claim that MolSanity's occlusion measure is a better
-selector. \emph{No} faithfulness metric in this experiment carries reliable
-information about which attributor is correct, which argues for measuring
-correctness rather than for building a better proxy.
+selector. On the \emph{selection} task no faithfulness metric in this
+experiment carries reliable information about which attributor is correct,
+which argues for measuring correctness rather than for building a better proxy.
+Selection is the demanding reading of the metric, though --- it asks for the
+single best attributor --- and \S\ref{sec:sensitivity} shows that the weaker
+reading, whether the metric is monotone in correctness at all, separates the
+metrics rather than condemning them together.
 \ifHasDegenerateCells
 Second, $\nDegenerateGtCells{}$
 of the ground-truth cells are degenerate in a way that matters here: every
@@ -821,6 +867,79 @@ agree $\selMatchChance{}$ times in $\nSelectionTests{}$ tests, so
 $\nSelMatch{}$ is not above chance\fi{}, and we do not read these rows as a
 positive result for any metric.
 \fi
+
+\subsection{Which faithfulness metric? The dissociation is not a property of
+faithfulness}
+\label{sec:sensitivity}
+
+\input{generated/tab_sensitivity}
+
+Everything above is computed from one faithfulness metric: occlusion $\rho$
+against a zero baseline, this paper's own operator. A null obtained from a
+single metric is a statement about that metric, and reporting it as a statement
+about faithfulness would commit exactly the overreach this audit is built to
+catch. The audit records $\nSensMetrics{}$ faithfulness metrics per molecule, so
+the pooled statistic of \S\ref{sec:fnotc} can simply be recomputed under each of
+them, on the same $\sensFidShiftN{}$ cells of the same $\nArms{}$ arms, with the
+same leave-one-arm-out test. Table~\ref{tab:sensitivity} is that grid, and it
+does not support a single verdict.
+
+The occlusion family behaves as reported. Under scaffold shift the zero-baseline
+operator gives $\sensOccShiftRho{}$ ($p=\sensOccShiftP{}$,
+$\sensOccShiftLoo{}$ refits surviving) and the training-mean operator
+$+\sensOccImpShiftRho{}$ ($p=\sensOccImpShiftP{}$, $\sensOccImpShiftLoo{}$).
+In distribution the two operators do not merely differ in size: they differ in
+\emph{sign}, $+\sensOccIndRho{}$ against $\sensOccImpIndRho{}$
+($p=\sensOccIndP{}$ and $p=\sensOccImpIndP{}$). Since the choice between them is
+a choice of what ``removing an atom'' means --- setting its features to zero,
+which takes the graph off the data manifold, or to the training mean, which
+keeps it on --- and since neither is standard practice, the in-distribution
+occlusion result is not identified by the data at all. We report both and claim
+neither.
+
+Two externally defined metrics behave differently. Under scaffold shift
+Fidelity$+$ reaches $+\sensFidShiftRho{}$ ($p=\sensFidShiftP{}$) and
+GraphFramEx's characterisation score $+\sensCharShiftRho{}$
+($p=\sensCharShiftP{}$), and both survive all $\sensFidShiftLoo{}$
+leave-one-arm-out refits --- the robustness bar this paper set for itself and
+reported that nothing cleared. Both are positive: on these arms, under shift, a
+more faithful attributor by either of those measures does tend to localise the
+chemistry better. In distribution neither holds ($+\sensFidIndRho{}$,
+$p=\sensFidIndP{}$; $\sensCharIndRho{}$, $p=\sensCharIndP{}$).
+
+We therefore withdraw the universal claim. What the audit shows is narrower and,
+we think, more useful: \emph{whether faithfulness appears informative is
+determined by a metric choice that papers rarely report}. Of $\nSensRows{}$
+metric--split combinations measured identically, $\nSensSurvive{}$ are
+significant and robust and the rest are not, and the two that are robust are
+both externally authored while the two operators that show nothing are both
+ours. A practitioner reading only this paper's occlusion number would conclude
+that faithfulness carries no information; one reading only Fidelity$+$ would
+conclude that it does, under shift. Neither conclusion is wrong about its own
+metric and neither generalises. This is a reliability result about the
+\emph{evaluation layer}, one tier above the attributions, and it is the reason
+an audit framework should report a grid rather than a figure.
+
+A caution on reading the two robust rows as a positive finding. They are pooled
+over cells that are not independent --- $\sensFidShiftN{}$ cells come from
+$\nArms{}$ arms, so arms contribute 9 to 10 cells each --- and the
+leave-one-arm-out test addresses which arm drives the estimate, not the
+dependence within an arm. The paired bootstrap over arms of
+\S\ref{sec:cell} applies to these rows as much as to the occlusion ones.
+
+\subsection{Separating the attributor from the backbone}
+\label{sec:crossed}
+
+\S\ref{sec:setup} established that the main sweep cannot separate an attributor
+effect from a backbone effect: \covFullBackbones{} is the only backbone audited
+with every attributor and \covFullAttributors{} the only attributor audited on
+every backbone. The claim of \S\ref{sec:cell} --- that reliability is a property
+of the cell --- is precisely a claim about that interaction, so it cannot be
+tested on the sweep that motivated it. We therefore ran the smallest design that
+can test it: every attributor on \emph{both} backbones, same dataset, same
+split, same molecules, two seeds.
+
+\input{generated/tab_crossed}
 
 \subsection{Reliability is a property of the cell}
 \label{sec:cell}

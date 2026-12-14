@@ -44,7 +44,12 @@ class MoleculeAuditRecord:
     gt_topk: float = float("nan")
     #: How many atoms tied at the selection threshold, so a reader can see
     #: when the overlap rested on tie-breaking rather than on the attribution.
-    gt_topk_tied: int = 0
+    #: A COUNT, not a score. It was named ``gt_topk_tied`` until 2026-12-14,
+    #: which reads as "top-k, tie-corrected" and was duly averaged as a
+    #: quality measure by the first consumer that met it -- producing a
+    #: plausible 1.025 for something bounded by 1 only if it were a score.
+    #: Renamed so the name states the type.
+    gt_topk_n_tied: int = 0
     atom_gini: float = float("nan")
     top20_mass: float = float("nan")
     salient_cc_frac: float = float("nan")
@@ -163,7 +168,7 @@ def audit_molecule(model, data, attribution, dataset_name: str,
                 rec.gt_auroc_signed = signed["auroc"]
             tk = attribution_gt_topk(node_attr, gt)
             rec.gt_topk = tk["overlap"]
-            rec.gt_topk_tied = tk["n_tied_at_threshold"]
+            rec.gt_topk_n_tied = tk["n_tied_at_threshold"]
 
     return rec
 

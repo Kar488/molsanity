@@ -1034,6 +1034,98 @@ def macros():
     add("nSplitOccDrop", sum(1 for p in pairs if p[3] < p[4]))
     add("medSplitOccDelta", num(st.median([p[3] - p[4] for p in pairs])))
 
+    # --- what the sweep actually covers, against the factorial ------------
+    # The ledger says every planned cell completed; it does not say which
+    # cells were planned. These measure the audited set against the full
+    # product, the quantity that decides whether an attributor effect and a
+    # backbone effect are separable at all.
+    cov, cov_gt = _cov_objects()
+    add("covAudited", cov.n_audited)
+    add("covProduct", cov.n_product)
+    add("covMissing", cov.n_product - cov.n_audited)
+    add("covGtAudited", cov_gt.n_audited)
+    add("covGtProduct", cov_gt.n_product)
+    add("covNBackbones", len(cov.backbones))
+    add("covNAttributors", len(cov.attributors))
+    add("covNDatasets", len(cov.datasets))
+    add("covFullBackbones",
+        ", ".join(cov.backbones_with_all_attributors) or "none")
+    add("covFullAttributors",
+        ", ".join(SHORT.get(a, a) for a in cov.attributors_with_all_backbones)
+        or "none")
+    add("covConfounded", "yes" if cov.confounded() else "no")
+    # Arms carrying one backbone only: the claim "across backbones" cannot be
+    # read on these at all.
+    one_bb = sorted(d for d, b in cov.backbones_by_dataset.items()
+                    if len(b) == 1)
+    add("covOneBackboneArms", str(len(one_bb)))
+    add("covOneBackboneArmList", ", ".join(tex(d) for d in one_bb) or "none")
+
+    # --- which attributors report a direction at all --------------------
+    # Asked of the code rather than listed by hand: an attributor added later
+    # would otherwise silently fall out of the manuscript's own description.
+    # The set was established empirically (an attributor is counted only if it
+    # was observed to emit a negative score), not assumed from its family.
+    try:
+        from molsanity.attributors._arrays import SIGNED_METHODS
+        signed = sorted(SIGNED_METHODS)
+        add("nSignedMethods", len(signed))
+        add("signedMethodList",
+            ", ".join(SHORT.get(s, tex(s)) for s in signed))
+        unsigned = sorted(set(ATTR_ORDER) - set(signed))
+        add("nUnsignedMethods", len(unsigned))
+        add("unsignedMethodList",
+            ", ".join(SHORT.get(s, tex(s)) for s in unsigned))
+    except Exception as exc:  # noqa: BLE001
+        print(f"  signed-method macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
+    # --- is the dissociation a property of faithfulness, or of one metric? --
+    from molsanity.benchmark.sensitivity import contradicts_universal_null
+    g = _sens_grid()
+    surv = contradicts_universal_null(g)
+    add("nSensRows", len(g))
+    add("nSensMetrics", len({e.metric for e in g}))
+    add("nSensSurvive", len(surv))
+    by = {(e.metric, e.split): e for e in g}
+    for key, short in (("occ_spearman", "Occ"),
+                       ("occ_spearman_imputed", "OccImp"),
+                       ("fidelity_plus", "Fid"),
+                       ("characterization", "Char")):
+        for split, ss in (("random", "Ind"), ("scaffold", "Shift")):
+            e = by.get((key, split))
+            if e is None:
+                continue
+            add(f"sens{short}{ss}Rho", num(e.rho))
+            add(f"sens{short}{ss}P", pfmt(e.p))
+            add(f"sens{short}{ss}Loo", f"{e.loo_survivors}/{len(e.loo)}")
+            add(f"sens{short}{ss}N", e.n_cells)
+
+    # --- is the regime contrast within cells, or composition across them? ---
+    # The manuscript quotes a pooled drop in localisation on confidently-wrong
+    # predictions. Cells differ enormously in how many confident errors they
+    # produce, so the pooled difference can be composition. The paired
+    # within-cell test is the one that settles it.
+    try:
+        from molsanity.audit.abstention import load_all_records
+        from molsanity.benchmark.sensitivity import regime_contrast
+        allrecs = load_all_records(D.RES / "artifacts" / "audit")
+        for metric, short in (("gt_auroc", "Gt"), ("occ_spearman", "Occ")):
+            c = regime_contrast(allrecs, metric)
+            add(f"regPaired{short}N", c.n_cells)
+            add(f"regPaired{short}PooledCC", num(c.pooled_cc))
+            add(f"regPaired{short}PooledCE", num(c.pooled_ce))
+            add(f"regPaired{short}PooledDelta", num(c.pooled_delta))
+            add(f"regPaired{short}Median", num(c.median_delta))
+            add(f"regPaired{short}Reversed", c.n_reversed)
+            add(f"regPaired{short}P", pfmt(c.p))
+            add(f"regPaired{short}Survives", "yes" if c.survives else "no")
+            add(f"regPaired{short}Between",
+                num(100.0 * c.share_between_cell, nd=0))
+    except Exception as exc:  # noqa: BLE001
+        print(f"  paired-regime macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
     write("macros.tex", "\n".join(m) + "\n")
 
 
@@ -1198,6 +1290,156 @@ def tab_ledger():
                  "No cell failed and none was skipped.")
     L.append("\\end{table}")
     write("tab_ledger.tex", "\n".join(L) + "\n")
+
+
+# -------------------------------------------------- metric sensitivity grid
+METRIC_LABEL = {
+    "occ_spearman": "Occlusion $\\rho$ (zero baseline)",
+    "occ_spearman_imputed": "Occlusion $\\rho$ (training-mean baseline)",
+    "fidelity_plus": "Fidelity$+$",
+    "characterization": "Characterisation",
+}
+METRIC_SOURCE = {
+    "occ_spearman": "this work",
+    "occ_spearman_imputed": "this work",
+    "fidelity_plus": "GraphXAI",
+    "characterization": "GraphFramEx",
+}
+
+
+def _sens_grid():
+    """Pooled faithfulness--correctness correlation for each faithfulness metric.
+
+    The manuscript's central claim was read off one occlusion operator. Whether
+    it holds is a property of that operator, not of faithfulness, and the only
+    way to know which is to recompute the same pooled statistic under every
+    faithfulness metric the audit records. That is what this returns.
+    """
+    from pathlib import Path
+
+    from molsanity.benchmark import sensitivity as S
+
+    rows = list(CLS) + list(REG)
+    return S.grid(rows, list(D.MOLECULAR_GT),
+                  root=D.RES / "artifacts" / "audit")
+
+
+def tab_sensitivity():
+    from molsanity.benchmark.sensitivity import contradicts_universal_null
+
+    g = _sens_grid()
+    surv = contradicts_universal_null(g)
+    L = ["\\begin{table}[t]", "\\centering",
+         "\\caption{\\textbf{The dissociation is a property of the "
+         "faithfulness metric, not of faithfulness.} Pooled Spearman "
+         "correlation between each faithfulness metric and ground-truth "
+         "localisation, over the same $n$ cells of the same "
+         + str(len(ARMS)) + " ground-truth arms, recomputed per metric and per "
+         "split. \\textbf{LOO} counts leave-one-arm-out refits that stay "
+         "significant at $p<0.05$ out of " + str(len(ARMS)) + ". The occlusion "
+         "family --- this paper's own operator, under either baseline --- shows "
+         "no relationship that survives, which is the result reported in "
+         "\\S\\ref{sec:fnotc}. Two externally defined metrics do: under "
+         "scaffold shift Fidelity$+$ and Characterisation are both "
+         "significantly positive and survive every refit. A reader who "
+         "concluded from the occlusion rows that faithfulness carries no "
+         "information about correctness would be drawing a conclusion the "
+         "other two rows contradict, so both are reported.}",
+         "\\label{tab:sensitivity}",
+         "\\footnotesize",
+         "\\renewcommand{\\arraystretch}{1.25}",
+         "\\begin{tabular}{llrrrrl}",
+         "\\toprule",
+         "\\textbf{faithfulness metric} & \\textbf{split} & "
+         "$\\boldsymbol{\\rho}$ & \\textbf{p} & \\textbf{n} & \\textbf{LOO} & "
+         "\\textbf{seeds} \\\\",
+         "\\midrule"]
+    for e in sorted(g, key=lambda x: (x.metric, x.split)):
+        lab = METRIC_LABEL.get(e.metric, tex(e.metric))
+        star = "$^{*}$" if e.significant else ""
+        L.append(f"{lab} & {e.split} & {n(e.rho)}{star} & {pfmt(e.p)} & "
+                 f"{e.n_cells} & {e.loo_survivors}/{len(e.loo)} & "
+                 f"{tex(e.seeds)} \\\\")
+    L += ["\\bottomrule", "\\end{tabular}",
+          "\\\\[4pt]\\raggedright\\footnotesize $^{*}$significant at "
+          "$p<0.05$. Metrics the across-seed per-cell table does not carry are "
+          "pooled from the per-molecule records, which hold one seed per cell; "
+          "the \\emph{seeds} column says which applies to each row. "
+          + (str(len(surv)) + " of " + str(len(g)) + " rows are significant and "
+             "survive every leave-one-arm-out refit: "
+             + ", ".join(METRIC_LABEL.get(e.metric, e.metric).replace(
+                 "$\\rho$", "rho") + " (" + e.split + ")" for e in surv) + "."
+             if surv else
+             "No row is both significant and robust to leave-one-arm-out."),
+          "\\end{table}"]
+    write("tab_sensitivity.tex", "\n".join(L) + "\n")
+
+
+# ------------------------------------------------------------- real coverage
+def _cov_objects():
+    """Factorial coverage of the sweep, over all cells and over the GT arms.
+
+    ``msdata.coverage`` measures completion against the cells this sweep
+    *planned*, which is why the ledger reads as a clean sweep. That says
+    nothing about which combinations were planned. This measures the audited
+    cells against the full (dataset x backbone x attributor x split) product,
+    which is the quantity a reader needs to know whether an attributor effect
+    and a backbone effect can be told apart at all.
+    """
+    from molsanity.benchmark.coverage import coverage as _coverage
+
+    rows = list(CLS) + list(REG)
+    return _coverage(rows), _coverage(rows, datasets=[a[0] for a in ARMS])
+
+
+def tab_coverage():
+    cov, cov_gt = _cov_objects()
+    attrs = cov.attributors
+    L = ["\\begin{table}[t]", "\\centering",
+         "\\caption{\\textbf{What the sweep actually covers.} Audited "
+         "(backbone $\\times$ attributor) combinations, both splits pooled; "
+         "\\checkmark{} marks a pair that was run on at least one dataset. The "
+         "sweep is not a factorial: it audits " + str(cov.n_audited) + " of the "
+         + str(cov.n_product) + " cells the full product would contain. "
+         "Only " + (", ".join(cov.backbones_with_all_attributors) or "no backbone")
+         + " varies the attributor and only "
+         + (", ".join(SHORT.get(a, a) for a in cov.attributors_with_all_backbones)
+            or "no attributor")
+         + " varies the backbone, so every attributor comparison in this paper "
+         "is made at one backbone and every backbone comparison at one "
+         "attributor. The two factors are never varied together, and no "
+         "decomposition over them is identifiable from this sweep however many "
+         "cells it holds --- which is why the crossed comparison of "
+         "Table~\\ref{tab:crossed} was run. Restricted to the "
+         + str(len(ARMS)) + " ground-truth arms the coverage is "
+         + str(cov_gt.n_audited) + " of " + str(cov_gt.n_product) + ".}",
+         "\\label{tab:coverage}",
+         "\\footnotesize",
+         "\\renewcommand{\\arraystretch}{1.25}",
+         "\\begin{tabular}{l" + "c" * len(attrs) + "r}",
+         "\\toprule",
+         "\\textbf{backbone} & "
+         + " & ".join("\\textbf{" + SHORT.get(a, tex(a)) + "}" for a in attrs)
+         + " & \\textbf{n} \\\\",
+         "\\midrule"]
+    for b in cov.backbones:
+        have = set(cov.attributors_by_backbone.get(b, []))
+        L.append(tex(b) + " & "
+                 + " & ".join("\\checkmark" if a in have else "--"
+                              for a in attrs)
+                 + f" & {len(have)} \\\\")
+    ds_per_attr = {a: len({c[0] for c in cov.cells if c[2] == a})
+                   for a in attrs}
+    L += ["\\midrule",
+          "\\textit{datasets} & "
+          + " & ".join(str(ds_per_attr[a]) for a in attrs)
+          + f" & {len(cov.datasets)} \\\\",
+          "\\bottomrule", "\\end{tabular}",
+          "\\\\[4pt]\\raggedright\\footnotesize The last row counts the "
+          "datasets each attributor was audited on; " + str(len(cov.datasets))
+          + " datasets were audited in total.",
+          "\\end{table}"]
+    write("tab_coverage.tex", "\n".join(L) + "\n")
 
 
 # ------------------------------------------------------- selection experiment
@@ -1540,6 +1782,8 @@ if __name__ == "__main__":
     macros()
     tab_related()
     tab_ledger()
+    tab_coverage()
+    tab_sensitivity()
     tab_tier1()
     tab_selection()
     tab_paired()

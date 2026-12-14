@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{The dissociation is a property of the faithfulness metric, not of faithfulness.} Pooled Spearman correlation between each faithfulness metric and ground-truth localisation, over the same $n$ cells of the same 5 ground-truth arms, recomputed per metric and per split. \textbf{LOO} counts leave-one-arm-out refits that stay significant at $p<0.05$ out of 5. The occlusion family --- this paper's own operator, under either baseline --- shows no relationship that survives, which is the result reported in \S\ref{sec:fnotc}. Two externally defined metrics do: under scaffold shift Fidelity$+$ and Characterisation are both significantly positive and survive every refit. A reader who concluded from the occlusion rows that faithfulness carries no information about correctness would be drawing a conclusion the other two rows contradict, so both are reported.}
+\label{tab:sensitivity}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{llrrrrl}
+\toprule
+\textbf{faithfulness metric} & \textbf{split} & $\boldsymbol{\rho}$ & \textbf{p} & \textbf{n} & \textbf{LOO} & \textbf{seeds} \\
+\midrule
+Characterisation & random & $-$0.138 & 0.357 & 47 & 0/5 & single seed \\
+Characterisation & scaffold & 0.375$^{*}$ & 0.009 & 47 & 5/5 & single seed \\
+Fidelity$+$ & random & 0.135 & 0.366 & 47 & 1/5 & across-seed mean \\
+Fidelity$+$ & scaffold & 0.450$^{*}$ & 0.002 & 47 & 5/5 & across-seed mean \\
+Occlusion $\rho$ (zero baseline) & random & 0.222 & 0.134 & 47 & 1/5 & across-seed mean \\
+Occlusion $\rho$ (zero baseline) & scaffold & $-$0.124 & 0.405 & 47 & 0/5 & across-seed mean \\
+Occlusion $\rho$ (training-mean baseline) & random & $-$0.287 & 0.051 & 47 & 3/5 & single seed \\
+Occlusion $\rho$ (training-mean baseline) & scaffold & 0.140 & 0.347 & 47 & 1/5 & single seed \\
+\bottomrule
+\end{tabular}
+\\[4pt]\raggedright\footnotesize $^{*}$significant at $p<0.05$. Metrics the across-seed per-cell table does not carry are pooled from the per-molecule records, which hold one seed per cell; the \emph{seeds} column says which applies to each row. 2 of 8 rows are significant and survive every leave-one-arm-out refit: Fidelity$+$ (scaffold), Characterisation (scaffold).
+\end{table}

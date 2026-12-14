@@ -138,9 +138,13 @@ SCAFFOLD_SPLIT_VERSION = 3
 # took a cache hit on every cell.
 #   1: the original audit statistics.
 #   2 (2026-12-13): gt_auroc_signed, localisation ranked by the signed
-#   attribution, and gt_topk with gt_topk_tied, the fixed-budget overlap that
-#   does not depend on output resolution. Every cell must recompute.
-AUDIT_SCHEMA_VERSION = 2
+#   attribution, and gt_topk, the fixed-budget overlap that does not depend on
+#   output resolution. Every cell must recompute.
+#   3 (2026-12-14): gt_topk_tied renamed to gt_topk_n_tied. It is a count of
+#   atoms tied at the selection threshold, not a tie-corrected score, and the
+#   old name invited reading it as one. Records written under version 2 carry
+#   the old key, so the version is bumped rather than left to a silent miss.
+AUDIT_SCHEMA_VERSION = 3
 
 
 def stage_config(cell: dict, split_kind: str, cfg: dict, seed: int) -> dict:

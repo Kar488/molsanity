@@ -25,7 +25,7 @@ import math
 import statistics as st
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterable, NamedTuple
+from typing import Iterable, NamedTuple, Sequence
 
 CROSSED_ROOT = Path("results") / "artifacts" / "crossed"
 #: Where replications of the design live: ``crossed`` (the first arm) and
@@ -207,11 +207,109 @@ def _rho_distribution(n: int) -> tuple[tuple[float, int], ...]:
                         for d2, c in counts.items()))
 
 
+def average_ranks(vals: Sequence[float]) -> tuple[float, ...]:
+    """1-based ranks, ties sharing the mean of the ranks they span.
+
+    The same convention ``scipy.stats.spearmanr`` uses, so the observed rho
+    this module reports and the null distribution it is compared against are
+    built from one definition of a rank.
+    """
+    order = sorted(range(len(vals)), key=lambda i: vals[i])
+    out = [0.0] * len(vals)
+    i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and vals[order[j + 1]] == vals[order[i]]:
+            j += 1
+        r = (i + j) / 2.0 + 1.0
+        for k in range(i, j + 1):
+            out[order[k]] = r
+        i = j + 1
+    return tuple(out)
+
+
+def _has_ties(ranks: Sequence[float]) -> bool:
+    return len(set(ranks)) != len(ranks)
+
+
+@lru_cache(maxsize=None)
+def _tied_rho_distribution(rx: tuple[float, ...], ry: tuple[float, ...],
+                           ) -> tuple[tuple[float, int], ...]:
+    r"""The exact null for rho when one or both rankings contain a tie.
+
+    :func:`_rho_distribution` is the null for two *tie-free* rankings, and it
+    is the wrong null as soon as a tie appears: tied average ranks change both
+    the reachable range of rho and the spacing of the values inside it, so the
+    tie-free tail count is simply the wrong count. It is NOT reliably wrong in
+    the safe direction -- at n=5 either sign of error occurs, depending where
+    the observed coefficient falls on the thinned grid, which is why nothing
+    here assumes a direction. The comparison this matters for is real -- on one
+    replication cell two attributors sit at an identical cell-mean
+    ``gt_auroc`` -- and the captions advertise these as exact, so the null has
+    to follow the data rather than an idealised permutation.
+
+    Both rank vectors are fixed here and the null permutes the pairing, which
+    is what the exchangeability assumption actually licenses. Because the two
+    multisets are constant across permutations, so are their means and
+    standard deviations, and rho is an affine function of the cross product
+    $\sum r^x_i r^y_{\pi(i)}$ alone -- so only that sum is accumulated, and
+    rho is formed once per distinct value. All $n!$ index permutations are
+    enumerated with weight one, which is correct in the presence of ties: a
+    repeated value is reachable by several permutations and should carry the
+    multiplicity those permutations give it.
+    """
+    import itertools
+    from collections import Counter
+
+    n = len(ry)
+    counts: Counter = Counter()
+    for perm in itertools.permutations(range(n)):
+        counts[round(sum(a * ry[i] for a, i in zip(rx, perm)), 9)] += 1
+    mx = sum(rx) / n
+    my = sum(ry) / n
+    sx = (sum((v - mx) ** 2 for v in rx) / n) ** 0.5
+    sy = (sum((v - my) ** 2 for v in ry) / n) ** 0.5
+    if sx == 0 or sy == 0:          # a constant ranking has no correlation
+        return ()
+    return tuple(sorted(((s / n - mx * my) / (sx * sy), c)
+                        for s, c in counts.items()))
+
+
+def exact_spearman_p_from_values(xs: Sequence[float], ys: Sequence[float],
+                                 ) -> tuple[float, bool] | None:
+    """Observed rho and its exact two-sided p-value, computed from the data.
+
+    Returns ``(p, had_ties)``, or ``None`` when *n* is outside the enumerable
+    range or a ranking is constant. Tie-free input takes the cached
+    :func:`_rho_distribution` route and is identical to
+    :func:`exact_spearman_p`; tied input takes the data-specific null.
+    """
+    n = len(xs)
+    if n != len(ys) or n < 2 or n > _EXACT_MAX_N:
+        return None
+    rx, ry = average_ranks(xs), average_ranks(ys)
+    if len(set(rx)) < 2 or len(set(ry)) < 2:
+        return None
+    from scipy.stats import spearmanr
+    rho = float(spearmanr(list(xs), list(ys)).correlation)
+    if not (_has_ties(rx) or _has_ties(ry)):
+        p = exact_spearman_p(rho, n)
+        return None if p is None else (p, False)
+    dist = _tied_rho_distribution(rx, ry)
+    if not dist:
+        return None
+    total = sum(c for _, c in dist)
+    tail = sum(c for v, c in dist if abs(v) >= abs(rho) - 1e-9)
+    return tail / total, True
+
+
 def exact_spearman_p(rho: float, n: int) -> float | None:
     """Two-sided exact permutation p-value for Spearman's rho.
 
-    ``None`` when *n* is too large to enumerate, so the caller can fall back
-    rather than silently receive an approximation under an exact name.
+    Assumes two tie-free rankings; :func:`exact_spearman_p_from_values` is the
+    entry point that checks. ``None`` when *n* is too large to enumerate, so
+    the caller can fall back rather than silently receive an approximation
+    under an exact name.
     """
     if n < 2 or n > _EXACT_MAX_N:
         return None
@@ -229,6 +327,14 @@ def exact_spearman_critical(n: int, alpha: float = 0.05) -> float | None:
     nothing below $|\\rho| = 0.886$ can reach $p < 0.05$ however cleanly it
     separates, so a non-significant coefficient here is a statement about the
     design's resolution and not about the effect.
+
+    This is the threshold for two TIE-FREE rankings, which is the right
+    statement about the design but an optimistic one about a comparison that
+    happens to contain a tie: tied average ranks shrink the reachable range of
+    rho, so at the n=5 and n=6 sizes here -- where the threshold is a perfect
+    coefficient -- a tied comparison cannot reach it at all. Where a
+    comparison is tied, :func:`tie_audit` reports it and the caption says so
+    rather than quoting this number as if it applied.
     """
     if n < 2 or n > _EXACT_MAX_N:
         return None
@@ -238,6 +344,44 @@ def exact_spearman_critical(n: int, alpha: float = 0.05) -> float | None:
         if sum(c for w, c in dist if abs(w) >= v - 1e-9) / total <= alpha:
             return v
     return None
+
+
+def tie_audit(arms: Iterable[Arm], metric: str = "gt_auroc",
+              drop: str | None = None) -> dict:
+    """Which transport comparisons contain a tie, and what the tie costs.
+
+    A caption that advertises an exact permutation test has to be able to say
+    whether the null it used was the right one. Reported per comparison as
+    ``{"n": int, "n_tied": int, "worst": (dataset, seed, p_tie_free,
+    p_tie_aware) | None}`` where ``worst`` is the tied comparison whose
+    p-value moves furthest once the tie is respected.
+
+    Measured rather than assumed, and reported in both readings because the
+    correction has no guaranteed direction: the tie that prompted this is a
+    genuine one -- two attributors at an identical cell-mean score on one
+    replication cell -- and the move it produces is small, but a reader cannot
+    know that from a caption that does not mention it.
+    """
+    arms = [a for a in arms if drop is None or a.attributor != drop]
+    n = n_tied = 0
+    worst: tuple | None = None
+    for root_ds in sorted({a.dataset for a in arms}):
+        sub = [a for a in arms if a.dataset == root_ds]
+        for t in transport(sub, metric):
+            n += 1
+            ks = sorted(t.values_a)
+            rx = average_ranks([t.values_a[k] for k in ks])
+            ry = average_ranks([t.values_b[k] for k in ks])
+            if not (_has_ties(rx) or _has_ties(ry)):
+                continue
+            n_tied += 1
+            free = exact_spearman_p(t.rho, t.n_attributors)
+            if free is None:
+                continue
+            move = abs(t.p - free)
+            if worst is None or move > abs(worst[2] - worst[3]):
+                worst = (root_ds, t.seed, free, t.p)
+    return {"n": n, "n_tied": n_tied, "worst": worst}
 
 
 def top_cluster(arms: Iterable[Arm], metric: str = "gt_auroc",
@@ -312,10 +456,11 @@ def transport(arms: Iterable[Arm], metric: str = "gt_auroc",
         shared = sorted(set(at_a) & set(at_b))
         if len(shared) < 3:
             continue
-        r = spearmanr([at_a[k] for k in shared], [at_b[k] for k in shared])
-        p = exact_spearman_p(float(r.correlation), len(shared))
-        if p is None:
-            p = float(r.pvalue)
+        xs = [at_a[k] for k in shared]
+        ys = [at_b[k] for k in shared]
+        r = spearmanr(xs, ys)
+        got = exact_spearman_p_from_values(xs, ys)
+        p = float(r.pvalue) if got is None else got[0]
         out.append(Transport(
             metric, seed, a_bb, b_bb, float(r.correlation), p,
             len(shared),
@@ -348,13 +493,15 @@ def within_backbone_coupling(arms: Iterable[Arm], x: str = "occ_spearman",
         sub = [a for a in arms if a.backbone == bb]
         if len(sub) < 4:
             continue
-        r = spearmanr([a.metrics[x] for a in sub], [a.metrics[y] for a in sub])
+        xs = [a.metrics[x] for a in sub]
+        ys = [a.metrics[y] for a in sub]
+        r = spearmanr(xs, ys)
         rho = float(r.correlation)
-        exact = exact_spearman_p(rho, len(sub))
+        got = exact_spearman_p_from_values(xs, ys)
         out[bb] = (rho,
-                   float(r.pvalue) if exact is None else exact,
+                   float(r.pvalue) if got is None else got[0],
                    len(sub),
-                   exact is not None)
+                   got is not None)
     return out
 
 
@@ -441,11 +588,29 @@ ATTRIBUTION_ONLY_FIELDS = ("atom_gini", "top20_mass", "sparsity",
                            "gt_topk", "n_atoms", "n_motifs")
 
 
+def _same_value(a, b) -> bool:
+    """Equality that treats two NaNs as the same unmeasured value.
+
+    ``float('nan') != float('nan')``, so a molecule whose metric is undefined
+    in BOTH readings counts as changed under plain ``!=``. On an arm where
+    half the molecules carry no ground-truth mask that silently doubled the
+    reported change count: 19 molecules whose attribution actually moved were
+    reported as 39, and the manuscript withdrew a finding the data support on
+    the strength of it.
+    """
+    if isinstance(a, float) and isinstance(b, float):
+        if math.isnan(a) and math.isnan(b):
+            return True
+    return a == b
+
+
 def _field_diff(before: list, after: list, fields: Iterable[str]) -> int | None:
     """Molecules where any of ``fields`` differs, or None if not comparable.
 
     Compared by ``graph_id`` in order: two runs over the same cell must visit
-    the same molecules, and if they did not, no count is meaningful.
+    the same molecules, and if they did not, no count is meaningful. A field
+    absent from both readings counts as unchanged, so a schema that gained
+    columns between the two runs does not read as every molecule moving.
     """
     if len(before) != len(after):
         return None
@@ -453,7 +618,7 @@ def _field_diff(before: list, after: list, fields: Iterable[str]) -> int | None:
         return None
     fields = tuple(fields)
     return sum(1 for x, y in zip(before, after)
-               if any(x.get(f) != y.get(f) for f in fields))
+               if any(not _same_value(x.get(f), y.get(f)) for f in fields))
 
 
 def revalidation(reval_root: Path | str = REVALIDATION_ROOT,

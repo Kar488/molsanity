@@ -1023,7 +1023,11 @@ inverts\ifHasCrossedReplication{}; the same design on \crossRepDataset{}
 preserves it, and the panel is not
 evidence that a ranking always inverts, nor that the architecture caused the
 difference\fi. The GraphMask point predates the frozen-predictor guard of
-\S\ref{sec:negative} and is provisional: it is drawn hollow and is
+\S\ref{sec:negative}\ifGmRevalDone{} and is superseded: recomputed under the
+guard its occlusion $\rho$ falls by \gmRevalPriOccDropMin{} to
+\gmRevalPriOccDropMax{} on this arm, so the plotted position is the wrong one
+and is kept only to show which point the exclusion removes\else{} and is
+provisional\fi: it is drawn hollow and is
 \emph{excluded} from the annotated $\rho_{\mathrm{rank}}$, which is over the
 $\crossFiveAN{}$ unaffected attributors, as everywhere else in this paper.}
 \label{fig:sensitivity}
@@ -1517,7 +1521,23 @@ at seed $\crossFiveBSeed{}$ at $\crossFiveBRho{}$ ($p=\crossFiveBP{}$,
 $n=\crossFiveBN{}$): negative at both seeds, and at neither significantly so.
 Those $p$-values are exact, enumerated over all rank permutations rather than
 taken from the $t$-approximation, which at this $n$ is not trustworthy and on
-this design is anticonservative. The resolution limit is severe and worth
+this design is anticonservative.\ifHasCrossedTie{} Exact against the observed
+ranks, not against an idealised permutation: in \crossTieNTied{} of
+\crossTieN{} transport comparisons two attributors land on an identical
+cell-mean score, and enumerating tie-free rankings is then the wrong null,
+because tied average ranks change both the reachable range of $\rho$ and the
+spacing of the values inside it. Respecting the tie moves that comparison ---
+\crossTieWorstDataset{} at seed \crossTieWorstSeed{} --- from
+$p=\crossTieWorstPFree{}$ to $p=\crossTieWorstPAware{}$, and the
+six-attributor reading of the same cell from $\crossTieSixWorstPFree{}$ to
+$\crossTieSixWorstPAware{}$. We quote the measured move rather than a
+direction: at this $n$ a tie can push $p$ either way, which is itself a reason
+not to reason about these nulls by intuition. Neither reading changes a
+conclusion and neither comparison is one the argument rests on, but a caption
+that advertises an exact test should be exact about which null it enumerated.
+Where a comparison is tied the resolution limit quoted next is optimistic,
+since a tie puts a perfect coefficient out of reach.\fi{} The
+resolution limit is severe and worth
 stating before anything is read off these numbers: with $\crossFiveCritN{}$
 attributors \emph{only} a perfect $|\rho| = \crossFiveCritRho{}$ can reach
 $p<0.05$. Nothing this design produces can be certified, so what follows rests
@@ -1642,15 +1662,24 @@ separate the attributors, the ranking it reports is not stable enough to carry
 a recommendation, whichever backbone it came from.
 \fi
 
-The within-backbone coupling tells the same story from the other side. Pooling
-all $\crossNCells{}$ cells would mix the two factors back together; computed
-inside each backbone over the same $\crossFiveAN{}$ unaffected attributors,
-faithfulness and correctness correlate at $+\crossCupFiveGINERho{}$ on GINE
-($p=\crossCupFiveGINEP{}$, $n=\crossCupFiveGINEN{}$) and
-$\crossCupFiveGPSRho{}$ on GPS ($p=\crossCupFiveGPSP{}$,
-$n=\crossCupFiveGPSN{}$) --- not significantly different from zero on either,
-but of opposite sign, which is what \S\ref{sec:cell} means by the relationship
-being a property of the cell rather than of the method. Those $p$ are exact
+The within-backbone coupling tells the same story from the other side. On
+\crossDataset{} --- this paragraph is about that arm, and the arms are not
+pooled --- pooling all $\crossNCells{}$ of its cells would mix the two factors
+back together; computed inside each backbone over the same $\crossFiveAN{}$
+unaffected attributors, faithfulness and correctness correlate at
+$+\crossCupFiveGINERho{}$ on GINE ($p=\crossCupFiveGINEP{}$,
+$n=\crossCupFiveGINEN{}$) and $\crossCupFiveGPSRho{}$ on GPS
+($p=\crossCupFiveGPSP{}$, $n=\crossCupFiveGPSN{}$) --- not significantly
+different from zero on either, but of opposite sign, which is what
+\S\ref{sec:cell} means by the relationship being a property of the cell rather
+than of the method.\ifHasCrossedReplication{} That opposite sign is itself not
+a fixture of the design: on \crossRepDataset{} the same coefficients are
+$+\crossRepCupFiveGINERho{}$ and $+\crossRepCupFiveGPSRho{}$, both
+positive\ifHasCrossedThirdArm{}, and on \crossThirdDataset{}
+$\crossThirdCupFiveGINERho{}$ and $+\crossThirdCupFiveGPSRho{}$, opposite
+again\fi{}. What is a property of the cell is the coefficient, not its sign
+pattern, and we report all \crossNArms{} rather than the one whose signs make
+the point most cleanly.\fi{} Those $p$ are exact
 permutation tests like the transport ones, and unlike the transport ones they
 are not resolution-limited: at $n=\crossCupFiveGINEN{}$ the smallest
 coefficient that can reach $p<0.05$ is $\crossCupFiveGINECritRho{}$, so the
@@ -1669,11 +1698,20 @@ design can enumerate exactly --- the same signs and the same
 non-significance.\ifGmRevalDone{} Those two figures are from the cells as
 committed; recomputed against the frozen predictor they become
 $+\gmRevalCupGINERho{}$ and $\gmRevalCupGPSRho{}$, still at
-$n=\gmRevalCupGINEN{}$ and still past exact enumeration. The GPS coefficient
-crosses $p<0.05$ on the approximation ($p=\gmRevalCupGPSP{}$) and we do not
-report it as significant: that threshold is reached only by an approximation
-this section has already declined to trust at this size, and the quantity it
-is computed over is the one the recomputation moved most.\fi
+$n=\gmRevalCupGINEN{}$ and still past exact enumeration.%
+\ifHasGmRevalRepCoupling{} The same recomputation on \gmRevalRepCupArm{} moves
+its six-attributor coupling from $+\gmRevalRepCupGINERhoBefore{}$ to
+$+\gmRevalRepCupGINERho{}$ on GINE and from
+$+\gmRevalRepCupGPSRhoBefore{}$ to $+\gmRevalRepCupGPSRho{}$ on GPS; the
+largest move of any of the four is \gmRevalCupMoveMax{}, on
+\gmRevalCupMoveArm{}/\gmRevalCupMoveBackbone{}, not on \crossDataset{}.\fi{}
+Two of these recomputed coefficients cross $p<0.05$ on the $t$-approximation
+($p=\gmRevalCupGPSP{}$ and $p=\gmRevalRepCupGINEP{}$) and we report neither as
+significant. At $n=\gmRevalCupGINEN{}$ we have no exact null to check them
+against, which is the whole reason this section quotes exact $p$ where it can;
+an approximation we decline to trust at $n=\crossFiveCritN{}$ is not one we
+will promote to a finding at twice that. They are reported because suppressing
+them would be the selection this paragraph is about.\fi
 
 \paragraph{The adversarial case, and what recomputing it showed}
 GraphMask~\cite{schlichtkrull2021} is included deliberately. It is the one
@@ -1702,14 +1740,27 @@ with an explanation worse than guessing.
 
 \ifGmRevalDone
 We have now recomputed all \gmRevalNCells{} of GraphMask's cells, on both the
-\gmRevalArms{} arms, against the frozen predictor --- same checkpoints, same
-molecules, same seeds, the guard the only change --- and \textbf{that case does
-not survive}. The defect itself is repaired: over the \gmRevalComparableN{}
-cells recomputed here GraphMask's recorded predictions differ from the
-consensus in \gmRevalDisagreeBefore{} as committed and
-\gmRevalDisagreeAfter{} after\ifGmRevalCoversAllDisagreements{}, and those
-\gmRevalDisagreeBefore{} are every disagreeing cell in the design --- the
-remaining arm ran under the guard from the start\fi. What the repair costs is
+\gmRevalArms{} arms, against the frozen predictor, on the same checkpoints,
+the same molecules and the same seeds --- and \textbf{that case does not
+survive}. The contrast is not quite single-variable and we will not present it
+as one: the audit schema gained six direction fields and renamed a seventh
+between the committed run and this one, so on the arm whose cells predate that
+change the audit code differs as well as the guard. What points at the guard
+rather than at the schema is the pattern: the model-dependent quantities
+(confidence, $\mathrm{Fid}+$) moved in every molecule of every cell, including
+the cells where the explanation is bit-identical and the predicted class never
+changed, which is the signature a frozen forward pass leaves against an
+instrumented one. It is an inference and not an isolation.
+
+The defect itself is repaired. Over the \gmRevalNCells{} recomputed cells
+GraphMask's recorded predictions differ from the consensus in
+\gmRevalDisagreeBefore{} as committed and \gmRevalDisagreeAfter{}
+after\ifGmRevalCoversAllDisagreements{}, and those \gmRevalDisagreeBefore{} are
+every disagreeing cell in the design --- the remaining arm ran under the guard
+from the start\fi. Every cell is comparable, so no cell was dropped from that
+count; what it does not weigh is \emph{how far} each cell disagreed, which
+ranges from \gmRevalNPredChangedMinNonzero{} molecules of
+\gmRevalNMolecules{} to \gmRevalNPredChangedMax{}. What the repair costs is
 the adversarial case. \ifGmRevalPrimaryDone On \crossDataset{} GraphMask led
 the design on occlusion $\rho$ in \gmRevalPriNLedBefore{} of
 \gmRevalPriNCells{} cells before and \gmRevalPriNLedAfter{} after, falling to
@@ -1720,9 +1771,30 @@ rank \gmRevalPriRankAfterBest{} to \gmRevalPriRankAfterWorst{} of
 almost untouched: the cell-mean $\mathrm{AUROC}_{\mathrm{GT}}$ moves by at most
 \gmRevalPriGtDeltaMax{} and stays below chance in all
 \gmRevalPriNGtBelowAfter{} cells, the highest being \gmRevalPriGtAfterMax{}.
-\fi The attributor that optimises faithfulness is still anti-aligned with the
-rationale; what it is not, once measured against the frozen checkpoint, is the
-most faithful attributor in the design. We withdraw the strong form of the
+\fi
+
+Pooled over both arms the repair is not one-directional, and the direction it
+takes is itself a cell property. GraphMask's cell-mean occlusion $\rho$ fell
+in \gmRevalNOccFell{} of the \gmRevalNCells{} cells and \emph{rose} in
+\gmRevalNOccRose{}\ifHasGmRevalRose{}; on \gmRevalRoseArm{}/%
+\gmRevalRoseBackbone{} at seed \gmRevalRoseSeed{} it rose from
+\gmRevalRoseBefore{} to \gmRevalRoseAfter{} and with it from rank
+\gmRevalRoseRankBefore{} to rank \gmRevalRoseRankAfter{} of
+\gmRevalNPeers{} --- so on that one cell the recomputation makes GraphMask the
+design's \emph{most} faithful attributor rather than unmaking it\fi{}. It
+still leads \gmRevalNLedAfter{} of \gmRevalNCells{} cells after the fix
+against \gmRevalNLedBefore{} before. The correctness side does not generalise
+either: pooled, the cell-mean $\mathrm{AUROC}_{\mathrm{GT}}$ stays below
+chance in \gmRevalNGtBelowAfter{} of \gmRevalNCells{} cells against
+\gmRevalNGtBelowBefore{} before, the largest move being
+\gmRevalGtDeltaMax{} --- small in absolute terms and enough to cross chance
+where a cell sat on it.
+
+On \crossDataset{}, then, the attributor that optimises faithfulness is still
+anti-aligned with the rationale, and what it is not --- once measured against
+the frozen checkpoint --- is the most faithful attributor in the design. We
+state that of \crossDataset{} and not of the design, because the cell above
+says the opposite. We withdraw the strong form of the
 adversarial case rather than restate it, and record the withdrawal here
 because the shape of the error is this paper's own subject: a defect in a
 standard library inflated a \emph{faithfulness measurement} by enough to make
@@ -1731,20 +1803,18 @@ nothing in that method's own output said so. An audit that had reported only
 the number would have reported this one.
 
 The per-molecule records locate the damage, and the location is what decides
-how far any audit of this kind can be trusted. On \crossDataset{} the
-attribution itself changed in \gmRevalPriNAttrChangedMin{} to
-\gmRevalPriNAttrChangedMax{} of \gmRevalPriNMolecules{} molecules per
-cell\ifGmRevalPriAttrTracksPred{} --- in exactly the molecules whose explained
-class changed, in every cell, which is the mechanism and not a coincidence we
-are asserting\fi{}, while the occlusion measurement changed in
-\gmRevalPriNFaithChangedMin{} to \gmRevalPriNFaithChangedMax{}. In
-\gmRevalPriNAttrIdenticalCells{} of those \gmRevalPriNCells{} cells the
-explanation is bit-identical before and after and only its faithfulness score
-moved. Pooled over both arms the attribution moved more widely (up to
-\gmRevalNAttrChangedMax{} of \gmRevalNMolecules{} molecules, against at most
-\gmRevalNPredChangedMax{} class changes), so the clean correspondence above is
-a property of \crossDataset{} and not a general law --- which is the same
-caution \S\ref{sec:cell} applies to everything else here.
+how far any audit of this kind can be trusted. Across all \gmRevalNCells{}
+cells the attribution itself changed in \gmRevalNAttrChangedMin{} to
+\gmRevalNAttrChangedMax{} of \gmRevalNMolecules{} molecules per
+cell\ifGmRevalAttrTracksPred{} --- in exactly the molecules whose explained
+class changed, in every cell on both arms, which is the mechanism and not a
+coincidence we are asserting\fi{}, while the occlusion measurement changed in
+\gmRevalNFaithChangedMin{} to \gmRevalNFaithChangedMax{}. In
+\gmRevalNAttrIdenticalCells{} of the \gmRevalNCells{} cells the explanation is
+bit-identical before and after and only its faithfulness score moved. The
+damage is therefore in the measurement at least as much as in the explanation:
+where the predicted class survived, the map survived with it and only the
+number attached to the map was wrong.
 
 That also bounds the consensus test from above. It compares predicted classes,
 so it is blind by construction to a cell whose classes never moved, and
@@ -1768,11 +1838,11 @@ GraphMask would give $\crossARho{}$ and $\crossBRho{}$ on
 \crossDataset{}\ifHasCrossedReplication{} against $\crossRepARho{}$ and
 $\crossRepBRho{}$ on \crossRepDataset{}\fi{} --- the same qualitative
 contrast at $n=\crossAN{}$. We report those nowhere as a result. They are
-printed in grey beneath each $\rho_{\mathrm{rank}}$ row of
-Table~\ref{tab:crossed} only so that the effect of the exclusion is visible.
-\ifGmRevalDone Recomputing GraphMask's cells on the \gmRevalArms{} arm against
-the frozen predictor leaves
-\ifGmRevalTransportUnchanged both coefficients unchanged\else those
+printed in grey beneath each $\rho_{\mathrm{rank}}$ row of every crossed table
+only so that the effect of the exclusion is visible.
+\ifGmRevalDone Recomputing GraphMask's cells on the \gmRevalArms{} arms
+against the frozen predictor leaves
+\ifGmRevalTransportUnchanged every one of them unchanged\else those
 coefficients at values the table prints\fi{}: GraphMask's \emph{correctness}
 barely moved, and a rank correlation across attributors sees only its
 position in the correctness ordering, which did not change at all. That is
@@ -2447,8 +2517,18 @@ both were invisible to every metric the audit computes, and both were found
 only by asking whether a number could be an artefact of our own plumbing.
 GraphMask's cells are reported as they were computed but are excluded from
 every coefficient in \S\ref{sec:crossed}, which is computed over the
-$\crossFiveAN{}$ unaffected attributors instead; they will be replaced, not
-reinstated, once recomputed against the frozen predictor and verified.
+$\crossFiveAN{}$ unaffected attributors instead.
+\ifGmRevalDone
+All \gmRevalNCells{} of them on the \gmRevalArms{} arms have since been
+recomputed under the guard, and \S\ref{sec:crossed} reports what that did ---
+including that it withdrew the strongest claim those cells had supported. They
+are not reinstated: the exclusion exists so that every arm's coefficient is
+computed over the same \crossFiveAN{} attributors, which the recomputation
+does not change.
+\else
+They will be replaced, not reinstated, once recomputed against the frozen
+predictor and verified.
+\fi
 
 \paragraph{What the crossed design does not settle} \S\ref{sec:crossed} varies
 attributor and backbone together on

@@ -137,6 +137,21 @@ def macros():
         s = f"{v:.{nd}f}"
         return "\\ensuremath{" + s + "}" if s.startswith("-") else s
 
+    def snum(v, nd=3):
+        """``num`` with the sign always shown, for coefficients we contrast.
+
+        The cross-backbone transport coefficients are quoted side by side with
+        each other and the whole point is that one arm's are negative and
+        another's positive. With a bare ``num`` the positives printed without a
+        sign and the contrast was carried by prose ("preserves the ranking
+        instead") rather than by the number, which is the kind of thing that
+        survives a data change the prose does not. Emitting the sign puts the
+        contrast back in the macro.
+        """
+        if v is None or (isinstance(v, float) and math.isnan(v)):
+            return "---"
+        return "\\ensuremath{" + f"{v:+.{nd}f}" + "}"
+
     def add(cmd, val):
         m.append(f"\\newcommand{{\\{cmd}}}{{{val}}}")
 
@@ -1251,6 +1266,26 @@ def macros():
                 _ccrit = exact_spearman_critical(k)
                 if _ccrit is not None:
                     add(f"crossCupFive{bb}CritRho", num(_ccrit))
+            # The same coupling on every OTHER arm. It was computed on the
+            # primary arm alone while the prose read as a statement about the
+            # design, and the opposite-sign observation that carries the
+            # "property of the cell" argument holds on the primary arm only:
+            # on the replication both backbones are positive.
+            for _rd in _crossed_replications():
+                _r5 = [a for a in _crossed(_rd) if a.attributor != "GraphMask"]
+                _tag = ("crossRepCupFive" if _rd == CROSSED_REPLICATION
+                        else "crossThirdCupFive")
+                _signs = set()
+                for bb, (r, pv, k, ex) in \
+                        within_backbone_coupling(_r5).items():
+                    add(f"{_tag}{bb}Rho", num(r))
+                    add(f"{_tag}{bb}P", pfmt(pv))
+                    add(f"{_tag}{bb}N", k)
+                    _signs.add(r > 0)
+                # Whether this arm's two backbones disagree in sign, which is
+                # the thing the primary arm's paragraph leans on.
+                add_flag(_tag[0].upper() + _tag[1:] + "OppositeSign",
+                         len(_signs) > 1)
             # How far the affected attributor's recorded predictions actually
             # diverged. Measured per (dataset, backbone, split, seed) across
             # every crossed arm on disk, not asserted.
@@ -1280,8 +1315,16 @@ def macros():
             _rv = revalidation()
             add_flag("GmRevalDone", bool(_rv["arms"]))
             if _rv["arms"]:
+                # Arms are named by DATASET in the prose, as everywhere else
+                # in the paper; the directory name is an implementation
+                # detail and read as one ("the crossed and crossed\_hard
+                # arm").
+                def _armname(k):
+                    _d = _rv["arms"].get(k, {}).get("datasets") or []
+                    return tex(_d[0]) if len(_d) == 1 else tex(k)
+
                 add("gmRevalNArms", len(_rv["arms"]))
-                add("gmRevalArms", " and ".join(tex(k)
+                add("gmRevalArms", " and ".join(_armname(k)
                                                 for k in sorted(_rv["arms"])))
                 add("gmRevalDisagreeBefore", _rv["before"][0])
                 add("gmRevalDisagreeAfter", _rv["after"][0])
@@ -1369,6 +1412,13 @@ def macros():
                     if pr:
                         add(pre + "NPredChangedMin", min(pr))
                         add(pre + "NPredChangedMax", max(pr))
+                        # The smallest NON-ZERO disagreement. "6 of 8 cells
+                        # disagree" weighs a two-molecule discrepancy the same
+                        # as a nineteen-molecule one; this is the span the
+                        # count hides.
+                        _nz = [p for p in pr if p > 0]
+                        if _nz:
+                            add(pre + "NPredChangedMinNonzero", min(_nz))
                     # The explanation moved exactly where the explained class
                     # did -- the mechanism, where it holds. It does not hold
                     # on every arm, so this is a flag and not a sentence.
@@ -1392,18 +1442,70 @@ def macros():
                         "gmRevalPri")
                 add_flag("GmRevalPrimaryDone",
                          CROSSED_PRIMARY_ARM in _rv["arms"])
+                # Where the repair went the OTHER way. On the primary arm the
+                # suspect's faithfulness score fell in every cell; pooled it
+                # rose in some, and in one it rose to the top of the ordering.
+                # Reporting only the arm where it fell would be selecting the
+                # cells that support the withdrawal.
+                _rose = [(nm_, bb_, sd_, c)
+                         for nm_, a_ in sorted(_rv["arms"].items())
+                         for (bb_, sd_), c in sorted(a_["cells"].items())
+                         if c["before"]["occ_spearman"] is not None
+                         and c["after"]["occ_spearman"] is not None
+                         and c["after"]["occ_spearman"]
+                         > c["before"]["occ_spearman"]]
+                add_flag("HasGmRevalRose", bool(_rose))
+                if _rose:
+                    _top = max(_rose, key=lambda r: (r[3]["after"]
+                                                     ["occ_spearman"]
+                                                     - r[3]["before"]
+                                                     ["occ_spearman"]))
+                    add("gmRevalRoseArm", _armname(_top[0]))
+                    add("gmRevalRoseBackbone", tex(_top[1]))
+                    add("gmRevalRoseSeed", str(_top[2]))
+                    add("gmRevalRoseBefore", num(_top[3]["before"]
+                                                 ["occ_spearman"]))
+                    add("gmRevalRoseAfter", num(_top[3]["after"]
+                                                ["occ_spearman"]))
+                    add("gmRevalRoseRankBefore", _top[3]["rank_before"])
+                    add("gmRevalRoseRankAfter", _top[3]["rank_after"])
                 # Whether the design-level coefficients moved at all.
                 _tr_same = all(
                     [num(t.rho) for t in a["transport_before"]]
                     == [num(t.rho) for t in a["transport_after"]]
                     for a in _rv["arms"].values())
                 add_flag("GmRevalTransportUnchanged", _tr_same)
-                _primary = _rv["arms"].get(CROSSED_PRIMARY_ARM)
-                if _primary:
-                    for _bb, _v in sorted(_primary["coupling_after"].items()):
-                        add(f"gmRevalCup{_bb}Rho", num(_v[0]))
-                        add(f"gmRevalCup{_bb}P", pfmt(_v[1]))
-                        add(f"gmRevalCup{_bb}N", _v[2])
+                # The six-attributor coupling, for EVERY revalidated arm. It
+                # was emitted for the primary arm alone, and the replication
+                # arm's GINE coupling moves further than either primary figure
+                # (and crosses the same approximate threshold) -- so reporting
+                # only the primary was the one-arm selective reporting this
+                # section claims to have stopped doing.
+                for _nm, _a in sorted(_rv["arms"].items()):
+                    _pre = ("gmRevalCup" if _nm == CROSSED_PRIMARY_ARM
+                            else "gmRevalRepCup")
+                    for _bb, _v in sorted(_a["coupling_after"].items()):
+                        add(f"{_pre}{_bb}Rho", num(_v[0]))
+                        add(f"{_pre}{_bb}P", pfmt(_v[1]))
+                        add(f"{_pre}{_bb}N", _v[2])
+                    for _bb, _v in sorted(_a["coupling_before"].items()):
+                        add(f"{_pre}{_bb}RhoBefore", num(_v[0]))
+                    if _nm != CROSSED_PRIMARY_ARM:
+                        add_flag("HasGmRevalRepCoupling", True)
+                        add("gmRevalRepCupArm", _armname(_nm))
+                        # The largest absolute move of any coupling
+                        # coefficient under the fix, across every arm, so the
+                        # prose cannot quote the smallest one as the effect.
+                        _moves = {(n2, b2): abs(v2[0] - a2["coupling_before"]
+                                                [b2][0])
+                                  for n2, a2 in _rv["arms"].items()
+                                  for b2, v2 in a2["coupling_after"].items()
+                                  if b2 in a2["coupling_before"]}
+                        if _moves:
+                            _mk = max(_moves, key=_moves.get)
+                            add("gmRevalCupMoveMax", num(_moves[_mk]))
+                            add("gmRevalCupMoveArm", _armname(_mk[0]))
+                            add("gmRevalCupMoveBackbone", tex(_mk[1]))
         # Replication arms. Counted and named from what is on disk, so the
         # prose cannot describe one arm as the whole design.
         reps = _crossed_replications()
@@ -1483,7 +1585,7 @@ def macros():
                         add("crossFiveCritN", str(next(iter(_n5))))
                 for i, t in enumerate(_ts5):
                     tag = f"{_pfx}{'ABCDEFGH'[i]}"
-                    add(tag + "Rho", num(t.rho))
+                    add(tag + "Rho", snum(t.rho))
                     add(tag + "P", pfmt(t.p))
                     add(tag + "N", t.n_attributors)
                     add(tag + "Seed", str(t.seed))
@@ -1493,6 +1595,29 @@ def macros():
                     add(_pfx + "NSameBest",
                         str(sum(1 for t in _ts5 if t.same_best)))
                 _all5.extend(_ts5)
+            # Whether the "exact permutation test" the captions advertise was
+            # computed against the right null. The tie-free enumeration is the
+            # wrong null as soon as two attributors land on an identical
+            # cell-mean score, and one comparison in this design does. Both
+            # readings are emitted so the caption can quote the cost rather
+            # than assert that it is small.
+            from molsanity.benchmark.crossed import tie_audit
+            _allarms = [a for _d in [CROSSED_PRIMARY] + reps
+                        for a in _crossed(_d)]
+            for _tag, _drop in (("crossTie", "GraphMask"),
+                                ("crossTieSix", None)):
+                _ta = tie_audit(_allarms, "gt_auroc", drop=_drop)
+                add(_tag + "N", str(_ta["n"]))
+                add(_tag + "NTied", str(_ta["n_tied"]))
+                if _ta["worst"]:
+                    _wd, _ws, _pf, _pa = _ta["worst"]
+                    add(_tag + "WorstDataset", tex(_wd))
+                    add(_tag + "WorstSeed", str(_ws))
+                    add(_tag + "WorstPFree", pfmt(_pf))
+                    add(_tag + "WorstPAware", pfmt(_pa))
+            add_flag("HasCrossedTie",
+                     tie_audit(_allarms, "gt_auroc",
+                               drop="GraphMask")["n_tied"] > 0)
             # Further arms: named, sized and scored, so the prose cannot cite
             # a third arm's coefficient without the reader being able to see
             # how well its backbones fit or how separable its attributors are.
@@ -2634,7 +2759,7 @@ def _gt_coverage(root):
 
 
 def _crossed_table(dataset: str, arms, label: str, primary: bool,
-                   others: list[str] | None = None) -> str:
+                   others: list[tuple[str, str]] | None = None) -> str:
     from molsanity.benchmark.crossed import (exact_spearman_critical,
                                              predictive_quality,
                                              within_backbone_coupling)
@@ -2677,18 +2802,42 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
         """
         out = ""
         if any(a.attributor == "GraphMask" for a in arms):
-            from molsanity.benchmark.crossed import (revalidation,
-                                                     revalidated_datasets)
+            from molsanity.benchmark.crossed import (prediction_consensus,
+                                                     revalidation,
+                                                     revalidated_datasets,
+                                                     suspect_disagreement)
             _ds = {a.dataset for a in arms}
             _done = _ds <= set(revalidated_datasets())
+            # Is this arm's GraphMask column affected at all? Measured, not
+            # inferred from when the arm was run: the "predate the guard"
+            # sentence used to be emitted for every arm with a GraphMask
+            # column, which said of the arm that ran UNDER the guard exactly
+            # what the body says is false of it.
+            _armdirs = [p for p in sorted((D.RES / "artifacts").glob("crossed*"))
+                        if any(q.name.split("__")[0] in _ds
+                               for q in p.iterdir() if q.is_dir())]
+            _dis = sum(suspect_disagreement(prediction_consensus(p))[0]
+                       for p in _armdirs)
             out += (" The GraphMask column is shown for completeness but "
                     "is \\emph{excluded} from every $\\rho_{\\mathrm{rank}}$ "
-                    "above: the cells printed here predate the "
-                    "frozen-predictor guard of \\S\\ref{sec:negative} and were "
-                    "computed against a perturbed predictor.")
-            if not _done:
-                out += " They are provisional pending recomputation."
+                    "above")
+            if _dis == 0 and not _done:
+                # Clean and never recomputed: excluded for comparability with
+                # the other arms, which is a different reason and has to read
+                # as one.
+                out += (", for comparability with the arms whose column is "
+                        "affected rather than because this one is: these "
+                        "cells were computed under the frozen-predictor guard "
+                        "of \\S\\ref{sec:negative} and their recorded "
+                        "predictions agree with the other attributors' in "
+                        "every cell.")
             else:
+                out += (": the cells printed here predate the "
+                        "frozen-predictor guard of \\S\\ref{sec:negative} and "
+                        "were computed against a perturbed predictor.")
+            if _dis and not _done:
+                out += " They are provisional pending recomputation."
+            elif _done:
                 # Whether recomputation moved GraphMask's position in the
                 # ordering this table prints, measured on this arm rather than
                 # carried over from another one.
@@ -2776,13 +2925,36 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
             "comparison of two orderings, not a demonstration that the "
             "architecture caused the difference.")
         if others:
+            # What the OTHER arms show, derived from their own coefficients.
+            # This clause was a fixed string reading "where the ranking is
+            # preserved instead" -- true of the one replication that existed
+            # when it was written, and false the moment a third arm landed
+            # whose two seeds disagree in sign. A caption that summarises
+            # another table has to read that table.
+            _oth = []
+            for _, _od in others:
+                _oth.extend(transport([x for x in _crossed(_od)
+                                       if x.attributor != "GraphMask"],
+                                      "gt_auroc"))
+            _ninv = sum(1 for t in _oth if t.inverts)
+            if not _oth:
+                _what = "the same design on further arms"
+            elif _ninv == 0:
+                _what = "the same design on further arms, where the ordering " \
+                        "transports instead"
+            elif _ninv == len(_oth):
+                _what = "the same design on further arms, where it does not " \
+                        "transport either"
+            else:
+                _what = ("the same design on further arms, where it inverts "
+                         "at " + str(_ninv) + " of " + str(len(_oth))
+                         + " seeds")
             caption += (
-                " " + (" and ".join("Table~\\ref{" + x + "}" for x in others))
-                + (" is" if len(others) == 1 else " are")
-                + " the same design on "
-                + ("a second arm" if len(others) == 1 else "further arms")
-                + ", where the ranking is preserved instead; the arms are "
-                "reported side by side and never pooled.")
+                " " + (" and ".join("Table~\\ref{" + x + "}"
+                                    for x, _d in others))
+                + (" is " if len(others) == 1 else " are ")
+                + _what
+                + "; the arms are reported side by side and never pooled.")
         _n = max((t.n_attributors for t in tr5.values()), default=0)
         _crit = exact_spearman_critical(_n) if _n else None
         if _crit is not None:
@@ -2925,7 +3097,10 @@ def tab_crossed():
               for i, d in enumerate(order)}
     blocks = []
     for i, dataset in enumerate(order):
-        others = [labels[d] for d in order if d != dataset] if i == 0 else []
+        # (label, dataset) pairs, because the primary caption now summarises
+        # what those arms SHOW, which means reading their coefficients.
+        others = ([(labels[d], d) for d in order if d != dataset]
+                  if i == 0 else [])
         blocks.append(_crossed_table(dataset, groups[dataset],
                                      labels[dataset], i == 0, others))
     write("tab_crossed.tex", "\n\n".join(blocks) + "\n")

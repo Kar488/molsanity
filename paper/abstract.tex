@@ -12,36 +12,35 @@ asked}: across $\nSensMetrics{}$ metrics on $\sensFidShiftN{}$ ground-truth
 cells, our occlusion operator shows nothing surviving leave-one-arm-out
 ($\sensOccShiftRho{}$ under shift) while Fidelity$+$ and GraphFramEx's
 characterisation score reach $+\sensFidShiftRho{}$ and $+\sensCharShiftRho{}$
-($p=\sensFidShiftP{}$, $p=\sensCharShiftP{}$) and survive every refit. An attributor ranking also need not
-agree between backbones. Over the
+($p=\sensFidShiftP{}$, $p=\sensCharShiftP{}$) and survive every refit. Attributor rankings also need not agree between backbones. Over the
 $\crossFiveAN{}$ unaffected attributors, the GINE and graph-transformer
 orderings correlate at $\crossFiveARho{}$ and
-$\crossFiveBRho{}$ on \crossDataset{}, whose two backbones sit within
+$\crossFiveBRho{}$ on \crossDataset{}, its two backbones within
 $\crossAucSpread{}$ test AUC\ifHasCrossedReplication{}, and at
 $\crossRepFiveARho{}$ and $\crossRepFiveBRho{}$ on \crossRepDataset{}, where
 GINE is further ahead ($\crossRepAucGINESone{}$--$\crossRepAucGINESzero{}$ against
-$\crossRepAucGPSSzero{}$--$\crossRepAucGPSSone{}$) and near
-ceiling\ifHasCrossedThirdArm{}, and at $\crossThirdFiveARho{}$ against
+$\crossRepAucGPSSzero{}$--$\crossRepAucGPSSone{}$) and near ceiling\ifHasCrossedThirdArm{}, and at $\crossThirdFiveARho{}$ against
 $\crossThirdFiveBRho{}$ on \crossThirdDataset{}, whose two seeds disagree in
-sign\fi\fi. Descriptively: the benchmarks disagree, so the ranking is not a
-property of the attributor alone, and cannot be read off one backbone or one
-seed. Nothing shows architecture \emph{caused} it; nothing reaches $p<0.05$ by
+sign\fi\fi. The benchmarks disagree: the ranking is not a property of the
+attributor alone and cannot be read off one backbone or seed. Nothing shows architecture \emph{caused} it; nothing reaches $p<0.05$ by
 exact permutation, where only $|\rho|=\crossFiveCritRho{}$ can at
 $n=\crossFiveCritN{}$. A faithfulness-only ranking misses the ground-truth-best attributor in
 $\nSelMismatch{}$ of $\nSelectionTests{}$ tests, no less often in
 distribution than under shift.
 \ifHasDirectionArm
-All of this scores where an attribution points, not which way it pushes: a
-binary mask cannot express a sign. Relabelling molecules with Crippen logP,
-whose signed per-atom contributions sum exactly to the label, makes sign
-checkable: the edge over each molecule's own constant-sign baseline is
+All of this scores where an attribution points, not its direction: a mask
+cannot express a sign. Crippen logP, whose signed per-atom contributions
+sum exactly to the label, makes sign checkable: the edge over each molecule's own constant-sign baseline is
 positive in $\dirNAboveChance{}$ of $\dirNEdges{}$ cells (median
 $\dirMedianEdge{}$), on occlusion-faithful models at $R^2$
 $\dirRsqMin{}$--$\dirRsqMax{}$\ifHasDirectionSecondBackbone{}, and in
 $\dirGpsNAboveChance{}$ of $\dirGpsNEdges{}$ on a graph transformer at $R^2$
-$\dirGpsRsqMin{}$--$\dirGpsRsqMax{}$\fi. Magnitude survives, sign does not;
-localisation and direction show no detectable relationship
-($\rho=\dirLocPooledRho{}$, $n=\dirLocPooledN{}$ dependent cells).
+$\dirGpsRsqMin{}$--$\dirGpsRsqMax{}$\fi. Magnitude survives, sign does not.
+Whether localisation predicts direction is backbone-dependent:
+$\rho=\dirLocPooledRho{}$ on \dirPrimaryBackbone{}\ifHasDirectionSecondBackbone{}
+against $\dirGpsLocPooledRho{}$ ($p=\dirGpsLocPooledP{}$) on the
+transformer\fi, $\dirLocPooledN{}$ dependent cells each, neither
+significant.
 \fi
 Limits: $\covAudited{}$ of $\covProduct{}$ factorial cells; homogeneity
 power $\metaQPowerModest{}$--$\metaQPowerObserved{}$ on $\nArmsHomog{}$ arms;

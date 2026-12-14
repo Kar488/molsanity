@@ -38,6 +38,22 @@ REPO = HERE.parent
 RESULTS = REPO / "results"
 OUT = HERE / "submission"
 
+#: Engines the archive is checked against, pdfLaTeX first because that is the
+#: one the publisher runs. Both are wanted, but a machine with only one
+#: installed should still produce the archive and say what it could not check,
+#: rather than dying on ``FileNotFoundError`` halfway through -- which is what
+#: it did, leaving the staged tree half-written and two supplementary tests
+#: failing on an archive that had never been generated.
+ENGINES = ("pdflatex", "xelatex")
+
+
+def available_engines() -> list[str]:
+    got = [e for e in ENGINES if shutil.which(e)]
+    if not got:
+        raise SystemExit(
+            "no LaTeX engine found: install one of " + ", ".join(ENGINES))
+    return got
+
 # (number, extension, title, description, source report)
 # Order is the order they are cited in the manuscript.
 FILES = [
@@ -287,7 +303,19 @@ def si_pdf(path: Path) -> None:
     """Additional file 1: the narrative reports, typeset."""
     parts = [
         r"\documentclass[10pt,a4paper]{article}",
-        r"\usepackage{fontspec}\setmainfont{TeX Gyre Pagella}",
+        # Same engine branch as main.tex, and for the same reason: fontspec is
+        # XeTeX/LuaTeX only, so hard-coding it made this file uncompilable
+        # under the engine the publisher actually runs. tgpagella is the Type 1
+        # build of the same typeface, and lmtt replaces the T1 EC typewriter,
+        # which has no Type 1 build and ships as bitmap Type 3 glyphs.
+        r"\usepackage{iftex}",
+        r"\ifPDFTeX",
+        r"  \usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}",
+        r"  \usepackage{tgpagella}\usepackage{textcomp}",
+        r"  \renewcommand{\ttdefault}{lmtt}\renewcommand{\sfdefault}{lmss}",
+        r"\else",
+        r"  \usepackage{fontspec}\setmainfont{TeX Gyre Pagella}",
+        r"\fi",
         r"\usepackage{amssymb,amsmath}",
         r"\usepackage[margin=2.2cm]{geometry}",
         r"\usepackage{booktabs,array,graphicx,xcolor,hyperref}",
@@ -352,8 +380,9 @@ def si_pdf(path: Path) -> None:
     tex = OUT / f"{path.stem}.tex"
     tex.write_text("\n".join(parts) + "\n")
     r = None
+    engine = available_engines()[0]
     for _ in range(3):                     # three passes: the ToC needs two
-        r = subprocess.run(["xelatex", "-interaction=nonstopmode",
+        r = subprocess.run([engine, "-interaction=nonstopmode",
                             "-halt-on-error", tex.name],
                            cwd=OUT, capture_output=True, text=True)
     if not (OUT / f"{path.stem}.pdf").exists():
@@ -445,7 +474,11 @@ def latex_sources(zip_path: Path) -> int:
     # is the one the archive has to satisfy. XeLaTeX is checked too, because
     # main.tex claims to build under both and an untested claim is not one.
     pages = {}
-    for engine in ("pdflatex", "xelatex"):
+    engines = available_engines()
+    for skipped in [e for e in ENGINES if e not in engines]:
+        print(f"  NOT CHECKED: {skipped} is not installed on this machine, so "
+              f"the claim that the archive builds under it is untested here")
+    for engine in engines:
         for f in list(stage.glob("main.*")):
             if f.suffix != ".tex":
                 f.unlink()
@@ -485,7 +518,9 @@ def latex_sources(zip_path: Path) -> int:
     # and where one float sits. The battery above is what catches a genuinely
     # broken build, and such a build differs by far more than one page, so the
     # tolerance costs nothing the checks above were providing.
-    if max(pages.values()) - min(pages.values()) > 1:
+    # With one engine installed there is nothing to disagree; the comparison
+    # is skipped rather than passed, and the line above has already said so.
+    if len(pages) > 1 and max(pages.values()) - min(pages.values()) > 1:
         raise SystemExit(f"the two engines disagree on length: {pages}")
     for junk in list(stage.glob("main.*")):
         if junk.suffix != ".tex":

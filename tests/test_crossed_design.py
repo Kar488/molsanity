@@ -257,3 +257,107 @@ def test_a_comparison_too_large_to_enumerate_says_so():
     assert exact_spearman_critical(5) == pytest.approx(1.0)
     assert exact_spearman_critical(6) == pytest.approx(0.8857142857, abs=1e-9)
     assert exact_spearman_critical(10) == pytest.approx(0.6484848485, abs=1e-9)
+
+
+# --- the exact null must follow the data, not an idealised permutation ---
+
+def test_average_ranks_matches_the_convention_spearman_uses():
+    from scipy.stats import rankdata
+
+    from molsanity.benchmark.crossed import average_ranks
+
+    for vals in ([3.0, 1.0, 2.0], [1.0, 1.0, 2.0], [5.0, 5.0, 5.0, 1.0],
+                 [0.99921875, 0.99921875, 0.5, 0.2, 0.1]):
+        assert list(average_ranks(vals)) == pytest.approx(
+            list(rankdata(vals))), vals
+
+
+def test_tie_free_input_takes_the_cached_tie_free_null_unchanged():
+    """The fix must not move a single p-value that was already right."""
+    import random
+
+    from scipy.stats import spearmanr
+
+    from molsanity.benchmark.crossed import (exact_spearman_p,
+                                             exact_spearman_p_from_values)
+
+    rng = random.Random(0)
+    for n in (5, 6, 8):
+        for _ in range(12):
+            xs = list(range(n))
+            ys = rng.sample(range(n), n)
+            rho = float(spearmanr(xs, ys).correlation)
+            p, tied = exact_spearman_p_from_values(xs, ys)
+            assert tied is False
+            assert p == pytest.approx(exact_spearman_p(rho, n), abs=1e-12)
+
+
+def test_a_tie_changes_the_answer_and_can_change_it_either_way():
+    r"""The tie-free null is simply the wrong null for a tied comparison.
+
+    It is tempting to assume respecting a tie can only make $p$ larger, since
+    tied average ranks shrink the reachable range of $\rho$. That is false:
+    the reachable values also thin out, so the observed coefficient can sit
+    further into a shorter tail. Both directions occur at $n=5$, which is why
+    the manuscript quotes the measured move for its own comparison instead of
+    asserting a direction.
+    """
+    from scipy.stats import spearmanr
+
+    from molsanity.benchmark.crossed import (exact_spearman_p,
+                                             exact_spearman_p_from_values)
+
+    def both(xs, ys):
+        rho = float(spearmanr(xs, ys).correlation)
+        aware, tied = exact_spearman_p_from_values(xs, ys)
+        assert tied is True
+        return exact_spearman_p(rho, len(xs)), aware
+
+    x = [5.0, 4.0, 3.0, 2.0, 1.0]
+    up_free, up_aware = both(x, [2.0, 4.0, 4.0, 1.0, 3.0])
+    assert up_aware > up_free, (up_free, up_aware)
+    dn_free, dn_aware = both(x, [1.0, 3.0, 3.0, 5.0, 4.0])
+    assert dn_aware < dn_free, (dn_free, dn_aware)
+
+
+def test_the_tied_null_is_a_probability_distribution():
+    from molsanity.benchmark.crossed import (_tied_rho_distribution,
+                                             average_ranks)
+
+    rx = average_ranks([4.0, 3.0, 2.0, 1.0])
+    ry = average_ranks([1.0, 2.0, 2.0, 4.0])
+    dist = _tied_rho_distribution(rx, ry)
+    assert sum(c for _, c in dist) == 24          # 4! index permutations
+    assert all(-1.0 - 1e-9 <= v <= 1.0 + 1e-9 for v, _ in dist)
+    # The null is symmetric about zero, as permuting a fixed pair must be.
+    assert sum(v * c for v, c in dist) == pytest.approx(0.0, abs=1e-9)
+
+
+def test_a_constant_ranking_has_no_exact_p_rather_than_a_wrong_one():
+    from molsanity.benchmark.crossed import exact_spearman_p_from_values
+
+    assert exact_spearman_p_from_values([1.0, 1.0, 1.0], [1.0, 2.0, 3.0]) is None
+
+
+def test_the_tie_audit_reports_both_readings_of_the_committed_design():
+    """The captions advertise an exact test, so the tie has to be countable."""
+    import pathlib
+
+    from molsanity.benchmark.crossed import (discover_crossed_roots, load_arms,
+                                             tie_audit)
+
+    if not (pathlib.Path("results") / "artifacts").is_dir():
+        pytest.skip("no crossed arms committed in this checkout")
+    arms = [a for root in discover_crossed_roots() for a in load_arms(root)]
+    if not arms:
+        pytest.skip("no crossed arms committed in this checkout")
+    got = tie_audit(arms, "gt_auroc", drop="GraphMask")
+    assert got["n"] > 0
+    if got["n_tied"]:
+        _ds, _seed, free, aware = got["worst"]
+        # Both readings are reported, and they are genuinely different -- a
+        # tie that moved nothing would not be worth a caption.
+        assert free != aware
+        # Neither reading comes anywhere near significance on this design, so
+        # the correction does not rescue or destroy a claim.
+        assert min(free, aware) > 0.05

@@ -425,11 +425,19 @@ fixed:
   `prediction_consensus` / `suspect_disagreement` in
   `molsanity.benchmark.crossed`: the unaffected attributors record exactly one
   prediction vector per cell across every committed crossed arm, and
-  GraphMask's differs in 6 of 8 comparable cells. Previously the body said
-  "the other five agree in every cell; GraphMask does not", which overstates
-  it — GraphMask agrees in two.
-- **Both crossed tables now say that one of their columns is provisional**,
-  and how much of the top of the ordering the measurement separates.
+  GraphMask's differs in 6 of 12 comparable cells across the three arms (6 of
+  the 8 on the two arms that predate the guard; 0 of 4 on the arm that ran
+  under it). Previously the body said "the other five agree in every cell;
+  GraphMask does not", which overstates it — GraphMask agrees in six.
+- **Every crossed table now says what its GraphMask column is**, and how much
+  of the top of the ordering the measurement separates. The caption is
+  derived per arm: the two arms that predate the guard say so and print their
+  own measured before/after deltas; the arm that ran under the guard says it
+  is excluded for comparability with those arms and not because it is
+  suspect. Until 2026-12-14 the "predates the guard, computed against a
+  perturbed predictor" sentence was emitted for every arm with a GraphMask
+  column, which said of the clean arm exactly what the body says is false of
+  it.
 - **Figure 4(b) named no dataset.** It plots the inverting arm alone, with
   GraphMask, under a caption that read as the general claim the section
   retracts. It now names the arm, says the other arm preserves the ranking,
@@ -596,16 +604,22 @@ not.
   reaches p<0.05 and neither can be called a result, but an earlier draft
   reported the GINE null unscoped while using the GPS arm to rule out a GINE
   artefact in the sign result — using a backbone for the conclusion it supports
-  and omitting it from the one it does not. Both are now stated, in the
-  abstract, the contributions and the body.
+  and omitting it from the one it does not. Both are now stated in the
+  contributions and the body — and, from 2026-12-14, in the abstract too,
+  which an earlier claim here said had been fixed when it had not been
+  touched.
 - **The within-backbone coupling p-values are now exact.** They came from
   scipy's t-approximation at n=10 and n=12 while the crossed tables disavowed
   that approximation for their n=5 coefficients. The exact permutation null is
   now computed up to n=10 (10! = 3.6M, binned on the integer sum of squared
   rank differences rather than on Fractions, which is what made n>8
   unaffordable before): GINE p=0.682 and GPS p=0.081, against 0.676 and 0.074
-  asymptotic. The six-attributor n=12 version is past what can be enumerated
-  and is now reported without a p-value and labelled as such.
+  asymptotic. The six-attributor n=12 version is past what can be enumerated.
+  Its approximate p-values are printed where the body discusses the
+  recomputation — two of the four cross 0.05 — and are explicitly not
+  reported as significant, on the stated grounds that no exact null exists
+  at that n to check them against. Printing them is deliberate: the
+  paragraph is about selective reporting.
 - **Correctness on the replication arms is a within-positive-class statistic.**
   The 20 of 40 molecules per cell that carry no ground-truth AUROC are exactly
   the negative-label ones, which the captions now say (measured per arm, not
@@ -621,7 +635,9 @@ not.
   split, same two seeds, run under the frozen-predictor guard (so its
   GraphMask cells are not affected by the defect). Over the five unaffected
   attributors the transport coefficient is +0.600 (p=0.350) at seed 0 and
-  −0.359 (p=0.517) at seed 1: **the two seeds disagree about the sign**.
+  −0.359 (p=0.633) at seed 1: **the two seeds disagree about the sign**.
+  (That second p-value read 0.517 until the tie in its ranks was respected;
+  see the entry below.)
   Nothing distinguishes the two runs but the seed; the two backbones fit this
   arm as closely as MUTAG's do (test AUC 1.000 on GINE against 0.984–0.992 on
   GPS, a spread of 0.016). With two arms it was natural to call transport
@@ -642,3 +658,49 @@ not.
   `crossAllFiveN*`) are built from every arm on disk rather than from the
   primary plus one. The generated tables are emitted in the same order as the
   macros, so "the second arm" in the text and the second table agree.
+
+## The exact permutation tests were exact against the wrong null 2026-12-14
+
+- **A tie in the ranks made the "exact" p-values wrong, and not reliably in
+  the safe direction.** `exact_spearman_p` enumerated the null for two
+  *tie-free* rankings. On MolMotif at seed 1 two attributors sit on an
+  identical cell-mean ground-truth AUROC (0.99921875), so the observed rho is
+  computed from tied average ranks while the null was not — and the captions
+  advertise these as exact permutation tests. `exact_spearman_p_from_values`
+  now builds the null from the observed rank vectors: tie-free input takes the
+  cached tie-free route and is byte-identical to before (checked against 36
+  random comparisons at n=5,6,8), tied input enumerates all n! pairings of the
+  two fixed rank vectors. One comparison in the whole design is affected. Its
+  five-attributor p moves **0.517 → 0.633** and its six-attributor p **0.658 →
+  0.672**; `tie_audit` reports both readings and the body quotes them.
+- **The correction has no guaranteed direction, and the first version of this
+  note claimed it did.** Tied ranks shrink the reachable range of rho, which
+  suggests the tie-free tail must over-count. It does not: the reachable
+  values also thin out, so an observed coefficient can land further into a
+  shorter tail. Both directions occur at n=5 and `tests/test_crossed_design.py`
+  pins one of each. The manuscript quotes the measured move for its own
+  comparison instead of asserting a direction.
+- **The resolution limit we quote is a tie-free statement.** At n=5 and n=6
+  the smallest coefficient that can reach p<0.05 is a perfect |rho|, which a
+  tied comparison cannot attain at all. The body says so where a tie is
+  present; `exact_spearman_critical` still returns the tie-free threshold,
+  which is the right statement about the *design* and the wrong one about that
+  one comparison.
+- **Nothing in the paper's conclusions moves.** Neither reading of the
+  affected comparison is near 0.05, and it is not a comparison any claim rests
+  on. This is recorded because a caption that says "exact" has to be exact
+  about which null it enumerated, not because a result changed.
+
+## Build honesty 2026-12-14
+
+- **The submission archive claimed to be checked under two engines when only
+  one was installed.** `make_additional_files.py` hard-coded `xelatex` for
+  Additional file 1 and looped over both engines for the flat archive; on a
+  machine without XeTeX the first raised `FileNotFoundError` mid-run, leaving
+  the staged tree half-written and two supplementary tests failing against an
+  archive that had never been generated. Additional file 1 now carries the
+  same `iftex` branch as `main.tex`, the builder compiles under whichever
+  engines are installed, and it **prints the name of any engine it could not
+  check**. SUBMISSION.md no longer says both engines were exercised: the
+  shipped archive is verified under pdfLaTeX (46 pages, matching the main
+  build) and XeLaTeX is stated as untested on this machine.

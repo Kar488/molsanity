@@ -192,3 +192,44 @@ def test_the_committed_revalidation_reproduces_the_published_figures():
         for cell in arm["cells"].values():
             assert cell["rank_before"] is not None
             assert cell["rank_after"] is not None
+
+
+# --- the per-molecule diff ----------------------------------------------
+
+def test_a_molecule_with_no_ground_truth_is_not_counted_as_changed(tmp_path):
+    """Two NaNs are the same reading, not a change.
+
+    ``NaN != NaN``, so a plain ``!=`` comparison counted every molecule that
+    carries no ground-truth mask as having changed. On an arm where half the
+    molecules have none that inflated ``attribution_changed`` to the point of
+    breaking the correspondence with ``pred_changed``, and the manuscript
+    withdrew a finding the data support. The diff must compare by value.
+    """
+    parent, reval = tmp_path / "artifacts", tmp_path / "reval"
+    _arm(parent / "crossed")
+    nan = float("nan")
+    # Molecule 1 has no mask in either reading; molecule 0 genuinely moves.
+    _cell(parent / "crossed", "D", "GINE", "GraphMask", "scaffold", 0,
+          [_rec(0, 1, 0.9, 0.10), _rec(1, 1, 0.9, nan)])
+    _cell(reval / "crossed", "D", "GINE", "GraphMask", "scaffold", 0,
+          [_rec(0, 1, 0.2, 0.44), _rec(1, 1, 0.2, nan)])
+
+    diff = revalidation(reval, parent)["arms"]["crossed"]["cells"][("GINE", 0)]["diff"]
+    assert diff["n_molecules"] == 2
+    assert diff["attribution_changed"] == 1   # not 2
+    assert diff["faithfulness_changed"] == 2  # occ moved for both
+
+
+def test_an_identical_cell_reads_as_wholly_unchanged(tmp_path):
+    """The NaN fix must not make a bit-identical cell look different."""
+    parent, reval = tmp_path / "artifacts", tmp_path / "reval"
+    _arm(parent / "crossed")
+    nan = float("nan")
+    recs = [_rec(0, 1, 0.9, nan), _rec(1, 0, 0.9, 0.2)]
+    _cell(parent / "crossed", "D", "GINE", "GraphMask", "scaffold", 0, recs)
+    _cell(reval / "crossed", "D", "GINE", "GraphMask", "scaffold", 0, recs)
+
+    diff = revalidation(reval, parent)["arms"]["crossed"]["cells"][("GINE", 0)]["diff"]
+    assert diff["attribution_changed"] == 0
+    assert diff["faithfulness_changed"] == 0
+    assert diff["pred_changed"] == 0

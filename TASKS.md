@@ -477,8 +477,13 @@ Landed in this revision (all computed, all in the manuscript):
 - [x] **Power and prediction interval.** Q has power 0.12-0.34 here; the
       interval for an unaudited arm is -0.917 to +0.924.
 - [x] **GraphMask fixed and reporting.** PyG's inference readout returned an
-      all-zero mask; readout overridden, training path untouched. Now the
-      adversarial case: most faithful on GINE, below-chance localisation.
+      all-zero mask; readout overridden, training path untouched. This then
+      looked like the adversarial case — most faithful on GINE, below-chance
+      localisation — and **that reading has since been withdrawn**: a second
+      defect in the same adapter (the instrumentation leak) had inflated the
+      faithfulness side, and the recomputation under the frozen-predictor
+      guard drops GraphMask from rank 1 of 6 to rank 3–5 on that arm. See the
+      revalidation entry below. The all-zero-mask fix itself stands.
 
 Open, in priority order:
 

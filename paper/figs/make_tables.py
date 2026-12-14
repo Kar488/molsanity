@@ -1292,6 +1292,22 @@ def macros():
             # actually learned the label and the attributions are faithful to
             # it in magnitude. Without these the reader cannot tell a sign
             # failure from a model that fit nothing.
+            # Part of why the arm fails: an attribution with one sign across
+            # every atom cannot express direction at all, and scores its own
+            # chance baseline by construction.
+            from molsanity.benchmark.direction import single_sign_share
+            ss = single_sign_share(D.RES / "artifacts" / "crippen")
+            if ss:
+                shares = {a: k / n for a, (k, n) in ss.items() if n}
+                worst = max(shares, key=shares.get)
+                best = min(shares, key=shares.get)
+                add("dirSingleSignMaxPct", f"{100 * shares[worst]:.0f}\\%")
+                add("dirSingleSignMinPct", f"{100 * shares[best]:.0f}\\%")
+                add("dirSingleSignMaxAttr", SHORT.get(worst, tex(worst)))
+                add("dirSingleSignMinAttr", SHORT.get(best, tex(best)))
+                add("dirSingleSignNMol", max(n for _k, n in ss.values()))
+                add("dirSingleSignNAttr", len(ss))
+
             from molsanity.benchmark.direction import regression_quality
             fits = regression_quality(D.RES / "artifacts" / "crippen")
             if fits:

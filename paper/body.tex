@@ -1170,6 +1170,32 @@ most --- while carrying no recoverable information about \emph{sign}. The two
 properties come apart cleanly, and only one of them is what a reader of an
 attribution map believes they are being shown.
 
+\paragraph{Why it fails, and a control for the measurement.}
+Part of the failure is that the attributions frequently have no sign
+\emph{structure} to be right or wrong about. An attribution that gives every
+atom the same sign cannot express a per-atom direction, and scores its own
+chance baseline by construction. Over the $\dirSingleSignNMol{}$ audited
+molecules per attributor that is the case for between
+$\dirSingleSignMinPct{}$ of them (\dirSingleSignMinAttr{}) and
+$\dirSingleSignMaxPct{}$ (\dirSingleSignMaxAttr{}): on the majority of
+molecules, three of the $\dirSingleSignNAttr{}$ scored methods return a map
+whose every atom points the same way. The cells that fall furthest below
+chance are the ones that do vary the sign and get it wrong, which is a
+different and worse failure than returning nothing.
+
+Because ``the attributions are anti-correlated with the true sign'' is also
+the shape a sign-flip anywhere in our own pipeline would take, the
+measurement is validated against a case whose answer is known in closed form:
+a model whose output is a sum of per-atom terms linear in the node features,
+for which the true signed contribution of each atom is exact and integrated
+gradients is exact rather than approximate. Run through the same adapters and
+the same scoring code as the arm, integrated gradients and
+Input$\times$Gradient reproduce those contributions and score perfect sign
+agreement and a positive edge, an inverted attribution scores perfect
+disagreement, and a constant-sign attribution lands exactly on its chance
+baseline. The pipeline recovers direction when direction is there to recover;
+on Crippen logP it is not recovering it.
+
 Nor does localisation forecast direction. Pooled over the
 \dirLocPooledN{} scored cells, the rank correlation between ground-truth
 AUROC and the edge is \dirLocPooledRho{} ($p = \dirLocPooledP{}$); the

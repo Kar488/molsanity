@@ -198,6 +198,56 @@ def _f(v, sign: bool = False) -> str:
     return f"{v:+.3f}" if sign else f"{v:.3f}"
 
 
+def single_sign_share(root: Path | str = DIRECTION_ROOT,
+                      min_scored: int = 5) -> dict:
+    """Per attributor, the share of molecules whose attribution has one sign.
+
+    Part of *why* the arm fails, and measurable from the committed records
+    without re-running anything. An attribution that gives every atom the
+    same sign cannot express a per-atom direction at all: on that molecule it
+    scores its own chance baseline by construction, whatever the target is.
+
+    Detected rather than assumed: a single-signed attribution puts all of the
+    weight on one side, so its weighted agreement equals the positive or the
+    negative mass share exactly -- that is, ``chance`` or ``1 - chance``.
+    With a median of ~20 scored atoms per molecule, landing on either to
+    within 1e-9 by coincidence is not a practical concern, but molecules with
+    fewer than ``min_scored`` atoms are excluded anyway, since there the
+    equality can hold trivially.
+
+    Returns ``{attributor: (n_single_signed, n_molecules)}``.
+    """
+    import math
+
+    from ..audit.paths import iter_record_files
+
+    tally: dict[str, list[int]] = {}
+    for rf in iter_record_files(Path(root)):
+        parts = rf.cell_id.split("__")
+        if len(parts) != 4:
+            continue
+        attributor = parts[2]
+        try:
+            recs = json.loads(rf.path.read_text())
+        except Exception:  # noqa: BLE001
+            continue
+        for r in recs:
+            wa = r.get("dir_weighted_sign_agreement")
+            wc = r.get("dir_weighted_chance")
+            n = r.get("dir_n_scored") or 0
+            if wa is None or wc is None or n < min_scored:
+                continue
+            if isinstance(wa, float) and math.isnan(wa):
+                continue
+            if isinstance(wc, float) and math.isnan(wc):
+                continue
+            slot = tally.setdefault(attributor, [0, 0])
+            slot[1] += 1
+            if abs(wa - wc) < 1e-9 or abs(wa - (1.0 - wc)) < 1e-9:
+                slot[0] += 1
+    return {a: (v[0], v[1]) for a, v in sorted(tally.items())}
+
+
 def regression_quality(root: Path | str = DIRECTION_ROOT) -> dict:
     """Test RMSE and $R^2$ per (split, seed), from the arm's own RESULTS.md.
 
@@ -233,4 +283,5 @@ def regression_quality(root: Path | str = DIRECTION_ROOT) -> dict:
 
 __all__ = ["DIRECTION_ROOT", "DIRECTION_FIELDS", "DirectionCell",
            "load_direction_cells", "edge_over_chance", "direction_vs_location",
-           "shift_effect", "format_direction", "regression_quality"]
+           "shift_effect", "format_direction", "regression_quality",
+           "single_sign_share"]

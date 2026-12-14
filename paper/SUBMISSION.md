@@ -96,45 +96,40 @@ the preprint and the journal version do not end up under different terms.
 
 ## Abstract (plain text)
 
-Feature attributions are routinely used to justify molecular graph neural
-network (GNN) predictions to chemists, yet they are almost never audited for
-reliability: existing frameworks ask whether an explanation is faithful to the
-model, not whether it identifies the chemistry that determines the property,
-nor where it stops being trustworthy under scaffold shift. MolSanity audits
-attributions rather than proposing one, wrapping canonical implementations
-(Captum, PyTorch Geometric, RDKit) and scoring every (dataset × backbone ×
-attributor × split) cell on motif-native coherence, occlusion-attribution
-faithfulness, ground-truth localisation, cross-checkpoint stability,
-calibration linkage and confidence/correctness regime stratification. Our
-central finding is that whether faithfulness tracks correctness depends on
-which faithfulness metric is asked. Recomputing one pooled statistic under 4
-metrics on the same 47 ground-truth cells, our own occlusion operator shows no
-relationship surviving leave-one-arm-out (-0.124 under shift) and its two
-baselines disagree in sign in distribution (+0.222 against -0.287), while
-Fidelity+ and GraphFramEx's characterisation score reach +0.450 (p=0.002) and
-+0.375 (p=0.009) under shift and survive every refit. A practitioner's verdict
-on whether faithfulness is informative is thus decided by a choice that is
-seldom reported. Reliability also fails to transport across architecture: in a
-crossed design varying attributor and backbone together on identical
-molecules, the attributor ranking correlates at -0.429 and -0.829 between GINE
-and a graph transformer of comparable predictive quality, and Integrated
-Gradients moves from 0.873 to 0.053 ground-truth AUROC. Consistently with
-both, a faithfulness-only ranking picks an attributor other than the ground-
-truth-best one in 26 of 30 selection tests, no less often in distribution than
-under shift. All of this scores where an attribution points, not which way it
-pushes - as does every benchmark we are aware of, because a binary rationale
-mask cannot express a sign. On the one arm where direction is answerable, real
-molecules relabelled with Crippen logP so that signed per-atom contributions
-sum exactly to the label, the edge over each molecule's own constant-sign
-baseline is positive in 1 of 16 scored cells (median -0.111, worst -0.433),
-while those same checkpoints reach R^2 0.621-0.815 and occlusion faithfulness
-is positive in all 20: the attributions track the model in magnitude while
-carrying nothing recoverable about sign, and localisation does not predict
-direction (rho=0.012, p=0.966). We state what the audit cannot identify: the
-sweep covers 186 of 1260 factorial cells and never varies attributor and
-backbone together, a homogeneity test on 5 arms has power 0.12-0.34, and the
-prediction interval for an unaudited arm runs from -0.917 to +0.924. Every
-number, figure and table regenerates from the committed artifacts.
+Feature attributions justify molecular graph neural network (GNN) predictions
+to chemists, yet are almost never audited for reliability: existing frameworks
+ask whether an explanation is faithful to the model, not whether it identifies
+the chemistry that determines the property, nor where it stops being
+trustworthy under scaffold shift. MolSanity audits attributions rather than
+proposing one, wrapping canonical implementations (Captum, PyTorch Geometric,
+RDKit) and scoring every (dataset × backbone × attributor × split) cell on
+motif-native coherence, occlusion-attribution faithfulness, ground-truth
+localisation, stability, calibration linkage and regime stratification.
+Whether faithfulness tracks correctness depends on which faithfulness metric
+is asked. Across 4 faithfulness metrics on the same 47 ground-truth cells, our
+own occlusion operator shows no relationship surviving leave-one-arm-out
+(-0.124 under shift) and its two baselines disagree in sign in distribution
+(+0.222 against -0.287), while Fidelity+ and GraphFramEx's characterisation
+score reach +0.450 (p=0.002) and +0.375 (p=0.009) under shift and survive
+every refit. A practitioner's verdict on faithfulness is thus decided by a
+choice seldom reported. Reliability also fails to transport across
+architecture: in a crossed design on identical molecules, the attributor
+ranking correlates at -0.429 and -0.829 between GINE and a graph transformer
+of comparable predictive quality, and Integrated Gradients moves from 0.873 to
+0.053 ground-truth AUROC. A faithfulness-only ranking picks an attributor
+other than the ground-truth-best one in 26 of 30 selection tests, no less
+often in distribution than under shift. All of this scores where an
+attribution points, not which way it pushes: a binary mask cannot express a
+sign. Relabelling molecules with Crippen logP, whose signed per-atom
+contributions sum exactly to the label, makes direction checkable; the edge
+over each molecule's own constant-sign baseline is then positive in 1 of 16
+cells (median -0.111), on models reaching R^2 0.621-0.815 with occlusion-
+faithful attributions. Magnitude survives; sign does not, and localisation
+does not predict it (rho=0.012, p=0.966). We state what the audit cannot
+identify: the sweep covers 186 of 1260 factorial cells, a homogeneity test on
+5 arms has power 0.12-0.34, and an unaudited arm's prediction interval runs
+-0.917 to +0.924. Every number, figure and table regenerates from the
+committed artifacts.
 
 ## Collection *(journal only)*
 

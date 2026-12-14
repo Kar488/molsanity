@@ -111,6 +111,17 @@ No. The same checkpoints the attributions are computed on:
 
 So on this arm the attributions track the model in *magnitude* while carrying no recoverable information about *sign*. The two come apart; only one of them is what a reader of an attribution map takes themselves to be seeing.
 
+### How often is there any sign structure at all?
+
+An attribution that gives every atom the same sign cannot express a per-atom direction, and scores its own chance baseline by construction. Share of molecules where that is what the attributor returned:
+
+- Deconvolution: 44/80 (55%)
+- GuidedBackprop: 45/80 (56%)
+- InputXGradient: 4/80 (5%)
+- IntegratedGradients: 44/80 (55%)
+
+The cells furthest *below* chance are the ones that do vary the sign and get it wrong, which is a different failure from returning nothing.
+
 ### Does location predict direction?
 
 If it does not, no location-only benchmark -- which is every other benchmark in this paper and in the literature -- can be read as evidence about direction.

@@ -120,3 +120,41 @@ def test_the_markdown_table_marks_the_undirected_rows_rather_than_zeroing_them(a
     assert len(row) == 1
     assert "0.000" not in row[0] and "—" in row[0]
     assert "0.650" in row[0], "its location score should still be shown"
+
+
+def test_single_sign_share_counts_only_genuinely_single_signed_molecules(
+        tmp_path):
+    """The detector must not fire on an attribution that does vary its sign.
+
+    ``single_sign_share`` infers "every atom got the same sign" from the
+    weighted agreement landing exactly on the chance baseline or its
+    complement. That inference is what the paper's mechanism paragraph rests
+    on, so it is checked on records whose answer is constructed, not on the
+    arm's own output.
+    """
+    from molsanity.benchmark.direction import single_sign_share
+
+    # chance = 0.7 (majority mass positive). A constant-positive attribution
+    # scores exactly 0.7; a constant-negative one exactly 0.3; an attribution
+    # that varies lands somewhere else.
+    recs = [
+        {"dir_weighted_sign_agreement": 0.7, "dir_weighted_chance": 0.7,
+         "dir_n_scored": 20},                               # all +, counted
+        {"dir_weighted_sign_agreement": 0.3, "dir_weighted_chance": 0.7,
+         "dir_n_scored": 20},                               # all -, counted
+        {"dir_weighted_sign_agreement": 0.55, "dir_weighted_chance": 0.7,
+         "dir_n_scored": 20},                               # mixed, not counted
+        {"dir_weighted_sign_agreement": 0.7, "dir_weighted_chance": 0.7,
+         "dir_n_scored": 2},                                # too small, skipped
+    ]
+    root = tmp_path / "crippen"
+    _write(root, "CrippenLogP__GINE__IntegratedGradients__scaffold", 0, recs)
+
+    got = single_sign_share(root, min_scored=5)
+    assert got == {"IntegratedGradients": (2, 3)}, got
+
+
+def test_single_sign_share_is_empty_without_an_arm(tmp_path):
+    from molsanity.benchmark.direction import single_sign_share
+
+    assert single_sign_share(tmp_path) == {}

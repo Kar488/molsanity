@@ -216,6 +216,21 @@ def _direction_is_not_a_bad_fit(cells, root) -> list[str]:
             "while carrying no recoverable information about *sign*. The two "
             "come apart; only one of them is what a reader of an attribution "
             "map takes themselves to be seeing.", ""]
+
+    from .direction import single_sign_share
+    ss = single_sign_share(root)
+    if ss:
+        out += ["### How often is there any sign structure at all?", "",
+                "An attribution that gives every atom the same sign cannot "
+                "express a per-atom direction, and scores its own chance "
+                "baseline by construction. Share of molecules where that is "
+                "what the attributor returned:", ""]
+        out += [f"- {a}: {k}/{n} ({100 * k / n:.0f}%)"
+                for a, (k, n) in ss.items() if n]
+        out += ["",
+                "The cells furthest *below* chance are the ones that do vary "
+                "the sign and get it wrong, which is a different failure from "
+                "returning nothing.", ""]
     return out
 
 

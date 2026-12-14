@@ -1236,11 +1236,19 @@ attribution map believes they are being shown.
 Part of the failure is that the attributions frequently have no sign
 \emph{structure} to be right or wrong about. An attribution that gives every
 atom the same sign cannot express a per-atom direction. Over the
-$\dirSingleSignNMol{}$ audited molecules per attributor that is the case for
-between $\dirSingleSignMinPct{}$ of them (\dirSingleSignMinAttr{}) and
-$\dirSingleSignMaxPct{}$ (\dirSingleSignMaxAttr{}): on the majority of
-molecules, three of the $\dirSingleSignNAttr{}$ scored methods return a map
-whose every atom points the same way.
+$\dirSingleSignNMol{}$ audited molecules per attributor that appears to be the
+case for between $\dirSingleSignMinPct{}$ of them (\dirSingleSignMinAttr{}) and
+$\dirSingleSignMaxPct{}$ (\dirSingleSignMaxAttr{}).
+
+That share is \emph{detected from the score} rather than counted, and the
+distinction matters enough to state. A single-signed map lands exactly on its
+constant-sign baseline or on the complement, so landing there is evidence of
+single-signedness --- but it is sufficient, not exclusive: a mixed-sign map
+whose agreeing atoms happen to carry exactly the majority contribution mass
+ties the same baseline. The audit now records the number of positive and
+negative attributions per molecule directly, so the share can be counted
+instead of inferred; until that recount covers the arm, the figures above are
+an upper bound on how often these maps carry no sign structure at all.
 
 Such a molecule does not simply score its chance baseline, and the difference
 is the mechanism. The baseline is the better of the two constant-sign

@@ -20,6 +20,11 @@ Multiple GNN backbones (agnostic) & $\sim$ & \ding{51} & \ding{51} & $\sim$ & \d
 Paired statistics (Wilcoxon, bootstrap CI) & $\sim$ & $\sim$ & $\sim$ & $\sim$ & \ding{51} \\
 Across-seed variance reported per cell & \ding{55} & \ding{55} & \ding{55} & \ding{55} & \ding{51} (3 seeds, `SEED\_VARIANCE.md`) \\
 Wraps canonical implementations (no re-impl) & \ding{51} & \ding{51} & \ding{51} & \ding{51} & \ding{51} (Captum/PyG/RDKit) \\
+Same statistic recomputed under every faithfulness metric & \ding{55} & \ding{55} & \ding{55} & \ding{55} & \ding{51} (4 metrics x 2 splits, with leave-one-arm-out) \\
+Attributor x backbone varied together (crossed) & \ding{55} & \ding{55} & \ding{55} & \ding{55} & \ding{51} (GINE x GPS, same molecules) \\
+Signed and magnitude channels reported separately & \ding{55} & \ding{55} & \ding{55} & $\sim$ & \ding{51} \\
+Coverage stated against the full factorial & \ding{55} & \ding{55} & \ding{55} & \ding{55} & \ding{51} (186/1260; the gaps are named) \\
+Prediction interval for an unaudited arm & \ding{55} & \ding{55} & \ding{55} & \ding{55} & \ding{51} (−0.917 to +0.924) \\
 \bottomrule
 \end{tabular}}
 \end{table*}

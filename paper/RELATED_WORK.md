@@ -22,6 +22,11 @@ Legend: ✓ = core capability · ~ = partial / possible but not central · ✗ =
 | Paired statistics (Wilcoxon, bootstrap CI) | ~ | ~ | ~ | ~ | ✓ |
 | Across-seed variance reported per cell | ✗ | ✗ | ✗ | ✗ | ✓ (3 seeds, `SEED_VARIANCE.md`) |
 | Wraps canonical implementations (no re-impl) | ✓ | ✓ | ✓ | ✓ | ✓ (Captum/PyG/RDKit) |
+| **Same statistic recomputed under every faithfulness metric** | ✗ | ✗ | ✗ | ✗ | ✓ (4 metrics x 2 splits, with leave-one-arm-out) |
+| **Attributor x backbone varied together (crossed)** | ✗ | ✗ | ✗ | ✗ | ✓ (GINE x GPS, same molecules) |
+| Signed and magnitude channels reported separately | ✗ | ✗ | ✗ | ~ | ✓ |
+| Coverage stated against the full factorial | ✗ | ✗ | ✗ | ✗ | ✓ (186/1260; the gaps are named) |
+| Prediction interval for an unaudited arm | ✗ | ✗ | ✗ | ✗ | ✓ (−0.917 to +0.924) |
 
 ## The explicit delta
 
@@ -35,7 +40,14 @@ Legend: ✓ = core capability · ~ = partial / possible but not central · ✗ =
   systematically across splits (median change -0.001 over 43 paired cells). The
   delta is what that stability does and does not buy: the ordering that fails to
   survive the split is the **ground-truth** one, so a stable faithfulness ranking
-  is not evidence of a stable correctness ranking. MolSanity adds correctness
+  is not evidence of a stable correctness ranking. Our crossed design sharpens
+  that into a direct contrast with their architecture-independence result: on
+  the same molecules, with two backbones of comparable predictive quality, the
+  **correctness** ranking of attributors correlates at −0.429 and −0.900
+  between architectures. Faithfulness rankings may well be
+  architecture-independent, as they report; the ranking a chemist needs is not,
+  and the two findings are compatible precisely because they rank different
+  things. MolSanity adds correctness
   under shift, cross-checkpoint stability, calibration linkage, and
   confidence/correctness regime stratification (which locates part of the
   per-molecule faithfulness variance they report).

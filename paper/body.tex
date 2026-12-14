@@ -232,11 +232,27 @@ arms they do not --- in either regime, and with the sign of their association
 varying by arm from $\armShiftRhoMin{}$ to $+\armShiftRhoMax{}$. That is the
 distinction we would press: \emph{stability of a proxy is not validity of a
 proxy}. A practitioner with no rationale labels who selects a method by
-faithfulness inherits a reproducible answer, not a correct one. Second,
-MolFaith reports that faithfulness varies markedly per molecule; our regime
-stratification locates part of that variation, since ground-truth localisation
-degrades precisely on confidently-wrong predictions while faithfulness on those
-same molecules \emph{improves}.
+faithfulness inherits a reproducible answer, not a correct one.
+
+Their architecture-independence result and our \S\ref{sec:crossed} meet head
+on, and we read them as compatible rather than conflicting. Holding the
+molecules fixed and changing only the backbone, we find the \emph{correctness}
+ranking of attributors correlating at $\crossARho{}$ and $\crossBRho{}$ between
+GINE and a graph transformer of comparable predictive quality. Faithfulness
+rankings may well transport across architectures, as they report; the ranking a
+chemist needs does not, and the two statements rank different things. We take
+this as the strongest form of the same distinction: an
+architecture-independent faithfulness ranking is a reproducible proxy whose
+target moves with the architecture.
+
+Second, MolFaith reports that faithfulness varies markedly per molecule; our
+regime stratification locates part of that variation, since ground-truth
+localisation is lower on confidently-wrong predictions while faithfulness on
+those same molecules is \emph{higher}. We qualify that ourselves: computed
+within cells rather than pooled across them, the gap has a median of
+$\regPairedGtMedian{}$ over $\regPairedGtN{}$ cells ($p=\regPairedGtP{}$), so
+it describes which cells produce confident errors more than what happens inside
+one.
 
 \emph{GraphXAI}~\cite{graphxai} and \emph{GraphFramEx}~\cite{graphframex} are
 general-graph frameworks: GraphXAI supplies generators with exact node ground
@@ -1414,9 +1430,10 @@ stable than the gradient ones.}
 faithfulness and \textbf{(b)} ground-truth localisation by
 confidence/correctness regime; $n$ is printed per bar because ground truth
 exists for only a minority of molecules. Localisation on confident-\emph{error}
-molecules degrades ($\regCCGt{}$ to $\regCEGt{}$, $n=\nRegCEGt{}$) while
-occlusion faithfulness on the same molecules \emph{improves} ($\regCCOcc{}$ to
-$\regCEOcc{}$). \textbf{(c)} Calibration linkage computed per cell
+molecules is lower ($\regCCGt{}$ to $\regCEGt{}$, $n=\nRegCEGt{}$) while
+occlusion faithfulness on the same molecules is \emph{higher} ($\regCCOcc{}$ to
+$\regCEOcc{}$). Both gaps are pooled across cells and are largely between-cell
+composition; the within-cell contrast is reported in the text. \textbf{(c)} Calibration linkage computed per cell
 (solid $=p<0.05$): the median cell is clearly positive, but pooling all
 molecules into one correlation attenuates it to near zero, a Simpson's paradox
 and a caution against reporting the pooled number.}
@@ -1428,7 +1445,8 @@ previous drafts could only define are now measurable
 (Figure~\ref{fig:regime}).
 
 \paragraph{Regime stratification} Pooling the \nRegimeMol{} audited molecules
-by regime gives the audit's most directly actionable result. Ground-truth
+by regime gives the audit's most directly actionable result, with a caveat
+about the pooling that we state below rather than leave to a reader. Ground-truth
 localisation is highest on confident-correct molecules ($\regCCGt{}$,
 $n=\nRegCCGt{}$), drops to $\regBLGt{}$ on borderline ones
 ($n=\nRegBLGt{}$), and is lowest, at $\regCEGt{}$, on \emph{confident-error}
@@ -1445,6 +1463,33 @@ screening explanations by faithfulness or stability would rank the least
 correct group at or above the most correct one. The confident-error estimate
 rests on $\nRegCEGt{}$ molecules and is reported with that $n$ throughout; it
 is suggestive rather than precise.
+
+\paragraph{The same pooling caution applies to this result} These figures are
+means over every audited molecule, pooled across cells, and the next subsection
+warns at length against exactly that for the calibration linkage. Applying the
+test to our own headline: cells differ enormously in how many confident errors
+they produce at all, so a cell contributing many confident-correct molecules
+and a handful of confident errors moves the first mean and barely the second.
+Computed \emph{within} each cell that has enough molecules on both sides and
+then aggregated, the localisation gap has a median of $\regPairedGtMedian{}$
+over $\regPairedGtN{}$ cells, with $\regPairedGtReversed{}$ of them running the
+opposite way to the pooled direction, and a paired test over those per-cell
+differences does not reach significance ($p=\regPairedGtP{}$). The pooled gap
+of $\regPairedGtPooledDelta{}$ is therefore largely \emph{between} cells: it
+describes which cells produce confident errors more than what happens inside
+one. The faithfulness side behaves the same way --- a within-cell median of
+$\regPairedOccMedian{}$ over $\regPairedOccN{}$ cells against a pooled
+$\regPairedOccPooledDelta{}$, $p=\regPairedOccP{}$.
+
+We have left the pooled figures in the text and the figure because they are
+what a conventional analysis would report, and the point of stating both is
+that the two differ. The defensible claim is the weaker one: across this matrix
+the cells in which models make confident errors are also cells with poorer
+localisation and better measured faithfulness, and we cannot show from these
+data that the same shift occurs within a cell. A practitioner should still not
+screen explanations by faithfulness --- that conclusion survives either reading,
+since the proxy points the wrong way in both --- but the mechanism is not
+established.
 
 \paragraph{Calibration linkage} The framework's hypothesis is that
 better-calibrated predictions carry more trustworthy attributions. Computed per
@@ -1679,12 +1724,15 @@ is not a score but a \emph{negative certificate}. For \nNoGtCells{} of the
 \nRowsTotal{} rows, covering every real molecular dataset in the
 sweep, attribution correctness cannot be measured at all, because no per-atom
 explanation labels exist. Those cells can be audited for faithfulness,
-coherence, stability and calibration, and this paper's central result is that
-none of those is a reliable stand-in for correctness in either regime. Making that
-gap explicit is more useful than filling it with a metric that looks like
-correctness and is not.
+coherence, stability and calibration, and none of those is a dependable
+stand-in for correctness: on the selection task every metric tested picks the
+wrong attributor at a rate indistinguishable from chance, and on the weaker
+monotonicity question the answer depends on which metric is asked
+(\S\ref{sec:sensitivity}). Making the gap explicit, and making the metric
+choice explicit with it, is more useful than filling it with a single number
+that looks like correctness and is not.
 
-\paragraph{How attributions should be reported} Four practices follow directly
+\paragraph{How attributions should be reported} Six practices follow directly
 from the matrix. (i) Report the cell, not the attributor: on the $\nArms{}$
 families where we can check, the same protocol gives per-arm
 faithfulness--correctness correlations from $\armShiftRhoMin{}$ to
@@ -1700,7 +1748,16 @@ metrics, because the accurate, well-calibrated
 \bestAucDataset{}·\bestAucBackbone{} cell carries anti-faithful attributions
 ($\rho=\bestAucOcc{}$ at ROC-AUC $\bestAucAuc{}$). (iv) Do not pool: the
 calibration-linkage correlation attenuates from a per-cell median of
-$\medCalibRho{}$ to $\pooledCalibRho{}$ when cells are pooled.
+$\medCalibRho{}$ to $\pooledCalibRho{}$ when cells are pooled, and our own
+regime contrast is largely between-cell composition once the same test is
+applied to it. (v) Name the faithfulness metric and, for an occlusion measure,
+the baseline: the same $\sensFidShiftN{}$ cells give $\sensOccShiftRho{}$ under
+our operator and $+\sensFidShiftRho{}$ under Fidelity$+$, and the two occlusion
+baselines disagree in sign in distribution, so a verdict quoted without its
+metric is not interpretable. (vi) State coverage against the factorial, not
+only completion: a ledger showing every planned cell finished says nothing
+about which cells were planned, and a design that never varies two factors
+together cannot separate them however large it is.
 
 \paragraph{Why reliability is regime-, backbone- and dataset-dependent} A
 faithfulness metric asks about the model; a ground-truth metric asks about the
@@ -1710,7 +1767,13 @@ molecular data, particularly out of distribution, which is the situation Faber
 et al.~\cite{faber} identify as making ground-truth comparison hazardous in
 general. Attribution evaluation inherits the model's inductive limitations, so
 the correct object of study is the cell, (dataset, backbone, attributor,
-split), and not the attributor alone.
+split), and not the attributor alone. The crossed design puts the backbone
+term of that cell beyond doubt: with the dataset, split and molecules held
+fixed, changing only the architecture reverses the attributor ordering
+(\S\ref{sec:crossed}). One further layer sits above all of this, and
+\S\ref{sec:sensitivity} is our evidence for it --- the evaluation metric is
+itself part of the cell, and a reliability audit that fixes one metric and
+varies everything else is measuring with an instrument it has not calibrated.
 
 \section{Limitations and threats to validity}
 \label{sec:limits}
@@ -1858,26 +1921,41 @@ coexist, a faithfulness-only ranking selects an attributor other than the
 ground-truth-best one in $\nSelMismatch{}$ of $\nSelectionTests{}$ tests, in
 distribution as readily as under scaffold shift, at a cost ranging from
 $\selGapMin{}$ to $\selGapMax{}$ AUROC. MolSanity's own faithfulness metric is
-no exception, and we do not offer it as a better selector. The two remaining
-findings do different jobs and should not be merged. The pooled coefficients
-($+\pooledIndRho{}$ and $\pooledShiftRho{}$ over $\nPooledCells{}$ cells,
-neither significant) \emph{fail to establish} a dependable global
-relationship: there is no faithfulness--correctness law here that a
-practitioner can appeal to. That is a weaker statement than proving none
-exists, and we intend the weaker one. The per-arm spread ($\armShiftRhoMin{}$
-to $+\armShiftRhoMax{}$ under an identical protocol) shows \emph{why no pooled
-figure should be transported} even if a future study finds one: whether the
-arms genuinely differ --- which $\nArmsHomog{}$ arms cannot settle,
-$Q=\armHomogQ{}$, $p=\armHomogP{}$ --- or the estimate is simply too imprecise,
-the quantity is not pinned down across the cells it would have to be applied
-to. Every leave-one-arm-out refit is non-significant and dropping one arm
-reverses the sign. A reliability claim therefore has to be indexed to the
-cell; a single headline number about an attributor is the wrong shape of
-statement rather than merely an imprecise one.
+no exception, and we do not offer it as a better selector.
+
+Three further findings do different jobs and should not be merged. First, on
+the weaker question of whether a faithfulness metric is monotone in correctness
+at all, the answer depends on the metric. Our occlusion operator gives
+$+\pooledIndRho{}$ in distribution and $\pooledShiftRho{}$ under shift over
+$\nPooledCells{}$ cells, neither significant, and its two baselines disagree in
+sign in distribution; Fidelity$+$ and the characterisation score reach
+$+\sensFidShiftRho{}$ and $+\sensCharShiftRho{}$ under shift on the same cells
+and survive every leave-one-arm-out refit. We therefore make no claim that
+faithfulness in general carries no information about correctness, and a
+sharper claim in its place: the verdict a practitioner reaches is decided by a
+metric choice that is seldom reported, so an audit must vary the metric as it
+varies everything else.
+Second, the per-arm spread under our operator ($\armShiftRhoMin{}$ to
+$+\armShiftRhoMax{}$ under an identical protocol) shows \emph{why no pooled
+figure should be transported}: with $\nArmsHomog{}$ arms a homogeneity test has
+power $\metaQPowerModest{}$--$\metaQPowerObserved{}$ and settles nothing, while
+the prediction interval for an arm this study has not audited runs from
+$\metaPredLo{}$ to $+\metaPredHi{}$ --- the relationship on an unseen dataset
+is, on this evidence, unpredictable. Third, reliability does not transport
+across architecture: with dataset, split and molecules held fixed, the
+attributor ranking correlates at $\crossARho{}$ and $\crossBRho{}$ between two
+backbones of comparable predictive quality. A reliability claim therefore has
+to be indexed to the cell, and to the metric that measured it; a single
+headline number about an attributor is the wrong shape of statement rather than
+merely an imprecise one.
 For the \nNoGtCells{} molecular rows in the matrix, correctness cannot be
 measured at all with the labels the field currently has, which is the gap that
-most needs closing. The audit is what makes those failures visible; the
-pipeline, the figures and every number here regenerate from the committed
+most needs closing --- and no benchmark here carries a \emph{signed} per-atom
+label, so whether an attribution points the right way remains untested by
+anyone. The audit is what makes these failures visible, including its own: the
+coverage it does not have, the metric dependence it did not originally report,
+and an explainer whose canonical implementation returned an all-zero mask that
+resembled our hypothesis. Every number here regenerates from the committed
 artifacts as the grid fills in.
 
 \section{Reproducibility and compute}

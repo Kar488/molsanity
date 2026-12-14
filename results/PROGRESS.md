@@ -605,3 +605,29 @@ worst -0.433 (Input x Gradient, random). Not attributable to a model that
 failed to fit: test R^2 0.621-0.815, RMSE 0.968-1.504 logP, and occlusion
 faithfulness positive in all 20 cells (0.141-0.884). Localisation does not
 predict direction (pooled Spearman 0.012, p = 0.966, n = 16).
+
+## JCIM revision 2026-12-14 — crossed design replicated on MolMotifHard
+
+Second crossed arm committed under `results/artifacts/crossed_hard/` with its
+config and RESULTS.md. 24 cell-runs completed (12 cells x 2 seeds), none
+failed, none skipped, under `AUDIT_SCHEMA_VERSION` 4.
+
+It does not reproduce the MUTAG result, and the paper now says so. The
+attributor ordering between GINE and GPS correlates at +0.829 (p=0.042, seed
+0) and +0.771 (p=0.072, seed 1), with the same best attributor on both
+backbones at both seeds — against -0.429 and -0.829 on MUTAG. Over the four
+comparisons the two arms provide, the ranking inverts in two and holds in two.
+
+Consequence for the claims: "the attributor ranking does not transport" was
+supported by one arm and is not supported by two. The abstract, the
+contribution list and sec:crossed now state that it *can* fail to transport
+and *can* be preserved, that this is a property of the arm rather than a
+general law, and that a single-backbone comparison cannot tell which case it
+is in. The arms are reported in separate tables and are never pooled: four
+comparisons have no sampling interpretation as a rate.
+
+Within-backbone faithfulness-vs-correctness on the new arm: GINE rho = +0.245
+(p=0.443, n=12), GPS rho = +0.252 (p=0.430, n=12) — both near zero, and unlike
+MUTAG not of opposite sign. Predictive quality: GINE test AUC 0.997/0.990,
+GPS 0.918/0.953, a wider backbone gap than MUTAG's 0.929-0.947, which is
+recorded in LIMITATIONS.md as a candidate explanation rather than asserted.

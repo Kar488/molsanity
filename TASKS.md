@@ -457,10 +457,19 @@ Landed in this revision (all computed, all in the manuscript):
 
 Open, in priority order:
 
-- [ ] **Replicate the crossed design on a second arm.** It is MUTAG-only. The
-      claim is that a ranking *can* invert, not how often. MolMotifHard and
-      FluorideCarbonyl are the next two; same 6 attributors x 2 backbones x 2
-      seeds is ~12 h per arm at the measured rates.
+- [x] **Replicate the crossed design on a second arm.** Done, and it did not
+      reproduce. MolMotifHard, identical design (6 attributors x 2 backbones x
+      2 seeds, 24 cells, 0 failed): the orderings correlate at +0.829
+      (p=0.042) and +0.771 (p=0.072), with the same best attributor on both
+      backbones at both seeds. MUTAG inverted (-0.429, -0.829). The paper now
+      states transport failure as a property of the arm rather than a law, and
+      the two arms are reported side by side, never pooled.
+- [ ] **A third crossed arm, and more seeds.** Two arms give two opposite
+      answers and cannot say which is typical or what predicts the difference.
+      FluorideCarbonyl is the next one. Note the arms also differ in
+      backbone-quality gap (MUTAG 0.929-0.947 both; MolMotifHard GINE
+      0.990-0.997 vs GPS 0.918-0.953), which is a candidate explanation worth
+      testing rather than assuming.
 - [x] **A signed ground truth.** Done. `CrippenLogP` relabels 600 real BBBP
       molecules with Crippen logP; per-atom contributions are analytic, signed,
       and sum to the label to <1e-6 (the arm refuses to build otherwise). 20

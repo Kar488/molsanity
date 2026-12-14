@@ -1,46 +1,43 @@
 \small
 \textbf{Abstract.}
 Feature attributions justify molecular graph neural network (GNN) predictions
-to chemists, yet are almost never audited for \emph{reliability}: existing
-frameworks ask whether an explanation is faithful to the model, not whether it
-identifies the chemistry that determines the property, nor where it stops being
-trustworthy under scaffold shift. \textbf{MolSanity} audits attributions rather
+to chemists, yet are rarely audited for \emph{reliability}: existing frameworks
+ask whether an explanation is faithful to the model, not whether it recovers
+the chemistry determining the property, nor where it stops being trustworthy
+under scaffold shift. \textbf{MolSanity} audits attributions rather
 than proposing one, wrapping canonical implementations (Captum, PyTorch
 Geometric, RDKit) and scoring every (dataset × backbone × attributor × split)
-cell on motif-native coherence, occlusion--attribution faithfulness,
-ground-truth localisation, stability, calibration linkage and regime
-stratification. Whether faithfulness tracks correctness depends on \emph{which faithfulness metric is asked}. Across
-$\nSensMetrics{}$ faithfulness metrics on the same $\sensFidShiftN{}$
-ground-truth cells, our own occlusion operator shows no relationship surviving
-leave-one-arm-out ($\sensOccShiftRho{}$ under shift) and its two baselines
-disagree in \emph{sign} in distribution ($+\sensOccIndRho{}$ against
-$\sensOccImpIndRho{}$), while Fidelity$+$ and GraphFramEx's characterisation
-score reach $+\sensFidShiftRho{}$ ($p=\sensFidShiftP{}$) and
-$+\sensCharShiftRho{}$ ($p=\sensCharShiftP{}$) under shift and survive every
-refit. A practitioner's verdict on faithfulness is thus decided by a choice seldom
-reported. Reliability also fails to transport
-across architecture: in a crossed design on identical molecules, the attributor
-ranking correlates at
-$\crossARho{}$ and $\crossBRho{}$ between GINE and a graph transformer of
-comparable predictive quality, and Integrated Gradients moves from
-$\crossIgGtGINE{}$ to $\crossIgGtGPS{}$ ground-truth AUROC. A faithfulness-only
-ranking picks an attributor other than the ground-truth-best one in
-$\nSelMismatch{}$ of $\nSelectionTests{}$ selection tests, no less often in
-distribution than under shift.
+cell on coherence, occlusion--attribution faithfulness, ground-truth
+localisation, stability, calibration linkage and regime stratification.
+Whether faithfulness tracks correctness depends on \emph{which faithfulness
+metric is asked}. Across $\nSensMetrics{}$ metrics on the same
+$\sensFidShiftN{}$ ground-truth cells, our occlusion operator shows no
+relationship surviving leave-one-arm-out ($\sensOccShiftRho{}$ under shift)
+and its baselines disagree in \emph{sign} in distribution
+($+\sensOccIndRho{}$ vs.\ $\sensOccImpIndRho{}$), while Fidelity$+$ and
+GraphFramEx's characterisation score reach $+\sensFidShiftRho{}$
+($p=\sensFidShiftP{}$) and $+\sensCharShiftRho{}$ ($p=\sensCharShiftP{}$) and
+survive every refit: a verdict on faithfulness turns on a choice seldom
+reported. Reliability can also fail to transport across architecture: on one arm the attributor ranking correlates at $\crossARho{}$ and $\crossBRho{}$
+between GINE and a graph transformer of similar accuracy, Integrated Gradients
+moving $\crossIgGtGINE{}$ to $\crossIgGtGPS{}$ ground-truth AUROC; a second arm preserves it ($\crossRepARho{}$,
+$\crossRepBRho{}$). That is a property of the arm, not a law, and
+undetectable from one backbone. A faithfulness-only ranking picks an
+attributor other than the ground-truth-best one in $\nSelMismatch{}$ of
+$\nSelectionTests{}$ tests, no less often in distribution than under shift.
 \ifHasDirectionArm
-All of this scores where an attribution points, not which way it pushes: a
+All of this scores where an attribution points, not which way it pushes; a
 binary mask cannot express a sign. Relabelling molecules with Crippen logP,
 whose signed per-atom contributions sum exactly to the label, makes direction
-checkable; the edge over each molecule's own constant-sign baseline is then
+checkable: the edge over each molecule's own constant-sign baseline is
 positive in $\dirNAboveChance{}$ of $\dirNEdges{}$ cells (median
 $\dirMedianEdge{}$), on models reaching $R^2$ $\dirRsqMin{}$--$\dirRsqMax{}$
-with occlusion-faithful attributions. Magnitude survives; sign does not, and
+with occlusion-faithful attributions. Magnitude survives, sign does not, and
 localisation does not predict it ($\rho=\dirLocPooledRho{}$,
 $p=\dirLocPooledP{}$).
-\fi We state what the audit
-cannot identify: the sweep covers \covAudited{} of \covProduct{} factorial
-cells, a homogeneity test on
-$\nArmsHomog{}$ arms has power $\metaQPowerModest{}$--$\metaQPowerObserved{}$,
-and an unaudited arm's prediction interval runs $\metaPredLo{}$ to
-$+\metaPredHi{}$. Every number, figure and table regenerates from the committed
-artifacts.
+\fi
+We state what the audit cannot identify: it covers \covAudited{} of
+\covProduct{} factorial cells, a homogeneity test on $\nArmsHomog{}$ arms has
+power $\metaQPowerModest{}$--$\metaQPowerObserved{}$, and an unaudited arm's
+prediction interval spans $\metaPredLo{}$ to $+\metaPredHi{}$. Every number and figure
+regenerates from the committed artifacts.

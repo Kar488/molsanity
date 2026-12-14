@@ -48,7 +48,7 @@ A claim that *no* faithfulness metric tracks correctness is therefore not suppor
 
 ## Crossed attributor x backbone design
 
-1 arm(s): MUTAG. Each varies attributor and backbone together on one dataset, one split, the same molecules and the same seeds -- the smallest design that can tell an attributor effect from a backbone effect.
+2 arm(s): MUTAG, MolMotifHard. Each varies attributor and backbone together on one dataset, one split, the same molecules and the same seeds -- the smallest design that can tell an attributor effect from a backbone effect.
 
 ### MUTAG
 
@@ -70,6 +70,31 @@ Faithfulness vs correctness, within each backbone (a coefficient pooled over a c
 
 - GINE: rho = +0.084 (p = 0.7954, n = 12)
 - GPS: rho = -0.531 (p = 0.0754, n = 12)
+
+### MolMotifHard
+
+24 cells: 6 attributors x 2 backbones x 2 seeds.
+
+| metric | seed | rho | p | n | best on A | best on B | same |
+| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
+| gt_auroc | 0 | +0.829 | 0.0416 | 6 | IntegratedGradients | IntegratedGradients | yes |
+| gt_auroc | 1 | +0.771 | 0.0724 | 6 | Saliency | Saliency | yes |
+
+Predictive quality, so a non-transporting ranking cannot be put down to one backbone fitting worse:
+
+- GINE, seed 0: test AUC 0.997
+- GINE, seed 1: test AUC 0.990
+- GPS, seed 0: test AUC 0.918
+- GPS, seed 1: test AUC 0.953
+
+Faithfulness vs correctness, within each backbone (a coefficient pooled over a crossed design mixes the two factors back together):
+
+- GINE: rho = +0.245 (p = 0.4433, n = 12)
+- GPS: rho = +0.252 (p = 0.4299, n = 12)
+
+### Across arms
+
+Over 4 (arm, seed) comparisons: the best-localising attributor is the same on both backbones in 2, and the ranking is negatively correlated in 2. The arms are not pooled -- different molecules and different label semantics -- so this is a count of replications, not an estimate.
 
 ## Direction, not just location
 

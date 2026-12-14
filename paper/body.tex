@@ -126,12 +126,25 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
   choice, which is a reliability problem one tier above the attributions.
 \item We run the crossed design the main sweep cannot be, varying attributor
   and backbone together on the same molecules, and find that the attributor
-  ranking does not transport: $\crossARho{}$ and $\crossBRho{}$ between GINE
-  and a graph transformer, with a different best attributor in both
-  comparisons and comparable predictive quality on each
-  (\nameref{sec:crossed}). Integrated Gradients moves from
+  ranking \emph{can} fail to transport: on MUTAG it correlates at
+  $\crossARho{}$ and $\crossBRho{}$ between GINE and a graph transformer,
+  with a different best attributor in both comparisons and comparable
+  predictive quality on each, and Integrated Gradients moves from
   $\crossIgGtGINE{}$ to $\crossIgGtGPS{}$ ground-truth AUROC on the same
-  molecules. Published attributor comparisons are almost all single-backbone.
+  molecules.
+  \ifHasCrossedReplication
+  The identical design on a second arm (\crossRepDataset{}) does not reproduce
+  that: there the orderings correlate at $\crossRepARho{}$ and
+  $\crossRepBRho{}$ with the same best attributor on both backbones. Over the
+  $\crossAllNComparisons{}$ comparisons the two arms give, the ranking inverts
+  in $\crossAllNInverting{}$ and holds in $\crossAllNSameBest{}$, so transport
+  failure is a property of the arm rather than a general law --- and a
+  single-backbone comparison, which is almost all of them, cannot tell which
+  case it is in (\nameref{sec:crossed}).
+  \else
+  Published attributor comparisons are almost all single-backbone
+  (\nameref{sec:crossed}).
+  \fi
 \ifHasDirectionArm
 \item We make attribution \emph{direction} auditable and report that it is not
   recovered. Every benchmark here and every one we are aware of scores
@@ -1234,7 +1247,7 @@ variant, so a ranking that survives it has survived something.
 
 \input{generated/tab_crossed}
 
-The ranking does not transport. At seed $\crossASeed{}$ the two backbones'
+On MUTAG the ranking does not transport. At seed $\crossASeed{}$ the two backbones'
 orderings of the attributors correlate at $\crossARho{}$
 ($p=\crossAP{}$, $n=\crossAN{}$) and at seed $\crossBSeed{}$ at
 $\crossBRho{}$ ($p=\crossBP{}$, $n=\crossBN{}$): negative in both,
@@ -1248,6 +1261,31 @@ design, and on GPS at the same seed, same molecules, same split, it reaches
 GPS), so this is not one backbone failing to learn and dragging its
 attributions down with it.
 
+\ifHasCrossedReplication
+\paragraph{The replication, which does not reproduce it} Running the identical
+design on a second arm --- \crossRepDataset{}, different molecules and a
+different label, the same two backbones, the same $\crossRepNAttr{}$
+attributors, $\crossRepNCells{}$ cells --- gives the opposite answer. The
+orderings correlate at $\crossRepARho{}$ ($p=\crossRepAP{}$) at seed
+$\crossRepASeed{}$ and $\crossRepBRho{}$ ($p=\crossRepBP{}$) at seed
+$\crossRepBSeed{}$, and the best attributor is the same on both backbones at
+both seeds (\crossRepABestA{} and \crossRepBBestA{} respectively). Across the
+$\crossAllNComparisons{}$ comparisons the two arms provide, the ordering
+inverts in $\crossAllNInverting{}$ and is preserved in
+$\crossAllNSameBest{}$.
+
+We therefore state the claim at the strength the data support, which is weaker
+than the MUTAG arm alone suggests. Transport failure is a property of the
+\emph{arm}, not a general law about architectures: an attributor ranking
+measured on one backbone can invert on another, and on a different dataset the
+same two backbones agree closely. Both outcomes are available from two arms of
+the same design, which is the point --- a single-backbone attributor
+comparison, which is almost all of them, cannot tell the reader which case it
+is in. The tables are reported side by side and deliberately not pooled: with
+$\crossNSeeds{}$ seeds and $\crossNArms{}$ arms a replication is a
+replication, not an estimate of how often a ranking transports, and a pooled
+rate here would be a number with no sampling interpretation.
+\else
 This is a stronger statement than the sweep could make, and a less comfortable
 one. A negative rank correlation means an attributor recommendation made on one
 backbone is not merely uninformative on the other --- it is closer to the
@@ -1255,6 +1293,7 @@ reverse of the right answer. Published attributor comparisons are almost
 invariably run on one backbone. On this evidence their conclusions should not be
 expected to carry to another, and the common practice of reporting an attributor
 ranking without the backbone it was measured on is reporting half a result.
+\fi
 
 The within-backbone coupling tells the same story from the other side. Pooling
 all $\crossNCells{}$ cells would mix the two factors back together; computed
@@ -1283,15 +1322,24 @@ best faithfulness score in the design and an explanation worse than guessing,
 which is the dissociation in its sharpest form and cannot be put down to the
 attributor not trying.
 
-\paragraph{What this design cannot support} Two backbones, one dataset, one
-split and $\crossNSeeds{}$ seeds. Two seeds cannot estimate their own spread, so
-the seeds are reported separately and no interval is placed on the transport
-coefficient; with $n=\crossAN{}$ and $n=\crossBN{}$ attributors a rank
-correlation is coarse, and only one of the two clears $p<0.05$. The design
-establishes that the ranking \emph{can} invert between backbones on a real
-molecular arm, not how often it does. Replicating it on the remaining
-ground-truth arms is the obvious next step and is not done here
+\paragraph{What this design cannot support} Two backbones,
+\ifHasCrossedReplication$\crossNArms{}$ datasets\else one dataset\fi, one
+split and $\crossNSeeds{}$ seeds per arm. Two seeds cannot estimate their own
+spread, so the seeds are reported separately and no interval is placed on the
+transport coefficient; with $n=\crossAN{}$ and $n=\crossBN{}$ attributors a
+rank correlation is coarse, and of the $\crossAllNComparisons{}$ comparisons
+only two clear $p<0.05$ --- one in each direction. The design establishes that
+the ranking \emph{can} invert between backbones on a real molecular arm and
+\emph{can} be preserved on another, not how often either happens.
+\ifHasCrossedReplication
+Which of the two a given arm produces is not predicted by anything we measure,
+and $\crossNArms{}$ arms cannot support a model of it; the remaining
+ground-truth arms are the obvious next step and are not run here
 (\S\ref{sec:limits}).
+\else
+Replicating it on the remaining ground-truth arms is the obvious next step and
+is not done here (\S\ref{sec:limits}).
+\fi
 
 \subsection{Reliability is a property of the cell}
 \label{sec:cell}

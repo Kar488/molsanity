@@ -23,3 +23,29 @@
 \end{tabular}
 \\[4pt]\raggedright\footnotesize Grey figures are occlusion $\rho$ for the same cell. Faithfulness and correctness within a backbone: GINE $\rho=0.084$ ($p=0.795$, $n=12$); GPS $\rho=$-$0.531$ ($p=0.075$, $n=12$). Test AUC: GINE seed 0 0.943; GINE seed 1 0.929; GPS seed 0 0.939; GPS seed 1 0.947. A dash marks a cell this design does not contain.
 \end{table}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{The crossed design, replicated on MolMotifHard.} The same design as Table~\ref{tab:crossed} on a second arm: different molecules, different label, the same two backbones and the same 2 seeds. The orderings are not negatively correlated and the best attributor is the same at every seed. The two arms are reported side by side and not pooled; with this many seeds a replication is a replication, not an estimate of how often the ranking transports.}
+\label{tab:crossed-molmotifhard}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{seed} & \textbf{backbone} & \textbf{IG} & \textbf{Saliency} & \textbf{Input$\times$Grad} & \textbf{GuidedBP} & \textbf{GNNExpl.} & \textbf{GraphMask} \\
+\midrule
+0 & GINE & 1.000 & 0.996 & 0.998 & 0.999 & 0.386 & 0.512 \\
+ & & \textcolor{gray}{\scriptsize $-$0.032} & \textcolor{gray}{\scriptsize $-$0.045} & \textcolor{gray}{\scriptsize $-$0.026} & \textcolor{gray}{\scriptsize $-$0.128} & \textcolor{gray}{\scriptsize $-$0.350} & \textcolor{gray}{\scriptsize 0.460} \\
+0 & GPS & 0.634 & 0.573 & 0.468 & 0.626 & 0.318 & 0.474 \\
+ & & \textcolor{gray}{\scriptsize 0.051} & \textcolor{gray}{\scriptsize 0.063} & \textcolor{gray}{\scriptsize 0.006} & \textcolor{gray}{\scriptsize 0.038} & \textcolor{gray}{\scriptsize 0.099} & \textcolor{gray}{\scriptsize $-$0.145} \\
+\multicolumn{8}{l}{\quad $\rho_{\mathrm{rank}}$ between backbones at seed 0: $0.829$ ($p=0.042$, $n=6$); best on GINE IG, best on GPS IG} \\
+\midrule
+1 & GINE & 0.976 & 0.987 & 0.971 & 0.973 & 0.613 & 0.490 \\
+ & & \textcolor{gray}{\scriptsize $-$0.038} & \textcolor{gray}{\scriptsize $-$0.057} & \textcolor{gray}{\scriptsize $-$0.051} & \textcolor{gray}{\scriptsize 0.075} & \textcolor{gray}{\scriptsize $-$0.112} & \textcolor{gray}{\scriptsize $-$0.102} \\
+1 & GPS & 0.616 & 0.714 & 0.686 & 0.706 & 0.367 & 0.495 \\
+ & & \textcolor{gray}{\scriptsize 0.231} & \textcolor{gray}{\scriptsize 0.157} & \textcolor{gray}{\scriptsize 0.185} & \textcolor{gray}{\scriptsize 0.188} & \textcolor{gray}{\scriptsize 0.208} & \textcolor{gray}{\scriptsize 0.155} \\
+\multicolumn{8}{l}{\quad $\rho_{\mathrm{rank}}$ between backbones at seed 1: $0.771$ ($p=0.072$, $n=6$); best on GINE Saliency, best on GPS Saliency} \\
+\bottomrule
+\end{tabular}
+\\[4pt]\raggedright\footnotesize Grey figures are occlusion $\rho$ for the same cell. Faithfulness and correctness within a backbone: GINE $\rho=0.245$ ($p=0.443$, $n=12$); GPS $\rho=0.252$ ($p=0.430$, $n=12$). Test AUC: GINE seed 0 0.997; GINE seed 1 0.990; GPS seed 0 0.918; GPS seed 1 0.953. A dash marks a cell this design does not contain.
+\end{table}

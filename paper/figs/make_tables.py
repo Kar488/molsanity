@@ -1212,11 +1212,14 @@ def macros():
                 add(tag + "BestB", SHORT.get(t.best_b, t.best_b))
             add("crossRepNInverting", sum(1 for t in rts if t.inverts))
             add("crossRepNSameBest", sum(1 for t in rts if t.same_best))
-            add("crossRepNTransport", len(rts))
+            # Counts of comparisons, not of successes: a name like
+            # "NTransport" reads as "number that transported" and is
+            # the kind of thing prose then asserts by accident.
+            add("crossRepNComparisons", len(rts))
             # Pooled across arms only as a count of replications, never as an
             # estimate: two arms and two seeds cannot support a rate.
             allts = rts + list(transport(_crossed(CROSSED_PRIMARY), "gt_auroc"))
-            add("crossAllNTransport", len(allts))
+            add("crossAllNComparisons", len(allts))
             add("crossAllNInverting", sum(1 for t in allts if t.inverts))
             add("crossAllNSameBest", sum(1 for t in allts if t.same_best))
     except Exception as exc:  # noqa: BLE001

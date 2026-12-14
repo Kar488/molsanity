@@ -229,10 +229,20 @@ current alongside RESULTS.md.
   design's dimensions (5 arms, 9.4 cells per arm), Cochran's Q has power
   0.12–0.34 to detect between-arm variance. The prediction interval for an arm
   the study has not audited runs from −0.917 to +0.924.
-- **The crossed design is one dataset, one split, two seeds.** It shows the
-  attributor ranking *can* invert between backbones (ρ = −0.429 and −0.829 on
-  MUTAG under shift), not how often. Two seeds cannot estimate their own
-  spread; one of the two comparisons does not reach p<0.05.
+- **The crossed design is two datasets, one split, two seeds each, and the two
+  disagree.** On MUTAG the attributor ranking inverts between backbones
+  (ρ = −0.429, −0.829); on MolMotifHard, same design, it is preserved
+  (ρ = +0.829, +0.771, same best attributor on both backbones at both seeds).
+  So transport failure is a property of the arm, not a general law, and four
+  comparisons cannot say how often it happens or predict which arms it
+  happens on. Two seeds cannot estimate their own spread, and only two of the
+  four comparisons reach p<0.05 — one in each direction. The arms are reported
+  side by side and deliberately not pooled: a rate computed from two arms has
+  no sampling interpretation.
+  Note also that the two arms differ in how comparable the backbones are: on
+  MUTAG test AUC is 0.929–0.947 for both, while on MolMotifHard GINE reaches
+  0.990–0.997 against GPS at 0.918–0.953, so the preserved ranking there is
+  measured across a wider gap in predictive quality.
 - **The signed ground truth is one arm, and a synthetic label.** Direction is
   now measurable (CrippenLogP: 600 real BBBP molecules relabelled with Crippen
   logP, per-atom contributions additive to <1e-6), and the answer is negative

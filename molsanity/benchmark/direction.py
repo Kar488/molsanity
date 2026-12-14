@@ -270,6 +270,119 @@ def single_sign_share(root: Path | str = DIRECTION_ROOT,
     return {a: (v[0], v[1]) for a, v in sorted(tally.items())}
 
 
+def single_sign_by_cell(root: Path | str = DIRECTION_ROOT,
+                        min_scored: int = 5) -> dict:
+    """``single_sign_share`` resolved per cell instead of pooled.
+
+    The pooled comparison against the recount can in principle hide equal
+    numbers of false positives and false negatives in one attributor's total.
+    Both directions are reachable: a mixed-sign map can tie the baseline, and
+    a single-signed map with some exactly-zero scored atoms scores strictly
+    below it and is missed. Comparing cell by cell removes that cancellation,
+    so the manuscript can say the agreement is exact per cell rather than only
+    in the four totals.
+
+    Returns ``{"<attributor>|<split>|<seed>": (n_detected, n_molecules)}``,
+    keyed to match the recount artifact.
+    """
+    import math
+
+    from ..audit.paths import iter_record_files
+
+    tally: dict[str, list[int]] = {}
+    for rf in iter_record_files(Path(root)):
+        parts = rf.cell_id.split("__")
+        if len(parts) != 4:
+            continue
+        _ds, _bb, attributor, split = parts
+        try:
+            recs = json.loads(rf.path.read_text())
+        except Exception:  # noqa: BLE001
+            continue
+        key = f"{attributor}|{split}|{rf.seed}"
+        for r in recs:
+            wa = r.get("dir_weighted_sign_agreement")
+            wc = r.get("dir_weighted_chance")
+            n = r.get("dir_n_scored") or 0
+            if wa is None or wc is None or n < min_scored:
+                continue
+            if isinstance(wa, float) and math.isnan(wa):
+                continue
+            if isinstance(wc, float) and math.isnan(wc):
+                continue
+            slot = tally.setdefault(key, [0, 0])
+            slot[1] += 1
+            if abs(wa - wc) < 1e-9 or abs(wa - (1.0 - wc)) < 1e-9:
+                slot[0] += 1
+    return {k: (v[0], v[1]) for k, v in sorted(tally.items())}
+
+
+def nearest_tie_margin(root: Path | str = DIRECTION_ROOT,
+                       min_scored: int = 5, tol: float = 1e-9) -> float | None:
+    """How close an *unflagged* map came to tying its constant-sign baseline.
+
+    The claim that no mixed-sign map ties the baseline is only as strong as
+    the tolerance used to test equality. This reports the smallest distance
+    from either baseline among the maps the detector did not flag, so the
+    reader can see how much slack there is between the observed data and a
+    different answer.
+    """
+    import math
+
+    from ..audit.paths import iter_record_files
+
+    best = None
+    for rf in iter_record_files(Path(root)):
+        try:
+            recs = json.loads(rf.path.read_text())
+        except Exception:  # noqa: BLE001
+            continue
+        for r in recs:
+            wa = r.get("dir_weighted_sign_agreement")
+            wc = r.get("dir_weighted_chance")
+            n = r.get("dir_n_scored") or 0
+            if wa is None or wc is None or n < min_scored:
+                continue
+            if isinstance(wa, float) and math.isnan(wa):
+                continue
+            if isinstance(wc, float) and math.isnan(wc):
+                continue
+            d = min(abs(wa - wc), abs(wa - (1.0 - wc)))
+            if d < tol:          # flagged; not an unflagged near-miss
+                continue
+            if best is None or d < best:
+                best = float(d)
+    return best
+
+
+def max_weighted_chance(root: Path | str = DIRECTION_ROOT) -> float | None:
+    """The largest per-molecule constant-sign baseline in the arm.
+
+    Quoted because whether the detector can see an all-zero map depends on it:
+    at a baseline of exactly 1 the complement is 0 and an all-zero map ties
+    it. The undercount reported in the manuscript is therefore contingent on
+    this staying below 1, which is a fact about the audited molecules and not
+    a property of the test.
+    """
+    import math
+
+    from ..audit.paths import iter_record_files
+
+    best = None
+    for rf in iter_record_files(Path(root)):
+        try:
+            recs = json.loads(rf.path.read_text())
+        except Exception:  # noqa: BLE001
+            continue
+        for r in recs:
+            wc = r.get("dir_weighted_chance")
+            if wc is None or (isinstance(wc, float) and math.isnan(wc)):
+                continue
+            if best is None or wc > best:
+                best = float(wc)
+    return best
+
+
 def regression_quality(root: Path | str = DIRECTION_ROOT) -> dict:
     """Test RMSE and $R^2$ per (split, seed), from the arm's own RESULTS.md.
 
@@ -478,6 +591,8 @@ def backfill_direction_columns(root: Path | str = DIRECTION_ROOT) -> int:
 
 
 __all__ = ["DIRECTION_ROOT", "DIRECTION_FIELDS", "DirectionCell",
+           "single_sign_by_cell", "max_weighted_chance",
+           "nearest_tie_margin",
            "load_direction_cells", "edge_over_chance", "direction_vs_location",
            "shift_effect", "format_direction", "regression_quality",
            "single_sign_share", "backfill_direction_columns",

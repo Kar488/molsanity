@@ -152,7 +152,16 @@ SCAFFOLD_SPLIT_VERSION = 3
 #   mixed-sign map whose agreeing atoms carry exactly the majority mass ties
 #   the same baseline. The counts settle it by measurement, so every cell
 #   that reports direction must recompute.
-AUDIT_SCHEMA_VERSION = 5
+#   6 (2026-12-14): attr_all_zero, and attr_single_signed narrowed. Version 5
+#   defined attr_single_signed as (n_pos == 0 or n_neg == 0), which is TRUE
+#   for a map that is zero on every scored atom. Such a map carries no sign
+#   rather than one sign, it is a different failure, and the published share
+#   excludes it -- so the version-5 flag disagreed with
+#   molsanity.benchmark.sign_recount on exactly the case the manuscript
+#   distinguishes, and would have moved a published figure from 56% to 61% on
+#   regeneration. No committed record carries either field, so nothing
+#   published used the broken definition; the bump exists so that nothing can.
+AUDIT_SCHEMA_VERSION = 6
 
 
 def stage_config(cell: dict, split_kind: str, cfg: dict, seed: int) -> dict:

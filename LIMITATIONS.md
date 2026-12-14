@@ -402,3 +402,58 @@ fixed:
   arm's (GINE 0.990–0.997 against GPS 0.918–0.953, where MUTAG's two sit
   within 0.018), which the body did not say where it mattered. Added, with
   generated macros.
+
+## Reviewer pass on the sign recount 2026-12-14
+
+An adversarial read of the recount passage against the artifacts found three
+statements wrong or overstated. All quoted numbers survived; the mechanism did
+not.
+
+- **"Weighted agreement is undefined on an all-zero map" was false.** It is
+  `0.0`. `attribution_direction_scores` returns NaN only when the weight sum is
+  zero, and the weights are `|gt|` over atoms with `gt != 0`, so the sum is
+  always positive. The decisive evidence is the detector's own denominator:
+  `single_sign_share` reports n = 80 for GuidedBackprop, the same as the
+  recount. Had those four maps been undefined, its NaN guard would have dropped
+  them and n would read 76. The detector scored them and simply did not flag
+  them. The manuscript now gives the true mechanism.
+- **"So it is never flagged" was presented as structural and is contingent.**
+  On a molecule whose contribution mass is entirely of one sign the baseline is
+  1, its complement is 0, and an all-zero map ties the complement exactly — so
+  it *is* flagged. No audited molecule reaches that: the largest weighted
+  chance in the arm is 0.975, one of the four all-zero maps itself. The claim
+  is now stated as a fact about these molecules.
+- **"80 audited molecules per attributor" counts maps, not molecules.** There
+  are 80 maps over 56 distinct molecules: the scaffold split here carries no
+  label and no seed, so its two seeds audit the identical 20 molecules, and the
+  random cells overlap by 4 more. Stated as maps, with both counts given.
+- **The comparison is stronger than it was stated to be, and is now stated that
+  way.** A pooled per-attributor delta can hide equal numbers of false
+  positives and false negatives, and both directions are reachable. Resolved
+  cell by cell the agreement is exact in 16 of 16 cells.
+- **The conclusion is tolerance-dependent, which the passage now says.** The
+  nearest unflagged map misses its baseline by 6.7e-5, three orders of
+  magnitude above the 1e-9 equality tolerance. It was also genuinely at risk:
+  on most audited molecules some mixed-sign subset of atoms sums to the
+  baseline mass exactly.
+- **Two definitions of "single-signed" had entered the repository.**
+  `attr_single_signed` (schema 5) used `or`, so it was True for an all-zero
+  map, while `summarise_sign_counts` puts all-zero in its own branch. No
+  committed record carries the field and nothing read it, so nothing published
+  was affected — but a regeneration summarised through that flag would have
+  reported 61% where the paper says 56%. Fixed (`attr_all_zero` added,
+  `attr_single_signed` narrowed to exactly one sign), schema bumped to 6, and a
+  test now pins the flag against the summariser's three branches.
+- **Provenance was thin.** The artifact recorded no checkpoint root, no
+  checkpoint hashes, no git revision, no seeds and no numpy/scipy/RDKit/Captum
+  versions, and `min_scored` was hard-coded in the provenance block rather than
+  threaded from the run. All now recorded. Note that the audited checkpoints
+  for this arm live outside the repository, so the hashes are what makes "from
+  the arm's own checkpoints" checkable at all.
+- **Remaining, not fixed:** `recount()` fixes the dataset, the single backbone
+  and the split list rather than reading them from `cfg["cells"]`, and does not
+  honour per-attributor `max_eval_molecules` overrides; `single_sign_share`
+  pools across backbones. On this arm the populations coincide exactly. The
+  consequence is guarded rather than removed: `compare_with_detector` now
+  reports `populations_match` and the figure generator asserts it before
+  emitting any macro.

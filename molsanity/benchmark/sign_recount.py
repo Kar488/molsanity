@@ -39,9 +39,9 @@ from pathlib import Path
 SIGN_RECOUNT_NAME = "sign_recount.json"
 
 #: The attributors whose maps carry a usable sign. The arm also audits
-#: GNNExplainer and GraphMask, whose node scores are magnitudes by
-#: construction, so there is nothing to count there -- they report no
-#: direction at all, which the arm records separately.
+#: GNNExplainer, whose node scores are magnitudes by construction, so there
+#: is nothing to count there -- it reports no direction at all, which the
+#: arm records separately.
 SIGNED_ATTRIBUTORS = ("IntegratedGradients", "InputXGradient",
                       "GuidedBackprop", "Deconvolution")
 
@@ -65,7 +65,16 @@ def summarise_sign_counts(counts: dict[str, list]) -> dict:
                               {"all_zero": 0, "one_sign": 0, "mixed": 0,
                                "n": 0})
         for pair in rows:
+            # The counts come from an artifact on disk, so the shape is not
+            # guaranteed. A malformed pair that fell through was classified
+            # into one of the three branches and quietly changed a share.
+            if len(pair) != 2:
+                raise ValueError(
+                    f"{key}: expected (n_positive, n_negative), got {pair!r}")
             n_pos, n_neg = int(pair[0]), int(pair[1])
+            if n_pos < 0 or n_neg < 0:
+                raise ValueError(
+                    f"{key}: sign counts cannot be negative, got {pair!r}")
             slot["n"] += 1
             if n_pos == 0 and n_neg == 0:
                 slot["all_zero"] += 1
@@ -103,8 +112,12 @@ def load_sign_recount(root: Path | str) -> dict | None:
     counts = blob.get("counts")
     if not isinstance(counts, dict) or not counts:
         return None
+    mols = blob.get("molecules")
     return {"counts": counts,
             "summary": summarise_sign_counts(counts),
+            "molecules": mols if isinstance(mols, dict) else None,
+            "n_distinct_molecules": (distinct_molecules(mols)
+                                     if isinstance(mols, dict) else None),
             "provenance": blob.get("provenance", {})}
 
 
@@ -116,6 +129,14 @@ def compare_with_detector(summary: dict, detected: dict) -> dict:
     difference. A positive difference means the detector flagged maps that do
     carry both signs, i.e. it over-counted; a negative one means it missed
     maps that really are single-signed.
+
+    ``populations_match`` is reported alongside, because the difference is
+    only interpretable when both sides scored the same number of maps. The
+    two apply independent filters (the detector's NaN guards and
+    ``dir_n_scored``; the recount's own ``min_scored`` and shape checks), and
+    on an arm with a second backbone or a per-attributor evaluation override
+    they can diverge. A net difference of zero across mismatched populations
+    means nothing, so a caller must check this before quoting the delta.
     """
     out = {}
     for attributor, row in summary.items():
@@ -129,8 +150,29 @@ def compare_with_detector(summary: dict, detected: dict) -> dict:
             "n_detector": int(n),
             "n_counted": int(row["n"]),
             "detector_minus_counted": int(k) - int(row["one_sign"]),
+            "populations_match": int(n) == int(row["n"]),
         }
     return out
+
+
+def distinct_molecules(counts_by_cell: dict) -> int | None:
+    """How many *molecules* the per-attributor map count covers.
+
+    Not the same number. The scaffold split here is deterministic given the
+    dataset -- it carries no label and no seed -- so the two seeds of a
+    scaffold cell audit the identical molecules, and a share quoted over
+    ``n`` maps is quoted over fewer distinct molecules than that. The prose
+    has to say which it means.
+
+    ``counts_by_cell`` maps a cell key to a list of molecule identifiers.
+    Returns ``None`` when the artifact does not carry identifiers.
+    """
+    seen: set = set()
+    for ids in counts_by_cell.values():
+        if ids is None:
+            return None
+        seen |= set(ids)
+    return len(seen) if seen else None
 
 
 def recount(config_path: Path | str, ckpt_root: Path | str,
@@ -138,10 +180,20 @@ def recount(config_path: Path | str, ckpt_root: Path | str,
             min_scored: int = 5) -> dict:
     """Re-derive every audited map and count its positive/negative atoms.
 
-    Reads the arm's committed config so that the dataset, the splits, the
-    seeds, the training budget and the evaluation indices are the audited
-    ones. ``ckpt_root`` is the checkpoint directory to train into or reuse;
-    with the arm's own checkpoints present nothing is retrained.
+    Reads the arm's committed config so that the seeds, the training budget
+    and the evaluation indices are the audited ones. ``ckpt_root`` is the
+    checkpoint directory to train into or reuse; with the arm's own
+    checkpoints present nothing is retrained.
+
+    Scoped to this arm by design, and the scope is a real limit: the dataset,
+    the single GINE backbone and the two splits are fixed here rather than
+    read from ``cfg["cells"]``, and the per-attributor ``max_eval_molecules``
+    overrides that ``effective_budget`` applies are not honoured. On this arm
+    none of that bites -- one backbone, no overrides -- and the populations
+    coincide exactly. On an arm where it did, the two sides would compare
+    different molecule sets, which is why every caller must check
+    ``populations_match`` from :func:`compare_with_detector` before quoting a
+    difference.
     """
     import numpy as np
     import yaml
@@ -156,6 +208,7 @@ def recount(config_path: Path | str, ckpt_root: Path | str,
     task = getattr(loaded, "task", "graph-regression")
 
     counts: dict[str, list] = {}
+    molecules: dict[str, list] = {}
     for split_kind in ("scaffold", "random"):
         for seed in cfg_all["seeds"]:
             cfg = {**cfg_all, "seed": seed}
@@ -177,7 +230,8 @@ def recount(config_path: Path | str, ckpt_root: Path | str,
                 attr = build_attributor(
                     name, model, task=task,
                     ig_steps=cfg["budget"]["ig_steps"], seed=seed)
-                rows = []
+                rows: list = []
+                ids: list = []
                 for i in eval_idx:
                     g = dataset[i]
                     signed = attr.attribute(g).node_attr_signed
@@ -192,15 +246,46 @@ def recount(config_path: Path | str, ckpt_root: Path | str,
                         continue
                     v = signed[nz]
                     rows.append([int((v > 0).sum()), int((v < 0).sum())])
+                    ids.append(int(i))
                 counts[f"{name}|{split_kind}|{seed}"] = rows
+                molecules[f"{name}|{split_kind}|{seed}"] = ids
                 print(f"{name}|{split_kind}|{seed}: "
                       f"n={len(rows)} one_sign="
                       f"{sum(1 for p, q in rows if p == 0 or q == 0)}",
                       flush=True)
-    return counts
+    return {"counts": counts, "molecules": molecules}
 
 
-def _provenance(config_path: Path | str) -> dict:
+def _ver(mod: str) -> str:
+    try:
+        import importlib
+        return str(getattr(importlib.import_module(mod), "__version__",
+                           "unknown"))
+    except Exception:  # noqa: BLE001
+        return "absent"
+
+
+def _git_rev() -> str:
+    import subprocess
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"],
+                              capture_output=True, text=True,
+                              check=True).stdout.strip()
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
+def _sha256(path: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _provenance(config_path: Path | str, ckpt_root: Path | str,
+                min_scored: int, seeds, loaded: dict) -> dict:
     import platform
     import sys
 
@@ -210,11 +295,23 @@ def _provenance(config_path: Path | str) -> dict:
 
     return {
         "config": str(config_path),
+        # The checkpoints the recount actually loaded, hashed. Without these
+        # "re-derived from the arm's own cached checkpoints" is unverifiable
+        # from anything committed: the audited checkpoints for this arm live
+        # outside the repository.
+        "ckpt_root": str(ckpt_root),
+        "checkpoints": loaded,
+        "seeds": list(seeds),
+        "git_rev": _git_rev(),
         "molsanity_version": getattr(molsanity, "__version__", "unknown"),
         "python": sys.version.split()[0],
         "torch": torch.__version__,
+        "numpy": _ver("numpy"),
+        "scipy": _ver("scipy"),
+        "rdkit": _ver("rdkit"),
+        "captum": _ver("captum"),
         "platform": platform.platform(),
-        "min_scored": 5,
+        "min_scored": int(min_scored),
         "note": ("Positive/negative attribution counts per audited molecule, "
                  "re-derived from the arm's own config, splits and cached "
                  "checkpoints. Compared against the detected single-sign "
@@ -225,30 +322,45 @@ def _provenance(config_path: Path | str) -> dict:
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
+    import yaml
+
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", required=True)
     ap.add_argument("--ckpt-root", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--min-scored", type=int, default=5)
     args = ap.parse_args(argv)
 
-    counts = recount(args.config, args.ckpt_root)
+    got = recount(args.config, args.ckpt_root, min_scored=args.min_scored)
+    counts, molecules = got["counts"], got["molecules"]
     summary = summarise_sign_counts(counts)
+    # Hash whatever checkpoints the run actually loaded, so "cached
+    # checkpoints" is a checkable statement rather than a description.
+    ckpt_dir = Path(args.ckpt_root) / "CrippenLogP"
+    loaded = {f.name: _sha256(f) for f in sorted(ckpt_dir.glob("*.pt"))} \
+        if ckpt_dir.exists() else {}
+    seeds = yaml.safe_load(Path(args.config).read_text()).get("seeds", [])
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(
-        {"counts": counts, "summary": summary,
-         "provenance": _provenance(args.config)}, indent=2, sort_keys=True))
+        {"counts": counts, "molecules": molecules, "summary": summary,
+         "provenance": _provenance(args.config, args.ckpt_root,
+                                   args.min_scored, seeds, loaded)},
+        indent=2, sort_keys=True))
     for attributor, row in summary.items():
         print(f"{attributor:24s} n={row['n']:3d} all_zero={row['all_zero']:2d}"
               f" one_sign={row['one_sign']:2d}"
               f" ({100 * row['one_sign_share']:.1f}%)"
               f" mixed={row['mixed']:2d}")
+    nd = distinct_molecules(molecules)
+    print(f"distinct molecules across all cells: {nd}")
     print(f"wrote {out}")
     return 0
 
 
 __all__ = ["SIGN_RECOUNT_NAME", "SIGNED_ATTRIBUTORS", "summarise_sign_counts",
-           "load_sign_recount", "compare_with_detector", "recount", "main"]
+           "load_sign_recount", "compare_with_detector",
+           "distinct_molecules", "recount", "main"]
 
 
 if __name__ == "__main__":  # pragma: no cover

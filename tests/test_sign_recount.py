@@ -29,10 +29,13 @@ def test_the_three_branches_partition_the_molecules():
 
 
 def test_an_all_zero_map_is_not_counted_as_single_signed():
-    # It carries no sign at all, and the detector cannot see it: weighted
-    # agreement is undefined on it, so it ties no baseline. Folding it into
-    # the single-signed count would make the recount disagree with the
-    # detector for a reason that has nothing to do with mixed-sign ties.
+    # It carries no sign at all, and on this arm the detector does not flag
+    # it: its weighted agreement is 0 (NOT undefined -- the detector scores
+    # it and keeps it in the denominator) while its baseline is the larger
+    # contribution-mass share and the complement of that is strictly positive
+    # unless a molecule's mass is unanimous. Folding it into the single-signed
+    # count would make the recount disagree with the detector for a reason
+    # that has nothing to do with mixed-sign ties.
     s = summarise_sign_counts({"A|random|0": [[0, 0], [0, 0]]})["A"]
     assert s["one_sign"] == 0
     assert s["all_zero"] == 2
@@ -103,3 +106,84 @@ def test_a_missing_or_empty_artifact_reads_as_absent(tmp_path, blob):
     assert load_sign_recount(tmp_path) is None
     (tmp_path / "sign_recount.json").write_text(blob)
     assert load_sign_recount(tmp_path) is None
+
+
+# ------------------------------------------------- the comparison's own holes ---
+def test_a_shortfall_is_reported_as_well_as_an_excess():
+    """A summariser bug inflating one_sign must not read as agreement.
+
+    Only the overcount direction was covered, so an inflated count produced a
+    negative delta that ``max(deltas)`` printed while the prose template still
+    said "the largest excess ... is X".
+    """
+    summary = summarise_sign_counts({"A|random|0": [[1, 1], [2, 2], [3, 3]]})
+    cmp = compare_with_detector(summary, {"A": (2, 3)})
+    assert cmp["A"]["counted_one_sign"] == 0
+    assert cmp["A"]["detector_minus_counted"] == 2
+
+
+def test_a_population_mismatch_is_flagged_not_absorbed():
+    """A net zero across different denominators means nothing.
+
+    The two sides apply independent filters, so on an arm with a second
+    backbone or a per-attributor evaluation override they can score different
+    numbers of maps. The caller has to be able to see that.
+    """
+    summary = summarise_sign_counts({"A|random|0": [[1, 0], [1, 1]]})
+    same = compare_with_detector(summary, {"A": (1, 2)})
+    assert same["A"]["populations_match"] is True
+    off = compare_with_detector(summary, {"A": (1, 7)})
+    assert off["A"]["populations_match"] is False
+    # The delta still reads zero, which is exactly why it cannot be quoted
+    # without the flag.
+    assert off["A"]["detector_minus_counted"] == 0
+
+
+def test_the_distinct_molecule_count_is_not_the_map_count():
+    """Two seeds of a seed-independent split audit the same molecules."""
+    from molsanity.benchmark.sign_recount import distinct_molecules
+
+    mols = {"A|scaffold|0": [1, 2, 3], "A|scaffold|1": [1, 2, 3],
+            "A|random|0": [4, 5, 6], "A|random|1": [4, 5, 6]}
+    # Eight maps, six molecules: each split's two seeds repeat.
+    assert sum(len(v) for v in mols.values()) == 12
+    assert distinct_molecules(mols) == 6
+    assert distinct_molecules({}) is None
+    assert distinct_molecules({"A|scaffold|0": None}) is None
+
+
+def test_the_three_branches_match_the_audit_s_own_per_molecule_flags():
+    """The record flag and the summariser must not define this differently.
+
+    They did: ``attr_single_signed`` used ``or``, so an all-zero map was
+    reported single-signed, and a regeneration summarised through that flag
+    would have moved a published share by five points.
+    """
+    import numpy as np
+
+    from molsanity.audit.groundtruth import attribution_direction_scores as f
+
+    gt = np.array([0.3, -0.2, 0.5, -0.4, 0.1, 0.6])
+    cases = {
+        "all_zero": np.zeros(6),
+        "one_sign": np.array([0.1, 0.2, 0.3, 0.4, 0.5, 0.6]),
+        "mixed": np.array([0.1, -0.2, 0.3, -0.4, 0.5, 0.6]),
+    }
+    for branch, attr in cases.items():
+        got = f(attr, gt)
+        summ = summarise_sign_counts(
+            {"A|random|0": [[got["n_attr_positive"],
+                             got["n_attr_negative"]]]})["A"]
+        assert summ[branch] == 1, f"{branch} misclassified by the summariser"
+        assert got["attr_all_zero"] is (branch == "all_zero")
+        assert got["attr_single_signed"] is (branch == "one_sign")
+
+
+def test_a_malformed_pair_does_not_pass_silently():
+    """Counts come from an artifact on disk, so the shape is not guaranteed."""
+    with pytest.raises((ValueError, IndexError, TypeError)):
+        summarise_sign_counts({"A|random|0": [[1]]})
+    with pytest.raises(ValueError):
+        summarise_sign_counts({"A|random|0": [[-3, 0]]})
+    with pytest.raises(ValueError):
+        summarise_sign_counts({"A|random|0": [[1, 2, 3]]})

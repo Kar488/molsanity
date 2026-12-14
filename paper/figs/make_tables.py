@@ -1542,15 +1542,67 @@ def macros():
                     add("dirCountAllZeroMax", zero[za])
                 cmp = compare_with_detector(summ, ss)
                 if cmp:
+                    # A net difference is only interpretable if both sides
+                    # scored the same maps. Without this the macros below
+                    # could report "agree" across mismatched populations.
+                    assert all(c["populations_match"] for c in cmp.values()), (
+                        "detector and recount scored different populations: "
+                        + repr({a: (c["n_detector"], c["n_counted"])
+                                for a, c in cmp.items()}))
                     deltas = [c["detector_minus_counted"]
                               for c in cmp.values()]
                     # Positive means the detector flagged maps that really do
-                    # carry both signs, i.e. the bound was loose. Zero means
-                    # it was exact.
+                    # carry both signs, i.e. the bound was loose. Negative
+                    # means it missed single-signed maps. Both are reported,
+                    # because a pooled zero can hide one of each.
                     add("dirCountOverCountMax", max(deltas))
+                    add("dirCountUnderCountMax", -min(deltas))
                     add("dirCountNAgree",
                         sum(1 for d in deltas if d == 0))
                     add("dirCountNCompared", len(deltas))
+                    # Per cell, which removes that cancellation entirely.
+                    from molsanity.benchmark.direction import (
+                        max_weighted_chance, single_sign_by_cell)
+                    _bycell = single_sign_by_cell(
+                        D.RES / "artifacts" / "crippen")
+                    _rawc = rc["counts"]
+                    _agree = _tot = 0
+                    for _k, (_kk, _nn) in _bycell.items():
+                        _rows = _rawc.get(_k)
+                        if _rows is None:
+                            continue
+                        _tot += 1
+                        _one = sum(1 for _p, _q in _rows
+                                   if (_p == 0) != (_q == 0))
+                        if _one == _kk and _nn == len(_rows):
+                            _agree += 1
+                    if _tot:
+                        add("dirCountNCellsAgree", _agree)
+                        add("dirCountNCells", _tot)
+                    # Whether the detector *could* see an all-zero map here.
+                    _mwc = max_weighted_chance(D.RES / "artifacts" / "crippen")
+                    if _mwc is not None:
+                        add("dirMaxWeightedChance", num(_mwc))
+                    # How much slack there is between "no mixed-sign map ties
+                    # its baseline" and the opposite answer. The conclusion is
+                    # tolerance-dependent and the margin says by how much.
+                    from molsanity.benchmark.direction import nearest_tie_margin
+                    _ntm = nearest_tie_margin(D.RES / "artifacts" / "crippen")
+                    if _ntm:
+                        from math import floor, log10
+                        add("dirNearestTieMargin",
+                            f"{_ntm:.1e}".replace("e-0", "\\times 10^{-")
+                            + "}")
+                        add("dirNearestTieExp", str(-int(floor(log10(_ntm)))))
+                # How many distinct molecules the per-attributor map count
+                # covers. The scaffold split carries no label and no seed, so
+                # its two seeds audit the same molecules and a share over
+                # maps is over fewer molecules than maps.
+                _nd = rc.get("n_distinct_molecules")
+                if _nd:
+                    _nmaps = max(r["n"] for r in summ.values())
+                    add("dirCountNMolecules", _nd)
+                    add("dirCountNRepeated", _nmaps - _nd)
 
             # The two branches of a single-signed attribution, which the
             # share above adds together: right constant (edge zero) and wrong

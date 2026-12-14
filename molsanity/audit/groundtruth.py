@@ -207,6 +207,14 @@ def attribution_direction_scores(node_attr_signed, gt_values) -> dict | None:
         "n_attr_positive": n_pos,
         "n_attr_negative": n_neg,
         # True single-signedness, measured rather than inferred. Atoms whose
-        # attribution is exactly zero count as neither.
-        "attr_single_signed": bool(n_pos == 0 or n_neg == 0),
+        # attribution is exactly zero count as neither, so the all-zero map is
+        # its OWN branch and is excluded here: it carries no sign rather than
+        # one, and folding it in would make this flag disagree with
+        # ``molsanity.benchmark.sign_recount.summarise_sign_counts`` on
+        # exactly the case the manuscript distinguishes. (An earlier version
+        # of this flag used ``or``, which reported the all-zero maps as
+        # single-signed and would have moved a published share from 56% to
+        # 61% on regeneration.)
+        "attr_all_zero": bool(n_pos == 0 and n_neg == 0),
+        "attr_single_signed": bool((n_pos == 0) != (n_neg == 0)),
     }

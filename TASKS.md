@@ -497,6 +497,13 @@ Open, in priority order:
       not removed: `compare_with_detector` reports `populations_match` and the
       figure generator asserts it before emitting a macro. Adding a second
       backbone to this arm needs the refactor first.
+- [ ] **Re-land `crossed_mm` and `crippen_gps` after the 2026-12-14 restart.**
+      Both background arms were killed mid-flight around 12:42 (the box ran a
+      full test suite in parallel) and were restarted at 20:28, serialised so
+      they no longer share four cores. The `AUDIT_SCHEMA_VERSION` bump to 6
+      invalidated their cached cells, so both recompute from scratch — which is
+      what we want, since schema 6 is what carries the attribution sign counts.
+      Land each with `scripts/land_arm.py` only once it reports complete.
 - [ ] **Commit the CrippenLogP checkpoints, or their hashes, to the repo.**
       They live only under a volatile scratch path. The recount artifact now
       records a sha256 for each of the 8 it loaded, which is enough to verify a
@@ -508,11 +515,14 @@ Open, in priority order:
       the *committed* GraphMask cells in `crossed`, `crossed_hard` and the
       in-flight `crossed_mm` were computed before it. A full revalidation was
       started and stopped: at 402s/molecule under load it needed 17+ hours.
-      Queue it after the running arms finish. Until then GraphMask's numbers
-      are provisional and every crossed claim is carried by the five-attributor
-      sensitivity check. Note the in-flight MolMotif arm started before the fix
-      and will need the same treatment, so report that arm with the
-      five-attributor figures as primary.
+      Queue it after the running arms finish. Until then GraphMask is excluded
+      from every reported crossed coefficient — the abstract, the tables, the
+      figures, the body and the submission text are all over the five
+      unaffected attributors, with the six-attributor values printed in grey
+      only. The restarted `crossed_mm` arm *is* running under the guard (the
+      schema-6 bump invalidated its cells, so it recomputes from scratch), so
+      its GraphMask cells will not need this treatment; the committed `crossed`
+      and `crossed_hard` arms still do.
 - [ ] **A third crossed arm, and more seeds.** Two arms give two opposite
       answers and cannot say which is typical or what predicts the difference.
       FluorideCarbonyl was named here as the next one and is **blocked**:

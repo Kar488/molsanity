@@ -258,8 +258,8 @@ current alongside RESULTS.md.
   MUTAG test AUC is 0.929–0.947 for both, while on MolMotifHard GINE reaches
   0.990–0.997 against GPS at 0.918–0.953, so the preserved ranking there is
   measured across a wider gap in predictive quality.
-- **GraphMask's records were computed against a perturbed predictor, and the
-  crossed finding is reported with a five-attributor sensitivity check.**
+- **GraphMask's records were computed against a perturbed predictor, so it is
+  excluded from every reported crossed coefficient.**
   PyTorch Geometric's explainers instrument the model to inject edge masks
   (an `explain` flag on every message-passing module) and `GraphMaskExplainer`
   never removes it. The model is left altered: identical eval-mode forward
@@ -273,12 +273,15 @@ current alongside RESULTS.md.
   where the other five record 1.00 on the same weights. Fixed by a guard that
   snapshots and restores training mode and per-module masking state, with a
   regression test per attributor that fails on the unguarded code. The
-  committed GraphMask cells are left as computed and the conclusion is carried
-  by the five unaffected attributors: MUTAG −0.400/−0.900 against
-  MolMotifHard +0.900/+0.700, the same contrast as the six-attributor figures.
-  GraphMask's own numbers (including the "most faithful, below-chance
-  localisation" adversarial case) are being revalidated against the frozen
-  predictor; until that lands they should be read as provisional.
+  committed GraphMask cells are left as computed but are no longer reported as
+  a result anywhere: every coefficient in the abstract, the tables, the figures
+  and the body is over the five unaffected attributors (MUTAG −0.400/−0.900
+  against MolMotifHard +0.900/+0.700). The six-attributor figures are printed
+  only in grey beneath each ρ row of the crossed table, so that the effect of
+  the exclusion stays visible. GraphMask's own numbers (including the "most
+  faithful, below-chance localisation" adversarial case) are being revalidated
+  against the frozen predictor; until that lands they are provisional and stay
+  out of the headline.
 - **The replication arm is near ceiling on GINE, so its "same best attributor"
   is a tie-break.** 4 of 6 attributors on MolMotifHard/GINE are not separated
   by two standard errors of their difference (spanning 0.016 in all), and the
@@ -457,3 +460,29 @@ not.
   consequence is guarded rather than removed: `compare_with_detector` now
   reports `populations_match` and the figure generator asserts it before
   emitting any macro.
+
+## Five-attributor rebase 2026-12-14
+
+- **The crossed analysis was re-based on the five unaffected attributors
+  everywhere, not only in the tables.** The tables already flagged GraphMask as
+  provisional, but the abstract, the introduction, the contributions, the
+  related-work comparison, the conclusion, Figure 4(b)'s ρ annotations and the
+  text prepared for the submission form still quoted the six-attributor
+  coefficients (−0.429/−0.829 on MUTAG, 0.829/0.771 on MolMotifHard). They now
+  quote −0.400/−0.900 and 0.900/0.700 over five attributors, the n and the
+  exact-permutation critical value are n=5 and |ρ|=1.000 throughout, and the
+  pooled replication counts use new `crossAllFiveN*` macros. Figure 4(b) draws
+  GraphMask's points hollow and excludes them from the annotated coefficient.
+- **The abstract called the two backbones "equally accurate", which was true of
+  one arm only.** On MUTAG the two sit within 0.018 test AUC; on MolMotifHard
+  GINE reaches 0.990–0.997 against GPS at 0.918–0.953. The parity claim is
+  replaced by the measured spread on each arm, and the body paragraph that made
+  it is scoped to the primary arm explicitly.
+- **The transport result is now stated descriptively.** Two benchmarks give
+  opposite answers under an identical design, so an attributor ranking is not a
+  property of the attributor alone and cannot be read off a single backbone.
+  Nothing in the design shows the architecture *caused* either outcome: the
+  arms differ in label, in molecules, in how separable the attributors are and
+  in how closely each backbone fits, and with 2 arms and 2 seeds none of those
+  can be held fixed while architecture varies. Earlier wording let "reliability
+  need not transport across architecture" read as a causal claim.

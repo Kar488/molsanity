@@ -1573,12 +1573,14 @@ had.
 \ifHasCrossedReplication$\crossNArms{}$ datasets\else one dataset\fi, one
 split and $\crossNSeeds{}$ seeds per arm. Two seeds cannot estimate their own
 spread, so the seeds are reported separately and no interval is placed on the
-transport coefficient; with $n=\crossAN{}$ and $n=\crossBN{}$ attributors a
-rank correlation is coarse, and \emph{none} of the
-$\crossAllNComparisons{}$ comparisons clears $p<0.05$ under an exact
-permutation test --- at this $n$ no coefficient below $|\rho| =
-\crossCritRho{}$ can, so the design is incapable of certifying a transport
-coefficient and the comparisons are read as effect sizes. The design establishes that
+transport coefficient; with $n=\crossFiveAN{}$ attributors a rank correlation
+is coarse, and \emph{none} of the $\crossAllFiveNComparisons{}$ comparisons
+clears $p<0.05$ under an exact permutation test --- at this $n$ only a perfect
+$|\rho| = \crossFiveCritRho{}$ can, so the design is incapable of certifying a
+transport coefficient and the comparisons are read as effect sizes. Nothing in
+it holds label, molecules, separability and predictive fit constant while
+architecture varies either, so an inversion is a description of the two arms
+and not an architectural cause. The design establishes that
 the ranking \emph{can} invert between backbones on a real molecular arm and
 \emph{can} be preserved on another, not how often either happens.
 \ifHasCrossedReplication
@@ -2225,11 +2227,13 @@ attributor and backbone together on
 \ifHasCrossedReplication$\crossNArms{}$ datasets\else one dataset\fi, one split
 and $\crossNSeeds{}$ seeds per arm. Two seeds cannot estimate their own spread,
 so they are reported separately and no interval is placed on the transport
-coefficient; with $\crossAN{}$ and $\crossBN{}$ attributors the rank
-correlation is coarse, and \emph{none} of the
-\ifHasCrossedReplication$\crossAllNComparisons{}$\else two\fi{} comparisons
-reaches $p<0.05$ under an exact permutation test --- at this $n$ nothing below
-$|\rho| = \crossCritRho{}$ can. The design establishes that an attributor
+coefficient; with $\crossFiveAN{}$ attributors the rank correlation is coarse,
+and \emph{none} of the
+\ifHasCrossedReplication$\crossAllFiveNComparisons{}$\else two\fi{} comparisons
+reaches $p<0.05$ under an exact permutation test --- at this $n$ only a perfect
+$|\rho| = \crossFiveCritRho{}$ can. Nor does the design isolate architecture:
+the arms differ in label, molecules, attributor separability and how closely
+each backbone fits, so what it shows is that two benchmarks disagree. The design establishes that an attributor
 ranking \emph{can} invert between backbones on a real molecular
 arm\ifHasCrossedReplication{} and \emph{can} survive on another\fi, not how
 often either happens, and further arms are the clearest next step. The same applies to the metric-sensitivity grid

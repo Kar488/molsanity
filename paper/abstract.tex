@@ -2,11 +2,11 @@
 \textbf{Abstract.}
 Feature attributions justify molecular GNN predictions to chemists but are
 rarely audited for \emph{reliability}: existing frameworks ask whether an
-explanation is faithful to the model, not whether it recovers the chemistry, nor
+explanation is faithful to the model, not whether it recovers the chemistry or
 where it stops being trustworthy. \textbf{MolSanity} audits attributions rather than proposing one, scoring
-every (dataset × backbone × attributor × split) cell on coherence,
-faithfulness, ground-truth localisation, stability and calibration under
-scaffold shift.
+every (dataset × backbone × attributor × split) cell on six axes including
+coherence, faithfulness, ground-truth localisation, stability and calibration
+under scaffold shift.
 Whether faithfulness tracks correctness depends on \emph{which metric is
 asked}: across $\nSensMetrics{}$ metrics on $\sensFidShiftN{}$ ground-truth
 cells, our occlusion operator shows nothing surviving leave-one-arm-out
@@ -21,8 +21,8 @@ $\crossAucSpread{}$ test AUC\ifHasCrossedReplication{}, and at
 $\crossRepFiveARho{}$ and $\crossRepFiveBRho{}$ on \crossRepDataset{}, where
 GINE is further ahead ($\crossRepAucGINESone{}$--$\crossRepAucGINESzero{}$ against
 $\crossRepAucGPSSzero{}$--$\crossRepAucGPSSone{}$) and near
-ceiling\fi. This is descriptive: two benchmarks disagree, so the ranking is
-not a property of the attributor alone and cannot be read off one backbone.
+ceiling\fi. Descriptively: two benchmarks disagree, so the ranking is not a
+property of the attributor alone and cannot be read off one backbone.
 Nothing shows architecture \emph{caused} it, and nothing reaches $p<0.05$ by
 exact permutation, where only $|\rho|=\crossFiveCritRho{}$ can at
 $n=\crossFiveCritN{}$. A faithfulness-only ranking misses the ground-truth-best attributor in

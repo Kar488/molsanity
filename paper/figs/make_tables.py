@@ -1373,13 +1373,45 @@ def macros():
             except Exception:  # noqa: BLE001
                 pass
 
+            # How many of the audited molecules each arm's gt_auroc is
+            # actually a mean over. On the replication arm half of them carry
+            # no ground-truth AUROC at all -- a molecule with no positive
+            # rationale atom has none to compute -- so "mean over the audited
+            # molecules" is a mean over 20 of 40 there and 40 of 40 on the
+            # primary arm. The rank correlation is like-for-like within an arm,
+            # but it is one more way the two arms are not equivalent.
+            import json as _json0
+            import math as _math
+            for _tag, _root in (("", _crossed_root(CROSSED_PRIMARY)),
+                                ("Rep", _crossed_root(reps[0]))):
+                _fin, _tot = set(), set()
+                for _a in sorted(Path(_root).glob("*/seed-*/records.json")):
+                    _rs = _json0.loads(_a.read_text())
+                    _tot.add(len(_rs))
+                    _fin.add(sum(1 for _r in _rs
+                                 if isinstance(_r.get("gt_auroc"), (int, float))
+                                 and not _math.isnan(_r["gt_auroc"])))
+                if len(_fin) == 1 and len(_tot) == 1:
+                    add(f"cross{_tag}GtNFinite", str(next(iter(_fin))))
+                    add(f"cross{_tag}GtNAudited", str(next(iter(_tot))))
+
             # Is the "best attributor" a winner or a tie-break? On the
             # replication arm it is the latter, and nothing in the manuscript
             # said so until a reviewer pointed it out. Reported for both arms
             # so the asymmetry is visible rather than asserted.
             from molsanity.benchmark.crossed import top_cluster
+            # Emitted twice per arm: once over all six attributors and once
+            # over the five the coefficients are actually computed over. A
+            # caveat on a five-attributor ordering stated with a denominator
+            # of six understates itself, which is how "4 of 6" read.
             for _tag, _arms in (("Rep", rarms),
-                                ("", _crossed(CROSSED_PRIMARY))):
+                                ("", _crossed(CROSSED_PRIMARY)),
+                                ("RepFive",
+                                 [a for a in rarms
+                                  if a.attributor != "GraphMask"]),
+                                ("Five",
+                                 [a for a in _crossed(CROSSED_PRIMARY)
+                                  if a.attributor != "GraphMask"])):
                 tc = top_cluster(_arms)
                 if not tc:
                     continue
@@ -2226,6 +2258,29 @@ def _crossed_claim(ts) -> str:
     return " and ".join(what) + ". "
 
 
+def _gt_coverage(root):
+    """(molecules with a ground-truth AUROC, molecules audited) per cell.
+
+    A molecule with no positive rationale atom has no AUROC to compute, so a
+    cell's "mean ground-truth AUROC" can be a mean over a strict subset of the
+    molecules it audited. Returns (None, None) unless every cell under ``root``
+    agrees on both counts, since a figure that varies by cell is not something
+    a caption can state.
+    """
+    import json as _j
+    import math as _m
+    fin, tot = set(), set()
+    for f in sorted(Path(root).glob("*/seed-*/records.json")):
+        rs = _j.loads(f.read_text())
+        tot.add(len(rs))
+        fin.add(sum(1 for r in rs
+                    if isinstance(r.get("gt_auroc"), (int, float))
+                    and not _m.isnan(r["gt_auroc"])))
+    if len(fin) == 1 and len(tot) == 1:
+        return next(iter(fin)), next(iter(tot))
+    return None, None
+
+
 def _crossed_table(dataset: str, arms, label: str, primary: bool,
                    others: list[str] | None = None) -> str:
     from molsanity.benchmark.crossed import (exact_spearman_critical,
@@ -2239,8 +2294,14 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
     # guard, and how much of the top of the ordering the measurement can
     # actually separate.
     def _caveats(arms_, tr_) -> str:
+        """Caveats on the coefficients printed above, from the same cells.
+
+        ``arms_`` must be the set the coefficients are computed over, which
+        excludes GraphMask: a tie-cluster stated as "4 of 6" when the
+        correlation is over 5 attributors understates its own caveat.
+        """
         out = ""
-        if any(a.attributor == "GraphMask" for a in arms_):
+        if any(a.attributor == "GraphMask" for a in arms):
             out += (" The GraphMask column is shown for completeness but "
                     "is \\emph{excluded} from every $\\rho_{\\mathrm{rank}}$ "
                     "above: its cells predate the frozen-predictor guard of "
@@ -2257,6 +2318,16 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
                         + str(gine[0][1]) + " attributors are within two "
                         "standard errors of each other, so that part of the "
                         "ordering is a tie-break rather than a measurement.")
+        # How many of the audited molecules the entries are actually a mean
+        # over. On an arm where half the molecules carry no positive rationale
+        # atom, "mean over the audited molecules" is a mean over half of them.
+        _fin, _tot = _gt_coverage(_crossed_root(dataset))
+        if _fin is not None and _fin < _tot:
+            out += (" Only " + str(_fin) + " of the " + str(_tot)
+                    + " audited molecules per cell carry a ground-truth AUROC "
+                    "on this arm (the rest have no positive rationale atom); "
+                    "it is the same " + str(_fin) + " in every cell, so the "
+                    "ranking is like-for-like within the arm.")
         return out
 
     bbs = sorted({a.backbone for a in arms})
@@ -2289,7 +2360,9 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
             + str(len(seeds)) + " seeds --- the smallest design that varies "
             "attributor and backbone together, which the main sweep does not "
             "(Table~\\ref{tab:coverage}). Entries are mean ground-truth AUROC "
-            "over the audited molecules, with occlusion $\\rho$ beneath. "
+            "over the audited molecules that have one -- a molecule with no "
+            "positive rationale atom has no AUROC to compute -- with occlusion "
+            "$\\rho$ beneath. "
             "$\\rho_{\\mathrm{rank}}$ is the Spearman correlation between the "
             "two backbones' orderings of the attributors at that seed. "
             + _crossed_claim(list(tr5.values()))
@@ -2314,10 +2387,22 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
                 + str(_n) + " attributors no coefficient below $|\\rho| = "
                 + f"{_crit:.3f}" + "$ can reach $p<0.05$, so the coefficients "
                 "are read as effect sizes rather than tested.")
+        # Measured, not asserted: this sentence was emitted whenever any
+        # predictive quality existed at all, which was true of MUTAG by luck.
+        # On the replication arm the same code would have claimed comparability
+        # of 0.997 against 0.918.
         if q:
-            caption += (" Both models fit comparably, so this is not one "
-                        "backbone failing.")
-        caption += _caveats(arms, list(tr5.values()))
+            _spread = max(q.values()) - min(q.values())
+            if _spread <= 0.03:
+                caption += (" Both models fit comparably (test AUC within "
+                            f"{_spread:.3f}), so this is not one backbone "
+                            "failing.")
+            else:
+                caption += (" The two models do \\emph{not} fit comparably "
+                            f"here (test AUC spans {_spread:.3f}), so part of "
+                            "the ordering may follow the fit rather than the "
+                            "architecture.")
+        caption += _caveats(_unaffected, list(tr5.values()))
     else:
         caption = (
             "\\textbf{The crossed design, replicated on " + tex(dataset)
@@ -2328,7 +2413,7 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
             + "The two arms are reported side by side and not pooled; with "
             "this many seeds a replication is a replication, not an estimate "
             "of how often the ranking transports."
-            + _caveats(arms, list(tr5.values())))
+            + _caveats(_unaffected, list(tr5.values())))
 
     L = ["\\begin{table}[t]", "\\centering",
          "\\caption{" + caption + "}",

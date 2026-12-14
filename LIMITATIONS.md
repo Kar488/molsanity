@@ -240,20 +240,26 @@ current alongside RESULTS.md.
   the study has not audited runs from −0.917 to +0.924.
 - **The crossed design is two datasets, one split, two seeds each, and the two
   disagree.** On MUTAG the attributor ranking inverts between backbones
-  (ρ = −0.429, −0.829); on MolMotifHard, same design, it is preserved
-  (ρ = +0.829, +0.771, same best attributor on both backbones at both seeds).
-  So transport failure is a property of the arm, not a general law, and four
-  comparisons cannot say how often it happens or predict which arms it
-  happens on. Two seeds cannot estimate their own spread, and **none of the
-  four comparisons reaches p<0.05 under an exact permutation test**. The
-  p-values were previously taken from scipy's t-approximation, which at n = 6
-  is anticonservative: it put the two strongest coefficients at 0.042, where
-  enumerating all 720 rank permutations puts them at 0.058. With six
-  attributors nothing below |ρ| = 0.886 can reach p<0.05 however cleanly the
-  orderings separate, so the design cannot certify a transport coefficient at
-  all and the coefficients are reported as effect sizes. The arms are reported
-  side by side and deliberately not pooled: a rate computed from two arms has
-  no sampling interpretation.
+  (ρ = −0.400, −0.900 over the five unaffected attributors); on MolMotifHard,
+  same design, it is preserved (ρ = +0.900, +0.700, same best attributor on
+  both backbones at both seeds). So transport failure is a property of the
+  arm, not a general law, and four comparisons cannot say how often it happens
+  or predict which arms it happens on. Nothing in the design holds label,
+  molecules, attributor separability and predictive fit constant while
+  architecture varies, so the contrast is descriptive and not an architectural
+  cause. Two seeds cannot estimate their own spread, and **none of the four
+  comparisons reaches p<0.05 under an exact permutation test**. The p-values
+  were previously taken from scipy's t-approximation, which at n = 6 is
+  anticonservative: it put the two strongest six-attributor coefficients at
+  0.042, where enumerating all 720 rank permutations puts them at 0.058. At
+  the reported n = 5 **only** a perfect |ρ| = 1.000 can reach p<0.05 (the
+  120-permutation null has no two-sided p between 0.0167 and 0.0833), so the
+  design cannot certify a transport coefficient at all and the coefficients are
+  reported as effect sizes. Note that excluding GraphMask moved MUTAG seed 1
+  from −0.829 to −0.900 while its p rose from 0.058 to 0.083: the larger
+  coefficient is a coarser lattice, not stronger evidence. The arms are
+  reported side by side and deliberately not pooled: a rate computed from two
+  arms has no sampling interpretation.
   Note also that the two arms differ in how comparable the backbones are: on
   MUTAG test AUC is 0.929–0.947 for both, while on MolMotifHard GINE reaches
   0.990–0.997 against GPS at 0.918–0.953, so the preserved ranking there is
@@ -283,14 +289,14 @@ current alongside RESULTS.md.
   against the frozen predictor; until that lands they are provisional and stay
   out of the headline.
 - **The replication arm is near ceiling on GINE, so its "same best attributor"
-  is a tie-break.** 4 of 6 attributors on MolMotifHard/GINE are not separated
-  by two standard errors of their difference (spanning 0.016 in all), and the
-  nominal winner is not even the same at the two seeds within that backbone.
-  The +0.829/+0.771 agreement is carried by the coarse gradient-family vs
-  perturbation-family split, which both backbones reproduce; it is not
-  evidence that the finer within-family ordering transports. On MUTAG the
-  corresponding count is 1 of 6, so the inversion there is between attributors
-  the measurement does separate. The replication is therefore good enough to
+  is a tie-break.** 4 of the 5 attributors the coefficient is computed over are
+  not separated on MolMotifHard/GINE by two standard errors of their difference
+  (spanning 0.016 in all), and the nominal winner is not even the same at the
+  two seeds within that backbone. The +0.900/+0.700 agreement is carried by the
+  coarse gradient-family vs perturbation-family split, which both backbones
+  reproduce; it is not evidence that the finer within-family ordering
+  transports. On MUTAG the corresponding count is 1 of 5, so the inversion
+  there is between attributors the measurement does separate. The replication is therefore good enough to
   withdraw the general claim ("a ranking need not invert") but weaker evidence
   for preservation than MUTAG is for inversion.
 - **The signed ground truth is one arm, and a synthetic label.** Direction is

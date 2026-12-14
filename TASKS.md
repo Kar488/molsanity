@@ -437,9 +437,11 @@ Landed in this revision (all computed, all in the manuscript):
       5 refits; the occlusion family survives none and its two baselines
       disagree in sign in distribution. New §5.2, Table, Figure 7a.
 - [x] **Crossed attributor x backbone design.** 6 attributors x GINE/GPS x 2
-      seeds on MUTAG. Ranking correlates at -0.429 and -0.829 between
-      backbones; IG goes 0.873 -> 0.053 on the same molecules. New §5.4,
-      Table, Figure 7b.
+      seeds on MUTAG, of which the 5 unaffected by the GraphMask
+      frozen-predictor defect carry every reported coefficient. Ranking
+      correlates at -0.400 and -0.900 between backbones; IG goes 0.873 -> 0.053
+      on the same molecules. New §5.4, Table, Figure 7b. (The six-attributor
+      -0.429/-0.829 are printed only in grey as superseded.)
 - [x] **Signed channel.** Reported alongside magnitude for the 4 attributors
       that report a direction. Negative result (median -0.019 over 12 cells,
       p=0.700) with a large per-cell spread (-0.172 to +0.288). New §5.3.
@@ -459,14 +461,16 @@ Open, in priority order:
 
 - [x] **Replicate the crossed design on a second arm.** Done, and it did not
       reproduce. MolMotifHard, identical design (6 attributors x 2 backbones x
-      2 seeds, 24 cells, 0 failed): the orderings correlate at +0.829
-      (p=0.058) and +0.771 (p=0.103) under an exact permutation test, with the
-      same best attributor on both backbones at both seeds. (The 0.042/0.072
-      first recorded here came from scipy's t-approximation, which at n=6 is
-      anticonservative; nothing reaches p<0.05 on this design.) MUTAG inverted
-      (-0.429, -0.829). The paper now
-      states transport failure as a property of the arm rather than a law, and
-      the two arms are reported side by side, never pooled.
+      2 seeds, 24 cells, 0 failed): over the 5 unaffected attributors the
+      orderings correlate at +0.900 (p=0.083) and +0.700 (p=0.233) under an
+      exact permutation test, with the same best attributor on both backbones
+      at both seeds. (The 0.042/0.072 first recorded here came from scipy's
+      t-approximation, which at n=6 is anticonservative; nothing reaches
+      p<0.05 on this design, and at n=5 only a perfect |rho|=1.000 could.)
+      MUTAG inverted (-0.400, -0.900). The paper states the contrast
+      descriptively -- two benchmarks disagree -- rather than as a law or as an
+      architectural cause, and the two arms are reported side by side, never
+      pooled.
 - [x] **Count the attribution signs instead of detecting them.** Done. The
       published single-signed share came from the score (a map tying its
       constant-sign baseline was taken to carry one sign), which is sufficient

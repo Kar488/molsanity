@@ -98,36 +98,36 @@ the preprint and the journal version do not end up under different terms.
 
 Feature attributions justify molecular GNN predictions to chemists but are
 rarely audited for reliability: existing frameworks ask whether an explanation
-is faithful to the model, not whether it recovers the chemistry, nor where it
+is faithful to the model, not whether it recovers the chemistry or where it
 stops being trustworthy. MolSanity audits attributions rather than proposing
-one, scoring every (dataset × backbone × attributor × split) cell on
-coherence, faithfulness, ground-truth localisation, stability and calibration
-under scaffold shift. Whether faithfulness tracks correctness depends on which
-metric is asked: across 4 metrics on 47 ground-truth cells, our occlusion
-operator shows nothing surviving leave-one-arm-out (-0.124 under shift) while
-Fidelity+ and GraphFramEx's characterisation score reach +0.450 and +0.375
-(p=0.002, p=0.009) and survive every refit. An attributor ranking also need
-not agree between backbones, and whether it does varies by benchmark. Over the
-5 unaffected attributors, the GINE and graph-transformer orderings correlate
-at -0.400 and -0.900 on MUTAG, whose two backbones sit within 0.018 test AUC,
-and at 0.900 and 0.700 on MolMotifHard, where GINE is further ahead
-(0.990-0.997 against 0.918-0.953) and near ceiling. This is descriptive: two
-benchmarks disagree, so the ranking is not a property of the attributor alone
-and cannot be read off one backbone. Nothing shows architecture caused it, and
-nothing reaches p<0.05 by exact permutation, where only |rho|=1.000 can at
-n=5. A faithfulness-only ranking misses the ground-truth-best attributor in 26
-of 30 tests, no less often in distribution than under shift. All of this
-scores where an attribution points, not which way it pushes: a binary mask
-cannot express a sign. Relabelling molecules with Crippen logP, whose signed
-per-atom contributions sum exactly to the label, makes sign checkable: the
-edge over each molecule's own constant-sign baseline is positive in 1 of 16
-cells (median -0.111), on occlusion-faithful models at R^2 0.621-0.815, and in
-0 of 16 on a comparably fitted graph transformer. Magnitude survives, sign
-does not; localisation and direction show no detectable relationship
-(rho=0.012, n=16 dependent cells). The audit's own limits: it covers 186 of
-1260 factorial cells, a homogeneity test on 5 arms has power 0.12-0.34, an
-unaudited arm's prediction interval -0.917-+0.924. All figures regenerate from
-committed artifacts.
+one, scoring every (dataset × backbone × attributor × split) cell on six axes
+including coherence, faithfulness, ground-truth localisation, stability and
+calibration under scaffold shift. Whether faithfulness tracks correctness
+depends on which metric is asked: across 4 metrics on 47 ground-truth cells,
+our occlusion operator shows nothing surviving leave-one-arm-out (-0.124 under
+shift) while Fidelity+ and GraphFramEx's characterisation score reach +0.450
+and +0.375 (p=0.002, p=0.009) and survive every refit. An attributor ranking
+also need not agree between backbones, and whether it does varies by
+benchmark. Over the 5 unaffected attributors, the GINE and graph-transformer
+orderings correlate at -0.400 and -0.900 on MUTAG, whose two backbones sit
+within 0.018 test AUC, and at 0.900 and 0.700 on MolMotifHard, where GINE is
+further ahead (0.990-0.997 against 0.918-0.953) and near ceiling.
+Descriptively: two benchmarks disagree, so the ranking is not a property of
+the attributor alone and cannot be read off one backbone. Nothing shows
+architecture caused it, and nothing reaches p<0.05 by exact permutation, where
+only |rho|=1.000 can at n=5. A faithfulness-only ranking misses the ground-
+truth-best attributor in 26 of 30 tests, no less often in distribution than
+under shift. All of this scores where an attribution points, not which way it
+pushes: a binary mask cannot express a sign. Relabelling molecules with
+Crippen logP, whose signed per-atom contributions sum exactly to the label,
+makes sign checkable: the edge over each molecule's own constant-sign baseline
+is positive in 1 of 16 cells (median -0.111), on occlusion-faithful models at
+R^2 0.621-0.815, and in 0 of 16 on a comparably fitted graph transformer.
+Magnitude survives, sign does not; localisation and direction show no
+detectable relationship (rho=0.012, n=16 dependent cells). The audit's own
+limits: it covers 186 of 1260 factorial cells, a homogeneity test on 5 arms
+has power 0.12-0.34, an unaudited arm's prediction interval -0.917-+0.924. All
+figures regenerate from committed artifacts.
 
 ## Collection *(journal only)*
 

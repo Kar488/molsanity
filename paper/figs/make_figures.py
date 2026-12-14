@@ -1129,15 +1129,17 @@ def fig_overview(out: Path):
     top = 1.6
     h1 = question(
         top, MODEL_C, "Does the attribution describe the model?",
-        ["occlusion faithfulness, motif coherence, checkpoint stability,",
-         "calibration linkage, regime stratification, Fidelity+/−"],
+        ["occlusion faithfulness, motif coherence,",
+         "checkpoint stability, calibration linkage,",
+         "regime stratification, Fidelity+/−"],
         f"measurable on every one of the {n_cells} cells")
     y2 = top + h1 + 3.0
     h2 = question(
         y2, CHEM_C, "Does it describe the chemistry?",
-        ["ground-truth localisation against the labelled substructure,",
-         "decomposed into RDKit motifs"],
-        f"measurable on {n_gt} cells  ·  no per-atom labels for the other {n_nogt}")
+        ["ground-truth localisation against the",
+         "labelled substructure, decomposed",
+         "into RDKit motifs"],
+        f"measurable on {n_gt} cells  ·  {n_nogt} lack per-atom labels")
     bottom = y2 + h2
     mid = (top + bottom) / 2
 

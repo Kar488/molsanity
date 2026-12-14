@@ -43,12 +43,17 @@ Legend: ✓ = core capability · ~ = partial / possible but not central · ✗ =
   survive the split is the **ground-truth** one, so a stable faithfulness ranking
   is not evidence of a stable correctness ranking. Our crossed design sharpens
   that into a direct contrast with their architecture-independence result: on
-  the same molecules, with two backbones of comparable predictive quality, the
-  **correctness** ranking of attributors correlates at −0.429 and −0.829
-  between architectures. Faithfulness rankings may well be
-  architecture-independent, as they report; the ranking a chemist needs is not,
-  and the two findings are compatible precisely because they rank different
-  things. MolSanity adds correctness
+  the same molecules, with two backbones whose test AUC on that arm is within
+  0.018, the **correctness** ranking of attributors correlates at −0.400 and
+  −0.900 between them (five attributors; GraphMask is excluded from every
+  reported coefficient, see LIMITATIONS.md). On a second arm, MolMotifHard,
+  the identical design gives +0.900 and +0.700 instead, with the two backbones
+  further apart in test AUROC (0.990–0.997 against 0.918–0.953). We state that
+  descriptively: two benchmarks disagree, so the ranking is not a property of
+  the attributor alone, but two arms cannot show that the architecture caused
+  the difference. Faithfulness rankings may well be architecture-independent,
+  as they report; the ranking a chemist needs is not guaranteed to be, and the
+  two findings are compatible precisely because they rank different things. MolSanity adds correctness
   under shift, cross-checkpoint stability, calibration linkage, and
   confidence/correctness regime stratification (which locates part of the
   per-molecule faithfulness variance they report).

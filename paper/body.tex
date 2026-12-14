@@ -146,8 +146,8 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
   that: there the orderings correlate at $\crossRepFiveARho{}$ and
   $\crossRepFiveBRho{}$ with the same best attributor on both backbones, though
   that arm is near ceiling on \crossRepTiedBackbone{}, where
-  $\crossRepTiedMax{}$ of $\crossRepTiedOf{}$ attributors are within two
-  standard errors of each other and the finer ordering is a tie-break, and its
+  $\crossRepFiveTiedMax{}$ of $\crossRepFiveTiedOf{}$ attributors are within
+  two standard errors of each other and the finer ordering is a tie-break, and its
   two backbones are further apart in test AUROC
   ($\crossRepAucGINESone{}$--$\crossRepAucGINESzero{}$ against
   $\crossRepAucGPSSzero{}$--$\crossRepAucGPSSone{}$). Over the
@@ -1436,10 +1436,12 @@ is computed over the $\crossFiveAN{}$ attributors whose records are
 unaffected by the adapter defect of \S\ref{sec:negative}. GraphMask is
 audited in the design and appears in the tables, but its cells were computed
 against a perturbed predictor and are excluded from every reported
-$\rho_{\mathrm{rank}}$ until they are recomputed and verified; the
-superseded six-attributor coefficients are shown beneath each row in
-Table~\ref{tab:crossed} rather than in the text. Nothing in the abstract, the
-tables or the conclusions depends on them.
+$\rho_{\mathrm{rank}}$ until they are recomputed and verified. The
+superseded six-attributor coefficients are shown in grey beneath each row of
+Table~\ref{tab:crossed}, and are repeated once below, under a heading that
+says what they are, so that the size of the exclusion is checkable rather
+than taken on trust. Nothing in the abstract, the tables, the figures or the
+conclusions depends on them.
 
 On MUTAG the two orderings disagree. At seed $\crossFiveASeed{}$ they
 correlate at $\crossFiveARho{}$ ($p=\crossFiveAP{}$, $n=\crossFiveAN{}$) and
@@ -1452,11 +1454,12 @@ stating before anything is read off these numbers: with $\crossFiveCritN{}$
 attributors \emph{only} a perfect $|\rho| = \crossFiveCritRho{}$ can reach
 $p<0.05$. Nothing this design produces can be certified, so what follows rests
 on the sign and size of the coefficients and on the directly countable facts
-beside them. The best attributor differs in $\crossFiveNInverting{}$ of
-$\crossNTransport{}$ comparisons --- that is, in both. Integrated Gradients is
-the clearest case: on GINE at seed $\crossASeed{}$ it reaches a ground-truth
-AUROC of \crossIgGtGINE{}, the best cell in the design, and on GPS at the same
-seed, same molecules, same split, it reaches \crossIgGtGPS{}, the worst.
+beside them. The ordering is negative at both seeds, and the best
+attributor differs in both comparisons. Integrated Gradients is the clearest
+case: on GINE at seed $\crossFiveASeed{}$ it reaches a ground-truth AUROC of
+\crossIgGtGINE{}, the highest of any cell in this arm, and on GPS at the same
+seed, same molecules, same split, it reaches \crossIgGtGPS{}, the lowest at
+that seed.
 
 On this arm the two backbones do fit the task comparably --- test AUC
 \crossAucGINESzero{} and \crossAucGINESone{} on GINE against
@@ -1483,24 +1486,32 @@ answers under an identical design. That is enough to show the ranking is not a
 property of the attributor alone, and that a single-backbone comparison cannot
 tell a reader which case they are in. It is not evidence that the architecture
 \emph{caused} either outcome. The arms differ in label, in molecules, in how
-separable the attributors are and in how closely the two backbones fit, and
-with $\crossNArms{}$ arms and $\crossNSeeds{}$ seeds none of those can be
-held fixed while architecture varies. Attributing the contrast to
-architecture would require a design this one is not.
+separable the attributors are, in how closely the two backbones fit and in how
+much of each arm the correctness metric can even be computed on: on
+\crossDataset{} all $\crossGtNFinite{}$ of $\crossGtNAudited{}$ audited
+molecules carry a ground-truth AUROC, while on \crossRepDataset{} only
+$\crossRepGtNFinite{}$ of $\crossRepGtNAudited{}$ do, because a molecule with
+no positive rationale atom has none to compute. It is the same
+$\crossRepGtNFinite{}$ in every cell of that arm, so the rank correlation
+within it is like-for-like, but the replication rests on half the molecules
+the primary arm does. With $\crossNArms{}$ arms and $\crossNSeeds{}$ seeds
+none of these can be held fixed while architecture varies, so attributing the
+contrast to architecture would require a design this one is not.
 
-Two things qualify that agreement, and both cut against reading it as a
-ranking that transported. First, the agreement is carried by the coarse split
+Three things qualify that agreement, and all three cut against reading it
+as a ranking that transported. First, the agreement is carried by the coarse split
 between the gradient family and the perturbation family, which both backbones
 reproduce; it is not evidence that the finer ordering within a family
 transports. Second, on \crossRepTiedBackbone{} this arm is near ceiling:
-$\crossRepTiedMax{}$ of $\crossRepTiedOf{}$ attributors are not separated by
-two standard errors of their difference, spanning
-$\crossRepTiedSpread{}$ in all, so ``the same attributor is best'' is a
-tie-break inside a cluster that the measurement cannot order --- and indeed
-the winner is not the same at the two seeds within that one backbone. On
-\crossDataset{} the corresponding figure is
-$\crossTiedMax{}$ of $\crossTiedOf{}$, so there the inversion is between
-attributors the measurement does separate. Third, the two backbones are not
+$\crossRepFiveTiedMax{}$ of the $\crossRepFiveTiedOf{}$ attributors the
+coefficient is computed over are not separated by two standard errors of their
+difference, spanning $\crossRepFiveTiedSpread{}$ in all, so ``the same
+attributor is best'' is a tie-break inside a cluster that the measurement
+cannot order --- and indeed the winner is not the same at the two seeds within
+that one backbone. On \crossDataset{} the corresponding figure is
+$\crossFiveTiedMax{}$ of $\crossFiveTiedOf{}$, so there the inversion is
+between attributors the measurement does separate. Third, the two backbones
+are not
 as comparable here as they are on \crossDataset{}: test AUC is
 \crossRepAucGINESzero{} and \crossRepAucGINESone{} on GINE against
 \crossRepAucGPSSzero{} and \crossRepAucGPSSone{} on GPS, where on
@@ -1534,12 +1545,17 @@ ranking without the backbone it was measured on is reporting half a result.
 
 The within-backbone coupling tells the same story from the other side. Pooling
 all $\crossNCells{}$ cells would mix the two factors back together; computed
-inside each backbone, faithfulness and correctness correlate at
-$+\crossCupGINERho{}$ on GINE ($p=\crossCupGINEP{}$, $n=\crossCupGINEN{}$) and
-$\crossCupGPSRho{}$ on GPS ($p=\crossCupGPSP{}$, $n=\crossCupGPSN{}$) --- not
-significantly different from zero on either, but of opposite sign, which is what
-\S\ref{sec:cell} means by the relationship being a property of the cell rather
-than of the method.
+inside each backbone over the same $\crossFiveAN{}$ unaffected attributors,
+faithfulness and correctness correlate at $+\crossCupFiveGINERho{}$ on GINE
+($p=\crossCupFiveGINEP{}$, $n=\crossCupFiveGINEN{}$) and
+$\crossCupFiveGPSRho{}$ on GPS ($p=\crossCupFiveGPSP{}$,
+$n=\crossCupFiveGPSN{}$) --- not significantly different from zero on either,
+but of opposite sign, which is what \S\ref{sec:cell} means by the relationship
+being a property of the cell rather than of the method. The exclusion matters
+more here than it does for the transport coefficients, because GraphMask is the
+extreme occlusion-$\rho$ point on GINE; including it gives
+$+\crossCupGINERho{}$ and $\crossCupGPSRho{}$ at $n=\crossCupGINEN{}$ --- the
+same signs and the same non-significance.
 
 \paragraph{The adversarial case, and why its figures are provisional}
 GraphMask~\cite{schlichtkrull2021} is included deliberately. It is the one
@@ -1575,7 +1591,8 @@ do not lean on this case: no other attributor here optimises faithfulness, so
 none of them can carry the argument in its strong form, and the suspect
 quantity is precisely the one the argument rests on. The weaker and
 unconditional version --- that faithfulness and correctness dissociate --- is
-carried by the unaffected attributors and by the sensitivity check below.
+carried by the unaffected attributors, over which every coefficient in this
+section is computed.
 
 \paragraph{What the superseded figures were} For completeness, including
 GraphMask would give $\crossARho{}$ and $\crossBRho{}$ on
@@ -2249,9 +2266,10 @@ mode are unchanged across an attribution, and fails on the unguarded code.
 This is the second defect in the same adapter, which is itself the finding:
 both were invisible to every metric the audit computes, and both were found
 only by asking whether a number could be an artefact of our own plumbing.
-GraphMask's cells are reported as they were computed, with the
-\crossFiveAN{}-attributor sensitivity check of \S\ref{sec:crossed} as the
-statement that does not depend on them.
+GraphMask's cells are reported as they were computed but are excluded from
+every coefficient in \S\ref{sec:crossed}, which is computed over the
+$\crossFiveAN{}$ unaffected attributors instead; they will be replaced, not
+reinstated, once recomputed against the frozen predictor and verified.
 
 \paragraph{What the crossed design does not settle} \S\ref{sec:crossed} varies
 attributor and backbone together on
@@ -2533,8 +2551,9 @@ figure should be transported}: with $\nArmsHomog{}$ arms a homogeneity test has
 power $\metaQPowerModest{}$--$\metaQPowerObserved{}$ and settles nothing, while
 the prediction interval for an arm this study has not audited runs from
 $\metaPredLo{}$ to $+\metaPredHi{}$ --- the relationship on an unseen dataset
-is, on this evidence, unpredictable. Third, reliability need not transport
-across architecture: with dataset, split and molecules held fixed, the
+is, on this evidence, unpredictable. Third, an attributor ranking need not be
+the same on two backbones, and on our two arms whether it is depends on the
+benchmark: with dataset, split and molecules held fixed, the
 attributor ranking correlates at $\crossFiveARho{}$ and $\crossFiveBRho{}$
 between two backbones within $\crossAucSpread{}$ test AUC of each other on
 \crossDataset{}%

@@ -498,12 +498,16 @@ Open, in priority order:
       figure generator asserts it before emitting a macro. Adding a second
       backbone to this arm needs the refactor first.
 - [ ] **Re-land `crossed_mm` and `crippen_gps` after the 2026-12-14 restart.**
-      Both background arms were killed mid-flight around 12:42 (the box ran a
-      full test suite in parallel) and were restarted at 20:28, serialised so
-      they no longer share four cores. The `AUDIT_SCHEMA_VERSION` bump to 6
+      Both background arms stopped mid-flight around 12:42 when the container
+      was restarted (`uptime` at 20:36 reported 22 minutes), not through CPU
+      contention, and were relaunched at 20:28, serialised anyway so GraphMask
+      is not sharing four cores. A restart can happen again; the `.done`
+      markers are what makes that survivable. The `AUDIT_SCHEMA_VERSION` bump to 6
       invalidated their cached cells, so both recompute from scratch — which is
       what we want, since schema 6 is what carries the attribution sign counts.
       Land each with `scripts/land_arm.py` only once it reports complete.
+      `crippen_gps` finished (20 cell-runs, 0 failed) and is landed at
+      `results/artifacts/crippen_gps`; `crossed_mm` is still running.
 - [ ] **Commit the CrippenLogP checkpoints, or their hashes, to the repo.**
       They live only under a volatile scratch path. The recount artifact now
       records a sha256 for each of the 8 it loaded, which is enough to verify a

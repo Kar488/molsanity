@@ -177,7 +177,12 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
   methods anti-correlated with the true sign at $\dirWorstEdge{}$. The same
   checkpoints reach $R^2$ $\dirRsqMin{}$--$\dirRsqMax{}$ with occlusion
   faithfulness positive in all $\dirOccN{}$ cells, so this is a sign failure
-  and not a fitting failure. We could not detect a relationship between
+  and not a fitting failure.\ifHasDirectionSecondBackbone{} The identical arm on
+  a \dirGpsBackbone{} graph transformer fails harder, not less
+  ($\dirGpsNAboveChance{}$ of $\dirGpsNEdges{}$ cells above baseline, median
+  $\dirGpsMedianEdge{}$, at a comparable $R^2$
+  $\dirGpsRsqMin{}$--$\dirGpsRsqMax{}$), so the failure is not a GINE
+  artefact.\fi We could not detect a relationship between
   localisation and direction ($\rho=\dirLocPooledRho{}$ over
   $\dirLocPooledN{}$ dependent cells), and treat that as weak evidence of no
   relationship rather than evidence of none. A location-only score ---
@@ -1146,7 +1151,9 @@ exclude one; the panel's purpose is to show that a cell can localise the right
 atoms and still assign them the wrong sign, which individual cells in it do.
 \dirNoDirection{} reports no sign and so appears in neither
 panel. Both panels are one backbone, named in (b); a correlation taken across
-architectures would mix an attributor effect with a backbone effect.}
+architectures would mix an attributor effect with a backbone effect\ifHasDirectionSecondBackbone{},
+and the \dirGpsBackbone{} replication of the same arm is reported in the text
+rather than pooled into these panels for that reason\fi.}
 \label{fig:direction}
 \end{figure*}
 
@@ -1371,7 +1378,31 @@ compatible with systematically wrong signs. A benchmark that scores location
 we are aware of --- therefore cannot be read as reporting on whether the sign
 is right.
 
-Two cautions bound the claim. The arm is one dataset and one backbone, audited
+\ifHasDirectionSecondBackbone
+\paragraph{The sign failure is not an artefact of one backbone} The obvious
+objection to everything above is that it was measured on a single architecture.
+We therefore ran the identical arm --- same molecules, same splits, same seeds,
+same \dirGpsNAttr{} directional attributors, same audit code --- on a
+\dirGpsBackbone{} graph transformer. The failure does not soften; it deepens.
+The edge over each molecule's own constant-sign baseline is positive in
+$\dirGpsNAboveChance{}$ of $\dirGpsNEdges{}$ scored cells, against
+$\dirNAboveChance{}$ of $\dirNEdges{}$ on GINE, with a median of
+$\dirGpsMedianEdge{}$ against $\dirMedianEdge{}$ and a best cell of
+$\dirGpsBestEdge{}$ --- that is, \emph{no} cell on this backbone beats the
+baseline that ignores the attribution and assigns every atom the molecule's
+majority sign. The two backbones fit the label comparably ($R^2$
+$\dirGpsRsqMin{}$--$\dirGpsRsqMax{}$ over $\dirGpsNFits{}$ fits against
+$\dirRsqMin{}$--$\dirRsqMax{}$ on GINE), so the deeper failure is not bought by
+a worse regression. We do not pool the two sets of cells: they share the
+molecules and the splits, so a pooled count would count the same molecules
+twice. What the second backbone buys is the elimination of one explanation ---
+that the sign failure is a GINE artefact --- and not a second independent
+measurement of its size.
+
+\fi
+Two cautions bound the claim. The arm is one dataset%
+\ifHasDirectionSecondBackbone{} and \dirNFits{} plus \dirGpsNFits{} fitted
+checkpoints on two backbones\else{} and one backbone\fi, audited
 on \dirNAudited{} molecules per cell, so it establishes that direction can fail
 this way, not how often it does. And the Crippen label is a sum of atom-type
 increments rather than a measured property, which is what makes the target
@@ -2252,8 +2283,19 @@ atom-type increments rather than a measured property, so a method could fail
 on it for reasons peculiar to an analytic descriptor --- though the direction
 of the inference survives that objection, since the negative result is the
 informative one and an exactly additive target is the easiest case, not a
-representative one. It is one backbone, so an attributor failing on it and a
-backbone whose gradients do not carry sign are not yet separated. And it is
+representative one.
+\ifHasDirectionSecondBackbone
+It is two backbones, which separates an attributor failing on it from a
+backbone whose gradients do not carry sign --- the \dirGpsBackbone{} graph
+transformer fails at least as badly, $\dirGpsNAboveChance{}$ of
+$\dirGpsNEdges{}$ cells above baseline against $\dirNAboveChance{}$ of
+$\dirNEdges{}$ --- but the two share molecules and splits, so they are two
+measurements of one dataset and not two datasets.
+\else
+It is one backbone, so an attributor failing on it and a
+backbone whose gradients do not carry sign are not yet separated.
+\fi
+And it is
 one dataset: the arm shows that direction \emph{can} be lost while location is
 recovered, not how often that happens. Extending signed labels to a measured
 property, which would need per-atom annotation that does not currently exist,

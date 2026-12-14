@@ -2,8 +2,8 @@
 \textbf{Abstract.}
 Feature attributions justify molecular GNN predictions to chemists but are
 rarely audited for \emph{reliability}: existing frameworks ask whether an
-explanation is faithful to the model, not whether it recovers the chemistry
-determining the property, nor where it stops being trustworthy. \textbf{MolSanity} audits attributions rather than proposing one, scoring
+explanation is faithful to the model, not whether it recovers the chemistry, nor
+where it stops being trustworthy. \textbf{MolSanity} audits attributions rather than proposing one, scoring
 every (dataset × backbone × attributor × split) cell on coherence,
 faithfulness, ground-truth localisation, stability and calibration under
 scaffold shift.
@@ -19,27 +19,29 @@ orderings correlate at $\crossFiveARho{}$ and
 $\crossFiveBRho{}$ on \crossDataset{}, whose two backbones sit within
 $\crossAucSpread{}$ test AUC\ifHasCrossedReplication{}, and at
 $\crossRepFiveARho{}$ and $\crossRepFiveBRho{}$ on \crossRepDataset{}, where
-GINE is both further ahead ($\crossRepAucGINESone{}$--$\crossRepAucGINESzero{}$
-against $\crossRepAucGPSSzero{}$--$\crossRepAucGPSSone{}$) and near
+GINE is further ahead ($\crossRepAucGINESone{}$--$\crossRepAucGINESzero{}$ against
+$\crossRepAucGPSSzero{}$--$\crossRepAucGPSSone{}$) and near
 ceiling\fi. This is descriptive: two benchmarks disagree, so the ranking is
-not a property of the attributor alone and cannot be read off one backbone;
-nothing shows the architecture \emph{caused} it, and nothing reaches
-$p<0.05$ by exact permutation, where only $|\rho|=\crossFiveCritRho{}$ can at
+not a property of the attributor alone and cannot be read off one backbone.
+Nothing shows architecture \emph{caused} it, and nothing reaches $p<0.05$ by
+exact permutation, where only $|\rho|=\crossFiveCritRho{}$ can at
 $n=\crossFiveCritN{}$. A faithfulness-only ranking misses the ground-truth-best attributor in
 $\nSelMismatch{}$ of $\nSelectionTests{}$ tests, no less often in
 distribution than under shift.
 \ifHasDirectionArm
-All of this scores where an attribution points, not which way it pushes; a
+All of this scores where an attribution points, not which way it pushes: a
 binary mask cannot express a sign. Relabelling molecules with Crippen logP,
-whose signed per-atom contributions sum exactly to the label, makes it
+whose signed per-atom contributions sum exactly to the label, makes sign
 checkable: the edge over each molecule's own constant-sign baseline is
 positive in $\dirNAboveChance{}$ of $\dirNEdges{}$ cells (median
 $\dirMedianEdge{}$), on occlusion-faithful models at $R^2$
-$\dirRsqMin{}$--$\dirRsqMax{}$. Magnitude survives, sign does not;
+$\dirRsqMin{}$--$\dirRsqMax{}$\ifHasDirectionSecondBackbone{}, and in
+$\dirGpsNAboveChance{}$ of $\dirGpsNEdges{}$ on a comparably fitted graph
+transformer\fi. Magnitude survives, sign does not;
 localisation and direction show no detectable relationship
-($\rho=\dirLocPooledRho{}$, $\dirLocPooledN{}$ dependent cells).
+($\rho=\dirLocPooledRho{}$, $n=\dirLocPooledN{}$ dependent cells).
 \fi
-We state what the audit cannot identify: it covers \covAudited{} of
+The audit's own limits: it covers \covAudited{} of
 \covProduct{} factorial cells, a homogeneity test on $\nArmsHomog{}$ arms has
-power $\metaQPowerModest{}$--$\metaQPowerObserved{}$, and an unaudited arm's
-prediction interval spans $\metaPredLo{}$ to $+\metaPredHi{}$. Every figure regenerates from committed artifacts.
+power $\metaQPowerModest{}$--$\metaQPowerObserved{}$, an unaudited arm's
+prediction interval $\metaPredLo{}$--$+\metaPredHi{}$. All figures regenerate from committed artifacts.

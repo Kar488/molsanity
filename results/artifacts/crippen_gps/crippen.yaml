@@ -1,0 +1,39 @@
+# Second backbone for the direction arm: does the sign failure follow the
+# attributor or the backbone? Identical to the GINE arm in every other
+# respect, so the two are directly comparable.
+# The signed-ground-truth arm. Crippen logP is an additive atom-typing scheme
+# whose per-atom contributions sum exactly to the molecule's label, so for the
+# first time in this audit the target has a SIGN and attribution direction is
+# testable. Four directional attributors plus GNNExplainer as the
+# no-direction control, on both splits so direction can be read under shift
+# and in distribution, two seeds.
+#
+# The limit travels with every number from here: an exactly additive label is
+# the easiest attribution problem there is. A good score is necessary for
+# trust, not sufficient; a bad one is the informative outcome.
+seed: 0
+seeds: [0, 1]
+budget:
+  epochs: 80
+  ig_steps: 15
+  max_eval_molecules: 20
+split:
+  kind: scaffold
+  frac_train: 0.6
+  frac_val: 0.1
+extra_splits: [random]
+model:
+  hidden_channels: 64
+  num_layers: 3
+  dropout: 0.2
+  pool: mean
+train:
+  lr: 0.001
+  weight_decay: 0.0005
+  batch_size: 32
+cells:
+  - {dataset: CrippenLogP, backbone: GPS, attributor: IntegratedGradients}
+  - {dataset: CrippenLogP, backbone: GPS, attributor: InputXGradient}
+  - {dataset: CrippenLogP, backbone: GPS, attributor: GuidedBackprop}
+  - {dataset: CrippenLogP, backbone: GPS, attributor: Deconvolution}
+  - {dataset: CrippenLogP, backbone: GPS, attributor: GNNExplainer}

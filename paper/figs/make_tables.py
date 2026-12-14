@@ -1720,6 +1720,32 @@ def macros():
                 add("dirOccMax", num(max(occ)))
                 add("dirOccNPositive", sum(1 for o in occ if o > 0))
                 add("dirOccN", len(occ))
+
+            # Second backbone on the signed arm. The direction result rests on
+            # one backbone otherwise, and a sign failure that is really a GINE
+            # artefact would be the obvious objection. Reported in its own
+            # macros and never pooled with the GINE cells: the arms share the
+            # molecules and the split, so a pooled count would double-count
+            # them.
+            _g = load_direction_cells(D.RES / "artifacts" / "crippen_gps")
+            _gs = [c for c in _g if c.has_direction and c.edge is not None]
+            add_flag("HasDirectionSecondBackbone", bool(_gs))
+            if _gs:
+                import statistics as _st3
+                _ge = [c.edge for c in _gs]
+                add("dirGpsNEdges", str(len(_ge)))
+                add("dirGpsNAboveChance", str(sum(1 for e in _ge if e > 0)))
+                add("dirGpsNBelowChance", str(sum(1 for e in _ge if e < 0)))
+                add("dirGpsMedianEdge", num(_st3.median(_ge)))
+                add("dirGpsBestEdge", num(max(_ge)))
+                add("dirGpsWorstEdge", num(min(_ge)))
+                add("dirGpsNAttr", str(len({c.attributor for c in _gs})))
+                add("dirGpsBackbone", tex(sorted({c.backbone for c in _gs})[0]))
+                _gf = regression_quality(D.RES / "artifacts" / "crippen_gps")
+                if _gf:
+                    add("dirGpsRsqMin", num(min(v[1] for v in _gf.values())))
+                    add("dirGpsRsqMax", num(max(v[1] for v in _gf.values())))
+                    add("dirGpsNFits", str(len(_gf)))
     except Exception as exc:  # noqa: BLE001
         print(f"  direction-arm macros unavailable "
               f"({type(exc).__name__}: {exc})")

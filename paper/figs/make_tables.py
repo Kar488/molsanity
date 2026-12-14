@@ -79,6 +79,20 @@ def n(v, nd=3, dash="---"):
     return "$-$" + s[1:] if s.startswith("-") else s
 
 
+def nm(v, nd=3, dash="---"):
+    """Table number for use INSIDE math mode.
+
+    ``n`` returns ``$-$0.400``, which is correct in a text cell and wrong the
+    moment a caller wraps it in ``$...$``: that yields ``$$-$0.400$``, where
+    the leading ``$$`` opens display math inside a table cell. Four
+    $\\rho_{\\mathrm{rank}}$ rows shipped that way. Inside math a plain
+    hyphen already sets as a minus, so nothing needs escaping here.
+    """
+    if v is None or (isinstance(v, float) and math.isnan(v)):
+        return dash
+    return f"{v:.{nd}f}"
+
+
 def pfmt(p, dash="---"):
     if p is None or (isinstance(p, float) and math.isnan(p)):
         return dash
@@ -1290,16 +1304,29 @@ def macros():
             add("crossAllNInverting", sum(1 for t in allts if t.inverts))
             add("crossAllNSameBest", sum(1 for t in allts if t.same_best))
 
-            # Sensitivity check: the same comparison with GraphMask removed.
+            # The primary analysis: the same comparison over the five
+            # attributors the frozen-predictor defect does not touch.
             # GraphMask's cells record a prediction from a model its own
-            # explainer training left perturbed, so the honest question is
-            # whether the finding needs it. It does not -- which is worth
-            # stating as a labelled check rather than quietly re-basing the
-            # headline on five methods.
+            # explainer training left perturbed, so they are excluded from
+            # every reported coefficient until recomputed and verified; the
+            # six-attributor figures above are printed only in grey, so that
+            # the effect of the exclusion stays visible.
+            _all5 = []
             for _pfx, _src in (("crossFive", _crossed(CROSSED_PRIMARY)),
                                ("crossRepFive", rarms)):
                 _ts5 = transport([a for a in _src
                                   if a.attributor != "GraphMask"], "gt_auroc")
+                # What a five-attributor comparison can certify at all: at
+                # n=5 only a perfect coefficient reaches p<0.05, so the
+                # primary analysis is explicitly descriptive.
+                # Emitted once: the loop below runs for both prefixes and
+                # the critical value depends only on n, not on the arm.
+                _n5 = {t.n_attributors for t in _ts5}
+                if len(_n5) == 1 and _pfx == "crossFive":
+                    _c5 = exact_spearman_critical(next(iter(_n5)))
+                    if _c5 is not None:
+                        add("crossFiveCritRho", num(_c5))
+                        add("crossFiveCritN", str(next(iter(_n5))))
                 for i, t in enumerate(_ts5):
                     tag = f"{_pfx}{'ABCDEFGH'[i]}"
                     add(tag + "Rho", num(t.rho))
@@ -1311,6 +1338,16 @@ def macros():
                         str(sum(1 for t in _ts5 if t.inverts)))
                     add(_pfx + "NSameBest",
                         str(sum(1 for t in _ts5 if t.same_best)))
+                _all5.extend(_ts5)
+            # Pooled across arms as a count of replications only, exactly as
+            # for the six-attributor version: two arms and two seeds cannot
+            # support a rate, and nothing here isolates architecture.
+            if _all5:
+                add("crossAllFiveNComparisons", str(len(_all5)))
+                add("crossAllFiveNInverting",
+                    str(sum(1 for t in _all5 if t.inverts)))
+                add("crossAllFiveNSameBest",
+                    str(sum(1 for t in _all5 if t.same_best)))
 
             # The consensus accuracy GraphMask's cells depart from, on the
             # arm where the departure is largest.
@@ -2178,10 +2215,12 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
     def _caveats(arms_, tr_) -> str:
         out = ""
         if any(a.attributor == "GraphMask" for a in arms_):
-            out += (" GraphMask's cells predate the frozen-predictor guard of "
-                    "\\S\\ref{sec:negative} and are provisional; "
-                    "\\S\\ref{sec:crossed} recomputes "
-                    "$\\rho_{\\mathrm{rank}}$ over the other attributors.")
+            out += (" The GraphMask column is shown for completeness but "
+                    "is \\emph{excluded} from every $\\rho_{\\mathrm{rank}}$ "
+                    "above: its cells predate the frozen-predictor guard of "
+                    "\\S\\ref{sec:negative} and were computed against a "
+                    "perturbed predictor, so they are provisional pending "
+                    "recomputation.")
         from molsanity.benchmark.crossed import top_cluster
         tc = top_cluster(arms_, "gt_auroc")
         gine = [v for k, v in tc.items() if k[0] == "GINE"]
@@ -2201,7 +2240,13 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
            if any(x.attributor == a for x in arms)]
     look = {(a.backbone, a.attributor, a.seed): a for a in arms}
     tr = {t.seed: t for t in transport(arms, "gt_auroc")}
-    cup = within_backbone_coupling(arms)
+    # The PRIMARY coefficient excludes GraphMask, whose records were computed
+    # against a perturbed predictor. The six-attributor value is reported
+    # beneath it as the superseded figure, not above it as the headline.
+    _unaffected = [x for x in arms if x.attributor != "GraphMask"]
+    tr5 = {t.seed: t for t in transport(_unaffected, "gt_auroc")}
+    cup = within_backbone_coupling(_unaffected)
+    cup6 = within_backbone_coupling(arms)
     q = predictive_quality(_crossed_root(dataset))
 
     if primary:
@@ -2221,9 +2266,11 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
             "over the audited molecules, with occlusion $\\rho$ beneath. "
             "$\\rho_{\\mathrm{rank}}$ is the Spearman correlation between the "
             "two backbones' orderings of the attributors at that seed. "
-            + _crossed_claim(list(tr.values()))
+            + _crossed_claim(list(tr5.values()))
             + "On this arm an attributor chosen on one backbone is therefore "
-            "not merely a weaker choice on the other.")
+            "not merely a weaker choice on the other. This is a descriptive "
+            "comparison of two orderings, not a demonstration that the "
+            "architecture caused the difference.")
         if others:
             caption += (
                 " " + (" and ".join("Table~\\ref{" + x + "}" for x in others))
@@ -2232,7 +2279,7 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
                 + ("a second arm" if len(others) == 1 else "further arms")
                 + ", where the ranking is preserved instead; the arms are "
                 "reported side by side and never pooled.")
-        _n = max((t.n_attributors for t in tr.values()), default=0)
+        _n = max((t.n_attributors for t in tr5.values()), default=0)
         _crit = exact_spearman_critical(_n) if _n else None
         if _crit is not None:
             caption += (
@@ -2244,18 +2291,18 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
         if q:
             caption += (" Both models fit comparably, so this is not one "
                         "backbone failing.")
-        caption += _caveats(arms, list(tr.values()))
+        caption += _caveats(arms, list(tr5.values()))
     else:
         caption = (
             "\\textbf{The crossed design, replicated on " + tex(dataset)
             + ".} The same design as Table~\\ref{tab:crossed} on a second arm: "
             "different molecules, different label, the same two backbones and "
             "the same " + str(len(seeds)) + " seeds. "
-            + _crossed_claim(list(tr.values()))
+            + _crossed_claim(list(tr5.values()))
             + "The two arms are reported side by side and not pooled; with "
             "this many seeds a replication is a replication, not an estimate "
             "of how often the ranking transports."
-            + _caveats(arms, list(tr.values())))
+            + _caveats(arms, list(tr5.values())))
 
     L = ["\\begin{table}[t]", "\\centering",
          "\\caption{" + caption + "}",
@@ -2283,23 +2330,38 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
                 occ.append("" if v is None
                            else "\\textcolor{gray}{\\scriptsize " + n(v) + "}")
             L.append(" & & " + " & ".join(occ) + " \\\\")
-        t = tr.get(sd)
-        if t is not None:
+        t5 = tr5.get(sd)
+        if t5 is not None:
             L.append("\\multicolumn{" + str(2 + len(ats)) + "}{l}{\\quad "
                      "$\\rho_{\\mathrm{rank}}$ between backbones at seed "
-                     + str(sd) + ": $" + n(t.rho) + "$ ($p=" + pfmt(t.p)
-                     + "$, $n=" + str(t.n_attributors) + "$); best on "
-                     + tex(t.backbone_a) + " " + SHORT.get(t.best_a, t.best_a)
-                     + ", best on " + tex(t.backbone_b) + " "
-                     + SHORT.get(t.best_b, t.best_b) + "} \\\\")
+                     + str(sd) + ": $" + nm(t5.rho) + "$ ($p=" + pfmt(t5.p)
+                     + "$, $n=" + str(t5.n_attributors) + "$); best on "
+                     + tex(t5.backbone_a) + " "
+                     + SHORT.get(t5.best_a, t5.best_a)
+                     + ", best on " + tex(t5.backbone_b) + " "
+                     + SHORT.get(t5.best_b, t5.best_b) + "} \\\\")
+        t = tr.get(sd)
+        if t is not None and t5 is not None and t.n_attributors != \
+                t5.n_attributors:
+            L.append("\\multicolumn{" + str(2 + len(ats)) + "}{l}{\\quad "
+                     "\\textcolor{gray}{\\scriptsize superseded, "
+                     "GraphMask included: $" + nm(t.rho) + "$ ($p="
+                     + pfmt(t.p) + "$, $n=" + str(t.n_attributors)
+                     + "$)}} \\\\")
         L.append("\\midrule" if sd != seeds[-1] else "")
     L = [x for x in L if x != ""]
     note = ("\\\\[4pt]\\raggedright\\footnotesize Grey figures are occlusion "
             "$\\rho$ for the same cell. ")
     if cup:
-        note += ("Faithfulness and correctness within a backbone: "
-                 + "; ".join(f"{tex(b)} $\\rho={n(r)}$ ($p={pfmt(pv)}$, $n={k}$)"
+        note += ("Faithfulness and correctness within a backbone, over the "
+                 "unaffected attributors: "
+                 + "; ".join(f"{tex(b)} $\\rho={nm(r)}$ ($p={pfmt(pv)}$, $n={k}$)"
                              for b, (r, pv, k) in sorted(cup.items()))
+                 + ". ")
+    if cup6 and cup6 != cup:
+        note += ("With GraphMask included: "
+                 + "; ".join(f"{tex(b)} $\\rho={nm(r)}$"
+                             for b, (r, _pv, _k) in sorted(cup6.items()))
                  + ". ")
     if q:
         note += ("Test AUC: "

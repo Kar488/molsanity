@@ -3,41 +3,43 @@
 Feature attributions justify molecular GNN predictions to chemists but are
 rarely audited for \emph{reliability}: existing frameworks ask whether an
 explanation is faithful to the model, not whether it recovers the chemistry
-determining the property, nor where it stops being trustworthy under scaffold
-shift. \textbf{MolSanity} audits attributions rather than proposing one, wrapping
-canonical implementations (Captum, PyTorch Geometric, RDKit) and scoring every
-(dataset × backbone × attributor × split) cell on coherence, faithfulness,
-ground-truth localisation, stability, calibration and regime stratification.
+determining the property, nor where it stops being trustworthy. \textbf{MolSanity} audits attributions rather than proposing one, scoring
+every (dataset × backbone × attributor × split) cell on coherence,
+faithfulness, ground-truth localisation, stability and calibration under
+scaffold shift.
 Whether faithfulness tracks correctness depends on \emph{which metric is
-asked}: across $\nSensMetrics{}$ metrics on the same $\sensFidShiftN{}$
-ground-truth cells, our occlusion operator shows no relationship surviving
-leave-one-arm-out ($\sensOccShiftRho{}$ under shift), its two baselines even
-disagreeing in \emph{sign} in distribution, while Fidelity$+$ and GraphFramEx's characterisation
-score reach $+\sensFidShiftRho{}$ and $+\sensCharShiftRho{}$
-($p=\sensFidShiftP{}$, $p=\sensCharShiftP{}$) and survive every refit: the
-verdict turns on a choice seldom reported. Reliability can
-also fail to transport across architecture: on one arm the attributor ranking
-correlates at $\crossARho{}$ and $\crossBRho{}$ between GINE and an
-equally accurate graph transformer\ifHasCrossedReplication{}, while a second arm, near ceiling, preserves
-it ($\crossRepARho{}$, $\crossRepBRho{}$)\fi. That is a property of the arm,
-not a law, and undetectable from one backbone; nothing reaches $p<0.05$ by
-exact permutation ($|\rho|=\crossCritRho{}$ is critical at $n=\crossCritN{}$). A faithfulness-only ranking misses the
-ground-truth-best attributor in $\nSelMismatch{}$ of $\nSelectionTests{}$
-tests, no less often in distribution than under shift.
+asked}: across $\nSensMetrics{}$ metrics on $\sensFidShiftN{}$ ground-truth
+cells, our occlusion operator shows nothing surviving leave-one-arm-out
+($\sensOccShiftRho{}$ under shift) while Fidelity$+$ and GraphFramEx's
+characterisation score reach $+\sensFidShiftRho{}$ and $+\sensCharShiftRho{}$
+($p=\sensFidShiftP{}$, $p=\sensCharShiftP{}$) and survive every refit. An attributor ranking also need not
+agree between backbones, and whether it does varies by benchmark. Over the
+$\crossFiveAN{}$ unaffected attributors, the GINE and graph-transformer
+orderings correlate at $\crossFiveARho{}$ and
+$\crossFiveBRho{}$ on \crossDataset{}, whose two backbones sit within
+$\crossAucSpread{}$ test AUC\ifHasCrossedReplication{}, and at
+$\crossRepFiveARho{}$ and $\crossRepFiveBRho{}$ on \crossRepDataset{}, where
+GINE is both further ahead ($\crossRepAucGINESone{}$--$\crossRepAucGINESzero{}$
+against $\crossRepAucGPSSzero{}$--$\crossRepAucGPSSone{}$) and near
+ceiling\fi. This is descriptive: two benchmarks disagree, so the ranking is
+not a property of the attributor alone and cannot be read off one backbone;
+nothing shows the architecture \emph{caused} it, and nothing reaches
+$p<0.05$ by exact permutation, where only $|\rho|=\crossFiveCritRho{}$ can at
+$n=\crossFiveCritN{}$. A faithfulness-only ranking misses the ground-truth-best attributor in
+$\nSelMismatch{}$ of $\nSelectionTests{}$ tests, no less often in
+distribution than under shift.
 \ifHasDirectionArm
-All of this scores where an attribution points, not which way it pushes: a
+All of this scores where an attribution points, not which way it pushes; a
 binary mask cannot express a sign. Relabelling molecules with Crippen logP,
-whose signed per-atom contributions sum exactly to the label, makes direction
+whose signed per-atom contributions sum exactly to the label, makes it
 checkable: the edge over each molecule's own constant-sign baseline is
 positive in $\dirNAboveChance{}$ of $\dirNEdges{}$ cells (median
-$\dirMedianEdge{}$), on models reaching $R^2$
-$\dirRsqMin{}$--$\dirRsqMax{}$ whose attributions are occlusion-faithful. Magnitude survives, sign does not;
+$\dirMedianEdge{}$), on occlusion-faithful models at $R^2$
+$\dirRsqMin{}$--$\dirRsqMax{}$. Magnitude survives, sign does not;
 localisation and direction show no detectable relationship
-($\rho=\dirLocPooledRho{}$, $\dirLocPooledN{}$ dependent cells), on too few
-points to exclude one.
+($\rho=\dirLocPooledRho{}$, $\dirLocPooledN{}$ dependent cells).
 \fi
 We state what the audit cannot identify: it covers \covAudited{} of
 \covProduct{} factorial cells, a homogeneity test on $\nArmsHomog{}$ arms has
 power $\metaQPowerModest{}$--$\metaQPowerObserved{}$, and an unaudited arm's
-prediction interval spans $\metaPredLo{}$ to $+\metaPredHi{}$. Every figure
-regenerates from the committed artifacts.
+prediction interval spans $\metaPredLo{}$ to $+\metaPredHi{}$. Every figure regenerates from committed artifacts.

@@ -728,9 +728,15 @@ def fig_metric_sensitivity(out: Path):
     if arms:
         bbs = sorted({a.backbone for a in arms})
         look = {(a.backbone, a.attributor, a.seed): a for a in arms}
-        ts = {t.seed: t for t in transport(arms, "gt_auroc")}
+        # The annotated coefficient is the primary one: over the attributors
+        # the frozen-predictor defect does not touch. GraphMask's cells are
+        # still drawn, hollow, so the exclusion is visible rather than silent.
+        SUSPECT = "GraphMask"
+        ts = {t.seed: t
+              for t in transport([a for a in arms if a.attributor != SUSPECT],
+                                 "gt_auroc")}
         for seed, marker in zip(sorted({a.seed for a in arms}), ("o", "s")):
-            xs, ys, names = [], [], []
+            xs, ys, sxs, sys = [], [], [], []
             for at in sorted({a.attributor for a in arms}):
                 p0 = look.get((bbs[0], at, seed))
                 p1 = look.get((bbs[1], at, seed))
@@ -739,18 +745,20 @@ def fig_metric_sensitivity(out: Path):
                 v0, v1 = p0.metrics.get("gt_auroc"), p1.metrics.get("gt_auroc")
                 if v0 is None or v1 is None:
                     continue
-                xs.append(v0)
-                ys.append(v1)
-                names.append(at)
-            if not xs:
+                (sxs if at == SUSPECT else xs).append(v0)
+                (sys if at == SUSPECT else ys).append(v1)
+            if not xs and not sxs:
                 continue
             t = ts.get(seed)
-            ax.scatter(xs, ys, s=30, marker=marker,
-                       color=ATTRIBUTOR_COLOR.get(names[0], ACCENT)
-                       if False else (ACCENT if seed == 0 else MUTED),
-                       zorder=3,
-                       label=f"seed {seed}"
-                             + (f"  $\\rho={t.rho:+.2f}$" if t else ""))
+            col = ACCENT if seed == 0 else MUTED
+            if xs:
+                ax.scatter(xs, ys, s=30, marker=marker, color=col, zorder=3,
+                           label=f"seed {seed}"
+                                 + (f"  $\\rho={t.rho:+.2f}$" if t else ""))
+            if sxs:
+                ax.scatter(sxs, sys, s=30, marker=marker, facecolors="none",
+                           edgecolors=col, lw=0.8, zorder=3,
+                           label=f"{SUSPECT}, excluded (seed {seed})")
         lo, hi = 0.0, 1.0
         ax.plot([lo, hi], [lo, hi], color=GRID, lw=0.7, ls="--", zorder=1)
         ax.axhline(0.5, color=INK, lw=0.5, alpha=0.5, zorder=1)

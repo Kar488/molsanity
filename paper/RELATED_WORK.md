@@ -25,6 +25,7 @@ Legend: ✓ = core capability · ~ = partial / possible but not central · ✗ =
 | **Same statistic recomputed under every faithfulness metric** | ✗ | ✗ | ✗ | ✗ | ✓ (4 metrics x 2 splits, with leave-one-arm-out) |
 | **Attributor x backbone varied together (crossed)** | ✗ | ✗ | ✗ | ✗ | ✓ (GINE x GPS, same molecules) |
 | Signed and magnitude channels reported separately | ✗ | ✗ | ✗ | ~ | ✓ |
+| **Signed per-atom ground truth (direction, not just location)** | ✗ | ✗ | ✗ | ✗ | ✓ (Crippen logP, additive to <1e-6) |
 | Coverage stated against the full factorial | ✗ | ✗ | ✗ | ✗ | ✓ (186/1260; the gaps are named) |
 | Prediction interval for an unaudited arm | ✗ | ✗ | ✗ | ✗ | ✓ (−0.917 to +0.924) |
 

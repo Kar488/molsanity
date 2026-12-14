@@ -1045,8 +1045,61 @@ whether an attributor gets the sign right. MUTAG's ground-truth mask marks where
 \emph{is}, not which way it pushes the prediction, so there is no signed target
 to score against; both columns are localisation, computed from two different
 orderings of the same atoms. Testing direction needs a benchmark whose labels
-carry a sign --- per-atom logP contributions are the obvious candidate
-(\S\ref{sec:limits}) --- and is not done here.
+carry a sign.
+\ifHasDirectionArm
+\S\ref{sec:direction} builds one.
+\else
+Per-atom logP contributions are the obvious candidate (\S\ref{sec:limits}); it
+is not done here.
+\fi
+
+\ifHasDirectionArm
+\subsection{A signed ground truth, and whether direction is recovered}
+\label{sec:direction}
+
+\input{generated/tab_direction}
+
+Everything above, and every benchmark we know of, scores \emph{location}: is
+this atom part of the rationale. That is all a binary annotation can support.
+It leaves the question a chemist actually asks --- does this group push the
+property up or down --- outside the reach of the evaluation, and
+\S\ref{sec:signed} could only compare two \emph{orderings} for that reason.
+
+A signed target exists if one is willing to change the label. Crippen's
+atomic-contribution scheme~\cite{wildman1999} assigns every atom a logP
+increment from its type and environment; the molecule's logP is their sum, and
+RDKit computes both. Fold each hydrogen's increment onto its heavy neighbour
+and the per-atom values sum exactly to the graph-level label --- the arm
+refuses to build if the worst residual over the molecules exceeds
+$10^{-6}$, so this is checked rather than assumed. We relabel
+$\dirNMolecules{}$ real molecules from BBBP this way, keep only those whose
+contributions are of both signs (on a single-signed molecule any magnitude
+ranking recovers the direction for free), train the same GINE backbone as a
+regression, and audit the same attributors on both splits at both seeds.
+
+The arm's value and its limit come from the same property. Because the label
+\emph{is} the sum of the per-atom targets, there is nothing else for the model
+to have learned, and the usual defence of a disagreeing attribution --- that
+the model used a different rationale (\S\ref{sec:rationale}) --- is
+unavailable. But an exactly additive function is the easiest attribution
+problem there is. A good score here is necessary for trusting an attributor
+and nowhere near sufficient; a poor one is decisive, because a method that
+cannot recover a decomposition this clean has no claim on a harder one. We
+therefore read this arm as a screen, not as a ranking.
+
+Direction is scored as sign agreement between attribution and target, weighted
+by $|$contribution$|$ so that getting the sign right on an atom that moves the
+label counts for more than getting it right on a near-neutral carbon, with
+atoms of exactly zero contribution excluded. The rate alone is not
+interpretable: on a molecule whose atoms mostly push one way, an attribution
+that assigns every atom the majority sign scores high while recovering
+nothing, and the first cell we audited did exactly that: its weighted
+agreement and its chance baseline were equal to four decimal places, because
+the attribution gave every atom in the molecule the same sign. Every figure is
+therefore
+reported against its own chance baseline, and the difference --- the
+\emph{edge} --- is the quantity to read.
+\fi
 
 \subsection{Separating the attributor from the backbone}
 \label{sec:crossed}
@@ -2286,6 +2339,10 @@ graphs. \emph{ICML Workshop on Graph Representation Learning and Beyond}, 2020.
 \bibitem{murcko} G.~W.~Bemis and M.~A.~Murcko. The properties of known drugs.
 1. Molecular frameworks. \emph{Journal of Medicinal Chemistry},
 39(15):2887--2893, 1996.
+
+\bibitem{wildman1999} S.~A.~Wildman and G.~M.~Crippen. Prediction of
+  physicochemical parameters by atomic contributions. \emph{Journal of
+  Chemical Information and Computer Sciences}, 39(5):868--873, 1999.
 
 \bibitem{calibration} C.~Guo, G.~Pleiss, Y.~Sun, and K.~Q.~Weinberger. On
 calibration of modern neural networks. \emph{Proceedings of the 34th

@@ -1194,6 +1194,7 @@ def macros():
         # prose cannot describe one arm as the whole design.
         reps = _crossed_replications()
         add("crossNArms", 1 + len(reps))
+        add_flag("HasCrossedReplication", bool(reps))
         if reps:
             add("crossRepDataset", tex(reps[0]))
             add("crossRepNames", " and ".join(tex(r) for r in reps))
@@ -1228,6 +1229,7 @@ def macros():
                                                    load_direction_cells,
                                                    shift_effect)
         dcells = load_direction_cells(D.RES / "artifacts" / "crippen")
+        add_flag("HasDirectionArm", bool(dcells))
         if dcells:
             scored = [c for c in dcells if c.has_direction]
             add("dirNCells", len(dcells))
@@ -1501,6 +1503,107 @@ def _signed_pairs():
             for a in arms
             if a.metrics.get("gt_auroc") is not None
             and a.metrics.get("gt_auroc_signed") is not None]
+
+
+def tab_direction():
+    """The signed-ground-truth arm: is the attribution's *sign* right?
+
+    The caption states whatever the arm found. Nothing here is phrased so
+    that only one outcome reads naturally, because the interesting outcome on
+    an exactly additive label is the bad one.
+    """
+    from molsanity.benchmark.direction import (direction_vs_location,
+                                               load_direction_cells)
+
+    cells = load_direction_cells(D.RES / "artifacts" / "crippen")
+    if not cells:
+        print("  no direction-arm artifacts; tab_direction skipped")
+        return
+    scored = [c for c in cells if c.has_direction and c.edge is not None]
+    if not scored:
+        print("  direction arm present but nothing scored; tab_direction skipped")
+        return
+    edges = [c.edge for c in scored]
+    above = sum(1 for e in edges if e > 0)
+    undirected = sorted({c.attributor for c in cells if not c.has_direction})
+    dv = direction_vs_location(cells)
+
+    verdict = (f"{above} of {len(edges)} scored cells beat their own chance "
+               "baseline")
+    if above == 0:
+        verdict = ("No scored cell beats its own chance baseline: on this "
+                   "arm the attributions carry no recoverable direction at all")
+    elif above == len(edges):
+        verdict = ("Every scored cell beats its own chance baseline, by "
+                   + n(min(edges)) + " to " + n(max(edges)))
+    loc = ""
+    if dv:
+        rr = [r for (r, _p, _k) in dv.values()]
+        loc = (" Localisation does not predict direction: the rank "
+               "correlation between the two runs from "
+               + n(min(rr)) + " to " + n(max(rr))
+               + " over the (split, seed) blocks, so a location-only "
+               "benchmark --- which is every other benchmark here --- cannot "
+               "be read as evidence about sign.") if max(rr) < 0.5 else (
+               " Localisation and direction move together here (rank "
+               "correlation " + n(min(rr)) + " to " + n(max(rr))
+               + " over the (split, seed) blocks).")
+
+    L = ["\\begin{table}[t]", "\\centering",
+         "\\caption{\\textbf{Direction, on the one arm where direction is "
+         "defined.} Molecules relabelled with Crippen logP, whose per-atom "
+         "contributions RDKit computes analytically, carry a sign, and sum "
+         "exactly to the label. \\emph{Agreement} is sign agreement between "
+         "attribution and target weighted by $|$contribution$|$; "
+         "\\emph{chance} is the same quantity for an attribution that assigns "
+         "every atom the majority direction, which is the null the raw rate "
+         "lacks; \\emph{edge} is their difference and is the column to read. "
+         + verdict + "." + loc
+         + " An exactly additive label is the easiest attribution problem "
+         "there is, so a good score here is necessary for trusting an "
+         "attributor and not sufficient, while a poor one is decisive: a "
+         "method that cannot recover a decomposition this clean has no claim "
+         "on a harder one."
+         + (" " + ", ".join(SHORT.get(a, tex(a)) for a in undirected)
+            + (" report" if len(undirected) > 1 else " reports")
+            + " no direction and so cannot be scored here at all, which is "
+            "recorded rather than entered as zero." if undirected else "")
+         + "}",
+         "\\label{tab:direction}",
+         "\\footnotesize",
+         "\\renewcommand{\\arraystretch}{1.25}",
+         "\\begin{tabular}{llrrrrr}",
+         "\\toprule",
+         "\\textbf{split} & \\textbf{attributor} & \\textbf{seed} & "
+         "\\textbf{agreement} & \\textbf{chance} & \\textbf{edge} & "
+         "\\textbf{GT AUROC} \\\\",
+         "\\midrule"]
+    last = None
+    for c in sorted(cells, key=lambda c: (c.split != "scaffold", c.attributor,
+                                          (c.seed is None, c.seed))):
+        if last is not None and c.split != last:
+            L.append("\\midrule")
+        last = c.split
+        auroc = c.metrics.get("gt_auroc")
+        if not c.has_direction or c.edge is None:
+            L.append(f"{tex(c.split)} & "
+                     f"{SHORT.get(c.attributor, tex(c.attributor))} & {c.seed}"
+                     " & -- & -- & -- & "
+                     + ("--" if auroc is None else n(auroc)) + " \\\\")
+            continue
+        L.append(
+            f"{tex(c.split)} & {SHORT.get(c.attributor, tex(c.attributor))} & "
+            f"{c.seed} & {n(c.metrics['dir_weighted_sign_agreement'])} & "
+            f"{n(c.metrics['dir_weighted_chance'])} & "
+            + "\\textbf{" + n(c.edge) + "} & "
+            + ("--" if auroc is None else n(auroc)) + " \\\\")
+    L += ["\\bottomrule", "\\end{tabular}",
+          "\\\\[4pt]\\raggedright\\footnotesize A dash in the direction "
+          "columns means the attributor reports no sign, not a sign that was "
+          "wrong. Atoms whose Crippen contribution is exactly zero are "
+          "excluded: they have no direction to recover.",
+          "\\end{table}"]
+    write("tab_direction.tex", "\n".join(L) + "\n")
 
 
 def tab_signed():
@@ -2250,6 +2353,7 @@ if __name__ == "__main__":
     tab_coverage()
     tab_sensitivity()
     tab_crossed()
+    tab_direction()
     tab_signed()
     tab_tier1()
     tab_selection()

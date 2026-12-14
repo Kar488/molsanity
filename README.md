@@ -173,10 +173,22 @@ checksum). Provenance is logged per dataset to `data/<name>/provenance.json`.
 |------|----------|--------|--------|
 | 1 | **SynthMotifs** (exact GT), **MUTAG** (proxy GT) | generated offline / PyG | ✅ audited |
 | 1 | BA-2Motifs, ShapeGGen | PyG download / GraphXAI | ⚠ skip+log (unreachable here) |
+| 1 | **CrippenLogP** (signed per-atom GT) | BBBP molecules relabelled by RDKit Crippen logP | ✅ audited |
 | 2 | **BBBP, BACE** (classification); **ESOL, FreeSolv, Lipophilicity** (regression) | MoleculeNet (PyG) | ✅ audited |
 | 2 | Tox21 | MoleculeNet (PyG) | ✅ loadable (single-task); deferred to overnight (5.8k) |
 | 3 | **ClinTox** (clinical-trial toxicity), **SIDER** (side effects) | MoleculeNet single-task views | ✅ audited |
 | 3 | **DILI** (drug-induced liver injury), **hERG** (cardiotoxicity) | Therapeutics Data Commons (PyTDC) | ✅ audited |
+
+**CrippenLogP** is the only arm with a *signed* per-atom ground truth. Real
+BBBP molecules are relabelled with their Crippen logP; RDKit computes each
+atom's contribution analytically, and once each hydrogen is folded onto its
+heavy neighbour the per-atom values sum to the graph label exactly (the
+loader refuses to build if the worst residual exceeds 1e-6). Molecules whose
+contributions are all one sign are excluded, since there a magnitude ranking
+recovers the direction for free. The limit travels with the arm: an exactly
+additive label is the easiest attribution problem there is, so a good score
+is necessary for trusting an attributor and not sufficient, and a bad score
+is the informative outcome.
 
 Multi-task panels (Tox21 12-task, SIDER 27-task, ClinTox 2-task) are audited as
 single-task binary views. Imbalanced classification uses a **class-aware scaffold

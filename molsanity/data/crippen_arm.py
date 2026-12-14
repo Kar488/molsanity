@@ -45,6 +45,11 @@ def build_crippen_arm(source_dataset, max_graphs: int = 600, seed: int = 0,
 
     graphs = []
     n_unparsed = n_untyped = n_single_sign = n_small = 0
+    # The arm's central claim -- that the per-atom targets sum to the label --
+    # is checked on every molecule as it is built and the worst residual is
+    # logged, so the run's own log carries the evidence rather than a test
+    # somewhere else vouching for it.
+    worst_residual = 0.0
     for i in range(len(source_dataset)):
         src = source_dataset[i]
         n = int(src.num_nodes)
@@ -72,6 +77,9 @@ def build_crippen_arm(source_dataset, max_graphs: int = 600, seed: int = 0,
             n_single_sign += 1
             continue
 
+        worst_residual = max(worst_residual,
+                             abs(float(sum(gt["values"])) - gt["total"]))
+
         g = src.clone() if hasattr(src, "clone") else src
         vals = torch.tensor(gt["values"], dtype=torch.float32)
         g.y = torch.tensor([gt["total"]], dtype=torch.float32)
@@ -87,8 +95,19 @@ def build_crippen_arm(source_dataset, max_graphs: int = 600, seed: int = 0,
 
     log.info(
         "Crippen arm: %d molecules (skipped %d unparsed, %d untypable, "
-        "%d single-signed, %d too small)",
-        len(graphs), n_unparsed, n_untyped, n_single_sign, n_small)
+        "%d single-signed, %d too small); worst additivity residual "
+        "|sum(per-atom) - MolLogP| = %.2e",
+        len(graphs), n_unparsed, n_untyped, n_single_sign, n_small,
+        worst_residual)
+    if worst_residual > 1e-6:
+        # Not a warning to be scrolled past: if the per-atom targets do not sum
+        # to the label, the arm's entire justification is gone and every
+        # direction number computed on it would be scored against something
+        # that is not the label's decomposition.
+        raise ValueError(
+            "Crippen arm: per-atom contributions do not sum to the label "
+            f"(worst residual {worst_residual:.3e}); the arm's premise does "
+            "not hold and it must not be audited")
     if not graphs:
         raise ValueError("Crippen arm: no molecule survived filtering")
     return graphs

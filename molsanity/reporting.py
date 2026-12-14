@@ -21,6 +21,10 @@ REGRESSION_HEADER = [
     "dataset", "backbone", "attributor", "split", "seed", "n_mol", "rmse",
     "mae", "r2",
     "motif_top1", "occ_spearman", "occ_top1", "fid+", "fid-", "sparsity",
+    # Direction. Only the signed-ground-truth arm fills these; everywhere
+    # else they are blank, which is the honest rendering of "this arm cannot
+    # be asked the question" rather than of a zero score.
+    "dir_agree", "dir_chance", "dir_rho",
 ]
 
 
@@ -71,6 +75,16 @@ def results_row(cell: dict, agg: dict, train_res: dict, split_kind: str) -> dict
         "rmse": train_res.get("test_rmse"),
         "mae": train_res.get("test_mae"),
         "r2": train_res.get("test_r2"),
+        # Direction, on the one arm that carries a signed per-atom target.
+        # The agreement rate is written with its own chance baseline beside
+        # it and never alone: on a molecule whose atoms mostly push one way,
+        # an attribution that gives every atom the majority sign scores high
+        # while recovering nothing, so the rate on its own is not a result.
+        # Blank for every arm without signed labels, and for attributors that
+        # report no direction at all.
+        "dir_agree": m("dir_weighted_sign_agreement"),
+        "dir_chance": m("dir_weighted_chance"),
+        "dir_rho": m("dir_signed_spearman"),
     }
 
 
@@ -134,6 +148,14 @@ def update_results_md(rows: list[dict], path: str | Path = "RESULTS.md", notes: 
     "**gt_auroc/gt_auprc**: attribution vs ground-truth motif mask (Tier-1 "
         "only; chance AUROC = 0.5; below 0.5 = *anti-aligned* with the motif).",
         "- **rmse/mae/r2**: regression test-set error metrics (original units).",
+        "- **dir_agree/dir_chance**: weighted sign agreement between attribution "
+        "and the signed per-atom target, and that cell's own chance baseline — "
+        "the score earned by giving every atom the molecule's majority sign. "
+        "Read the *difference*; `dir_agree` alone is not interpretable, and "
+        "`dir_agree < dir_chance` means the attribution did worse than guessing "
+        "the majority direction. **dir_rho**: Spearman correlation between the "
+        "signed attribution and the signed target. Blank on every arm whose "
+        "labels mark only where a rationale is, which is all of them bar one.",
         "- **motif_top1**: fraction of attribution mass in the single top RDKit "
         "motif. **occ_spearman/occ_top1**: occlusion-vs-attribution faithfulness.",
         "- **fid+/fid-**: Fidelity+ (predicted prob/value drop removing salient "

@@ -138,9 +138,9 @@ def direction_vs_location(cells: Iterable[DirectionCell]) -> dict:
     mean a location-only benchmark -- which is every other benchmark here and
     everywhere else -- cannot be read as evidence about direction.
 
-    The backbone is held fixed rather than pooled over, for the reason
-    \S\ref{sec:crossed} gives: a coefficient computed across backbones mixes
-    an attributor effect with a backbone effect and is not a statement about
+    The backbone is held fixed rather than pooled over, for the reason the
+    crossed design gives: a coefficient computed across backbones mixes an
+    attributor effect with a backbone effect and is not a statement about
     either.
     """
     from scipy.stats import spearmanr
@@ -296,7 +296,73 @@ def regression_quality(root: Path | str = DIRECTION_ROOT) -> dict:
     return out
 
 
+def backfill_direction_columns(root: Path | str = DIRECTION_ROOT) -> int:
+    """Fill a committed ``RESULTS.md``'s direction columns from the artifacts.
+
+    The direction columns were added to ``REGRESSION_HEADER`` after this arm
+    had already been run and committed, so its rows were written without
+    them and render blank. Blank is the correct rendering for an arm that
+    carries no signed labels; it is the wrong one for the arm that does, and
+    it would leave the arm's headline statistic absent from the only file
+    that is supposed to hold validated numbers.
+
+    Rather than hand-edit the table, this re-reads each cell's own
+    ``aggregate.json`` -- the logged artifact the number is traceable to --
+    and rewrites the matching row. Rows whose cell has no aggregate, and
+    every column other than the direction ones, are left exactly as they
+    were. Returns the number of rows updated.
+    """
+    from ..reporting import _parse_existing_rows, update_results_md
+    from ..audit.paths import iter_record_files
+
+    root = Path(root)
+    path = root / "RESULTS.md"
+    rows = _parse_existing_rows(path)
+    if not rows:
+        return 0
+
+    updated = 0
+    for rf in iter_record_files(root):
+        agg = rf.path.parent / "aggregate.json"
+        if not agg.exists():
+            continue
+        try:
+            a = json.loads(agg.read_text())
+        except Exception:  # noqa: BLE001 - a bad artifact must not kill the backfill
+            continue
+        parts = rf.cell_id.split("__")
+        if len(parts) != 4:
+            continue
+        dataset, backbone, attributor, split = parts
+        try:
+            seed = int(rf.seed)
+        except (TypeError, ValueError):
+            seed = -1
+        key = (dataset, backbone, attributor, split, seed)
+        row = rows.get(key)
+        if row is None:
+            continue
+
+        def _mean(field):
+            got = a.get(field)
+            return got.get("mean") if isinstance(got, dict) else None
+
+        got_any = False
+        for col, field in (("dir_agree", "dir_weighted_sign_agreement"),
+                           ("dir_chance", "dir_weighted_chance"),
+                           ("dir_rho", "dir_signed_spearman")):
+            val = _mean(field)
+            if val is not None:
+                row[col] = val
+                got_any = True
+        updated += bool(got_any)
+
+    if updated:
+        update_results_md(list(rows.values()), path)
+    return updated
+
+
 __all__ = ["DIRECTION_ROOT", "DIRECTION_FIELDS", "DirectionCell",
            "load_direction_cells", "edge_over_chance", "direction_vs_location",
            "shift_effect", "format_direction", "regression_quality",
-           "single_sign_share"]
+           "single_sign_share", "backfill_direction_columns"]

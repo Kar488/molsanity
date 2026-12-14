@@ -466,7 +466,12 @@ Open, in priority order:
       the two arms are reported side by side, never pooled.
 - [ ] **A third crossed arm, and more seeds.** Two arms give two opposite
       answers and cannot say which is typical or what predicts the difference.
-      FluorideCarbonyl is the next one. Note the arms also differ in
+      FluorideCarbonyl was named here as the next one and is **blocked**:
+      `pip install git+https://github.com/mims-harvard/GraphXAI.git` fails to
+      build a wheel, the same GraphXAI packaging failure already recorded in
+      `LIMITATIONS.md`. Do not retry it. MolMotif (BBBP source,
+      halogen_aromatic motif) is the substitute and is running. Note the arms
+      also differ in
       backbone-quality gap (MUTAG 0.929-0.947 both; MolMotifHard GINE
       0.990-0.997 vs GPS 0.918-0.953), which is a candidate explanation worth
       testing rather than assuming.

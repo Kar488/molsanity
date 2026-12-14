@@ -219,3 +219,82 @@ def test_shift_effect_pairs_within_a_backbone(tmp_path):
         assert len(key) == 3 and key[0] in {"GINE", "GPS"}, (
             f"{key} does not name a backbone, so a scaffold-vs-random "
             "difference could be taken across two architectures")
+
+
+# --- backfilling the direction columns into a committed RESULTS.md ---------
+#
+# The direction columns were added to the regression table after this arm had
+# already been run, so the committed rows were written without them. The
+# backfill re-reads each cell's own aggregate.json rather than hand-editing
+# the table, and these tests pin the two properties that matter: it fills the
+# direction columns from the artifact, and it touches nothing else.
+
+def _arm_with_results_md(root):
+    """An arm with one cell, its aggregate, and a RESULTS.md row for it."""
+    from molsanity.reporting import update_results_md
+
+    cell = "Crip__GINE__IG__scaffold"
+    _write(root, cell, 0, [_rec(0.40, 0.70)])
+    (root / cell / "seed-0" / "aggregate.json").write_text(json.dumps({
+        "dir_weighted_sign_agreement": {"mean": 0.40},
+        "dir_weighted_chance": {"mean": 0.70},
+        "dir_signed_spearman": {"mean": -0.25},
+    }))
+    update_results_md([{
+        "task": "graph-regression", "dataset": "Crip", "backbone": "GINE",
+        "attributor": "IG", "split": "scaffold", "seed": 0, "n_mol": 20,
+        "rmse": 1.25, "mae": 0.9, "r2": 0.7, "occ_spearman": 0.31,
+    }], root / "RESULTS.md")
+    return root / "RESULTS.md"
+
+
+def test_the_backfill_fills_direction_from_the_logged_aggregate(tmp_path):
+    from molsanity.benchmark.direction import backfill_direction_columns
+    from molsanity.reporting import _parse_existing_rows
+
+    path = _arm_with_results_md(tmp_path)
+    assert backfill_direction_columns(tmp_path) == 1
+
+    row = _parse_existing_rows(path)[("Crip", "GINE", "IG", "scaffold", 0)]
+    assert float(row["dir_agree"]) == pytest.approx(0.40)
+    assert float(row["dir_chance"]) == pytest.approx(0.70)
+    assert float(row["dir_rho"]) == pytest.approx(-0.25)
+    # The agreement is BELOW its chance baseline, which is the whole point of
+    # writing the two side by side: 0.40 alone looks like a poor score, and
+    # only the pair shows it is worse than a constant-sign guess.
+    assert float(row["dir_agree"]) < float(row["dir_chance"])
+
+
+def test_the_backfill_leaves_every_other_column_alone(tmp_path):
+    from molsanity.benchmark.direction import backfill_direction_columns
+    from molsanity.reporting import _parse_existing_rows
+
+    path = _arm_with_results_md(tmp_path)
+    before = _parse_existing_rows(path)
+    backfill_direction_columns(tmp_path)
+    after = _parse_existing_rows(path)
+
+    assert set(before) == set(after), "the backfill dropped or added a row"
+    key = ("Crip", "GINE", "IG", "scaffold", 0)
+    for col in ("rmse", "mae", "r2", "occ_spearman", "n_mol"):
+        assert after[key][col] == before[key][col], f"{col} was altered"
+
+
+def test_the_backfill_is_idempotent(tmp_path):
+    from molsanity.benchmark.direction import backfill_direction_columns
+    from molsanity.reporting import _parse_existing_rows
+
+    path = _arm_with_results_md(tmp_path)
+    backfill_direction_columns(tmp_path)
+    once = path.read_text()
+    backfill_direction_columns(tmp_path)
+    assert path.read_text() == once, "a second backfill changed the file"
+    assert len(_parse_existing_rows(path)) == 1
+
+
+def test_the_backfill_does_nothing_without_a_results_file(tmp_path):
+    from molsanity.benchmark.direction import backfill_direction_columns
+
+    _write(tmp_path, "Crip__GINE__IG__scaffold", 0, [_rec(0.4, 0.7)])
+    assert backfill_direction_columns(tmp_path) == 0
+    assert not (tmp_path / "RESULTS.md").exists()

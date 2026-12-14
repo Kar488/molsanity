@@ -839,10 +839,13 @@ def fig_direction(out: Path):
     if len(xs) >= 3:
         from scipy.stats import spearmanr
         r = spearmanr(xs, ys)
-        ax.text(0.03, 0.04,
+        # Top-left, inside the axes: at the bottom it sat on the lowest
+        # markers and the leading symbol was clipped by the spine.
+        ax.text(0.04, 0.96,
                 f"$\\rho = {r.correlation:+.2f}$ ($p={r.pvalue:.2f}$, "
                 f"$n={len(xs)}$)",
-                transform=ax.transAxes, fontsize=6, color=INK)
+                transform=ax.transAxes, fontsize=6, color=INK,
+                ha="left", va="top")
     ax.set_xlabel("Ground-truth AUROC (location)")
     ax.set_ylabel("Edge over chance (direction)")
     panel_label(ax, "b")

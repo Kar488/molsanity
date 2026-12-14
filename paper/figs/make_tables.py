@@ -1241,7 +1241,26 @@ def macros():
             add("dirNoDirection", ", ".join(
                 SHORT.get(a, tex(a)) for a in sorted(
                     {c.attributor for c in dcells if not c.has_direction})))
-            add("dirNMolecules", max((c.n_molecules for c in dcells), default=0))
+            # Per-cell AUDIT SAMPLE, not the size of the arm. The two differ by
+            # more than an order of magnitude, and conflating them in the prose
+            # understates the relabelling by that factor.
+            add("dirNAudited", max((c.n_molecules for c in dcells), default=0))
+            _prov = D.REPO / "data" / "CrippenLogP" / "provenance.json"
+            if _prov.exists():
+                import json as _json
+                _p = _json.loads(_prov.read_text())
+                _b = _p.get("build") or {}
+                add("dirArmNGraphs", str(_p.get("num_graphs", "")))
+                if _b.get("worst_additivity_residual") is not None:
+                    add("dirArmResidual",
+                        f"{_b['worst_additivity_residual']:.1e}".replace(
+                            "e-", r"\times 10^{-").replace("+", "") + "}")
+                for _k, _name in (("n_skipped_untypable", "dirArmSkipUntypable"),
+                                  ("n_skipped_single_signed",
+                                   "dirArmSkipSingleSigned"),
+                                  ("n_skipped_too_small", "dirArmSkipTooSmall")):
+                    if _b.get(_k) is not None:
+                        add(_name, str(_b[_k]))
             edges = [c.edge for c in scored if c.edge is not None]
             if edges:
                 import statistics as _st

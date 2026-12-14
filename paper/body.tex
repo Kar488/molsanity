@@ -1126,8 +1126,10 @@ increment from its type and environment; the molecule's logP is their sum, and
 RDKit computes both. Fold each hydrogen's increment onto its heavy neighbour
 and the per-atom values sum exactly to the graph-level label --- the arm
 refuses to build if the worst residual over the molecules exceeds
-$10^{-6}$, so this is checked rather than assumed. We relabel
-$\dirNMolecules{}$ real molecules from BBBP this way, keep only those whose
+$10^{-6}$, so this is checked rather than assumed. The worst residual actually
+measured over the arm is $\dirArmResidual{}$, which is floating-point noise and
+not approximate additivity. We relabel
+$\dirArmNGraphs{}$ real molecules from BBBP this way, keep only those whose
 contributions are of both signs (on a single-signed molecule any magnitude
 ranking recovers the direction for free), train the same GINE backbone as a
 regression, and audit the same attributors on both splits at both seeds.
@@ -1219,8 +1221,8 @@ that scores location --- which is every benchmark in this paper bar this one,
 and every benchmark we are aware of --- therefore reports nothing about
 whether the sign is right, and cannot be read as though it did.
 
-Two cautions bound the claim. The arm is one dataset, one backbone and
-\dirNMolecules{} molecules per cell, so it establishes that direction can fail
+Two cautions bound the claim. The arm is one dataset and one backbone, audited
+on \dirNAudited{} molecules per cell, so it establishes that direction can fail
 this way, not how often it does. And the Crippen label is a sum of atom-type
 increments rather than a measured property, which is what makes the target
 exactly additive and also what makes it easy: the negative result is the
@@ -1951,15 +1953,23 @@ of \S\ref{sec:sensitivity}: $\sensFidShiftN{}$ cells drawn from $\nArms{}$ arms
 are not independent, and leave-one-arm-out addresses which arm drives an
 estimate, not the dependence inside one.
 
-\paragraph{No signed ground truth} The signed channel of \S\ref{sec:signed}
-compares two orderings of the same atoms, not an attributor's sign against a
-true one. No benchmark used here carries signed per-atom labels: MUTAG's mask
-marks where the nitro rationale is, and the exactly-labelled arms mark motif
-membership. Whether an attributor gets the \emph{direction} right is therefore
-untested in this paper. Per-atom Crippen logP contributions, which RDKit
-computes analytically and which carry a genuine sign, are the obvious target and
-would make direction auditable without new annotation; we flag this as the gap
-rather than claim a result we cannot support.
+\paragraph{Signed ground truth exists on one arm only} The signed channel of
+\S\ref{sec:signed} compares two orderings of the same atoms, not an
+attributor's sign against a true one. None of the benchmark arms carries
+signed per-atom labels: MUTAG's mask marks where the nitro rationale is, and
+the exactly-labelled arms mark motif membership. Direction is therefore
+testable here on the relabelled Crippen arm alone (\S\ref{sec:direction}), and
+three limits on that arm bound what it can settle. Its label is a sum of
+atom-type increments rather than a measured property, so a method could fail
+on it for reasons peculiar to an analytic descriptor --- though the direction
+of the inference survives that objection, since the negative result is the
+informative one and an exactly additive target is the easiest case, not a
+representative one. It is one backbone, so an attributor failing on it and a
+backbone whose gradients do not carry sign are not yet separated. And it is
+one dataset: the arm shows that direction \emph{can} be lost while location is
+recovered, not how often that happens. Extending signed labels to a measured
+property, which would need per-atom annotation that does not currently exist,
+is the gap that remains.
 
 \section{Discussion}
 
@@ -2013,8 +2023,9 @@ general. Attribution evaluation inherits the model's inductive limitations, so
 the correct object of study is the cell, (dataset, backbone, attributor,
 split), and not the attributor alone. The crossed design puts the backbone
 term of that cell beyond doubt: with the dataset, split and molecules held
-fixed, changing only the architecture reverses the attributor ordering
-(\S\ref{sec:crossed}). One further layer sits above all of this, and
+fixed, changing only the architecture can reverse the attributor ordering on
+one arm while leaving it intact on another (\S\ref{sec:crossed}), and a
+single-backbone comparison cannot tell which case it is in. One further layer sits above all of this, and
 \S\ref{sec:sensitivity} is our evidence for it --- the evaluation metric is
 itself part of the cell, and a reliability audit that fixes one metric and
 varies everything else is measuring with an instrument it has not calibrated.
@@ -2185,18 +2196,27 @@ figure should be transported}: with $\nArmsHomog{}$ arms a homogeneity test has
 power $\metaQPowerModest{}$--$\metaQPowerObserved{}$ and settles nothing, while
 the prediction interval for an arm this study has not audited runs from
 $\metaPredLo{}$ to $+\metaPredHi{}$ --- the relationship on an unseen dataset
-is, on this evidence, unpredictable. Third, reliability does not transport
+is, on this evidence, unpredictable. Third, reliability need not transport
 across architecture: with dataset, split and molecules held fixed, the
 attributor ranking correlates at $\crossARho{}$ and $\crossBRho{}$ between two
-backbones of comparable predictive quality. A reliability claim therefore has
+backbones of comparable predictive quality on \molDataset{}%
+\ifHasCrossedReplication{}, while on \crossRepDataset{} the same design
+preserves it ($\crossRepARho{}$, $\crossRepBRho{}$) --- so this is a property
+of the arm rather than a law, and which case a given arm is in cannot be read
+off a single backbone%
+\fi. A reliability claim therefore has
 to be indexed to the cell, and to the metric that measured it; a single
 headline number about an attributor is the wrong shape of statement rather than
 merely an imprecise one.
 For the \nNoGtCells{} molecular rows in the matrix, correctness cannot be
 measured at all with the labels the field currently has, which is the gap that
-most needs closing --- and no benchmark here carries a \emph{signed} per-atom
-label, so whether an attribution points the right way remains untested by
-anyone. The audit is what makes these failures visible, including its own: the
+most needs closing --- and none of those benchmarks carries a \emph{signed}
+per-atom label, so on every one of them the question of whether an attribution
+points the right way cannot be put at all. Where we could put it, by
+relabelling molecules with a target that is exactly its own per-atom
+decomposition, the answer was that it is not answered correctly
+(\S\ref{sec:direction}).
+The audit is what makes these failures visible, including its own: the
 coverage it does not have, the metric dependence it did not originally report,
 and an explainer whose canonical implementation returned an all-zero mask that
 resembled our hypothesis. Every number here regenerates from the committed

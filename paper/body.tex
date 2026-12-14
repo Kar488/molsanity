@@ -46,16 +46,29 @@ $\nSelMismatchShift{}$ of $\nSelTestsShift{}$ under scaffold shift, so an
 in-distribution benchmark offers no protection.
 
 None of this makes faithfulness metrics wrong. They answer a different question
-from the one a chemist is asking. What we can say about the relationship
-between the two is mostly negative: pooled over $\nPooledCells{}$ molecular
-ground-truth cells the faithfulness--correctness rank correlation is
-$+\pooledIndRho{}$ in distribution ($p=\pooledIndP{}$) and $\pooledShiftRho{}$
-under scaffold shift ($p=\pooledShiftP{}$), neither distinguishable from zero,
-while the per-arm coefficients under shift run from $\armShiftRhoMin{}$ to
-$+\armShiftRhoMax{}$ under an identical protocol. Reliability is a property of
-the cell --- the (dataset, backbone, attributor, split) combination --- and not
-of the attributor, and a single headline number about attribution quality is
-the wrong shape of claim. Molecular property prediction is nonetheless deployed
+from the one a chemist is asking. Nor is the relationship between the two one
+thing: it depends on which faithfulness metric is asked, and that dependence is
+this paper's most transferable finding. Pooled over $\nPooledCells{}$ molecular
+ground-truth cells, our occlusion measure gives a faithfulness--correctness rank
+correlation of $+\pooledIndRho{}$ in distribution ($p=\pooledIndP{}$) and
+$\pooledShiftRho{}$ under scaffold shift ($p=\pooledShiftP{}$), neither
+distinguishable from zero. Recomputed on the same cells, Fidelity$+$ reaches
+$+\sensFidShiftRho{}$ under shift ($p=\sensFidShiftP{}$) and the GraphFramEx
+characterisation score $+\sensCharShiftRho{}$ ($p=\sensCharShiftP{}$), both
+robust to dropping any single arm. The same cells, the same molecules, the same
+ground truth, opposite conclusions --- decided entirely by a choice of metric
+that papers seldom report. Even within the occlusion family the choice of
+baseline flips the sign in distribution ($+\sensOccIndRho{}$ against
+$\sensOccImpIndRho{}$).
+
+Reliability is thus a property of the cell --- the (dataset, backbone,
+attributor, split) combination --- and not of the attributor, and a single
+headline number about attribution quality is the wrong shape of claim. Nor does
+the cell's own composition transport: in a crossed design that varies attributor
+and backbone together, the attributor ranking correlates at $\crossARho{}$ and
+$\crossBRho{}$ between two backbones on the same molecules, so an attributor
+chosen on one is close to the reverse of the right choice on the other.
+Molecular property prediction is nonetheless deployed
 under scaffold shift almost by construction, since the point of a screening
 model is to score series the training set does not contain, and scaffold-split
 evaluation is now standard practice for the \emph{predictions}
@@ -102,13 +115,43 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
   faithfulness-only benchmark cannot see --- is absent in both regimes rather
   than broken by one of them, and varies by arm from $\armShiftRhoMin{}$ to
   $+\armShiftRhoMax{}$ under shift.
+\item We show that the dissociation is a property of the faithfulness
+  \emph{metric}, not of faithfulness. Recomputing one pooled statistic under
+  $\nSensMetrics{}$ faithfulness metrics on the same $\sensFidShiftN{}$ cells,
+  $\nSensSurvive{}$ of $\nSensRows{}$ metric--split combinations are both
+  significant and robust to leave-one-arm-out, and the two that are --- both
+  externally authored --- contradict the two occlusion operators that are not,
+  both of them ours (\nameref{sec:sensitivity}). A practitioner's verdict on
+  whether faithfulness is informative is therefore decided by an unreported
+  choice, which is a reliability problem one tier above the attributions.
+\item We run the crossed design the main sweep cannot be, varying attributor
+  and backbone together on the same molecules, and find that the attributor
+  ranking does not transport: $\crossARho{}$ and $\crossBRho{}$ between GINE
+  and a graph transformer, with a different best attributor in both
+  comparisons and comparable predictive quality on each
+  (\nameref{sec:crossed}). Integrated Gradients moves from
+  $\crossIgGtGINE{}$ to $\crossIgGtGPS{}$ ground-truth AUROC on the same
+  molecules. Published attributor comparisons are almost all single-backbone.
 \item Using \nRecords{} per-molecule audit records, we
   stratify reliability by confidence/correctness regime and test the
   calibration-linkage hypothesis directly. It holds per cell
   (median $\rho=\medCalibRho{}$, $\nCalibSigPos{}$ cells significantly positive
   vs.\ $\nCalibSigNeg{}$ negative) but \emph{attenuates to
   $\pooledCalibRho{}$} when cells are pooled, a Simpson's-paradox trap for
-  anyone reporting a single aggregate number.
+  anyone reporting a single aggregate number. We apply the same test to our own
+  regime claim and report that it too is largely composition: the pooled drop
+  in localisation on confident errors has a within-cell median of
+  $\regPairedGtMedian{}$ over $\regPairedGtN{}$ cells
+  ($p=\regPairedGtP{}$).
+\item We state what the audit does \emph{not} identify. The sweep covers
+  \covAudited{} of \covProduct{} cells of the full factorial and is a cross
+  rather than a grid --- \covFullBackbones{} is the only backbone audited with
+  every attributor --- so attributor and backbone effects are not separable
+  from it at any cell count, which is why the crossed design above was run.
+  A homogeneity test on $\nArmsHomog{}$ arms has power
+  $\metaQPowerModest{}$--$\metaQPowerObserved{}$ and cannot be read as
+  agreement, and the prediction interval for an arm this study has not audited
+  runs from $\metaPredLo{}$ to $+\metaPredHi{}$.
 \item We report negative as well as positive findings. Adding two externally
   authored molecular rationale benchmarks changes the pooled shift correlation
   from $\pooledPriorShiftRho{}$ ($p=\pooledPriorShiftP{}$) over
@@ -267,10 +310,8 @@ masks for which no signed channel exists, and recording one would have
 misdescribed them. Results for the signed channel are reported separately
 (\S\ref{sec:signed}) and never mixed into the magnitude ones.
 
-Because $a$ is non-negative by construction, a positive part $\max(a_v,0)$ is
-the identity on it. Earlier versions of this manuscript wrote the motif score
-with such a positive part, which implied a sign handling the implementation did
-not perform; the expression below is the one the code computes.
+Because $a$ is non-negative by construction, a positive part $\max(a_v,0)$
+would be the identity on it, so the motif score below is written without one.
 
 RDKit decomposes $G$ into a motif cover
 $\mathcal{M}(G)=\{M_1,\dots,M_K\}$, $M_k\subseteq V$, from SSSR rings, the
@@ -960,9 +1001,8 @@ that papers do not usually state. That is the same finding as
 \S\ref{sec:sensitivity}, one level further down --- an evaluation choice with
 no systematic effect and a large particular one.
 
-One thing this comparison does \emph{not} establish, and which an earlier draft
-of this analysis claimed. It is not a test of whether an attributor gets the
-sign right. MUTAG's ground-truth mask marks where the nitro rationale
+One thing this comparison does \emph{not} establish. It is not a test of
+whether an attributor gets the sign right. MUTAG's ground-truth mask marks where the nitro rationale
 \emph{is}, not which way it pushes the prediction, so there is no signed target
 to score against; both columns are localisation, computed from two different
 orderings of the same atoms. Testing direction needs a benchmark whose labels
@@ -1584,6 +1624,54 @@ this audit is defined per molecule at the graph level; it enters the audit as a
 graph-level task by construction, and its scaffold split is degenerate for the
 same reason the other non-molecular arms' are.
 
+\paragraph{An explainer that returned an all-zero mask, and looked like a
+result} GraphMask enters the audit through PyTorch Geometric, like every other
+attributor here. Its first readings were uniform: every atom tied, on both
+backbones, both seeds, and at every training length tried, which rules out
+under-training. A uniform attribution ranks nothing and scores tie-corrected
+chance on every molecule, so it reads as
+``the faithfulness-trained explainer localises nothing'' --- a sharper version
+of this paper's own claim, arriving unprompted. It was an upstream defect. The
+library's inference-time readout passes each gate logit through a shifted
+sigmoid, stretches and clamps it to $[0,1]$, then binarises it with a
+\emph{strict} comparison against the midpoint of the clamped values' own range.
+GraphMask's objective closes gates, and the fitted logits here all fall below
+the clamp's lower cut, so every edge clamps to the same value, the minimum
+equals the maximum, and a strict comparison against their midpoint is false for
+every edge. We therefore read the gate retention
+probability directly, before that binarisation, leaving the library's training
+path, loss and per-layer averaging untouched; the resulting mask is a retention
+probability rather than a keep-or-drop decision, which is the more informative
+of the two for ranking atoms and the only one that is not constant. We record
+this because it is an instance of the failure mode this paper is about: a
+plausible number, produced by canonical code, agreeing with the authors'
+hypothesis, and wrong. It was caught by asking whether the result could be an
+artefact of the adapter rather than a property of the method, and nothing in a
+faithfulness score would have revealed it.
+
+\paragraph{What the crossed design does not settle} \S\ref{sec:crossed} varies
+attributor and backbone together on one dataset, one split and
+$\crossNSeeds{}$ seeds. Two seeds cannot estimate their own spread, so they are
+reported separately and no interval is placed on the transport coefficient; with
+$\crossAN{}$ and $\crossBN{}$ attributors the rank correlation is coarse, and
+one of the two comparisons does not reach $p<0.05$. The design establishes that
+an attributor ranking \emph{can} invert between backbones on a real molecular
+arm, not how often it does, and replicating it on the remaining ground-truth
+arms is the clearest next step. The same applies to the metric-sensitivity grid
+of \S\ref{sec:sensitivity}: $\sensFidShiftN{}$ cells drawn from $\nArms{}$ arms
+are not independent, and leave-one-arm-out addresses which arm drives an
+estimate, not the dependence inside one.
+
+\paragraph{No signed ground truth} The signed channel of \S\ref{sec:signed}
+compares two orderings of the same atoms, not an attributor's sign against a
+true one. No benchmark used here carries signed per-atom labels: MUTAG's mask
+marks where the nitro rationale is, and the exactly-labelled arms mark motif
+membership. Whether an attributor gets the \emph{direction} right is therefore
+untested in this paper. Per-atom Crippen logP contributions, which RDKit
+computes analytically and which carry a genuine sign, are the obvious target and
+would make direction auditable without new annotation; we flag this as the gap
+rather than claim a result we cannot support.
+
 \section{Discussion}
 
 \paragraph{What the audit buys} The single most useful thing MolSanity produces
@@ -1717,6 +1805,27 @@ occupies; they are comparable within a column and not across tasks.
 proxy, not annotator labels. It encodes an assumption about which substructure
 ought to matter, and the trained model may use a different, equally valid
 rationale~\cite{faber}.
+
+\paragraph{The sweep is a cross, not a grid} This is the limitation with the
+widest reach, and it is structural rather than a matter of scale. The sweep
+audits \covAudited{} of the \covProduct{} cells of the full
+$\covNDatasets{}\times\covNBackbones{}\times\covNAttributors{}\times 2$ product,
+and \covGtAudited{} of \covGtProduct{} on the ground-truth arms
+(Table~\ref{tab:coverage}). \covFullBackbones{} is the only backbone audited with
+every attributor, \covFullAttributors{} the only attributor audited on every
+backbone, and \covOneBackboneArms{} of \covNDatasets{} datasets carry a single
+backbone. Every attributor comparison in this paper is therefore made at one
+backbone and every backbone comparison at one attributor; the two factors are
+never varied together, so no decomposition of reliability over them is
+identifiable from the sweep however many cells are added to it. This bears
+directly on the paper's own central claim, since ``reliability is a property of
+the cell'' is a claim about exactly that interaction.
+\S\ref{sec:crossed} addresses it with a small design that does cross the two
+factors, and that design is confined to one dataset and one split. Readers
+should treat the sweep as establishing \emph{variation} across cells and the
+crossed design as establishing that \emph{some} of that variation is
+attributor--backbone interaction, with the relative size of the two
+contributions unestimated.
 
 \paragraph{Coverage of attributors} The search family is represented by
 SubgraphX on the ground-truth arms only, because its cost per molecule is far

@@ -281,11 +281,18 @@ def test_the_csv_additional_files_lose_no_column_and_parse_as_data():
 
 
 def test_the_abstract_fits_the_journal_word_limit():
-    """Journal of Cheminformatics caps the abstract at 350 words.
+    """The abstract is held to 350 words.
 
-    The submission form takes the abstract separately and requires it to match
-    the manuscript, so an over-length abstract is caught at technical check
-    rather than by a reader. Ours was 518 words when the limit was looked up.
+    That figure is Journal of Cheminformatics', verified against its author
+    guidelines. JCIM, the current target, states a combined word count for
+    Letters but no separate abstract cap for Articles that we could find in
+    its public guidelines, so the stricter known limit is kept rather than a
+    guessed one: it satisfies the verified cap and leaves no room for an
+    over-length abstract to reach a technical check at either venue. The
+    submission form takes the abstract separately and requires it to match the
+    manuscript, so length is enforced there rather than noticed by a reader.
+    Ours was 518 words when the limit was first looked up and 541 after the
+    revision added the metric-sensitivity and crossed-design results.
 
     Counted on the generated plain-text version, which is what gets pasted
     into the form, not on the LaTeX source -- macros expand to numbers and
@@ -298,7 +305,7 @@ def test_the_abstract_fits_the_journal_word_limit():
     body = md.split(head, 1)[1].split("\n## ", 1)[0].strip()
     n = len(body.split())
     assert n <= 350, (
-        f"the abstract is {n} words; Journal of Cheminformatics allows 350. "
+        f"the abstract is {n} words against a 350-word ceiling. "
         "Trim abstract.tex and re-run make_submission_abstract.py.")
     assert not re.search(r"\[\d+\]|\\cite", body), \
         "the abstract cites references; the journal does not allow it"

@@ -199,3 +199,51 @@ current alongside RESULTS.md.
 - The first slice audits a single attributor (Integrated Gradients). Additional
   attributors and backbones broaden the matrix in later milestones; absence of a
   cell in RESULTS.md means it has not been validated, not that it failed.
+
+## Added 2026-12-14 (JCIM revision)
+
+- **The sweep is a cross, not a grid.** It audits 186 of the 1260 cells of the
+  full (dataset × backbone × attributor × split) product, and 94 of 350 on the
+  ground-truth arms. GINE is the only backbone audited with all 7 attributors
+  and Integrated Gradients the only attributor audited on all 5 backbones, and
+  10 of 18 datasets carry a single backbone. So every attributor comparison is
+  made at one backbone and every backbone comparison at one attributor: no
+  decomposition of reliability over the two factors is identifiable from this
+  sweep at any cell count. The run ledger reporting a clean sweep says every
+  *planned* cell completed; it says nothing about which cells were planned, and
+  the manuscript previously conflated the two. Generated as
+  `paper/generated/tab_coverage.tex`.
+- **The central null was metric-selective.** "No pooled figure survives
+  leave-one-arm-out" was read off one occlusion operator. Recomputed on the
+  same 47 cells, Fidelity+ under scaffold shift gives +0.450 (p=0.0015) and the
+  GraphFramEx characterisation score +0.375 (p=0.0095), both surviving all five
+  leave-one-arm-out refits. The two occlusion baselines disagree in *sign* in
+  distribution (+0.222 against −0.287). The universal claim is withdrawn; what
+  stands is that the verdict depends on an unreported metric choice. Generated
+  as `tab_sensitivity.tex`.
+- **The regime contrast is largely composition.** The pooled 0.769 → 0.681 drop
+  in localisation on confident errors has a within-cell median of −0.009 over 49
+  cells, reversed in 18 of them, p=0.056 — about 90% of the pooled gap is
+  between-cell. Reported as composition in both the abstract and the body.
+- **The homogeneity test cannot be read as agreement.** Simulated at this
+  design's dimensions (5 arms, 9.4 cells per arm), Cochran's Q has power
+  0.12–0.34 to detect between-arm variance. The prediction interval for an arm
+  the study has not audited runs from −0.917 to +0.924.
+- **The crossed design is one dataset, one split, two seeds.** It shows the
+  attributor ranking *can* invert between backbones (ρ = −0.429 and −0.900 on
+  MUTAG under shift), not how often. Two seeds cannot estimate their own
+  spread; one of the two comparisons does not reach p<0.05.
+- **No signed ground truth exists in this audit.** The magnitude-vs-signed
+  comparison contrasts two orderings of the same atoms. MUTAG's mask marks
+  where the rationale is, not which way it pushes the prediction, so whether an
+  attributor gets the *direction* right is untested here. Per-atom Crippen logP
+  contributions are the obvious target and are not used yet.
+- **GraphMask required a documented deviation from upstream.** PyTorch
+  Geometric's inference readout binarises each gate against the midpoint of its
+  own clamped range with a strict `>`; since GraphMask's objective closes gates,
+  every edge clamped to 0 and the returned mask was identically zero — on both
+  backbones, both seeds and at 40/150/400 epochs. We read the gate probability
+  σ(z+2) directly instead, leaving the training path untouched. The mask is a
+  retention probability rather than a keep/drop decision. Without this the
+  attribution was uniform, which scored tie-corrected chance on every molecule
+  and resembled the paper's own headline claim.

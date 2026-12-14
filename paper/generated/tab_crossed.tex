@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{\textbf{The attributor ranking does not transport between backbones.} Every attributor audited on \emph{both} backbones, same dataset (MUTAG), same scaffold split, same molecules, 2 seeds --- the smallest design that varies attributor and backbone together, which the main sweep does not (Table~\ref{tab:coverage}). Entries are mean ground-truth AUROC over the audited molecules, with occlusion $\rho$ beneath. $\rho_{\mathrm{rank}}$ is the Spearman correlation between the two backbones' orderings of the attributors at that seed. The orderings are negatively correlated at both seeds and the best attributor differs in every case, so an attributor chosen on one backbone is not merely a weaker choice on the other --- it is close to the reverse of the right one. Both models fit comparably, so this is not one backbone failing.}
+\caption{\textbf{The attributor ranking does not transport between backbones.} Every attributor audited on \emph{both} backbones, same dataset (MUTAG), same scaffold split, same molecules, 2 seeds --- the smallest design that varies attributor and backbone together, which the main sweep does not (Table~\ref{tab:coverage}). Entries are mean ground-truth AUROC over the audited molecules, with occlusion $\rho$ beneath. $\rho_{\mathrm{rank}}$ is the Spearman correlation between the two backbones' orderings of the attributors at that seed. The orderings are negatively correlated at every seed and the best attributor differs in every case. An attributor chosen on one backbone is therefore not merely a weaker choice on the other. Both models fit comparably, so this is not one backbone failing.}
 \label{tab:crossed}
 \footnotesize
 \renewcommand{\arraystretch}{1.25}
@@ -21,5 +21,5 @@
 \multicolumn{8}{l}{\quad $\rho_{\mathrm{rank}}$ between backbones at seed 1: $$-$0.829$ ($p=0.042$, $n=6$); best on GINE GNNExpl., best on GPS Saliency} \\
 \bottomrule
 \end{tabular}
-\\[4pt]\raggedright\footnotesize Grey figures are occlusion $\rho$ for the same cell. Faithfulness and correctness within a backbone: GINE $\rho=0.084$ ($p=0.795$, $n=12$); GPS $\rho=$-$0.531$ ($p=0.075$, $n=12$). A dash marks a cell this design does not contain.
+\\[4pt]\raggedright\footnotesize Grey figures are occlusion $\rho$ for the same cell. Faithfulness and correctness within a backbone: GINE $\rho=0.084$ ($p=0.795$, $n=12$); GPS $\rho=$-$0.531$ ($p=0.075$, $n=12$). Test AUC: GINE seed 0 0.943; GINE seed 1 0.929; GPS seed 0 0.939; GPS seed 1 0.947. A dash marks a cell this design does not contain.
 \end{table}

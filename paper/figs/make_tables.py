@@ -1190,8 +1190,89 @@ def macros():
                 add(f"crossCup{bb}Rho", num(r))
                 add(f"crossCup{bb}P", pfmt(pv))
                 add(f"crossCup{bb}N", k)
+        # Replication arms. Counted and named from what is on disk, so the
+        # prose cannot describe one arm as the whole design.
+        reps = _crossed_replications()
+        add("crossNArms", 1 + len(reps))
+        if reps:
+            add("crossRepDataset", tex(reps[0]))
+            add("crossRepNames", " and ".join(tex(r) for r in reps))
+            rarms = _crossed(reps[0])
+            add("crossRepNCells", len(rarms))
+            add("crossRepNAttr", len({a.attributor for a in rarms}))
+            rts = transport(rarms, "gt_auroc")
+            for i, t in enumerate(rts):
+                tag = f"crossRep{'ABCDEFGH'[i]}"
+                add(tag + "Seed", str(t.seed))
+                add(tag + "Rho", num(t.rho))
+                add(tag + "P", pfmt(t.p))
+                add(tag + "N", t.n_attributors)
+                add(tag + "BestA", SHORT.get(t.best_a, t.best_a))
+                add(tag + "BestB", SHORT.get(t.best_b, t.best_b))
+            add("crossRepNInverting", sum(1 for t in rts if t.inverts))
+            add("crossRepNSameBest", sum(1 for t in rts if t.same_best))
+            add("crossRepNTransport", len(rts))
+            # Pooled across arms only as a count of replications, never as an
+            # estimate: two arms and two seeds cannot support a rate.
+            allts = rts + list(transport(_crossed(CROSSED_PRIMARY), "gt_auroc"))
+            add("crossAllNTransport", len(allts))
+            add("crossAllNInverting", sum(1 for t in allts if t.inverts))
+            add("crossAllNSameBest", sum(1 for t in allts if t.same_best))
     except Exception as exc:  # noqa: BLE001
         print(f"  crossed-design macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
+    # --- direction: is the SIGN of an attribution right? -------------------
+    try:
+        from molsanity.benchmark.direction import (direction_vs_location,
+                                                   load_direction_cells,
+                                                   shift_effect)
+        dcells = load_direction_cells(D.RES / "artifacts" / "crippen")
+        if dcells:
+            scored = [c for c in dcells if c.has_direction]
+            add("dirNCells", len(dcells))
+            add("dirNScoredCells", len(scored))
+            add("dirNAttr", len({c.attributor for c in scored}))
+            add("dirNoDirection", ", ".join(
+                SHORT.get(a, tex(a)) for a in sorted(
+                    {c.attributor for c in dcells if not c.has_direction})))
+            add("dirNMolecules", max((c.n_molecules for c in dcells), default=0))
+            edges = [c.edge for c in scored if c.edge is not None]
+            if edges:
+                import statistics as _st
+                add("dirMedianEdge", num(_st.median(edges)))
+                add("dirBestEdge", num(max(edges)))
+                add("dirWorstEdge", num(min(edges)))
+                add("dirNAboveChance", sum(1 for e in edges if e > 0))
+                add("dirNBelowChance", sum(1 for e in edges if e < 0))
+                add("dirNEdges", len(edges))
+            best = max(scored, key=lambda c: (c.edge is not None, c.edge or 0))
+            add("dirBestAttr", SHORT.get(best.attributor, tex(best.attributor)))
+            add("dirBestSplit", tex(best.split))
+            words = {0: "Szero", 1: "Sone", 2: "Stwo", 3: "Sthree"}
+            for c in scored:
+                if c.seed in words and c.edge is not None:
+                    tag = (f"dirEdge{c.attributor}{c.split.capitalize()}"
+                           f"{words[c.seed]}")
+                    add(tag, num(c.edge))
+                    add(tag.replace("dirEdge", "dirAgr", 1),
+                        num(c.metrics["dir_weighted_sign_agreement"]))
+                    add(tag.replace("dirEdge", "dirChance", 1),
+                        num(c.metrics["dir_weighted_chance"]))
+            for (split, seed), (r, pv, k) in direction_vs_location(dcells).items():
+                if seed in words:
+                    tag = f"dirLoc{split.capitalize()}{words[seed]}"
+                    add(tag + "Rho", num(r))
+                    add(tag + "P", pfmt(pv))
+                    add(tag + "N", k)
+            sh = shift_effect(dcells)
+            if sh:
+                deltas = [d for (_sc, _rn, d) in sh.values()]
+                add("dirShiftNPairs", len(deltas))
+                add("dirShiftMedian", num(_median(deltas)))
+                add("dirShiftNWorse", sum(1 for d in deltas if d < 0))
+    except Exception as exc:  # noqa: BLE001
+        print(f"  direction-arm macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
     # --- is the dissociation a property of faithfulness, or of one metric? --
@@ -1469,43 +1550,114 @@ def tab_signed():
 
 
 # ------------------------------------------------------- the crossed design
-def _crossed():
-    from molsanity.benchmark.crossed import load_arms
+#: The arm the crossed design was first run on. Named once so the primary
+#: table and the replication table cannot disagree about which is which.
+CROSSED_PRIMARY = "MUTAG"
 
-    return load_arms(D.RES / "artifacts" / "crossed")
+
+def _crossed(dataset: str | None = CROSSED_PRIMARY):
+    """Cells of one crossed-design arm, or of all of them when ``dataset`` is None."""
+    from molsanity.benchmark.crossed import crossed_arms_by_dataset
+
+    groups = crossed_arms_by_dataset(D.RES / "artifacts")
+    if dataset is None:
+        return [a for arms in groups.values() for a in arms]
+    return groups.get(dataset, [])
 
 
-def tab_crossed():
-    from molsanity.benchmark.crossed import (transport,
+def _crossed_replications() -> list[str]:
+    """Datasets the design was replicated on, primary arm excluded."""
+    from molsanity.benchmark.crossed import crossed_arms_by_dataset
+
+    return [d for d in crossed_arms_by_dataset(D.RES / "artifacts")
+            if d != CROSSED_PRIMARY]
+
+
+from molsanity.benchmark.crossed import transport  # noqa: E402
+
+
+def _median(xs):
+    import statistics as _st
+
+    return _st.median(list(xs))
+
+
+def _crossed_claim(ts) -> str:
+    """The caption's verdict, computed from the transport results it describes.
+
+    Typed by hand once, as "negatively correlated at both seeds and the best
+    attributor differs in every case". That was true of the arm in front of
+    me and would have stayed in the caption unchanged when a second arm was
+    added.
+    """
+    if not ts:
+        return ""
+    neg = [t for t in ts if t.inverts]
+    diff = [t for t in ts if not t.same_best]
+    what = []
+    if len(neg) == len(ts):
+        what.append("The orderings are negatively correlated at every seed")
+    elif neg:
+        what.append(f"The orderings are negatively correlated at {len(neg)} "
+                    f"of {len(ts)} seeds")
+    else:
+        what.append("The orderings are not negatively correlated")
+    if len(diff) == len(ts):
+        what.append("the best attributor differs in every case")
+    elif diff:
+        what.append(f"the best attributor differs at {len(diff)} of "
+                    f"{len(ts)} seeds")
+    else:
+        what.append("the best attributor is the same at every seed")
+    return " and ".join(what) + ". "
+
+
+def _crossed_table(dataset: str, arms, label: str, primary: bool) -> str:
+    from molsanity.benchmark.crossed import (predictive_quality,
                                              within_backbone_coupling)
 
-    arms = _crossed()
-    if not arms:
-        print("  no crossed-design artifacts; tab_crossed skipped")
-        return
     bbs = sorted({a.backbone for a in arms})
     seeds = sorted({a.seed for a in arms}, key=lambda s: (s is None, s))
+    splits = sorted({a.split for a in arms})
     ats = [a for a in ATTR_ORDER + ["GraphMask"]
            if any(x.attributor == a for x in arms)]
     look = {(a.backbone, a.attributor, a.seed): a for a in arms}
     tr = {t.seed: t for t in transport(arms, "gt_auroc")}
     cup = within_backbone_coupling(arms)
+    q = predictive_quality(_crossed_root(dataset))
+
+    if primary:
+        caption = (
+            "\\textbf{The attributor ranking does not transport between "
+            "backbones.} Every attributor audited on \\emph{both} backbones, "
+            "same dataset (" + tex(dataset) + "), same "
+            + " and ".join(tex(x) for x in splits) + " split, same molecules, "
+            + str(len(seeds)) + " seeds --- the smallest design that varies "
+            "attributor and backbone together, which the main sweep does not "
+            "(Table~\\ref{tab:coverage}). Entries are mean ground-truth AUROC "
+            "over the audited molecules, with occlusion $\\rho$ beneath. "
+            "$\\rho_{\\mathrm{rank}}$ is the Spearman correlation between the "
+            "two backbones' orderings of the attributors at that seed. "
+            + _crossed_claim(list(tr.values()))
+            + "An attributor chosen on one backbone is therefore not merely a "
+            "weaker choice on the other.")
+        if q:
+            caption += (" Both models fit comparably, so this is not one "
+                        "backbone failing.")
+    else:
+        caption = (
+            "\\textbf{The crossed design, replicated on " + tex(dataset)
+            + ".} The same design as Table~\\ref{tab:crossed} on a second arm: "
+            "different molecules, different label, the same two backbones and "
+            "the same " + str(len(seeds)) + " seeds. "
+            + _crossed_claim(list(tr.values()))
+            + "The two arms are reported side by side and not pooled; with "
+            "this many seeds a replication is a replication, not an estimate "
+            "of how often the ranking transports.")
 
     L = ["\\begin{table}[t]", "\\centering",
-         "\\caption{\\textbf{The attributor ranking does not transport between "
-         "backbones.} Every attributor audited on \\emph{both} backbones, same "
-         "dataset (MUTAG), same scaffold split, same molecules, "
-         + str(len(seeds)) + " seeds --- the smallest design that varies "
-         "attributor and backbone together, which the main sweep does not "
-         "(Table~\\ref{tab:coverage}). Entries are mean ground-truth AUROC over "
-         "the audited molecules, with occlusion $\\rho$ beneath. $\\rho_{\\mathrm{rank}}$ "
-         "is the Spearman correlation between the two backbones' orderings of "
-         "the attributors at that seed. The orderings are negatively "
-         "correlated at both seeds and the best attributor differs in every "
-         "case, so an attributor chosen on one backbone is not merely a weaker "
-         "choice on the other --- it is close to the reverse of the right one. "
-         "Both models fit comparably, so this is not one backbone failing.}",
-         "\\label{tab:crossed}",
+         "\\caption{" + caption + "}",
+         "\\label{" + label + "}",
          "\\footnotesize",
          "\\renewcommand{\\arraystretch}{1.25}",
          "\\begin{tabular}{ll" + "r" * len(ats) + "}",
@@ -1514,41 +1666,76 @@ def tab_crossed():
          + " & ".join("\\textbf{" + SHORT.get(a, tex(a)) + "}" for a in ats)
          + " \\\\",
          "\\midrule"]
-    for s in seeds:
+    for sd in seeds:
         for bb in bbs:
             cells = []
             for a in ats:
-                arm = look.get((bb, a, s))
+                arm = look.get((bb, a, sd))
                 v = arm.metrics.get("gt_auroc") if arm else None
                 cells.append("--" if v is None else n(v))
-            L.append(f"{s} & {tex(bb)} & " + " & ".join(cells) + " \\\\")
+            L.append(f"{sd} & {tex(bb)} & " + " & ".join(cells) + " \\\\")
             occ = []
             for a in ats:
-                arm = look.get((bb, a, s))
+                arm = look.get((bb, a, sd))
                 v = arm.metrics.get("occ_spearman") if arm else None
                 occ.append("" if v is None
                            else "\\textcolor{gray}{\\scriptsize " + n(v) + "}")
             L.append(" & & " + " & ".join(occ) + " \\\\")
-        t = tr.get(s)
+        t = tr.get(sd)
         if t is not None:
             L.append("\\multicolumn{" + str(2 + len(ats)) + "}{l}{\\quad "
                      "$\\rho_{\\mathrm{rank}}$ between backbones at seed "
-                     + str(s) + ": $" + n(t.rho) + "$ ($p=" + pfmt(t.p)
+                     + str(sd) + ": $" + n(t.rho) + "$ ($p=" + pfmt(t.p)
                      + "$, $n=" + str(t.n_attributors) + "$); best on "
                      + tex(t.backbone_a) + " " + SHORT.get(t.best_a, t.best_a)
                      + ", best on " + tex(t.backbone_b) + " "
                      + SHORT.get(t.best_b, t.best_b) + "} \\\\")
-        L.append("\\midrule" if s != seeds[-1] else "")
+        L.append("\\midrule" if sd != seeds[-1] else "")
     L = [x for x in L if x != ""]
-    L += ["\\bottomrule", "\\end{tabular}",
-          "\\\\[4pt]\\raggedright\\footnotesize Grey figures are occlusion "
-          "$\\rho$ for the same cell. Faithfulness and correctness within a "
-          "backbone: "
-          + "; ".join(f"{tex(b)} $\\rho={n(r)}$ ($p={pfmt(p)}$, $n={k}$)"
-                      for b, (r, p, k) in sorted(cup.items()))
-          + ". A dash marks a cell this design does not contain.",
-          "\\end{table}"]
-    write("tab_crossed.tex", "\n".join(L) + "\n")
+    note = ("\\\\[4pt]\\raggedright\\footnotesize Grey figures are occlusion "
+            "$\\rho$ for the same cell. ")
+    if cup:
+        note += ("Faithfulness and correctness within a backbone: "
+                 + "; ".join(f"{tex(b)} $\\rho={n(r)}$ ($p={pfmt(pv)}$, $n={k}$)"
+                             for b, (r, pv, k) in sorted(cup.items()))
+                 + ". ")
+    if q:
+        note += ("Test AUC: "
+                 + "; ".join(f"{tex(bb)} seed {sd} {v:.3f}"
+                             for (bb, sd), v in sorted(q.items()))
+                 + ". ")
+    note += "A dash marks a cell this design does not contain."
+    L += ["\\bottomrule", "\\end{tabular}", note, "\\end{table}"]
+    return "\n".join(L)
+
+
+def _crossed_root(dataset: str):
+    """The artifact directory an arm's cells were read from."""
+    from molsanity.benchmark.crossed import discover_crossed_roots, load_arms
+
+    parent = D.RES / "artifacts"
+    for root in discover_crossed_roots(parent):
+        if any(a.dataset == dataset for a in load_arms(root)):
+            return root
+    return parent / "crossed"
+
+
+def tab_crossed():
+    """One table for the primary arm, one for each replication."""
+    from molsanity.benchmark.crossed import crossed_arms_by_dataset
+
+    groups = crossed_arms_by_dataset(D.RES / "artifacts")
+    if not groups:
+        print("  no crossed-design artifacts; tab_crossed skipped")
+        return
+    order = ([CROSSED_PRIMARY] if CROSSED_PRIMARY in groups else []) + [
+        d for d in groups if d != CROSSED_PRIMARY]
+    blocks = []
+    for i, dataset in enumerate(order):
+        label = ("tab:crossed" if i == 0 else
+                 "tab:crossed-" + dataset.lower().replace("_", "-"))
+        blocks.append(_crossed_table(dataset, groups[dataset], label, i == 0))
+    write("tab_crossed.tex", "\n\n".join(blocks) + "\n")
 
 
 # -------------------------------------------------- metric sensitivity grid

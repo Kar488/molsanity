@@ -55,7 +55,12 @@ def test_a_transporting_ranking_is_not_dressed_up_as_a_failure():
     """The outcome that would undercut the section, stated plainly."""
     c = _claim([_T(+0.9, "IG", "IG"), _T(+0.7, "IG", "IG")])
     assert "not negatively correlated" in c
-    assert "the same at every seed" in c
+    # The claim is agreement BETWEEN backbones at each seed. It deliberately
+    # does not say "the same at every seed", which a reader takes as the
+    # winner being stable full stop -- on the replication arm the winner
+    # differs between seeds within one backbone, and the body says so.
+    assert "agrees across backbones at each seed" in c
+    assert "the same at every seed" not in c
     assert "differs in every case" not in c
 
 

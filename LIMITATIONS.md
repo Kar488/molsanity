@@ -90,8 +90,11 @@ current alongside RESULTS.md.
 
 - **SynthMotifs** provides *exact* node ground truth but is a **structural,
   non-molecular** synthetic task (BA base + house/cycle motif); it validates the
-  audit machinery, not chemical generalisation. Molecular ground truth remains
-  the MUTAG nitro *proxy* until BA-2Motifs/ShapeGGen are reachable.
+  audit machinery, not chemical generalisation. (The sentence that stood here,
+  "molecular ground truth remains the MUTAG nitro *proxy* until
+  BA-2Motifs/ShapeGGen are reachable", is stale: the exactly-labelled
+  MolMotif, MolMotifHard and Benzene arms now carry molecular node ground
+  truth. ShapeGGen and FluorideCarbonyl remain blocked.)
 - **DILI / hERG (Therapeutics Data Commons)** are wired via PyTDC and audited
   (DILI GINE acc 0.80/AUC 0.82; hERG GCN acc 0.90/AUC 0.80). They carry **no node
   ground truth** (gt_auroc is "—"), so they extend the coherence/faithfulness/
@@ -102,9 +105,14 @@ current alongside RESULTS.md.
   2.13 and that source builds hang. That was wrong: they build from source
   (slowly, ~15 min), DIG then installs and imports, and SubgraphX is now wrapped
   in `attributors/subgraphx.py` with tests in which it recovers a planted
-  five-node motif exactly. It is enabled in `configs/full.yaml`. No SubgraphX
-  row exists in the committed results, so every perturbation-family statement in
-  the current RESULTS.md still rests on GNNExplainer alone.
+  five-node motif exactly. It is enabled in `configs/full.yaml`. (The sentence
+  that stood here — "No SubgraphX row exists in the committed results, so every
+  perturbation-family statement still rests on GNNExplainer alone" — was true
+  when written and is now stale: the committed `RESULTS.md` carries 15
+  SubgraphX cells, and SubgraphX accounts for 55% of the run's compute. It is
+  scheduled on the ground-truth arms only, so perturbation-family statements on
+  the *other* arms do still rest on GNNExplainer alone, which is the part of
+  the caveat that survives.)
 - **ShapeGGen (GraphXAI): installable, but a task-level mismatch.** It also was
   not blocked by `torch_sparse`. GraphXAI's `setup.py` packages only the
   top-level module, so a wheel install is broken; from a source checkout (plus
@@ -196,9 +204,10 @@ current alongside RESULTS.md.
   uninformative one. The two agreeing bounds the artefact; the two disagreeing
   localises it. The baseline is computed on the training split only, so it
   carries no information from the audited molecules.
-- The first slice audits a single attributor (Integrated Gradients). Additional
-  attributors and backbones broaden the matrix in later milestones; absence of a
-  cell in RESULTS.md means it has not been validated, not that it failed.
+- ~~The first slice audits a single attributor (Integrated Gradients).~~ Stale:
+  the committed sweep audits 7 attributors. What survives is the reading rule:
+  absence of a cell in RESULTS.md means it has not been validated, not that it
+  failed.
 
 ## Added 2026-12-14 (JCIM revision)
 
@@ -333,3 +342,63 @@ current alongside RESULTS.md.
   itself never failed. The canary now keys on the process identity as well as
   the call count, so any execution leaving the parent is detected whatever the
   work distribution turns out to be.
+
+## Coherence pass 2026-12-14 (corrections found by an internal editorial read)
+
+The corrections above were each written into one section and not propagated.
+A full read of the abstract and body against them found, and this revision
+fixed:
+
+- **The near-ceiling hedge on the replication arm existed in one paragraph
+  only.** Six other statements of the finding — the abstract, the
+  contributions bullet, the introduction, the related-work comparison, the
+  conclusion and the generated table caption — asserted preservation flatly.
+  All now carry the tie-cluster count, and the caption no longer says "the
+  best attributor is the same at every seed" (which reads as the winner being
+  stable, when within GINE it differs between seeds); it says the best
+  attributor agrees *across backbones* at each seed.
+- **"Every claim in §crossed holds over the five unaffected attributors
+  alone" was false** for the within-backbone faithfulness–correctness
+  coupling, which was computed over all six and had no five-attributor
+  version anywhere. It is now emitted (GINE +0.152, GPS −0.588, n=10 each,
+  signs unchanged) and quoted, and the overclaim is deleted.
+- **The adversarial GraphMask case was stated as a result and flagged
+  afterwards.** The flag now precedes it and the case is stated
+  conditionally, because the argument's force comes from GraphMask's
+  *objective* being faithfulness — no unaffected attributor can carry it, and
+  the suspect quantity is the one it rests on.
+- **The extent of the GraphMask defect is now measured, not asserted.**
+  `prediction_consensus` / `suspect_disagreement` in
+  `molsanity.benchmark.crossed`: the unaffected attributors record exactly one
+  prediction vector per cell across every committed crossed arm, and
+  GraphMask's differs in 6 of 8 comparable cells. Previously the body said
+  "the other five agree in every cell; GraphMask does not", which overstates
+  it — GraphMask agrees in two.
+- **Both crossed tables now say that one of their columns is provisional**,
+  and how much of the top of the ordering the measurement separates.
+- **Figure 4(b) named no dataset.** It plots the inverting arm alone, with
+  GraphMask, under a caption that read as the general claim the section
+  retracts. It now names the arm, says the other arm preserves the ranking,
+  and flags the GraphMask point.
+- **The abstract and the contributions bullet stated the
+  localisation–direction null as established** ("localisation does not predict
+  it", with a p-value) where the body says in terms that it does not treat it
+  as established. Both now say no relationship was detectable on too few
+  points to exclude one.
+- **"The crossed design puts the backbone term beyond doubt"** (discussion)
+  contradicted the same section's exact-permutation result. Rewritten to "is
+  not negligible", with the absence of significance stated.
+- **The introduction kept "close to the reverse of the right choice"**, the
+  wording of a branch the replication arm made dead.
+- **"Every attributor comparison in this paper is made at one backbone"**
+  (coverage discussion) was contradicted six lines later by §crossed. Scoped
+  to the main sweep.
+- **Two stale entries in this file** claimed no SubgraphX rows exist in the
+  committed results (there are 15, and SubgraphX is 55% of the run's compute)
+  and that molecular ground truth is still the MUTAG proxy only (three
+  exactly-labelled molecular arms now exist). Both corrected in place rather
+  than deleted.
+- The replication arm's backbones are **less** comparable than the primary
+  arm's (GINE 0.990–0.997 against GPS 0.918–0.953, where MUTAG's two sit
+  within 0.018), which the body did not say where it mattered. Added, with
+  generated macros.

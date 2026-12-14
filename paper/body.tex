@@ -67,12 +67,13 @@ headline number about attribution quality is the wrong shape of claim. The
 cell's own composition need not transport either: in a crossed design that
 varies attributor and backbone together, the attributor ranking on
 \crossDataset{} correlates at $\crossARho{}$ and $\crossBRho{}$ between two
-backbones on the same molecules, so an attributor chosen on one is close to the
-reverse of the right choice on the other%
+backbones on the same molecules, so an attributor chosen on one need not be
+the right choice on the other%
 \ifHasCrossedReplication{} --- while the same design on \crossRepDataset{}
-preserves the ranking instead ($\crossRepARho{}$, $\crossRepBRho{}$). Whether
-an attributor ranking survives a change of backbone is therefore itself a
-property of the arm, and not one a single-backbone study can report%
+preserves the ranking instead ($\crossRepARho{}$, $\crossRepBRho{}$, on an arm
+near ceiling where the finer ordering is a tie-break). Whether an attributor
+ranking survives a change of backbone is therefore itself a property of the
+arm, and not one a single-backbone study can report%
 \fi.
 Molecular property prediction is nonetheless deployed
 under scaffold shift almost by construction, since the point of a screening
@@ -141,7 +142,10 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
   \ifHasCrossedReplication
   The identical design on a second arm (\crossRepDataset{}) does not reproduce
   that: there the orderings correlate at $\crossRepARho{}$ and
-  $\crossRepBRho{}$ with the same best attributor on both backbones. Over the
+  $\crossRepBRho{}$ with the same best attributor on both backbones, though
+  that arm is near ceiling on \crossRepTiedBackbone{}, where
+  $\crossRepTiedMax{}$ of $\crossRepTiedOf{}$ attributors are within two
+  standard errors of each other and the finer ordering is a tie-break. Over the
   $\crossAllNComparisons{}$ comparisons the two arms give, the ranking inverts
   in $\crossAllNInverting{}$ and holds in $\crossAllNSameBest{}$, so transport
   failure is a property of the arm rather than a general law --- and a
@@ -165,8 +169,10 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
   methods anti-correlated with the true sign at $\dirWorstEdge{}$. The same
   checkpoints reach $R^2$ $\dirRsqMin{}$--$\dirRsqMax{}$ with occlusion
   faithfulness positive in all $\dirOccN{}$ cells, so this is a sign failure
-  and not a fitting failure, and localisation does not predict direction
-  ($\rho=\dirLocPooledRho{}$, $p=\dirLocPooledP{}$). A location-only score ---
+  and not a fitting failure. We could not detect a relationship between
+  localisation and direction ($\rho=\dirLocPooledRho{}$ over
+  $\dirLocPooledN{}$ dependent cells), and treat that as weak evidence of no
+  relationship rather than evidence of none. A location-only score ---
   which is every score in the literature --- therefore carries no information
   about whether the sign a chemist reads off the map is right
   (\nameref{sec:direction}).
@@ -279,10 +285,10 @@ molecules fixed and changing only the backbone, we find the \emph{correctness}
 ranking of attributors correlating at $\crossARho{}$ and $\crossBRho{}$ between
 GINE and a graph transformer of comparable predictive quality on
 \crossDataset{}\ifHasCrossedReplication{}, and at $\crossRepARho{}$ and
-$\crossRepBRho{}$ on \crossRepDataset{}\fi. Faithfulness rankings may well
+$\crossRepBRho{}$ on \crossRepDataset{}, where the models are near ceiling\fi. Faithfulness rankings may well
 transport across architectures, as they report; the ranking a chemist needs
-\ifHasCrossedReplication{}transports on one of our two arms and inverts on the
-other\else does not\fi, and the two statements rank different things. We take
+\ifHasCrossedReplication{}inverts on one of our two arms and holds, coarsely,
+on the other\else does not\fi, and the two statements rank different things. We take
 this as the same distinction rather than a contradiction of their result: an
 architecture-independent faithfulness ranking is a reproducible proxy, and
 whether its target moves with the architecture is not settled by the proxy's
@@ -987,12 +993,18 @@ $\nArms{}$. Metric names in blue are this paper's own occlusion operators ---
 both show nothing, and in distribution they disagree in sign --- while the two
 externally defined metrics are both robustly positive under shift. A verdict on
 whether faithfulness is informative is therefore a verdict about a metric
-choice. \textbf{(b)} The crossed design of \S\ref{sec:crossed}: each point is
-one attributor's ground-truth localisation on GINE against the same
-attributor, the same molecules and the same split on a graph transformer. A
-ranking that transported would lie along the dashed diagonal; instead the
-cloud slopes downward at both seeds. Lines mark chance localisation on each
-axis.}
+choice. \textbf{(b)} The crossed design of \S\ref{sec:crossed}, on
+\crossDataset{} only: each point is one attributor's ground-truth
+localisation on GINE against the same attributor, the same molecules and the
+same split on a graph transformer. A ranking that transported would lie along
+the dashed diagonal; instead the cloud slopes downward at both seeds. Lines
+mark chance localisation on each axis. This is the arm on which the ranking
+inverts\ifHasCrossedReplication{}; the same design on \crossRepDataset{}
+preserves it, and the panel is not
+evidence that a ranking always inverts\fi. The GraphMask point predates the
+frozen-predictor guard of \S\ref{sec:negative} and is provisional; the
+$\rho_{\mathrm{rank}}$ annotations include it, and \S\ref{sec:crossed}
+gives the figures without it.}
 \label{fig:sensitivity}
 \end{figure*}
 
@@ -1401,7 +1413,13 @@ tie-break inside a cluster that the measurement cannot order --- and indeed
 the winner is not the same at the two seeds within that one backbone. On
 \crossDataset{} the corresponding figure is
 $\crossTiedMax{}$ of $\crossTiedOf{}$, so there the inversion is between
-attributors the measurement does separate. The asymmetry matters: this
+attributors the measurement does separate. Third, the two backbones are not
+as comparable here as they are on \crossDataset{}: test AUC is
+\crossRepAucGINESzero{} and \crossRepAucGINESone{} on GINE against
+\crossRepAucGPSSzero{} and \crossRepAucGPSSone{} on GPS, where on
+\crossDataset{} the two sit within \crossAucSpread{} of each other. The
+preserved ranking on this arm is therefore measured across a wider gap in
+predictive quality, not a narrower one. The asymmetry matters: this
 replication shows that a ranking \emph{need not} invert, which is enough to
 withdraw the general claim, but it is weaker evidence for preservation than
 the \crossDataset{} arm is for inversion.
@@ -1436,54 +1454,63 @@ significantly different from zero on either, but of opposite sign, which is what
 \S\ref{sec:cell} means by the relationship being a property of the cell rather
 than of the method.
 
-\paragraph{The adversarial case} GraphMask~\cite{schlichtkrull2021} is included
-deliberately. It is the one attributor here whose \emph{training objective} is
-faithfulness: it fits a per-layer differentiable gate that drops as many
-messages as possible subject to leaving the prediction intact, so unfaithfulness
-is its loss rather than something measured afterwards. If the dissociation this
-paper reports were an artefact of attributors not trying to be faithful,
-GraphMask should escape it. It does not. On GINE it is the \emph{most} faithful
-attributor in the design by occlusion $\rho$ at both seeds
-(\crossGmOccSzero{} and \crossGmOccSone{}) while scoring
-\emph{below chance} on the nitro motif at both (\crossGmGtSzero{} and
-\crossGmGtSone{}) --- that is, anti-aligned with the rationale. Its position in
-the correctness ordering is not stable across seeds, which is the behaviour
-\S\ref{sec:cell} would predict, but its combination of rank-one faithfulness
-with below-chance localisation is. Optimising faithfulness directly bought the
-best faithfulness score in the design and an explanation worse than guessing,
-which is the dissociation in its sharpest form and cannot be put down to the
-attributor not trying.
+\paragraph{The adversarial case, and why its figures are provisional}
+GraphMask~\cite{schlichtkrull2021} is included deliberately. It is the one
+attributor here whose \emph{training objective} is faithfulness: it fits a
+per-layer differentiable gate that drops as many messages as possible subject
+to leaving the prediction intact, so unfaithfulness is its loss rather than
+something measured afterwards. If the dissociation this paper reports were an
+artefact of attributors not trying to be faithful, GraphMask should escape it.
 
-These particular figures are provisional. GraphMask's cells were computed
-before we found that its upstream explainer leaves the model instrumented
-(\S\ref{sec:negative}), so the class each molecule was explained against came
-from a perturbed network rather than the frozen checkpoint. The guard that
-fixes it is in place and validated, but these cells predate it and are being
-recomputed. We flag the result rather than withdraw or quietly drop it,
-because the dissociation it illustrates is also visible in attributors with no
-such defect; what is in doubt is the sharpness of this one instance, not the
-pattern. Every claim in \S\ref{sec:crossed} is stated so that it holds over
-the \crossFiveAN{} unaffected attributors alone.
+Its cells, however, were computed before we found that PyTorch Geometric's
+explainer leaves the model instrumented after it runs (\S\ref{sec:negative}),
+so the class each molecule was explained against came from a perturbed network
+rather than the frozen checkpoint. The extent is measurable from the committed
+records, because within one (backbone, split, seed) the checkpoint and the
+molecules are identical: the other \crossFiveAN{} attributors record one
+prediction vector between them in every cell
+($\crossGmConsensusMax{}$ distinct vector per cell), and GraphMask's differs
+from it in $\crossGmDisagreeN{}$ of $\crossGmComparableN{}$ comparable cells.
+The guard that fixes this is in place and validated against a frozen
+checkpoint, but these cells predate it and are being recomputed.
 
-\paragraph{A sensitivity check without GraphMask} GraphMask's records in this
-design are affected by an adapter defect described in
-\S\ref{sec:negative}: PyTorch Geometric's explainer leaves the model
-instrumented after it runs, so the predicted class GraphMask records --- and
-therefore the class it explains --- is drawn from a perturbed network rather
-than the frozen checkpoint. The other \crossFiveAN{} attributors agree on an
-identical prediction vector in every cell; GraphMask does not. The finding
-above should therefore not depend on it, and it does not. Recomputing the
-transport coefficient over the \crossFiveAN{} unaffected attributors gives
+We therefore state the adversarial case conditionally rather than withdraw it
+or quietly drop it. \emph{If} these cells survive recomputation, they would
+show the dissociation in its sharpest available form: on GINE GraphMask is the
+\emph{most} faithful attributor in the design by occlusion $\rho$ at both
+seeds (\crossGmOccSzero{} and \crossGmOccSone{}) while scoring \emph{below
+chance} on the nitro motif at both (\crossGmGtSzero{} and \crossGmGtSone{}),
+i.e.\ anti-aligned with the rationale --- optimising faithfulness directly
+buying the best faithfulness score in the design together with an explanation
+worse than guessing. Its position in the correctness ordering is not stable
+across seeds either, which is the behaviour \S\ref{sec:cell} would predict. We
+do not lean on this case: no other attributor here optimises faithfulness, so
+none of them can carry the argument in its strong form, and the suspect
+quantity is precisely the one the argument rests on. The weaker and
+unconditional version --- that faithfulness and correctness dissociate --- is
+carried by the unaffected attributors and by the sensitivity check below.
+
+\paragraph{A sensitivity check without GraphMask} The transport finding should
+not depend on the affected cells, and it does not. Recomputing the transport
+coefficient over the \crossFiveAN{} unaffected attributors gives
 $\crossFiveARho{}$ and $\crossFiveBRho{}$ on \crossDataset{}\ifHasCrossedReplication{}
 against $\crossRepFiveARho{}$ and $\crossRepFiveBRho{}$ on
-\crossRepDataset{}\fi{} --- the same contrast, slightly sharper, with the
+\crossRepDataset{}\fi{} --- the same contrast, with the
 ordering still inverting in $\crossFiveNInverting{}$ of the
 \crossDataset{} comparisons\ifHasCrossedReplication{} and preserved in
-$\crossRepFiveNSameBest{}$ of the \crossRepDataset{} ones\fi. We report this
-as a labelled sensitivity check rather than re-basing the headline on
+$\crossRepFiveNSameBest{}$ of the \crossRepDataset{} ones\fi. The
+\crossDataset{} coefficients move further from zero, but we do not read that
+as the check strengthening the finding: dropping GraphMask removes an
+attributor the measurement \emph{does} separate\ifHasCrossedReplication{} and,
+on \crossRepDataset{}, leaves a GINE side consisting largely of the
+near-ceiling cluster that cannot be ordered at all\fi. The within-backbone
+faithfulness--correctness coupling of the previous paragraph survives the same
+exclusion with its signs unchanged ($+\crossCupFiveGINERho{}$ on GINE,
+$\crossCupFiveGPSRho{}$ on GPS, $n=\crossCupFiveGINEN{}$ each). We report all
+of this as a labelled sensitivity check rather than re-basing the headline on
 \crossFiveAN{} attributors, because the six-attributor figures are what the
-committed artifacts contain and the check is what shows the conclusion does
-not rest on the affected cells.
+committed artifacts contain; the check is what shows the conclusion does not
+rest on the affected cells.
 
 \paragraph{What this design cannot support} Two backbones,
 \ifHasCrossedReplication$\crossNArms{}$ datasets\else one dataset\fi, one
@@ -2221,11 +2248,13 @@ molecular data, particularly out of distribution, which is the situation Faber
 et al.~\cite{faber} identify as making ground-truth comparison hazardous in
 general. Attribution evaluation inherits the model's inductive limitations, so
 the correct object of study is the cell, (dataset, backbone, attributor,
-split), and not the attributor alone. The crossed design puts the backbone
-term of that cell beyond doubt: with the dataset, split and molecules held
-fixed, changing only the architecture can reverse the attributor ordering on
-one arm while leaving it intact on another (\S\ref{sec:crossed}), and a
-single-backbone comparison cannot tell which case it is in. One further layer sits above all of this, and
+split), and not the attributor alone. The crossed design shows that the
+backbone term of that cell is not negligible: with the dataset, split and
+molecules held fixed, changing only the architecture can reverse the
+attributor ordering on one arm while leaving the coarse ordering intact on
+another (\S\ref{sec:crossed}), and a single-backbone comparison cannot tell
+which case it is in. It does not certify by how much, and nothing in the
+design reaches $p<0.05$. One further layer sits above all of this, and
 \S\ref{sec:sensitivity} is our evidence for it --- the evaluation metric is
 itself part of the cell, and a reliability audit that fixes one metric and
 varies everything else is measuring with an instrument it has not calibrated.
@@ -2332,10 +2361,13 @@ and \covGtAudited{} of \covGtProduct{} on the ground-truth arms
 (Table~\ref{tab:coverage}). \covFullBackbones{} is the only backbone audited with
 every attributor, \covFullAttributors{} the only attributor audited on every
 backbone, and \covOneBackboneArms{} of \covNDatasets{} datasets carry a single
-backbone. Every attributor comparison in this paper is therefore made at one
-backbone and every backbone comparison at one attributor; the two factors are
-never varied together, so no decomposition of reliability over them is
-identifiable from the sweep however many cells are added to it. This bears
+backbone. Every attributor comparison in the main sweep is therefore made at one
+backbone and every backbone comparison at one attributor; the two factors
+are not varied together anywhere in it, so no decomposition of reliability
+over them is identifiable from the sweep however many cells are added to
+it. The crossed design of \S\ref{sec:crossed} exists precisely to vary
+them together, on two arms, which is why it is reported separately from
+the sweep rather than as part of it. This bears
 directly on the paper's own central claim, since ``reliability is a property of
 the cell'' is a claim about exactly that interaction.
 \S\ref{sec:crossed} addresses it with a small design that does cross the two
@@ -2403,7 +2435,8 @@ across architecture: with dataset, split and molecules held fixed, the
 attributor ranking correlates at $\crossARho{}$ and $\crossBRho{}$ between two
 backbones of comparable predictive quality on \crossDataset{}%
 \ifHasCrossedReplication{}, while on \crossRepDataset{} the same design
-preserves it ($\crossRepARho{}$, $\crossRepBRho{}$) --- so this is a property
+preserves it ($\crossRepARho{}$, $\crossRepBRho{}$, on an arm near ceiling
+where the finer ordering is a tie-break) --- so this is a property
 of the arm rather than a law, and which case a given arm is in cannot be read
 off a single backbone%
 \fi. A reliability claim therefore has

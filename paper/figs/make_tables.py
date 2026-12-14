@@ -1170,6 +1170,13 @@ def macros():
                     predictive_quality(D.RES / "artifacts" / "crossed").items()):
                 if sd in words:
                     add(f"crossAuc{bb}{words[sd]}", num(auc))
+            # How close the primary arm's two backbones are in fit, so the
+            # prose can contrast it with the replication arm rather than
+            # asserting "of similar accuracy" about both.
+            _aucs = list(predictive_quality(
+                D.RES / "artifacts" / "crossed").values())
+            if len(_aucs) > 1:
+                add("crossAucSpread", num(max(_aucs) - min(_aucs)))
             # Named cells the prose quotes, looked up rather than typed.
             cl = {(a.backbone, a.attributor, a.seed): a for a in carms}
             for sd, word in ((0, "Szero"), (1, "Sone")):
@@ -1212,6 +1219,36 @@ def macros():
                 add(f"crossCup{bb}Rho", num(r))
                 add(f"crossCup{bb}P", pfmt(pv))
                 add(f"crossCup{bb}N", k)
+            # The same coupling with the affected attributor dropped. The
+            # six-attributor version includes GraphMask, which is the extreme
+            # faithfulness point on GINE and exactly the kind of point that
+            # drives a faithfulness-correctness coefficient, so the prose
+            # cannot claim the coupling holds without it unless it is shown.
+            _five = [a for a in carms if a.attributor != "GraphMask"]
+            for bb, (r, pv, k) in within_backbone_coupling(_five).items():
+                add(f"crossCupFive{bb}Rho", num(r))
+                add(f"crossCupFive{bb}P", pfmt(pv))
+                add(f"crossCupFive{bb}N", k)
+            # How far the affected attributor's recorded predictions actually
+            # diverged. Measured per (dataset, backbone, split, seed) across
+            # every crossed arm on disk, not asserted.
+            from molsanity.benchmark.crossed import (discover_crossed_roots,
+                                                     prediction_consensus,
+                                                     suspect_disagreement)
+            _gm_d = _gm_n = 0
+            _consensus_sizes = set()
+            for _root in discover_crossed_roots():
+                _c = prediction_consensus(_root)
+                _d, _n = suspect_disagreement(_c)
+                _gm_d += _d
+                _gm_n += _n
+                _consensus_sizes |= {v["n_consensus"] for v in _c.values()}
+            if _gm_n:
+                add("crossGmDisagreeN", _gm_d)
+                add("crossGmComparableN", _gm_n)
+                # 1 means the unaffected attributors agree among themselves in
+                # every cell, which is the premise the comparison rests on.
+                add("crossGmConsensusMax", max(_consensus_sizes))
         # Replication arms. Counted and named from what is on disk, so the
         # prose cannot describe one arm as the whole design.
         reps = _crossed_replications()
@@ -1234,6 +1271,14 @@ def macros():
                 add(tag + "BestB", SHORT.get(t.best_b, t.best_b))
             add("crossRepNInverting", sum(1 for t in rts if t.inverts))
             add("crossRepNSameBest", sum(1 for t in rts if t.same_best))
+            # The replication arm's predictive quality, so the prose can say
+            # that its two backbones are NOT as comparable as the primary
+            # arm's. "A graph transformer of similar accuracy" is true of the
+            # primary arm and was reading as if it covered both.
+            for (bb, sd), auc in sorted(
+                    predictive_quality(_crossed_root(reps[0])).items()):
+                if sd in words:
+                    add(f"crossRepAuc{bb}{words[sd]}", num(auc))
             # Counts of comparisons, not of successes: a name like
             # "NTransport" reads as "number that transported" and is
             # the kind of thing prose then asserts by accident.
@@ -2045,7 +2090,12 @@ def _crossed_claim(ts) -> str:
         what.append(f"the best attributor differs at {len(diff)} of "
                     f"{len(ts)} seeds")
     else:
-        what.append("the best attributor is the same at every seed")
+        # NOT "the same at every seed": the claim is agreement BETWEEN
+        # backbones at each seed. Within one backbone the winner can still
+        # differ between seeds, which it does on the replication arm, and
+        # the body says so.
+        what.append("the best attributor agrees across backbones at each "
+                    "seed")
     return " and ".join(what) + ". "
 
 
@@ -2054,6 +2104,31 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
     from molsanity.benchmark.crossed import (exact_spearman_critical,
                                              predictive_quality,
                                              within_backbone_coupling)
+
+
+    # Both captions carry the GraphMask caveat and the tie-cluster count. A
+    # reader checks the numbers the abstract quotes in these tables, so the
+    # table has to say that one of its columns predates the frozen-predictor
+    # guard, and how much of the top of the ordering the measurement can
+    # actually separate.
+    def _caveats(arms_, tr_) -> str:
+        out = ""
+        if any(a.attributor == "GraphMask" for a in arms_):
+            out += (" GraphMask's cells predate the frozen-predictor guard of "
+                    "\\S\\ref{sec:negative} and are provisional; "
+                    "\\S\\ref{sec:crossed} recomputes "
+                    "$\\rho_{\\mathrm{rank}}$ over the other attributors.")
+        from molsanity.benchmark.crossed import top_cluster
+        tc = top_cluster(arms_, "gt_auroc")
+        gine = [v for k, v in tc.items() if k[0] == "GINE"]
+        if gine:
+            k_ = max(v[0] for v in gine)
+            if k_ > 1:
+                out += (" On GINE the top " + str(k_) + " of "
+                        + str(gine[0][1]) + " attributors are within two "
+                        "standard errors of each other, so that part of the "
+                        "ordering is a tie-break rather than a measurement.")
+        return out
 
     bbs = sorted({a.backbone for a in arms})
     seeds = sorted({a.seed for a in arms}, key=lambda s: (s is None, s))
@@ -2105,6 +2180,7 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
         if q:
             caption += (" Both models fit comparably, so this is not one "
                         "backbone failing.")
+        caption += _caveats(arms, list(tr.values()))
     else:
         caption = (
             "\\textbf{The crossed design, replicated on " + tex(dataset)
@@ -2114,7 +2190,8 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
             + _crossed_claim(list(tr.values()))
             + "The two arms are reported side by side and not pooled; with "
             "this many seeds a replication is a replication, not an estimate "
-            "of how often the ranking transports.")
+            "of how often the ranking transports."
+            + _caveats(arms, list(tr.values())))
 
     L = ["\\begin{table}[t]", "\\centering",
          "\\caption{" + caption + "}",

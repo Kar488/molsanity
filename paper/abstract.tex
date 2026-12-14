@@ -1,43 +1,43 @@
 \small
 \textbf{Abstract.}
-Feature attributions justify molecular graph neural network (GNN) predictions
-to chemists, yet are rarely audited for \emph{reliability}: existing frameworks
-ask whether an explanation is faithful to the model, not whether it recovers
-the chemistry determining the property, nor where it stops being trustworthy
-under scaffold shift. \textbf{MolSanity} audits attributions rather
-than proposing one, wrapping canonical implementations (Captum, PyTorch
-Geometric, RDKit) and scoring every (dataset × backbone × attributor × split)
-cell on coherence, occlusion--attribution faithfulness, ground-truth
-localisation, stability, calibration linkage and regime stratification.
-Whether faithfulness tracks correctness depends on \emph{which faithfulness
-metric is asked}. Across $\nSensMetrics{}$ metrics on the same
-$\sensFidShiftN{}$ ground-truth cells, our occlusion operator shows no
-relationship surviving leave-one-arm-out ($\sensOccShiftRho{}$ under shift)
-and its baselines disagree in \emph{sign} in distribution
-($+\sensOccIndRho{}$ vs.\ $\sensOccImpIndRho{}$), while Fidelity$+$ and
-GraphFramEx's characterisation score reach $+\sensFidShiftRho{}$
-($p=\sensFidShiftP{}$) and $+\sensCharShiftRho{}$ ($p=\sensCharShiftP{}$) and
-survive every refit: a verdict on faithfulness turns on a choice seldom
-reported. Reliability can also fail to transport across architecture: on one arm the attributor ranking correlates at $\crossARho{}$ and $\crossBRho{}$
-between GINE and a graph transformer of similar accuracy, Integrated Gradients
-moving $\crossIgGtGINE{}$ to $\crossIgGtGPS{}$ ground-truth AUROC; a second arm preserves it ($\crossRepARho{}$,
-$\crossRepBRho{}$). That is a property of the arm, not a law, and
-undetectable from one backbone. A faithfulness-only ranking picks an
-attributor other than the ground-truth-best one in $\nSelMismatch{}$ of
-$\nSelectionTests{}$ tests, no less often in distribution than under shift.
+Feature attributions justify molecular GNN predictions to chemists but are
+rarely audited for \emph{reliability}: existing frameworks ask whether an
+explanation is faithful to the model, not whether it recovers the chemistry
+determining the property, nor where it stops being trustworthy under scaffold
+shift. \textbf{MolSanity} audits attributions rather than proposing one, wrapping
+canonical implementations (Captum, PyTorch Geometric, RDKit) and scoring every
+(dataset × backbone × attributor × split) cell on coherence, faithfulness,
+ground-truth localisation, stability, calibration and regime stratification.
+Whether faithfulness tracks correctness depends on \emph{which metric is
+asked}: across $\nSensMetrics{}$ metrics on the same $\sensFidShiftN{}$
+ground-truth cells, our occlusion operator shows no relationship surviving
+leave-one-arm-out ($\sensOccShiftRho{}$ under shift), its two baselines even
+disagreeing in \emph{sign} in distribution, while Fidelity$+$ and GraphFramEx's characterisation
+score reach $+\sensFidShiftRho{}$ and $+\sensCharShiftRho{}$
+($p=\sensFidShiftP{}$, $p=\sensCharShiftP{}$) and survive every refit: the
+verdict turns on a choice seldom reported. Reliability can
+also fail to transport across architecture: on one arm the attributor ranking
+correlates at $\crossARho{}$ and $\crossBRho{}$ between GINE and an
+equally accurate graph transformer\ifHasCrossedReplication{}, while a second arm, near ceiling, preserves
+it ($\crossRepARho{}$, $\crossRepBRho{}$)\fi. That is a property of the arm,
+not a law, and undetectable from one backbone; nothing reaches $p<0.05$ by
+exact permutation ($|\rho|=\crossCritRho{}$ is critical at $n=\crossCritN{}$). A faithfulness-only ranking misses the
+ground-truth-best attributor in $\nSelMismatch{}$ of $\nSelectionTests{}$
+tests, no less often in distribution than under shift.
 \ifHasDirectionArm
-All of this scores where an attribution points, not which way it pushes; a
+All of this scores where an attribution points, not which way it pushes: a
 binary mask cannot express a sign. Relabelling molecules with Crippen logP,
 whose signed per-atom contributions sum exactly to the label, makes direction
 checkable: the edge over each molecule's own constant-sign baseline is
 positive in $\dirNAboveChance{}$ of $\dirNEdges{}$ cells (median
-$\dirMedianEdge{}$), on models reaching $R^2$ $\dirRsqMin{}$--$\dirRsqMax{}$
-with occlusion-faithful attributions. Magnitude survives, sign does not, and
-localisation does not predict it ($\rho=\dirLocPooledRho{}$,
-$p=\dirLocPooledP{}$).
+$\dirMedianEdge{}$), on models reaching $R^2$
+$\dirRsqMin{}$--$\dirRsqMax{}$ whose attributions are occlusion-faithful. Magnitude survives, sign does not;
+localisation and direction show no detectable relationship
+($\rho=\dirLocPooledRho{}$, $\dirLocPooledN{}$ dependent cells), on too few
+points to exclude one.
 \fi
 We state what the audit cannot identify: it covers \covAudited{} of
 \covProduct{} factorial cells, a homogeneity test on $\nArmsHomog{}$ arms has
 power $\metaQPowerModest{}$--$\metaQPowerObserved{}$, and an unaudited arm's
-prediction interval spans $\metaPredLo{}$ to $+\metaPredHi{}$. Every number and figure
+prediction interval spans $\metaPredLo{}$ to $+\metaPredHi{}$. Every figure
 regenerates from the committed artifacts.

@@ -311,6 +311,71 @@ def within_backbone_coupling(arms: Iterable[Arm], x: str = "occ_spearman",
     return out
 
 
+def prediction_consensus(root: Path | str = CROSSED_ROOT,
+                         suspect: str = "GraphMask") -> dict:
+    """Do all attributors in a cell explain the *same* model's predictions?
+
+    They must: within one (dataset, backbone, split, seed) the checkpoint is
+    identical, the molecules are identical, and the explained class defaults to
+    the predicted one. An attributor whose recorded predictions differ from the
+    rest was therefore not explaining the frozen checkpoint. That is exactly
+    what a PyTorch Geometric explainer that leaves its ``explain`` flag set
+    produces, and it is why this function exists: the manuscript needs the
+    measured extent of the defect, not an assertion that it occurred.
+
+    Returns ``{(dataset, backbone, split, seed): {"n_consensus": int,
+    "suspect": "agree" | "disagree" | None}}``, where ``n_consensus`` is the
+    number of distinct prediction vectors among the *other* attributors -- 1
+    when they all agree, which is the expected case and the premise that makes
+    the comparison meaningful at all.
+    """
+    from ..audit.paths import iter_record_files
+
+    by_cell: dict[tuple, dict[str, tuple]] = {}
+    for rf in iter_record_files(Path(root)):
+        parts = rf.cell_id.split("__")
+        if len(parts) != 4:
+            continue
+        dataset, backbone, attributor, split = parts
+        try:
+            recs = json.loads(rf.path.read_text())
+        except Exception:  # noqa: BLE001
+            continue
+        vec = tuple((r.get("graph_id"), r.get("pred")) for r in recs)
+        if not vec or any(p is None for _g, p in vec):
+            continue
+        key = (dataset, backbone, split, rf.seed)
+        by_cell.setdefault(key, {})[attributor] = vec
+
+    out = {}
+    for key, by_attr in sorted(by_cell.items(), key=lambda kv: str(kv[0])):
+        others = {a: v for a, v in by_attr.items() if a != suspect}
+        if not others:
+            continue
+        distinct = set(others.values())
+        got = by_attr.get(suspect)
+        out[key] = {
+            "n_consensus": len(distinct),
+            "n_other_attributors": len(others),
+            "suspect": None if got is None
+            else ("agree" if got in distinct else "disagree"),
+        }
+    return out
+
+
+def suspect_disagreement(consensus: dict) -> tuple[int, int]:
+    """``(n_disagreeing, n_comparable)`` over the cells where the test applies.
+
+    A cell counts as comparable only when the other attributors agree among
+    themselves (``n_consensus == 1``) and the suspect attributor ran there.
+    Without the first condition a disagreement says nothing about the suspect.
+    """
+    comparable = [c for c in consensus.values()
+                  if c["n_consensus"] == 1 and c["suspect"] is not None]
+    return (sum(1 for c in comparable if c["suspect"] == "disagree"),
+            len(comparable))
+
+
 def predictive_quality(root: Path | str = CROSSED_ROOT) -> dict:
     """Test AUC per (backbone, seed), read from the crossed run's own matrix.
 
@@ -357,5 +422,6 @@ def format_transport(ts: Iterable[Transport]) -> str:
 __all__ = ["CROSSED_ROOT", "CROSSED_ROOT_GLOB", "Arm", "Transport",
            "load_arms", "transport", "discover_crossed_roots",
            "crossed_arms_by_dataset",
-           "predictive_quality",
+           "predictive_quality", "prediction_consensus",
+           "suspect_disagreement",
            "within_backbone_coupling", "format_transport"]

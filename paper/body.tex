@@ -1235,20 +1235,34 @@ attribution map believes they are being shown.
 \paragraph{Why it fails, and a control for the measurement.}
 Part of the failure is that the attributions frequently have no sign
 \emph{structure} to be right or wrong about. An attribution that gives every
-atom the same sign cannot express a per-atom direction. Over the
-$\dirSingleSignNMol{}$ audited molecules per attributor that appears to be the
-case for between $\dirSingleSignMinPct{}$ of them (\dirSingleSignMinAttr{}) and
-$\dirSingleSignMaxPct{}$ (\dirSingleSignMaxAttr{}).
+atom the same sign cannot express a per-atom direction. Counting the positive
+and the negative attributions on each of the $\dirCountNMol{}$ audited
+molecules per attributor, that is the case for between
+$\dirCountOneSignMinPct{}$ of them (\dirCountOneSignMinAttr{}) and
+$\dirCountOneSignMaxPct{}$ (\dirCountOneSignMaxAttr{}).
 
-That share is \emph{detected from the score} rather than counted, and the
-distinction matters enough to state. A single-signed map lands exactly on its
+Those shares were originally \emph{detected from the score} rather than
+counted, and whether detection inflates them is an empirical question rather
+than a matter of argument. A single-signed map lands exactly on its
 constant-sign baseline or on the complement, so landing there is evidence of
 single-signedness --- but it is sufficient, not exclusive: a mixed-sign map
 whose agreeing atoms happen to carry exactly the majority contribution mass
-ties the same baseline. The audit now records the number of positive and
-negative attributions per molecule directly, so the share can be counted
-instead of inferred; until that recount covers the arm, the figures above are
-an upper bound on how often these maps carry no sign structure at all.
+ties the same baseline and would be detected as single-signed when it is not.
+Recounting the same molecules from the arm's own configuration, splits and
+cached checkpoints settles it. The detected and the counted figures agree for
+\dirCountNAgree{} of \dirCountNCompared{} attributors, and the largest excess
+of detected over counted maps is \dirCountOverCountMax{}: on this arm no
+mixed-sign map ties its baseline, so detection was not a bound but the count.
+
+The recount does expose one case the detector cannot see, and it runs the
+other way. A map whose every scored atom is exactly zero carries no sign
+either, but it ties no baseline --- weighted agreement is undefined on it ---
+so it is never flagged. There are \dirCountNAllZero{} such maps, confined to
+\dirCountNAllZeroAttr{} of the \dirCountNAttr{} attributors, and folding them
+in raises the largest share of maps carrying no sign structure of any kind to
+$\dirCountNoStructMaxPct{}$ (\dirCountNoStructMaxAttr{}). The detector's error
+is therefore an undercount on degenerate maps, not the overcount its logic
+invites.
 
 Such a molecule does not simply score its chance baseline, and the difference
 is the mechanism. The baseline is the better of the two constant-sign

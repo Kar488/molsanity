@@ -460,10 +460,25 @@ Open, in priority order:
 - [x] **Replicate the crossed design on a second arm.** Done, and it did not
       reproduce. MolMotifHard, identical design (6 attributors x 2 backbones x
       2 seeds, 24 cells, 0 failed): the orderings correlate at +0.829
-      (p=0.042) and +0.771 (p=0.072), with the same best attributor on both
-      backbones at both seeds. MUTAG inverted (-0.429, -0.829). The paper now
+      (p=0.058) and +0.771 (p=0.103) under an exact permutation test, with the
+      same best attributor on both backbones at both seeds. (The 0.042/0.072
+      first recorded here came from scipy's t-approximation, which at n=6 is
+      anticonservative; nothing reaches p<0.05 on this design.) MUTAG inverted
+      (-0.429, -0.829). The paper now
       states transport failure as a property of the arm rather than a law, and
       the two arms are reported side by side, never pooled.
+- [x] **Count the attribution signs instead of detecting them.** Done. The
+      published single-signed share came from the score (a map tying its
+      constant-sign baseline was taken to carry one sign), which is sufficient
+      but not exclusive. `molsanity.benchmark.sign_recount` re-derives every
+      audited map from the arm's own config, splits and cached checkpoints and
+      counts the signs; artifact
+      `results/artifacts/crippen/sign_recount.json`. The counts match the
+      detected figures in all four attributors (44, 45, 4, 44) — no mixed-sign
+      map ties its baseline anywhere in the arm — so the upper-bound hedge is
+      withdrawn. The one disagreement is the other way: 4 GuidedBackprop maps
+      are entirely zero, invisible to the detector, lifting that attributor's
+      no-sign-structure share from 56% to 61%.
 - [ ] **Revalidate GraphMask's committed cells against the frozen predictor.**
       The `frozen_predictor` guard fixes the defect going forward and is
       validated on a real trained MUTAG checkpoint (GraphMask now records the

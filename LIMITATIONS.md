@@ -304,3 +304,32 @@ current alongside RESULTS.md.
   retention probability rather than a keep/drop decision. Without this the
   attribution was uniform, which scored tie-corrected chance on every molecule
   and resembled the paper's own headline claim.
+- **The single-signed share was detected from the score, and the recount
+  confirms it exactly.** `single_sign_share` inferred single-signedness from a
+  map landing on its constant-sign baseline (or the complement), which is
+  sufficient but not exclusive: a mixed-sign map whose agreeing atoms carry
+  exactly the majority contribution mass ties the same baseline. The published
+  5–56% was therefore stated as an upper bound. Counting the positive and
+  negative attributions directly on the same 80 molecules per attributor
+  (`molsanity.benchmark.sign_recount`, artifact
+  `results/artifacts/crippen/sign_recount.json`) gives 44, 45, 4 and 44
+  single-signed maps for IntegratedGradients, GuidedBackprop, Input×Gradient
+  and Deconvolution, against 44, 45, 4 and 44 detected — agreement in all four,
+  with no mixed-sign map tying its baseline anywhere in the arm. The hedge is
+  withdrawn and the figures stand as counts.
+  The recount does find one case the detector cannot see, and it is an
+  *under*count rather than the overcount the detection logic invites: 4
+  GuidedBackprop maps are entirely zero on every scored atom, so they carry no
+  sign and tie no baseline, and folding them in raises that attributor's share
+  of maps with no sign structure of any kind from 56% to 61%. The three other
+  attributors produce no all-zero maps.
+- **A meta-test was flaky under CPU contention (found 2026-12-14, test only).**
+  `test_the_equality_test_can_actually_fail` guards the serial/parallel
+  equality test by checking that an order-dependent attributor *is* caught.
+  The pool dispatches with `chunksize=1`, so on a loaded machine one worker can
+  win every task, see the same 1..n call sequence the serial path sees, and
+  return byte-identical results — making the canary look order-insensitive and
+  failing the meta-test. No product code is affected and the equality test
+  itself never failed. The canary now keys on the process identity as well as
+  the call count, so any execution leaving the parent is detected whatever the
+  work distribution turns out to be.

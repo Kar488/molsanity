@@ -486,3 +486,22 @@ not.
   in how closely each backbone fits, and with 2 arms and 2 seeds none of those
   can be held fixed while architecture varies. Earlier wording let "reliability
   need not transport across architecture" read as a causal claim.
+
+## Second backbone on the signed arm 2026-12-14
+
+- **The two CrippenLogP arms are not independent.** `crippen` (GINE) and
+  `crippen_gps` (GPS) audit the same molecules on the same two splits with the
+  same seeds, so their 16 + 16 scored cells are two measurements of one
+  dataset. They are reported side by side and never pooled; a pooled count of
+  "32 cells" would count each molecule twice. What the second backbone rules
+  out is the explanation that the sign failure is a GINE artefact, not the
+  question of how often it happens.
+- **The GPS arm's fit is comparable but not identical.** R² spans 0.499–0.820
+  over its 4 fits against 0.621–0.815 on GINE, so its worst configuration fits
+  the label less well than GINE's worst. The direction conclusion does not turn
+  on that: the GPS arm's *best* cell is −0.036, i.e. still below its own
+  constant-sign baseline, and its best-fitting cells are not the ones with the
+  least negative edge.
+- **4 directional attributors, not 5.** GNNExplainer reports no sign and is
+  carried on both arms as the no-direction control, so it contributes to the
+  localisation comparison and to neither edge count.

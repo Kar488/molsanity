@@ -164,3 +164,79 @@ def test_records_without_the_metric_do_not_become_zero(tmp_path):
     assert arm.metrics["gt_auroc"] is None
     assert arm.metrics["occ_spearman"] == pytest.approx(0.3)
     assert transport(load_arms(tmp_path), "gt_auroc") == []
+
+
+# --- exact permutation p-values -------------------------------------------
+#
+# The transport coefficient is computed over six attributors. scipy's
+# spearmanr returns a t-approximation that is not valid at that n: it placed
+# the two strongest coefficients in this design at p = 0.042, which the paper
+# reported as significant, while the exact enumeration places them at 0.058.
+# These tests pin the exact route and the fact that it disagrees.
+
+def test_the_exact_p_value_is_enumerated_not_approximated():
+    from molsanity.benchmark.crossed import exact_spearman_p
+
+    # rho = +1 on n ranks can arise from exactly one permutation, and the
+    # two-sided tail adds the rho = -1 mirror: 2/n!.
+    assert exact_spearman_p(1.0, 6) == pytest.approx(2 / 720)
+    assert exact_spearman_p(-1.0, 6) == pytest.approx(2 / 720)
+    # The whole distribution is in the two-sided tail of rho = 0.
+    assert exact_spearman_p(0.0, 6) == pytest.approx(1.0)
+
+
+def test_the_exact_p_disagrees_with_scipy_at_six_points():
+    from scipy.stats import spearmanr
+
+    from molsanity.benchmark.crossed import exact_spearman_p
+
+    # The observed coefficient of both strongest comparisons in the design,
+    # as an exact rational: 1 - 6*sum(d^2)/(n(n^2-1)) with sum(d^2) = 6,
+    # which is the permutation [0,1,2,4,5,3] used below.
+    rho = 1 - 6 * 6 / (6 * 35)
+    assert rho == pytest.approx(0.8285714)
+    assert exact_spearman_p(rho, 6) == pytest.approx(42 / 720, abs=1e-9)
+    assert exact_spearman_p(rho, 6) > 0.05, (
+        "the exact p must not clear 0.05 -- the paper's claim of significance "
+        "rested on the approximation")
+    # And the approximation really is the more permissive of the two.
+    approx = spearmanr([0, 1, 2, 3, 4, 5], [0, 1, 2, 4, 5, 3]).pvalue
+    assert approx < 0.05 < exact_spearman_p(rho, 6)
+
+
+def test_ties_in_the_null_distribution_are_not_split():
+    """Regression: the float route mis-binned tied rho values.
+
+    Many permutations share a rho. Enumerating in floating point and
+    comparing with ``>=`` split tie groups and undercounted the tail, giving
+    p = 0.033 where the exact answer is 0.058 -- which would have flipped the
+    significance verdict back the wrong way.
+    """
+    from molsanity.benchmark.crossed import _rho_distribution
+
+    dist = _rho_distribution(6)
+    assert sum(c for _, c in dist) == 720
+    assert len({v for v, _ in dist}) < 720, "rho values must be tied in groups"
+    # Symmetric about zero.
+    pos = {round(v, 12): c for v, c in dist if v > 0}
+    neg = {round(-v, 12): c for v, c in dist if v < 0}
+    assert pos == neg
+
+
+def test_the_critical_value_bounds_what_this_design_can_detect():
+    from molsanity.benchmark.crossed import exact_spearman_critical
+
+    crit = exact_spearman_critical(6)
+    assert crit == pytest.approx(0.8857142857)
+    # This is the point of reporting it: the design cannot certify any
+    # coefficient weaker than this, however clean the separation looks.
+    assert exact_spearman_critical(6, alpha=0.01) > crit
+
+
+def test_a_comparison_too_large_to_enumerate_says_so():
+    from molsanity.benchmark.crossed import exact_spearman_p
+
+    assert exact_spearman_p(0.5, 9) is None, (
+        "must return None rather than hand back an approximation under an "
+        "exact name")
+    assert exact_spearman_p(0.5, 8) is not None

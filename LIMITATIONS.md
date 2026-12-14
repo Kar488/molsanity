@@ -235,14 +235,31 @@ current alongside RESULTS.md.
   (ρ = +0.829, +0.771, same best attributor on both backbones at both seeds).
   So transport failure is a property of the arm, not a general law, and four
   comparisons cannot say how often it happens or predict which arms it
-  happens on. Two seeds cannot estimate their own spread, and only two of the
-  four comparisons reach p<0.05 — one in each direction. The arms are reported
+  happens on. Two seeds cannot estimate their own spread, and **none of the
+  four comparisons reaches p<0.05 under an exact permutation test**. The
+  p-values were previously taken from scipy's t-approximation, which at n = 6
+  is anticonservative: it put the two strongest coefficients at 0.042, where
+  enumerating all 720 rank permutations puts them at 0.058. With six
+  attributors nothing below |ρ| = 0.886 can reach p<0.05 however cleanly the
+  orderings separate, so the design cannot certify a transport coefficient at
+  all and the coefficients are reported as effect sizes. The arms are reported
   side by side and deliberately not pooled: a rate computed from two arms has
   no sampling interpretation.
   Note also that the two arms differ in how comparable the backbones are: on
   MUTAG test AUC is 0.929–0.947 for both, while on MolMotifHard GINE reaches
   0.990–0.997 against GPS at 0.918–0.953, so the preserved ranking there is
   measured across a wider gap in predictive quality.
+- **The replication arm is near ceiling on GINE, so its "same best attributor"
+  is a tie-break.** 4 of 6 attributors on MolMotifHard/GINE are not separated
+  by two standard errors of their difference (spanning 0.016 in all), and the
+  nominal winner is not even the same at the two seeds within that backbone.
+  The +0.829/+0.771 agreement is carried by the coarse gradient-family vs
+  perturbation-family split, which both backbones reproduce; it is not
+  evidence that the finer within-family ordering transports. On MUTAG the
+  corresponding count is 1 of 6, so the inversion there is between attributors
+  the measurement does separate. The replication is therefore good enough to
+  withdraw the general claim ("a ranking need not invert") but weaker evidence
+  for preservation than MUTAG is for inversion.
 - **The signed ground truth is one arm, and a synthetic label.** Direction is
   now measurable (CrippenLogP: 600 real BBBP molecules relabelled with Crippen
   logP, per-atom contributions additive to <1e-6), and the answer is negative

@@ -63,11 +63,17 @@ $\sensOccImpIndRho{}$).
 
 Reliability is thus a property of the cell --- the (dataset, backbone,
 attributor, split) combination --- and not of the attributor, and a single
-headline number about attribution quality is the wrong shape of claim. Nor does
-the cell's own composition transport: in a crossed design that varies attributor
-and backbone together, the attributor ranking correlates at $\crossARho{}$ and
-$\crossBRho{}$ between two backbones on the same molecules, so an attributor
-chosen on one is close to the reverse of the right choice on the other.
+headline number about attribution quality is the wrong shape of claim. The
+cell's own composition need not transport either: in a crossed design that
+varies attributor and backbone together, the attributor ranking on
+\crossDataset{} correlates at $\crossARho{}$ and $\crossBRho{}$ between two
+backbones on the same molecules, so an attributor chosen on one is close to the
+reverse of the right choice on the other%
+\ifHasCrossedReplication{} --- while the same design on \crossRepDataset{}
+preserves the ranking instead ($\crossRepARho{}$, $\crossRepBRho{}$). Whether
+an attributor ranking survives a change of backbone is therefore itself a
+property of the arm, and not one a single-backbone study can report%
+\fi.
 Molecular property prediction is nonetheless deployed
 under scaffold shift almost by construction, since the point of a screening
 model is to score series the training set does not contain, and scaffold-split
@@ -271,12 +277,18 @@ Their architecture-independence result and our \S\ref{sec:crossed} meet head
 on, and we read them as compatible rather than conflicting. Holding the
 molecules fixed and changing only the backbone, we find the \emph{correctness}
 ranking of attributors correlating at $\crossARho{}$ and $\crossBRho{}$ between
-GINE and a graph transformer of comparable predictive quality. Faithfulness
-rankings may well transport across architectures, as they report; the ranking a
-chemist needs does not, and the two statements rank different things. We take
-this as the strongest form of the same distinction: an
-architecture-independent faithfulness ranking is a reproducible proxy whose
-target moves with the architecture.
+GINE and a graph transformer of comparable predictive quality on
+\crossDataset{}\ifHasCrossedReplication{}, and at $\crossRepARho{}$ and
+$\crossRepBRho{}$ on \crossRepDataset{}\fi. Faithfulness rankings may well
+transport across architectures, as they report; the ranking a chemist needs
+\ifHasCrossedReplication{}transports on one of our two arms and inverts on the
+other\else does not\fi, and the two statements rank different things. We take
+this as the same distinction rather than a contradiction of their result: an
+architecture-independent faithfulness ranking is a reproducible proxy, and
+whether its target moves with the architecture is not settled by the proxy's
+own stability\ifHasCrossedReplication{} --- on our evidence it moves on one arm
+and does not on another, which is a weaker statement than we made before the
+replication and the one the data support\fi.
 
 Second, MolFaith reports that faithfulness varies markedly per molecule; our
 regime stratification locates part of that variation, since ground-truth
@@ -1104,11 +1116,12 @@ earns by giving every atom the molecule's majority sign. A marker to the
 \emph{left} of its tick is a cell below chance, which is
 \dirNBelowChance{} of \dirNEdges{}. Colour separates the in-distribution and
 scaffold-shift splits; both seeds are plotted. \textbf{(b)} The edge over
-chance against ground-truth localisation for the same cells. The two are
-uncorrelated ($\rho = \dirLocPooledRho{}$, $p = \dirLocPooledP{}$,
-$n = \dirLocPooledN{}$): a cell can localise the right atoms and still assign
-them the wrong sign, so a location-only score carries no information about
-direction. \dirNoDirection{} reports no sign and so appears in neither
+chance against ground-truth localisation for the same cells. No relationship
+is visible ($\rho = \dirLocPooledRho{}$, $p = \dirLocPooledP{}$,
+$n = \dirLocPooledN{}$), on too few and too dependent points to establish or
+exclude one; the panel's purpose is to show that a cell can localise the right
+atoms and still assign them the wrong sign, which individual cells in it do.
+\dirNoDirection{} reports no sign and so appears in neither
 panel. Both panels are one backbone, named in (b); a correlation taken across
 architectures would mix an attributor effect with a backbone effect.}
 \label{fig:direction}
@@ -1135,10 +1148,18 @@ ranking recovers the direction for free), train the same GINE backbone as a
 regression, and audit the same attributors on both splits at both seeds.
 
 The arm's value and its limit come from the same property. Because the label
-\emph{is} the sum of the per-atom targets, there is nothing else for the model
-to have learned, and the usual defence of a disagreeing attribution --- that
-the model used a different rationale (\S\ref{sec:rationale}) --- is
-unavailable. But an exactly additive function is the easiest attribution
+\emph{is} the sum of the per-atom targets, the ground truth is the
+decomposition of the label rather than an annotator's account of what ought to
+matter, and the usual appeal to a disagreeing attribution being faithful to a
+\emph{different} rationale (\S\ref{sec:rationale}) has much less room to
+operate. It is not eliminated, and we are careful not to claim that. At
+$R^2 = \dirRsqMin{}$--$\dirRsqMax{}$ the fitted function is demonstrably not
+the sum of the per-atom targets, and the backbone's mean pooling and MLP
+readout give it no architectural obligation to carry that decomposition
+internally. What the arm establishes is therefore that the attributions do not
+recover the \emph{label's} decomposition --- which is what a chemist reading
+the map takes them to report --- and not the stronger claim that they are
+unfaithful to whatever the model actually computes. But an exactly additive function is the easiest attribution
 problem there is. A good score here is necessary for trusting an attributor
 and nowhere near sufficient; a poor one is decisive, because a method that
 cannot recover a decomposition this clean has no claim on a harder one. We
@@ -1157,6 +1178,20 @@ therefore
 reported against its own chance baseline, and the difference --- the
 \emph{edge} --- is the quantity to read.
 
+That baseline is deliberately demanding, and we state what it is. It is the
+score of the \emph{better} of the two constant-sign strategies, $\max(w_+,
+1-w_+)$ over the contribution mass, which is a bar a sign-blind method cannot
+clear by luck: a method that picks its constant without knowing the answer
+averages $0.5$, not the baseline. Scored against $0.5$ instead,
+$\dirNAboveBlindNull{}$ of $\dirNBlindNull{}$ cells on this arm come out above
+chance rather than below. We report the demanding
+version because the question is whether an attribution carries sign
+information a trivial strategy does not already supply, and a baseline that
+an uninformed coin-flip beats half the time does not answer it. A reader who
+prefers the weaker null should read the arm as showing that these methods do
+not beat the best constant-sign guess, rather than that they are worse than
+chance in the colloquial sense.
+
 \paragraph{What the arm found.}
 Of \dirNCells{} cells, \dirNScoredCells{} can be scored for direction;
 \dirNoDirection{} returns a magnitude-only mask, so it has no sign to be right
@@ -1171,9 +1206,20 @@ zero rather than as a method that works. At the other end, the two
 gradient$\times$input methods on the in-distribution split fall to
 \dirEdgeInputXGradientRandomSzero{} (Input$\times$Gradient) and
 \dirEdgeIntegratedGradientsRandomSzero{} (integrated gradients), and hold
-there across both seeds: not merely uninformative about sign, but
-\emph{anti}-correlated with it, putting most of the contribution mass on the
-wrong side of zero.
+there across both seeds.
+
+The two get there by different routes, and the signed rank correlation
+separates them. Input$\times$Gradient is negatively correlated with the signed
+target ($\dirRhoInputXGradientRandomSzero{}$ and
+$\dirRhoInputXGradientRandomSone{}$ on these cells): it is not merely
+uninformative about sign but points the wrong way. Integrated gradients is
+\emph{positively} correlated with it on the same cells
+($\dirRhoIntegratedGradientsRandomSzero{}$,
+$\dirRhoIntegratedGradientsRandomSone{}$) while still scoring far below
+chance --- it orders the atoms by signed contribution tolerably well and puts
+the zero-crossing in the wrong place, so the ranking is informative and the
+signs read off it are not. A reader shown only the map cannot tell these
+apart, and neither can a location-only benchmark.
 
 The result is not an artefact of a model that failed to learn. The same
 checkpoints reach $R^2$ \dirRsqMin{}--\dirRsqMax{} on held-out test
@@ -1181,7 +1227,7 @@ molecules (RMSE \dirRmseMin{}--\dirRmseMax{} logP units), and the
 occlusion--attribution correlation of \S\ref{sec:fnotc} is positive in all
 \dirOccN{} cells, from \dirOccMin{} to \dirOccMax{}. On this arm the
 attributions are therefore faithful to the model in \emph{magnitude} ---
-the atoms they rank highest are the atoms whose removal moves the prediction
+the motifs they rank highest are the motifs whose removal moves the prediction
 most --- while carrying no recoverable information about \emph{sign}. The two
 properties come apart cleanly, and only one of them is what a reader of an
 attribution map believes they are being shown.
@@ -1189,15 +1235,35 @@ attribution map believes they are being shown.
 \paragraph{Why it fails, and a control for the measurement.}
 Part of the failure is that the attributions frequently have no sign
 \emph{structure} to be right or wrong about. An attribution that gives every
-atom the same sign cannot express a per-atom direction, and scores its own
-chance baseline by construction. Over the $\dirSingleSignNMol{}$ audited
-molecules per attributor that is the case for between
-$\dirSingleSignMinPct{}$ of them (\dirSingleSignMinAttr{}) and
+atom the same sign cannot express a per-atom direction. Over the
+$\dirSingleSignNMol{}$ audited molecules per attributor that is the case for
+between $\dirSingleSignMinPct{}$ of them (\dirSingleSignMinAttr{}) and
 $\dirSingleSignMaxPct{}$ (\dirSingleSignMaxAttr{}): on the majority of
 molecules, three of the $\dirSingleSignNAttr{}$ scored methods return a map
-whose every atom points the same way. The cells that fall furthest below
-chance are the ones that do vary the sign and get it wrong, which is a
-different and worse failure than returning nothing.
+whose every atom points the same way.
+
+Such a molecule does not simply score its chance baseline, and the difference
+is the mechanism. The baseline is the better of the two constant-sign
+strategies, so a single-signed attribution lands on it only when its constant
+matches the mass-majority direction; when it does not, the molecule scores
+$1 - \mathrm{chance}$ instead, an edge of $\dirWrongConstantEdge{}$ at this
+arm's mean chance of \dirMeanChance{}. Separating the two branches identifies the dominant failure as the
+second: in the worst case, $\dirMaxWrongConstant{}$ of
+$\dirMaxWrongConstantOf{}$ molecules in the
+\dirMaxWrongConstantAttr{}/\dirMaxWrongConstantSplit{} cell are
+single-signed \emph{and} single-signed the wrong way, and that cell contains
+no molecule whose attribution varies in sign at all. In
+$\dirNCellsNoVariation{}$ cells there is no sign variation to assess.
+
+That raises the obvious objection: if the negative edge were produced only by
+these degenerate molecules, it would be an artefact of the scoring and not a
+statement about direction. It is not. Restricted to molecules whose
+attribution genuinely does vary its sign across atoms, the median edge over
+the $\dirVaryNCells{}$ cells that retain any is $\dirVaryMedianEdge{}$ ---
+\emph{worse} than the $\dirMedianEdge{}$ obtained over all molecules --- and
+$\dirVaryNNegative{}$ of those $\dirVaryNCells{}$ cells remain below chance.
+Removing every molecule where the score is mechanical strengthens the result
+rather than dissolving it.
 
 Because ``the attributions are anti-correlated with the true sign'' is also
 the shape a sign-flip anywhere in our own pipeline would take, the
@@ -1208,18 +1274,34 @@ gradients is exact rather than approximate. Run through the same adapters and
 the same scoring code as the arm, integrated gradients and
 Input$\times$Gradient reproduce those contributions and score perfect sign
 agreement and a positive edge, an inverted attribution scores perfect
-disagreement, and a constant-sign attribution lands exactly on its chance
-baseline. The pipeline recovers direction when direction is there to recover;
-on Crippen logP it is not recovering it.
+disagreement, and a constant-sign attribution whose constant is the
+mass-majority direction lands exactly on its chance baseline. The pipeline
+recovers direction when direction is there to recover; on Crippen logP it is
+not recovering it.
 
-Nor does localisation forecast direction. Pooled over the
-\dirLocPooledN{} scored cells, the rank correlation between ground-truth
-AUROC and the edge is \dirLocPooledRho{} ($p = \dirLocPooledP{}$); the
-per-block correlations in Table~\ref{tab:direction} are over
-\dirNAttr{} points each and are correspondingly uninformative. A benchmark
-that scores location --- which is every benchmark in this paper bar this one,
-and every benchmark we are aware of --- therefore reports nothing about
-whether the sign is right, and cannot be read as though it did.
+Localisation also does not visibly forecast direction, though here we are
+careful about what the evidence is. Pooled over the \dirLocPooledN{} scored
+cells, the rank correlation between ground-truth AUROC and the edge is
+\dirLocPooledRho{} ($p = \dirLocPooledP{}$); the per-block correlations in
+Table~\ref{tab:direction} are over \dirNAttr{} points each and are
+correspondingly uninformative. That is a null result from a small and
+dependent sample --- the \dirLocPooledN{} cells are \dirNAttr{} attributors
+re-measured over the same molecules and checkpoints at two splits and two
+seeds --- so by the standard this paper applies elsewhere
+(\S\ref{sec:limits}) it is weak evidence of no relationship, not evidence of
+none, and we do not treat it as established.
+
+The conclusion that a location-only benchmark cannot stand in for a
+directional one does not rest on that correlation. It rests on two facts that
+need no test. \dirNoDirection{} scores \dirNoDirectionGt{} on localisation
+and cannot be scored on direction \emph{at all}, so on that method the two
+questions are not merely weakly related but non-commensurable. And integrated
+gradients, above, localises competently while placing the zero-crossing
+wrongly: a single cell suffices to show that a good localisation score is
+compatible with systematically wrong signs. A benchmark that scores location
+--- which is every benchmark in this paper bar this one, and every benchmark
+we are aware of --- therefore cannot be read as reporting on whether the sign
+is right.
 
 Two cautions bound the claim. The arm is one dataset and one backbone, audited
 on \dirNAudited{} molecules per cell, so it establishes that direction can fail
@@ -1253,9 +1335,17 @@ variant, so a ranking that survives it has survived something.
 On MUTAG the ranking does not transport. At seed $\crossASeed{}$ the two backbones'
 orderings of the attributors correlate at $\crossARho{}$
 ($p=\crossAP{}$, $n=\crossAN{}$) and at seed $\crossBSeed{}$ at
-$\crossBRho{}$ ($p=\crossBP{}$, $n=\crossBN{}$): negative in both,
-significantly so in the second. The best attributor differs in
-$\crossNSameBest{}$ of $\crossNTransport{}$ comparisons --- that is, in all of
+$\crossBRho{}$ ($p=\crossBP{}$, $n=\crossBN{}$): negative in both, and in
+neither case significantly so. Those $p$-values are exact, enumerated over all
+rank permutations rather than taken from the $t$-approximation, which at this
+$n$ is not trustworthy, and on this design it is anticonservative: it places
+the stronger of the two below $0.05$, where the exact test does not. With
+$\crossCritN{}$ attributors no
+coefficient weaker than $|\rho| = \crossCritRho{}$ can reach $p<0.05$ however
+cleanly the orderings separate, so what follows rests on the sign and size of
+the coefficients and on the directly countable facts beside them, not on
+significance this design cannot deliver. The best attributor differs in
+$\crossNDiffBest{}$ of $\crossNTransport{}$ comparisons --- that is, in all of
 them. Integrated Gradients is the clearest case: on GINE at seed
 $\crossASeed{}$ it reaches a ground-truth AUROC of \crossIgGtGINE{}, the best cell in the
 design, and on GPS at the same seed, same molecules, same split, it reaches
@@ -1276,6 +1366,23 @@ both seeds (\crossRepABestA{} and \crossRepBBestA{} respectively). Across the
 $\crossAllNComparisons{}$ comparisons the two arms provide, the ordering
 inverts in $\crossAllNInverting{}$ and is preserved in
 $\crossAllNSameBest{}$.
+
+Two things qualify that agreement, and both cut against reading it as a
+ranking that transported. First, the agreement is carried by the coarse split
+between the gradient family and the perturbation family, which both backbones
+reproduce; it is not evidence that the finer ordering within a family
+transports. Second, on \crossRepTiedBackbone{} this arm is near ceiling:
+$\crossRepTiedMax{}$ of $\crossRepTiedOf{}$ attributors are not separated by
+two standard errors of their difference, spanning
+$\crossRepTiedSpread{}$ in all, so ``the same attributor is best'' is a
+tie-break inside a cluster that the measurement cannot order --- and indeed
+the winner is not the same at the two seeds within that one backbone. On
+\crossDataset{} the corresponding figure is
+$\crossTiedMax{}$ of $\crossTiedOf{}$, so there the inversion is between
+attributors the measurement does separate. The asymmetry matters: this
+replication shows that a ranking \emph{need not} invert, which is enough to
+withdraw the general claim, but it is weaker evidence for preservation than
+the \crossDataset{} arm is for inversion.
 
 We therefore state the claim at the strength the data support, which is weaker
 than the MUTAG arm alone suggests. Transport failure is a property of the
@@ -1330,8 +1437,11 @@ attributor not trying.
 split and $\crossNSeeds{}$ seeds per arm. Two seeds cannot estimate their own
 spread, so the seeds are reported separately and no interval is placed on the
 transport coefficient; with $n=\crossAN{}$ and $n=\crossBN{}$ attributors a
-rank correlation is coarse, and of the $\crossAllNComparisons{}$ comparisons
-only two clear $p<0.05$ --- one in each direction. The design establishes that
+rank correlation is coarse, and \emph{none} of the
+$\crossAllNComparisons{}$ comparisons clears $p<0.05$ under an exact
+permutation test --- at this $n$ no coefficient below $|\rho| =
+\crossCritRho{}$ can, so the design is incapable of certifying a transport
+coefficient and the comparisons are read as effect sizes. The design establishes that
 the ranking \emph{can} invert between backbones on a real molecular arm and
 \emph{can} be preserved on another, not how often either happens.
 \ifHasCrossedReplication
@@ -1941,14 +2051,18 @@ artefact of the adapter rather than a property of the method, and nothing in a
 faithfulness score would have revealed it.
 
 \paragraph{What the crossed design does not settle} \S\ref{sec:crossed} varies
-attributor and backbone together on one dataset, one split and
-$\crossNSeeds{}$ seeds. Two seeds cannot estimate their own spread, so they are
-reported separately and no interval is placed on the transport coefficient; with
-$\crossAN{}$ and $\crossBN{}$ attributors the rank correlation is coarse, and
-one of the two comparisons does not reach $p<0.05$. The design establishes that
-an attributor ranking \emph{can} invert between backbones on a real molecular
-arm, not how often it does, and replicating it on the remaining ground-truth
-arms is the clearest next step. The same applies to the metric-sensitivity grid
+attributor and backbone together on
+\ifHasCrossedReplication$\crossNArms{}$ datasets\else one dataset\fi, one split
+and $\crossNSeeds{}$ seeds per arm. Two seeds cannot estimate their own spread,
+so they are reported separately and no interval is placed on the transport
+coefficient; with $\crossAN{}$ and $\crossBN{}$ attributors the rank
+correlation is coarse, and \emph{none} of the
+\ifHasCrossedReplication$\crossAllNComparisons{}$\else two\fi{} comparisons
+reaches $p<0.05$ under an exact permutation test --- at this $n$ nothing below
+$|\rho| = \crossCritRho{}$ can. The design establishes that an attributor
+ranking \emph{can} invert between backbones on a real molecular
+arm\ifHasCrossedReplication{} and \emph{can} survive on another\fi, not how
+often either happens, and further arms are the clearest next step. The same applies to the metric-sensitivity grid
 of \S\ref{sec:sensitivity}: $\sensFidShiftN{}$ cells drawn from $\nArms{}$ arms
 are not independent, and leave-one-arm-out addresses which arm drives an
 estimate, not the dependence inside one.
@@ -2139,7 +2253,9 @@ identifiable from the sweep however many cells are added to it. This bears
 directly on the paper's own central claim, since ``reliability is a property of
 the cell'' is a claim about exactly that interaction.
 \S\ref{sec:crossed} addresses it with a small design that does cross the two
-factors, and that design is confined to one dataset and one split. Readers
+factors, and that design is confined to
+\ifHasCrossedReplication$\crossNArms{}$ datasets\else one dataset\fi{} and one
+split. Readers
 should treat the sweep as establishing \emph{variation} across cells and the
 crossed design as establishing that \emph{some} of that variation is
 attributor--backbone interaction, with the relative size of the two
@@ -2199,7 +2315,7 @@ $\metaPredLo{}$ to $+\metaPredHi{}$ --- the relationship on an unseen dataset
 is, on this evidence, unpredictable. Third, reliability need not transport
 across architecture: with dataset, split and molecules held fixed, the
 attributor ranking correlates at $\crossARho{}$ and $\crossBRho{}$ between two
-backbones of comparable predictive quality on \molDataset{}%
+backbones of comparable predictive quality on \crossDataset{}%
 \ifHasCrossedReplication{}, while on \crossRepDataset{} the same design
 preserves it ($\crossRepARho{}$, $\crossRepBRho{}$) --- so this is a property
 of the arm rather than a law, and which case a given arm is in cannot be read

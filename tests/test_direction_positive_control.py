@@ -139,6 +139,45 @@ def test_a_constant_sign_attribution_scores_exactly_its_chance_baseline():
     assert sc["sign_agreement"] == pytest.approx(sc["chance"], abs=1e-12)
 
 
+def test_a_constant_sign_attribution_pointing_the_wrong_way_is_penalised():
+    """The OTHER branch, which produces this arm's largest negative edges.
+
+    The baseline is ``max(w_pos, 1 - w_pos)`` -- the better of the two
+    constant-sign strategies. A constant-sign attribution therefore lands on
+    it only when its constant matches the mass-majority direction. When it
+    does not, the molecule scores ``1 - chance`` and the edge is
+    ``1 - 2*chance``, which at the chance this arm exhibits is near -0.4.
+
+    This branch was untested while the manuscript asserted that a
+    single-signed attribution "scores its own chance baseline by
+    construction", which is true only of the branch the test above covers.
+    """
+    from molsanity.audit.groundtruth import attribution_direction_scores
+
+    _model, _x, truth = _inputs()
+    w = np.abs(truth)
+    w_pos = w[truth > 0].sum() / w.sum()
+    majority = 1.0 if w_pos >= 0.5 else -1.0
+
+    right = attribution_direction_scores(np.full_like(truth, majority), truth)
+    wrong = attribution_direction_scores(np.full_like(truth, -majority), truth)
+    assert right is not None and wrong is not None
+
+    chance = right["weighted_chance"]
+    # Both see the same null -- the baseline does not depend on the
+    # attribution, which is what makes the edge comparable across cells.
+    assert wrong["weighted_chance"] == pytest.approx(chance, abs=1e-12)
+
+    # The wrong constant scores the complement, not the baseline.
+    assert wrong["weighted_sign_agreement"] == pytest.approx(
+        1.0 - chance, abs=1e-12)
+    edge = wrong["weighted_sign_agreement"] - chance
+    assert edge == pytest.approx(1.0 - 2.0 * chance, abs=1e-12)
+    assert edge < 0, "a wrong constant must be penalised, not scored at chance"
+    # And it is strictly worse than the right constant, whose edge is zero.
+    assert edge < right["weighted_sign_agreement"] - chance
+
+
 def test_zero_contribution_atoms_are_excluded_not_counted_wrong():
     """An atom with no direction cannot be got right or wrong."""
     from molsanity.audit.groundtruth import attribution_direction_scores

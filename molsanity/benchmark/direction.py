@@ -219,8 +219,15 @@ def single_sign_share(root: Path | str = DIRECTION_ROOT,
 
     Part of *why* the arm fails, and measurable from the committed records
     without re-running anything. An attribution that gives every atom the
-    same sign cannot express a per-atom direction at all: on that molecule it
-    scores its own chance baseline by construction, whatever the target is.
+    same sign cannot express a per-atom direction at all. It does not follow
+    that it scores its chance baseline: the baseline is
+    ``max(w_pos, 1 - w_pos)``, the better of the two constant-sign
+    strategies, so a single-signed attribution lands on ``chance`` only when
+    its constant happens to match the mass-majority sign, and on
+    ``1 - chance`` when it does not -- an edge of $1 - 2\\,$``chance``, about
+    $-0.4$ at the chance observed on this arm. ``single_sign_branches``
+    separates the two, because they are different failures and the
+    manuscript once conflated them.
 
     Detected rather than assumed: a single-signed attribution puts all of the
     weight on one side, so its weighted agreement equals the positive or the
@@ -296,6 +303,114 @@ def regression_quality(root: Path | str = DIRECTION_ROOT) -> dict:
     return out
 
 
+def single_sign_branches(root: Path | str = DIRECTION_ROOT,
+                         min_scored: int = 5) -> dict:
+    """Per cell, the three ways a molecule's direction score can arise.
+
+    ``single_sign_share`` adds two quite different outcomes together. A
+    single-signed attribution whose constant matches the mass-majority sign
+    scores exactly its own baseline and contributes an edge of zero; one whose
+    constant is the minority sign scores ``1 - chance`` and contributes about
+    $-0.4$. Only the remainder actually varies its sign across atoms and can
+    be said to have got the direction wrong.
+
+    The distinction decides what the arm's failure *is*. The fourth-worst
+    cell here has no sign-varying molecules whatever: its attributions are
+    constant across every atom and constant in the wrong direction, which the
+    prose had described as attributions that vary the sign and get it wrong.
+
+    Returns ``{(backbone, attributor, split, seed):
+    (at_chance, at_one_minus_chance, sign_varying)}``.
+    """
+    import math
+
+    from ..audit.paths import iter_record_files
+
+    out: dict = {}
+    for rf in iter_record_files(Path(root)):
+        parts = rf.cell_id.split("__")
+        if len(parts) != 4:
+            continue
+        dataset, backbone, attributor, split = parts
+        try:
+            recs = json.loads(rf.path.read_text())
+        except Exception:  # noqa: BLE001
+            continue
+        at_chance = at_inv = varying = 0
+        for r in recs:
+            if not isinstance(r, dict):
+                continue
+            wa = r.get("dir_weighted_sign_agreement")
+            wc = r.get("dir_weighted_chance")
+            n = r.get("dir_n_scored") or 0
+            if wa is None or wc is None or n < min_scored:
+                continue
+            if not (isinstance(wa, (int, float)) and math.isfinite(wa)):
+                continue
+            if not (isinstance(wc, (int, float)) and math.isfinite(wc)):
+                continue
+            if abs(wa - wc) < 1e-9:
+                at_chance += 1
+            elif abs(wa - (1.0 - wc)) < 1e-9:
+                at_inv += 1
+            else:
+                varying += 1
+        if at_chance or at_inv or varying:
+            out[(backbone, attributor, split, rf.seed)] = (
+                at_chance, at_inv, varying)
+    return out
+
+
+def edge_on_sign_varying(root: Path | str = DIRECTION_ROOT,
+                         min_scored: int = 5) -> dict:
+    """The edge recomputed on molecules where the attribution varies its sign.
+
+    The obvious way the headline could be an artefact: if the negative edge
+    were produced only by degenerate molecules -- those where the attribution
+    has no sign structure and the score is mechanical -- then it would say
+    nothing about direction. Dropping them is the check, and it makes the
+    result *worse* rather than better, which is the strongest single thing
+    that can be said for the arm.
+
+    Returns ``{(backbone, attributor, split, seed): (mean_edge, n_kept)}``
+    over the cells that retain any sign-varying molecule.
+    """
+    import math
+
+    from ..audit.paths import iter_record_files
+
+    out: dict = {}
+    for rf in iter_record_files(Path(root)):
+        parts = rf.cell_id.split("__")
+        if len(parts) != 4:
+            continue
+        _ds, backbone, attributor, split = parts
+        try:
+            recs = json.loads(rf.path.read_text())
+        except Exception:  # noqa: BLE001
+            continue
+        kept = []
+        for r in recs:
+            if not isinstance(r, dict):
+                continue
+            wa = r.get("dir_weighted_sign_agreement")
+            wc = r.get("dir_weighted_chance")
+            n = r.get("dir_n_scored") or 0
+            if wa is None or wc is None or n < min_scored:
+                continue
+            if not (isinstance(wa, (int, float)) and math.isfinite(wa)):
+                continue
+            if not (isinstance(wc, (int, float)) and math.isfinite(wc)):
+                continue
+            if abs(wa - wc) < 1e-9 or abs(wa - (1.0 - wc)) < 1e-9:
+                continue
+            kept.append(wa - wc)
+        if kept:
+            out[(backbone, attributor, split, rf.seed)] = (
+                st.mean(kept), len(kept))
+    return out
+
+
 def backfill_direction_columns(root: Path | str = DIRECTION_ROOT) -> int:
     """Fill a committed ``RESULTS.md``'s direction columns from the artifacts.
 
@@ -365,4 +480,5 @@ def backfill_direction_columns(root: Path | str = DIRECTION_ROOT) -> int:
 __all__ = ["DIRECTION_ROOT", "DIRECTION_FIELDS", "DirectionCell",
            "load_direction_cells", "edge_over_chance", "direction_vs_location",
            "shift_effect", "format_direction", "regression_quality",
-           "single_sign_share", "backfill_direction_columns"]
+           "single_sign_share", "backfill_direction_columns",
+           "single_sign_branches", "edge_on_sign_varying"]

@@ -21,7 +21,9 @@ because two seeds cannot support an estimate of their own spread.
 from __future__ import annotations
 
 import json
+import math
 import statistics as st
+from functools import lru_cache
 from pathlib import Path
 from typing import Iterable, NamedTuple
 
@@ -98,8 +100,15 @@ def load_arms(root: Path | str = CROSSED_ROOT,
         for field in metrics:
             got = [r[field] for r in recs
                    if isinstance(r.get(field), (int, float))
-                   and r[field] == r[field]]
+                   and math.isfinite(r[field])]
             vals[field] = st.mean(got) if got else None
+            # Standard error beside the mean. Without it a ranking cannot be
+            # told from a tie-break: on one arm here four attributors sit
+            # within 0.004 of each other, inside a single standard error, and
+            # "the same attributor is best on both backbones" is then a
+            # statement about the fourth decimal.
+            vals[f"{field}__sem"] = (
+                st.stdev(got) / len(got) ** 0.5 if len(got) > 1 else None)
         out.append(Arm(*parts, rf.seed, len(recs), vals))
     return sorted(out, key=lambda a: (a.seed is not None, a.seed, a.backbone,
                                       a.attributor))
@@ -134,12 +143,121 @@ def crossed_arms_by_dataset(parent: Path | str = Path("results") / "artifacts",
     return {k: groups[k] for k in sorted(groups)}
 
 
+#: Largest comparison for which the permutation distribution is enumerated
+#: outright. 8! = 40320 correlations is a fraction of a second; beyond that
+#: the asymptotic p-value is used and the caller is told so.
+_EXACT_MAX_N = 8
+
+
+@lru_cache(maxsize=None)
+def _rho_distribution(n: int) -> tuple[tuple[float, int], ...]:
+    """The exact null distribution of Spearman's rho for *n* paired ranks.
+
+    Enumerated in exact rational arithmetic, because the floating-point route
+    mis-bins the ties: many permutations share a rho, a ``>=`` comparison on
+    floats splits a tie group, and the resulting tail count was wrong by a
+    factor of nearly two when this was first computed that way.
+    """
+    import itertools
+    from collections import Counter
+    from fractions import Fraction
+
+    base = range(n)
+    denom = n * (n * n - 1)
+    counts: Counter = Counter()
+    for perm in itertools.permutations(base):
+        d2 = sum((a - b) ** 2 for a, b in zip(base, perm))
+        counts[Fraction(1) - Fraction(6 * d2, denom)] += 1
+    return tuple(sorted((float(v), c) for v, c in counts.items()))
+
+
+def exact_spearman_p(rho: float, n: int) -> float | None:
+    """Two-sided exact permutation p-value for Spearman's rho.
+
+    ``None`` when *n* is too large to enumerate, so the caller can fall back
+    rather than silently receive an approximation under an exact name.
+    """
+    if n < 2 or n > _EXACT_MAX_N:
+        return None
+    dist = _rho_distribution(n)
+    total = sum(c for _, c in dist)
+    tol = 1e-9
+    tail = sum(c for v, c in dist if abs(v) >= abs(rho) - tol)
+    return tail / total
+
+
+def exact_spearman_critical(n: int, alpha: float = 0.05) -> float | None:
+    """Smallest $|\\rho|$ that reaches *alpha* two-sided at this *n*.
+
+    The honest summary of a small comparison's power. With six attributors
+    nothing below $|\\rho| = 0.886$ can reach $p < 0.05$ however cleanly it
+    separates, so a non-significant coefficient here is a statement about the
+    design's resolution and not about the effect.
+    """
+    if n < 2 or n > _EXACT_MAX_N:
+        return None
+    dist = _rho_distribution(n)
+    total = sum(c for _, c in dist)
+    for v in sorted({abs(v) for v, _ in dist}):
+        if sum(c for w, c in dist if abs(w) >= v - 1e-9) / total <= alpha:
+            return v
+    return None
+
+
+def top_cluster(arms: Iterable[Arm], metric: str = "gt_auroc",
+                ) -> dict:
+    """Per (backbone, seed), how many attributors are tied at the top.
+
+    An attributor counts as tied with the best when the two means are not
+    separated by two standard errors of their difference. This exists because
+    "the same attributor is best on both backbones" can be true and mean
+    nothing: on the replication arm four attributors sit within 0.004 of each
+    other on one backbone, so which of them comes first is noise -- and
+    indeed it does not survive a change of seed.
+
+    Measuring against the *best* cell's own standard error would not catch
+    this. A cell saturated near 1.0 has a tiny standard error precisely
+    because it is saturated, so the criterion tightens exactly where the
+    ranking is least meaningful. The standard error of the difference does
+    not have that defect.
+
+    Returned as ``{(backbone, seed): (n_tied, n_attributors, spread, best)}``
+    where ``spread`` is the range over the tied group.
+    """
+    out: dict = {}
+    arms = [a for a in arms if a.metrics.get(metric) is not None]
+    for key in sorted({(a.backbone, a.seed) for a in arms},
+                      key=lambda k: (k[0], k[1] is None, k[1])):
+        sub = [a for a in arms if (a.backbone, a.seed) == key]
+        best = max(sub, key=lambda a: a.metrics[metric])
+        top = best.metrics[metric]
+        top_sem = best.metrics.get(f"{metric}__sem") or 0.0
+        tied = []
+        for a in sub:
+            sem = a.metrics.get(f"{metric}__sem") or 0.0
+            se_diff = (top_sem ** 2 + sem ** 2) ** 0.5
+            if top - a.metrics[metric] <= 2 * se_diff:
+                tied.append(a)
+        vals = [a.metrics[metric] for a in tied]
+        out[key] = (len(tied), len(sub), max(vals) - min(vals),
+                    best.attributor)
+    return out
+
+
 def transport(arms: Iterable[Arm], metric: str = "gt_auroc",
               ) -> list[Transport]:
     """Per seed, the rank correlation between the two backbones' orderings.
 
     Only attributors present on *both* backbones at that seed are used, so a
     missing or failed cell narrows the comparison rather than biasing it.
+
+    The p-value is EXACT where the comparison is small enough to enumerate.
+    ``scipy.stats.spearmanr`` returns a t-approximation, which at the six
+    attributors this design compares is not trustworthy: it put the two
+    strongest coefficients here at $p=0.042$, while enumerating all $6!=720$
+    rank permutations puts them at $0.058$. Reporting the approximation would
+    have let the paper call two results significant that are not, in a section
+    whose whole subject is claims outrunning their evidence.
     """
     from scipy.stats import spearmanr
 
@@ -159,8 +277,11 @@ def transport(arms: Iterable[Arm], metric: str = "gt_auroc",
         if len(shared) < 3:
             continue
         r = spearmanr([at_a[k] for k in shared], [at_b[k] for k in shared])
+        p = exact_spearman_p(float(r.correlation), len(shared))
+        if p is None:
+            p = float(r.pvalue)
         out.append(Transport(
-            metric, seed, a_bb, b_bb, float(r.correlation), float(r.pvalue),
+            metric, seed, a_bb, b_bb, float(r.correlation), p,
             len(shared),
             max(shared, key=lambda k: at_a[k]),
             max(shared, key=lambda k: at_b[k]),

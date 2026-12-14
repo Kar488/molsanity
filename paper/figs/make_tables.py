@@ -1183,9 +1183,31 @@ def macros():
                 ig = cl.get((bb, "IntegratedGradients", 0))
                 if ig and ig.metrics.get("gt_auroc") is not None:
                     add(f"crossIgGt{bb}", num(ig.metrics["gt_auroc"]))
+            # The arm's own dataset name, so prose never has to reach for a
+            # dataset macro defined elsewhere. It did once: the conclusion
+            # named \molDataset (MolMotif), which took no part in the crossed
+            # design at all, and so credited the inversion to the wrong arm.
+            _cds = {a.dataset for a in carms}
+            if len(_cds) == 1:
+                add("crossDataset", tex(next(iter(_cds))))
             add("crossNInverting", sum(1 for t in ts if t.inverts))
             add("crossNSameBest", sum(1 for t in ts if t.same_best))
+            # The complement of same_best, so prose can say "differs in N"
+            # without negating a counter whose name reads the other way --
+            # which is exactly the slip that produced "differs in 0 of 2
+            # comparisons, that is, in all of them".
+            add("crossNDiffBest", sum(1 for t in ts if not t.same_best))
             add("crossNTransport", len(ts))
+            # What this comparison could ever detect. With six attributors no
+            # coefficient weaker than this reaches p<0.05 under an exact test,
+            # so a null here is a statement about resolution, not effect.
+            from molsanity.benchmark.crossed import exact_spearman_critical
+            _ns = {t.n_attributors for t in ts}
+            if len(_ns) == 1:
+                _crit = exact_spearman_critical(next(iter(_ns)))
+                if _crit is not None:
+                    add("crossCritRho", num(_crit))
+                    add("crossCritN", str(next(iter(_ns))))
             for bb, (r, pv, k) in within_backbone_coupling(carms).items():
                 add(f"crossCup{bb}Rho", num(r))
                 add(f"crossCup{bb}P", pfmt(pv))
@@ -1222,6 +1244,24 @@ def macros():
             add("crossAllNComparisons", len(allts))
             add("crossAllNInverting", sum(1 for t in allts if t.inverts))
             add("crossAllNSameBest", sum(1 for t in allts if t.same_best))
+
+            # Is the "best attributor" a winner or a tie-break? On the
+            # replication arm it is the latter, and nothing in the manuscript
+            # said so until a reviewer pointed it out. Reported for both arms
+            # so the asymmetry is visible rather than asserted.
+            from molsanity.benchmark.crossed import top_cluster
+            for _tag, _arms in (("Rep", rarms),
+                                ("", _crossed(CROSSED_PRIMARY))):
+                tc = top_cluster(_arms)
+                if not tc:
+                    continue
+                _gine = [v for (bb, _s), v in tc.items() if bb == "GINE"]
+                if _gine:
+                    add(f"cross{_tag}TiedMax", str(max(v[0] for v in _gine)))
+                    add(f"cross{_tag}TiedOf", str(_gine[0][1]))
+                    add(f"cross{_tag}TiedSpread",
+                        num(max(v[2] for v in _gine)))
+                    add(f"cross{_tag}TiedBackbone", "GINE")
     except Exception as exc:  # noqa: BLE001
         print(f"  crossed-design macros unavailable "
               f"({type(exc).__name__}: {exc})")
@@ -1241,6 +1281,16 @@ def macros():
             add("dirNoDirection", ", ".join(
                 SHORT.get(a, tex(a)) for a in sorted(
                     {c.attributor for c in dcells if not c.has_direction})))
+            # Its localisation range, so the prose can make the
+            # non-commensurability point with a number: it scores on location
+            # and cannot be scored on direction at all.
+            _nd = [c.metrics.get("gt_auroc") for c in dcells
+                   if not c.has_direction
+                   and c.metrics.get("gt_auroc") is not None]
+            if _nd:
+                add("dirNoDirectionGt",
+                    f"{num(min(_nd))}--{num(max(_nd))}" if len(_nd) > 1
+                    else num(_nd[0]))
             # Per-cell AUDIT SAMPLE, not the size of the arm. The two differ by
             # more than an order of magnitude, and conflating them in the prose
             # understates the relabelling by that factor.
@@ -1283,6 +1333,14 @@ def macros():
                         num(c.metrics["dir_weighted_sign_agreement"]))
                     add(tag.replace("dirEdge", "dirChance", 1),
                         num(c.metrics["dir_weighted_chance"]))
+                    # Signed rank correlation with the target. Computed and
+                    # logged all along but never surfaced, and it refutes a
+                    # claim the prose made: Integrated Gradients is
+                    # POSITIVELY correlated with the signed target on the
+                    # very cells described as anti-correlated with it.
+                    _rho = c.metrics.get("dir_signed_spearman")
+                    if _rho is not None:
+                        add(tag.replace("dirEdge", "dirRho", 1), num(_rho))
             # One macro family per backbone, so adding a backbone adds names
             # rather than silently redefining the existing ones.
             dbb = sorted({c.backbone for c in dcells})
@@ -1347,6 +1405,58 @@ def macros():
                 add("dirSingleSignMinAttr", SHORT.get(best, tex(best)))
                 add("dirSingleSignNMol", max(n for _k, n in ss.values()))
                 add("dirSingleSignNAttr", len(ss))
+
+            # The two branches of a single-signed attribution, which the
+            # share above adds together: right constant (edge zero) and wrong
+            # constant (edge about -0.4). The distinction is what the failure
+            # IS, and the prose described the wrong one.
+            from molsanity.benchmark.direction import (edge_on_sign_varying,
+                                                      single_sign_branches)
+            br = single_sign_branches(D.RES / "artifacts" / "crippen")
+            if br:
+                _novary = {k: v for k, v in br.items() if v[2] == 0}
+                add("dirNCellsNoVariation", str(len(_novary)))
+                add("dirNCellsBranched", str(len(br)))
+                _worst_inv = max(br.items(), key=lambda kv: kv[1][1])
+                add("dirMaxWrongConstant", str(_worst_inv[1][1]))
+                add("dirMaxWrongConstantOf",
+                    str(sum(_worst_inv[1])))
+                add("dirMaxWrongConstantAttr",
+                    SHORT.get(_worst_inv[0][1], tex(_worst_inv[0][1])))
+                add("dirMaxWrongConstantSplit", tex(_worst_inv[0][2]))
+
+            # Against the WEAKER, sign-blind null of 0.5 rather than the
+            # best-constant-strategy baseline. Reported because the baseline
+            # is an oracle and the headline is not invariant to that choice;
+            # saying so is better than letting a reader discover it.
+            # The mechanical penalty a wrong-constant attribution incurs,
+            # 1 - 2*chance at this arm's chance, rather than typed as "-0.4".
+            _ch = [c.metrics["dir_weighted_chance"] for c in scored
+                   if c.metrics.get("dir_weighted_chance") is not None]
+            if _ch:
+                import statistics as _st3
+                add("dirMeanChance", num(_st3.mean(_ch)))
+                add("dirWrongConstantEdge",
+                    num(1.0 - 2.0 * _st3.mean(_ch)))
+
+            _blind = [c for c in scored
+                      if c.metrics.get("dir_weighted_sign_agreement")
+                      is not None]
+            if _blind:
+                add("dirNAboveBlindNull",
+                    str(sum(1 for c in _blind
+                            if c.metrics["dir_weighted_sign_agreement"] > 0.5)))
+                add("dirNBlindNull", str(len(_blind)))
+
+            # The check that the negative edge is not an artefact of the
+            # degenerate molecules: drop them and it gets WORSE.
+            ev = edge_on_sign_varying(D.RES / "artifacts" / "crippen")
+            if ev:
+                import statistics as _st2
+                _e = [v[0] for v in ev.values()]
+                add("dirVaryMedianEdge", num(_st2.median(_e)))
+                add("dirVaryNCells", str(len(_e)))
+                add("dirVaryNNegative", str(sum(1 for x in _e if x < 0)))
 
             from molsanity.benchmark.direction import regression_quality
             fits = regression_quality(D.RES / "artifacts" / "crippen")
@@ -1838,8 +1948,10 @@ def _crossed_claim(ts) -> str:
     return " and ".join(what) + ". "
 
 
-def _crossed_table(dataset: str, arms, label: str, primary: bool) -> str:
-    from molsanity.benchmark.crossed import (predictive_quality,
+def _crossed_table(dataset: str, arms, label: str, primary: bool,
+                   others: list[str] | None = None) -> str:
+    from molsanity.benchmark.crossed import (exact_spearman_critical,
+                                             predictive_quality,
                                              within_backbone_coupling)
 
     bbs = sorted({a.backbone for a in arms})
@@ -1853,9 +1965,14 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool) -> str:
     q = predictive_quality(_crossed_root(dataset))
 
     if primary:
+        # The title is scoped to the arm. It used to read "The attributor
+        # ranking does not transport between backbones" unconditionally,
+        # which a second arm falsified while leaving the title untouched --
+        # two adjacent tables then made opposite universal claims.
         caption = (
-            "\\textbf{The attributor ranking does not transport between "
-            "backbones.} Every attributor audited on \\emph{both} backbones, "
+            "\\textbf{On " + tex(dataset) + " the attributor ranking does not "
+            "transport between backbones.} Every attributor audited on "
+            "\\emph{both} backbones, "
             "same dataset (" + tex(dataset) + "), same "
             + " and ".join(tex(x) for x in splits) + " split, same molecules, "
             + str(len(seeds)) + " seeds --- the smallest design that varies "
@@ -1865,8 +1982,25 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool) -> str:
             "$\\rho_{\\mathrm{rank}}$ is the Spearman correlation between the "
             "two backbones' orderings of the attributors at that seed. "
             + _crossed_claim(list(tr.values()))
-            + "An attributor chosen on one backbone is therefore not merely a "
-            "weaker choice on the other.")
+            + "On this arm an attributor chosen on one backbone is therefore "
+            "not merely a weaker choice on the other.")
+        if others:
+            caption += (
+                " " + (" and ".join("Table~\\ref{" + x + "}" for x in others))
+                + (" is" if len(others) == 1 else " are")
+                + " the same design on "
+                + ("a second arm" if len(others) == 1 else "further arms")
+                + ", where the ranking is preserved instead; the arms are "
+                "reported side by side and never pooled.")
+        _n = max((t.n_attributors for t in tr.values()), default=0)
+        _crit = exact_spearman_critical(_n) if _n else None
+        if _crit is not None:
+            caption += (
+                " $p$-values are exact permutation tests, not the "
+                "$t$-approximation, which is unreliable at this $n$: with "
+                + str(_n) + " attributors no coefficient below $|\\rho| = "
+                + f"{_crit:.3f}" + "$ can reach $p<0.05$, so the coefficients "
+                "are read as effect sizes rather than tested.")
         if q:
             caption += (" Both models fit comparably, so this is not one "
                         "backbone failing.")
@@ -1956,11 +2090,17 @@ def tab_crossed():
         return
     order = ([CROSSED_PRIMARY] if CROSSED_PRIMARY in groups else []) + [
         d for d in groups if d != CROSSED_PRIMARY]
+    # Labels are computed up front so the primary caption can point at the
+    # replication tables by name. Hard-coding one arm's label there breaks the
+    # moment a third arm changes the ordering.
+    labels = {d: ("tab:crossed" if i == 0 else
+                  "tab:crossed-" + d.lower().replace("_", "-"))
+              for i, d in enumerate(order)}
     blocks = []
     for i, dataset in enumerate(order):
-        label = ("tab:crossed" if i == 0 else
-                 "tab:crossed-" + dataset.lower().replace("_", "-"))
-        blocks.append(_crossed_table(dataset, groups[dataset], label, i == 0))
+        others = [labels[d] for d in order if d != dataset] if i == 0 else []
+        blocks.append(_crossed_table(dataset, groups[dataset],
+                                     labels[dataset], i == 0, others))
     write("tab_crossed.tex", "\n\n".join(blocks) + "\n")
 
 

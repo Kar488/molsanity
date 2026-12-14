@@ -704,3 +704,61 @@ not.
   check**. SUBMISSION.md no longer says both engines were exercised: the
   shipped archive is verified under pdfLaTeX (46 pages, matching the main
   build) and XeLaTeX is stated as untested on this machine.
+
+## A third seed on the primary crossed arm 2026-12-14
+
+- **The MUTAG inversion is 2 of 3 seeds, not 2 of 2, and this weakens the
+  arm's headline.** The crossed design was run a third time on MUTAG with a
+  config byte-identical to the committed arm's apart from `seed: 2`
+  (`results/artifacts/crossed/config_seed2.yaml`; the diff was checked, not
+  assumed). Over the five unaffected attributors the transport coefficient is
+  **+0.300 (p=0.683)** with the **same best attributor on both backbones** —
+  against −0.400 and −0.900 at seeds 0 and 1. Nothing differed but the seed.
+  The earlier wording, "negative at both seeds", read as a property of MUTAG
+  and is withdrawn: the arm inverts at 2 of 3 seeds and we report the count.
+- **Two of three arms now sign-split across seeds, the primary among them.**
+  MolMotif was described as the one arm whose seeds disagree; MUTAG has joined
+  it. Pooled over the three arms and seven comparisons the split is 3
+  inverting to 3 same-best, with one comparison neither. Whether an attributor
+  ranking transports is therefore not reliably a property of the attributor,
+  the backbone, the benchmark **or the seed**, and nothing we measure predicts
+  it.
+- **The primary arm's five-attributor coupling lost its exact null and its
+  opposite sign.** At three seeds the coupling is computed over n=15 cells per
+  backbone, past the n=10 ceiling this work enumerates, so those p-values are
+  now the t-approximation and are labelled as such. GPS reads p=0.037, which
+  crosses 0.05, and **we do not call it significant**: the same approximation
+  is demonstrably anticonservative on this design at n=6. The coefficients are
+  also both negative now (−0.207 GINE, −0.543 GPS) where the first two seeds
+  gave +0.152 and −0.588. The "opposite sign within one arm" argument for
+  reliability being a property of the cell rested on that, and now rests on
+  the arms disagreeing with each other instead; MolMotif still shows opposite
+  signs (−0.073, +0.430).
+- **GraphMask's seed-2 cell ran under the guard from the start, so the arm's
+  GraphMask column mixes two regimes.** Seeds 0 and 1 predate the
+  frozen-predictor guard and are superseded by the revalidation; seed 2 was
+  run after it and agrees with the five-attributor prediction consensus in
+  both cells (0 of 2) without any recomputation — a third, independent
+  confirmation that the guard works, this time on a fresh run rather than a
+  recomputation. The committed reading of the arm is therefore mixed and the
+  overlaid reading is uniform, which is exactly what the before/after columns
+  report. `revalidation()` now marks each cell `recomputed`, so a cell the
+  overlay never touched cannot be counted as part of the repair.
+- **Pooled consensus figures move with the arm.** Prediction disagreement is
+  now 6 of 14 comparable cells across the three arms (2 of 6 on MUTAG, 4 of 4
+  on MolMotifHard, 0 of 4 on MolMotif), repaired to 0 of 10 over the two arms
+  the revalidation covers. The claim is unchanged: every disagreeing cell in
+  the design is repaired.
+- **Three seeds still cannot estimate their own spread.** This seed was added
+  because two could not, and three barely can. We report the three
+  coefficients and the counts, not a variance.
+- **A seed landed without its report would have been invisible.**
+  `predictive_quality` read only `RESULTS.md`, so the new seed had no test
+  AUROC and its `\crossAuc...Stwo` macro was simply never emitted — a missing
+  number, not an error. It now reads every `RESULTS*.md` in the arm root, and
+  `tests/test_crossed_design.py` fails if any landed seed lacks an AUC.
+- **Per-seed prose was a standing hazard and is now generated.** Sentences of
+  the form "at seed A ... and at seed B ..." keep typesetting after a third
+  seed lands while describing two thirds of the arm. Every such passage now
+  uses a generated `...RhoList` / `...PList` macro and a count, so adding a
+  seed changes the sentence instead of leaving it quietly incomplete.

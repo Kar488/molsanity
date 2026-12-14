@@ -61,6 +61,13 @@ NEWLEN_DEF = re.compile(r"\\newlength\s*\{\\([A-Za-z]+)\}")
 #: with an \ifHas... flag; that is legitimate, unlike a typo or a name LaTeX
 #: cannot represent.
 GEN_ADD = re.compile(r"""add(?:_flag)?\(\s*["']([A-Za-z]+)["']""")
+#: The same, for an f-string whose name is assembled from a variable, e.g.
+#: ``add(f"crossCupFive{bb}CritRho", ...)``. These were invisible to the
+#: literal pattern above, so a conditional macro built this way read as a typo
+#: the moment the run stopped emitting it -- which is exactly when the check
+#: is supposed to stay quiet. The braces become a wildcard.
+GEN_ADD_F = re.compile(
+    r"""add(?:_flag)?\(\s*f["']((?:[A-Za-z]|\{[^"'{}]*\})+)["']""")
 
 
 def _defined() -> set[str]:
@@ -75,6 +82,20 @@ def _defined() -> set[str]:
             out.add(flag)
             out.add(flag[2:] + "true")
             out.add(flag[2:] + "false")
+    return out
+
+
+def _generator_patterns() -> list[re.Pattern]:
+    """Regexes for macro names the generator assembles from f-strings."""
+    gen = PAPER / "figs" / "make_tables.py"
+    if not gen.exists():
+        return []
+    out = []
+    for tmpl in set(GEN_ADD_F.findall(gen.read_text())):
+        body = re.sub(r"\{[^{}]*\}", "[A-Za-z]+", re.sub(
+            r"([A-Za-z]+)", lambda m: re.escape(m.group(1)), tmpl))
+        for stem in (body, "if" + body):
+            out.append(re.compile(r"\A" + stem + r"\Z"))
     return out
 
 
@@ -104,7 +125,9 @@ def test_every_macro_the_prose_uses_is_known():
     expand a skipped branch.
     """
     known = _defined() | BUILTIN | _generator_knows()
-    unknown = sorted(set(MACRO_USE.findall(_prose())) - known)
+    pats = _generator_patterns()
+    unknown = sorted(m for m in set(MACRO_USE.findall(_prose()))
+                     if m not in known and not any(p.match(m) for p in pats))
     assert not unknown, (
         "the prose uses macros no part of the build defines or emits: "
         + ", ".join("\\" + m for m in unknown))

@@ -615,3 +615,25 @@ Open, in priority order:
       `split_fracs` is in the cache key; previously 0.6 and 0.8 hashed
       identically and the second run took a cache hit.
 - [ ] More seeds on the crossed design. Two cannot estimate their own spread.
+
+## Crossed design, third seed — landed 2026-12-14
+
+- [x] **A third seed on the primary crossed arm.** Two seeds cannot estimate
+      their own spread; three barely can, and this one changed the finding.
+      MUTAG gives +0.300 at seed 2 against −0.400 and −0.900 at seeds 0 and 1,
+      with the same best attributor on both backbones. The "negative at both
+      seeds" wording is withdrawn throughout and every per-seed sentence is
+      now generated from a list macro. Full detail in `LIMITATIONS.md`.
+- [ ] **A third seed on `crossed_hard` and `crossed_mm`.** The primary arm now
+      has three and the other two have two, so the arms are no longer
+      symmetric in seeds and the pooled comparison count (7) is lopsided. Each
+      is roughly one unattended run of `configs/crossed_hard.yaml` /
+      `crossed_mm.yaml` with `seed: 2`, landed the same way (copy the seed-2
+      cell directories plus that run's `RESULTS.md` as `RESULTS_seed2.md`).
+      Not blocking: every claim is reported per arm with its own seed count.
+- [ ] **Decide whether the primary arm's coupling should stay at n=15.** Three
+      seeds take it past the n=10 exact-enumeration ceiling, so its p-values
+      are now the t-approximation the rest of the section disavows. Options:
+      raise `_EXACT_MAX_N` (11! is forty times 10!, 12! four hundred — likely
+      impractical in pure Python), report the coupling per seed instead of
+      pooled, or keep the approximation and the label. Currently labelled.

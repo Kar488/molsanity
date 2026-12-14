@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{\textbf{Ranking atoms by signed contribution instead of by magnitude changes individual cells a great deal and the average not at all.} Ground-truth localisation for the 3 attributors that report a direction, each computed twice on the same cell: atoms ranked by $a_v=\sum_j|a_{vj}|$ and by $\tilde a_v=\sum_j a_{vj}$. The median shift is $-$0.019 over 12 cells, the signed channel is ahead in 4 of them, and a paired test does not separate the two ($p=0.700$). Per cell the difference ranges from $-$0.172 to $+0.288$, so the choice matters for any single explanation while carrying no systematic advantage. Note that MUTAG's mask marks \emph{where} the rationale is, not which way it pushes the prediction, so neither column measures whether a sign is \emph{correct}; this compares two ways of ordering atoms, nothing more.}
+\caption{\textbf{Ranking atoms by signed contribution instead of by magnitude changes individual cells a great deal and the average not at all.} Ground-truth localisation for the 3 attributors that report a direction, each computed twice on the same cell: atoms ranked by $a_v=\sum_j|a_{vj}|$ and by $\tilde a_v=\sum_j a_{vj}$. The median shift is $-$0.005 over 18 cells, the signed channel is ahead in 8 of them, and a paired test does not separate the two ($p=0.831$). Per cell the difference ranges from $-$0.172 to $+0.288$, so the choice matters for any single explanation while carrying no systematic advantage. Note that MUTAG's mask marks \emph{where} the rationale is, not which way it pushes the prediction, so neither column measures whether a sign is \emph{correct}; this compares two ways of ordering atoms, nothing more.}
 \label{tab:signed}
 \footnotesize
 \renewcommand{\arraystretch}{1.25}
@@ -20,6 +20,12 @@ GINE & IG & 1 & 0.390 & 0.235 & $-$0.155 \\
 GPS & GuidedBP & 1 & 0.183 & 0.020 & $-$0.163 \\
 GPS & Input$\times$Grad & 1 & 0.051 & 0.075 & 0.024 \\
 GPS & IG & 1 & 0.038 & 0.038 & 0.000 \\
+GINE & GuidedBP & 2 & 0.068 & 0.243 & 0.174 \\
+GINE & Input$\times$Grad & 2 & 0.008 & 0.103 & 0.095 \\
+GINE & IG & 2 & 0.278 & 0.238 & $-$0.039 \\
+GPS & GuidedBP & 2 & 0.100 & 0.071 & $-$0.028 \\
+GPS & Input$\times$Grad & 2 & 0.088 & 0.107 & 0.019 \\
+GPS & IG & 2 & 0.040 & 0.082 & 0.042 \\
 \bottomrule
 \end{tabular}
 \end{table}

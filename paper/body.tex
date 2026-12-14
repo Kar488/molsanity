@@ -66,18 +66,19 @@ attributor, split) combination --- and not of the attributor, and a single
 headline number about attribution quality is the wrong shape of claim. The
 cell's own composition need not transport either: in a crossed design that
 varies attributor and backbone together, the attributor ranking on
-\crossDataset{} correlates at $\crossFiveARho{}$ and $\crossFiveBRho{}$
-between two backbones on the same molecules, so an attributor chosen on one
+\crossDataset{} correlates at \crossFiveRhoList{} across its
+\crossFiveNSeeds{} seeds between two backbones on the same molecules ---
+inverting at \crossFiveNInverting{} of them --- so an attributor chosen on one
 need not be the right choice on the other%
 \ifHasCrossedReplication{} --- while the same design on \crossRepDataset{}
-preserves the ranking instead ($\crossRepFiveARho{}$, $\crossRepFiveBRho{}$, on
+preserves the ranking instead (\crossRepFiveRhoList{}, on
 an arm near ceiling where the finer ordering is a tie-break). Whether an
 attributor ranking survives a change of backbone therefore varies between our
 arms, which is a descriptive result and not evidence that the architecture
-caused either outcome\ifHasCrossedThirdArm{}; on a third arm the two seeds
-disagree about it, so it is not reliably a property of the arm
-either\fi{} --- and it is not something a single-backbone study can
-report%
+caused either outcome\ifHasCrossedSignSplit{}; on \crossNArmsSignSplit{} of
+\crossNArms{} arms the seeds disagree about it, so it is not reliably a
+property of the arm either\fi{} --- and it is not something a single-backbone
+study can report%
 \fi.
 Molecular property prediction is nonetheless deployed
 under scaffold shift almost by construction, since the point of a screening
@@ -138,15 +139,16 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
 \item We run the crossed design the main sweep cannot be, varying attributor
   and backbone together on the same molecules, and find that the attributor
   ranking \emph{can} fail to transport: on MUTAG it correlates at
-  $\crossFiveARho{}$ and $\crossFiveBRho{}$ between GINE and a graph
-  transformer, with a different best attributor in both comparisons and test
+  \crossFiveRhoList{} between GINE and a graph transformer over
+  \crossFiveNSeeds{} seeds, inverting at \crossFiveNInverting{} of them, with a
+  different best attributor in \crossFiveNDiffBest{} and test
   AUC within $\crossAucSpread{}$ on that arm, and Integrated Gradients moves
   from $\crossIgGtGINE{}$ to $\crossIgGtGPS{}$ ground-truth AUROC on the same
   molecules.
   \ifHasCrossedReplication
   The identical design on a second arm (\crossRepDataset{}) does not reproduce
-  that: there the orderings correlate at $\crossRepFiveARho{}$ and
-  $\crossRepFiveBRho{}$ with the same best attributor on both backbones, though
+  that: there the orderings correlate at \crossRepFiveRhoList{}
+  with the same best attributor on both backbones, though
   that arm is near ceiling on \crossRepTiedBackbone{}, where
   $\crossRepFiveTiedMax{}$ of $\crossRepFiveTiedOf{}$ attributors are within
   two standard errors of each other and the finer ordering is a tie-break, and its
@@ -155,8 +157,9 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
   $\crossRepAucGPSSzero{}$--$\crossRepAucGPSSone{}$). Over the
   $\crossAllFiveNComparisons{}$ comparisons the $\crossNArms{}$ arms give, the
   ranking inverts in $\crossAllFiveNInverting{}$ and holds in
-  $\crossAllFiveNSameBest{}$\ifHasCrossedThirdArm{}, and on
-  $\crossNArmsSignSplit{}$ arm the two seeds disagree about the sign\fi. We
+  $\crossAllFiveNSameBest{}$\ifHasCrossedSignSplit{}, and on
+  $\crossNArmsSignSplit{}$ of $\crossNArms{}$ arms the seeds disagree about the
+  sign\fi. We
   report that descriptively: the benchmarks disagree, so transport failure is
   not a general law and cannot be read off a single backbone, but nothing here
   isolates architecture as its cause (\nameref{sec:crossed}). Every coefficient quoted is over the
@@ -299,16 +302,16 @@ faithfulness inherits a reproducible answer, not a correct one.
 Their architecture-independence result and our \S\ref{sec:crossed} meet head
 on, and we read them as compatible rather than conflicting. Holding the
 molecules fixed and changing only the backbone, we find the \emph{correctness}
-ranking of attributors correlating at $\crossFiveARho{}$ and
-$\crossFiveBRho{}$ between GINE and a graph transformer whose test AUC on that
-arm is within $\crossAucSpread{}$ on
-\crossDataset{}\ifHasCrossedReplication{}, and at $\crossRepFiveARho{}$ and
-$\crossRepFiveBRho{}$ on \crossRepDataset{}, where the models are near ceiling
+ranking of attributors correlating at \crossFiveRhoList{} between GINE and
+a graph transformer whose test AUC on that arm is within $\crossAucSpread{}$ on
+\crossDataset{}\ifHasCrossedReplication{}, and at \crossRepFiveRhoList{} on
+\crossRepDataset{}, where the models are near ceiling
 and further apart\fi. Faithfulness rankings may well
 transport across architectures, as they report; the ranking a chemist needs
-\ifHasCrossedReplication{}inverts on one of our arms, holds coarsely on
-another, and flips with the seed on a third\else does not\fi, and the two
-statements rank different things. We take
+\ifHasCrossedReplication{}inverts on \crossAllFiveNInverting{} of
+\crossAllFiveNComparisons{} comparisons, holds coarsely on the rest, and flips
+with the seed on \crossNArmsSignSplit{} of \crossNArms{} arms\else does not\fi,
+and the two statements rank different things. We take
 this as the same distinction rather than a contradiction of their result: an
 architecture-independent faithfulness ranking is a reproducible proxy, and
 whether its target moves with the architecture is not settled by the proxy's
@@ -1515,10 +1518,17 @@ beside its replacement, for the same reason --- the size of the exclusion
 should be checkable rather than taken on trust. Nothing in the abstract, the tables, the figures or the
 conclusions depends on them.
 
-On MUTAG the two orderings disagree. At seed $\crossFiveASeed{}$ they
-correlate at $\crossFiveARho{}$ ($p=\crossFiveAP{}$, $n=\crossFiveAN{}$) and
-at seed $\crossFiveBSeed{}$ at $\crossFiveBRho{}$ ($p=\crossFiveBP{}$,
-$n=\crossFiveBN{}$): negative at both seeds, and at neither significantly so.
+On MUTAG the two orderings disagree at most seeds but not all of them. Over
+\crossFiveNSeeds{} seeds the coefficients are \crossFiveRhoList{}
+($n=\crossFiveAN{}$ throughout; $p=$ \crossFivePList{}), so the ordering
+inverts at \crossFiveNInverting{} of \crossFiveNSeeds{} and the best
+attributor is shared at \crossFiveNSameBest{}. None of the three is
+significant. The third seed is the reason this is phrased as a count rather
+than as a finding about the arm: with the first two in hand we wrote that the
+ordering is negative at \emph{both} seeds, which read as a property of MUTAG,
+and a third run of the identical configuration with nothing changed but the
+seed returned a positive coefficient and the same best attributor on both
+backbones. We report all \crossFiveNSeeds{} and draw the weaker conclusion.
 Those $p$-values are exact, enumerated over all rank permutations rather than
 taken from the $t$-approximation, which at this $n$ is not trustworthy and on
 this design is anticonservative.\ifHasCrossedTie{} Exact against the observed
@@ -1542,20 +1552,21 @@ stating before anything is read off these numbers: with $\crossFiveCritN{}$
 attributors \emph{only} a perfect $|\rho| = \crossFiveCritRho{}$ can reach
 $p<0.05$. Nothing this design produces can be certified, so what follows rests
 on the sign and size of the coefficients and on the directly countable facts
-beside them. The ordering is negative at both seeds, and the best
-attributor differs in both comparisons. Integrated Gradients is the clearest
-case: on GINE at seed $\crossFiveASeed{}$ it reaches a ground-truth AUROC of
-\crossIgGtGINE{}, the highest of any cell in this arm, and on GPS at the same
-seed, same molecules, same split, it reaches \crossIgGtGPS{}, the lowest at
-that seed.
+beside them. The countable facts are that the ordering inverts at
+\crossFiveNInverting{} of \crossFiveNSeeds{} seeds and that the best
+attributor differs in \crossFiveNDiffBest{} of them. Integrated Gradients is
+the clearest single case: on GINE at seed $\crossFiveASeed{}$ it reaches a
+ground-truth AUROC of \crossIgGtGINE{}, the highest of any cell in this arm,
+and on GPS at the same seed, same molecules, same split, it reaches
+\crossIgGtGPS{}, the lowest at that seed.
 
 On this arm the two backbones do fit the task comparably --- test AUC
-\crossAucGINESzero{} and \crossAucGINESone{} on GINE against
-\crossAucGPSSzero{} and \crossAucGPSSone{} on GPS, a spread of
-$\crossAucSpread{}$ --- so the disagreement here is not one backbone failing
-to learn and dragging its attributions down with it. That is a statement about
-\emph{this} arm only; \S\ref{sec:crossed} does not claim it of the
-replication arm, where the two are further apart.
+\crossAucGINEList{} on GINE against \crossAucGPSList{} on GPS, a spread of
+$\crossAucSpread{}$ across all \crossNSeeds{} seeds --- so the disagreement
+here is not one backbone failing to learn and dragging its attributions down
+with it. That is a statement about \emph{this} arm only;
+\S\ref{sec:crossed} does not claim it of the replication arm, where the two
+are further apart.
 
 \ifHasCrossedReplication
 \paragraph{The replication, which does not reproduce it} Running the identical
@@ -1563,11 +1574,12 @@ design on a second arm --- \crossRepDataset{}, different molecules and a
 different label, the same two backbones, the same attributors,
 $\crossRepNCells{}$ cells --- gives the opposite answer. Over the same
 $\crossFiveAN{}$ unaffected attributors the orderings correlate at
-$\crossRepFiveARho{}$ ($p=\crossRepFiveAP{}$) at seed
-$\crossRepFiveASeed{}$ and $\crossRepFiveBRho{}$ ($p=\crossRepFiveBP{}$) at
-seed $\crossRepFiveBSeed{}$, and the best attributor is the same on both
-backbones at both seeds. Taking the two arms together, the ordering disagrees
-at both \crossDataset{} seeds and agrees at both \crossRepDataset{} seeds.
+\crossRepFiveRhoList{} over its \crossRepFiveNSeeds{} seeds ($p=$
+\crossRepFivePList{}), and the best attributor is the same on both backbones
+at \crossRepFiveNSameBest{} of \crossRepFiveNSeeds{}. Taking the two arms
+together, the ordering inverts at \crossFiveNInverting{} of
+\crossFiveNSeeds{} \crossDataset{} seeds and at \crossRepFiveNInverting{} of
+\crossRepFiveNSeeds{} on \crossRepDataset{}.
 
 We state this descriptively and no more strongly: two benchmarks give opposite
 answers under an identical design. That is enough to show the ranking is not a
@@ -1616,9 +1628,10 @@ architectures: an attributor ranking measured on one backbone can invert on
 another, and on a different dataset the same two backbones agree closely. Both
 outcomes are available from arms of one design, which is the point --- a
 single-backbone attributor comparison, which is almost all of them, cannot tell
-the reader which case it is in.\ifHasCrossedThirdArm{} Nor is the outcome even a
-property of the arm: on \crossSignSplitArms{} the two seeds disagree about the
-sign (below).\fi The tables are reported side by side and deliberately not pooled: with
+the reader which case it is in.\ifHasCrossedSignSplit{} Nor is the outcome even a
+property of the arm: on \crossNArmsSignSplit{} of \crossNArms{} arms
+(\crossSignSplitArms{}) the seeds disagree about the sign, the primary arm
+among them (below).\fi The tables are reported side by side and deliberately not pooled: with
 $\crossNSeeds{}$ seeds and $\crossNArms{}$ arms a replication is a
 replication, not an estimate of how often a ranking transports, and a pooled
 rate here would be a number with no sampling interpretation.
@@ -1633,29 +1646,29 @@ ranking without the backbone it was measured on is reporting half a result.
 \fi
 
 \ifHasCrossedThirdArm
-\paragraph{A third arm, where the two seeds disagree with each other} The
+\paragraph{A third arm, where the seeds disagree with each other} The
 design was run a third time on \crossThirdDataset{} ($\crossThirdNCells{}$
-cells, same two backbones, same attributors, same split, the same
-$\crossNSeeds{}$ seeds), and it does something neither of the first two does:
-the two seeds give opposite signs. At seed $\crossThirdFiveASeed{}$ the
-orderings correlate at $\crossThirdFiveARho{}$
-($p=\crossThirdFiveAP{}$, $n=\crossThirdFiveAN{}$) and at seed
-$\crossThirdFiveBSeed{}$ at $\crossThirdFiveBRho{}$
-($p=\crossThirdFiveBP{}$, $n=\crossThirdFiveBN{}$). Nothing distinguishes the
+cells, same two backbones, same attributors, same split,
+$\crossThirdFiveNSeeds{}$ seeds), and it was the first arm to do something
+neither of the other two had then done: its seeds give opposite signs. The
+orderings correlate at \crossThirdFiveRhoList{} ($n=\crossThirdFiveAN{}$
+throughout; $p=$ \crossThirdFivePList{}). Nothing distinguishes the
 two runs but the seed: same molecules, same split, and two backbones that fit
 this arm as closely as \crossDataset{}'s do (test AUC
 $\crossThirdAucGINESzero{}$ on GINE against
-$\crossThirdAucGPSSzero{}$--$\crossThirdAucGPSSone{}$ on GPS).
+$\crossThirdAucGPSSzero{}$--$\crossThirdAucGPSSone{}$ on GPS). The primary arm
+has since joined it: a third seed there inverted the sign too, so what read as
+a peculiarity of this arm is now the second instance of the same thing.
 
 We report this against our own earlier framing. With two arms it was natural to
-call transport failure a property of the arm; a third arm whose two seeds
+call transport failure a property of the arm; an arm whose seeds
 disagree shows it need not be a property of the arm either. Taking all
 $\crossNArms{}$ arms together, the $\crossAllFiveNComparisons{}$ comparisons
 split $\crossAllFiveNInverting{}$ inverting to $\crossAllFiveNSameBest{}$ with
 the same best attributor, and we can predict neither from anything we measure.
 The arm is also near ceiling on correctness --- $\crossThirdTiedMax{}$ of
 $\crossThirdTiedOf{}$ attributors on GINE are within two standard errors of
-each other --- so its ordering is a tie-break at both seeds, and a tie-break is
+each other --- so its ordering is a tie-break at every seed, and a tie-break is
 exactly the thing a seed can flip. That is the more useful reading of the
 disagreement than treating it as a third answer: where the measurement cannot
 separate the attributors, the ranking it reports is not stable enough to carry
@@ -1667,42 +1680,56 @@ The within-backbone coupling tells the same story from the other side. On
 pooled --- pooling all $\crossNCells{}$ of its cells would mix the two factors
 back together; computed inside each backbone over the same $\crossFiveAN{}$
 unaffected attributors, faithfulness and correctness correlate at
-$+\crossCupFiveGINERho{}$ on GINE ($p=\crossCupFiveGINEP{}$,
+$\crossCupFiveGINERho{}$ on GINE ($p=\crossCupFiveGINEP{}$,
 $n=\crossCupFiveGINEN{}$) and $\crossCupFiveGPSRho{}$ on GPS
-($p=\crossCupFiveGPSP{}$, $n=\crossCupFiveGPSN{}$) --- not significantly
-different from zero on either, but of opposite sign, which is what
-\S\ref{sec:cell} means by the relationship being a property of the cell rather
-than of the method.\ifHasCrossedReplication{} That opposite sign is itself not
-a fixture of the design: on \crossRepDataset{} the same coefficients are
-$+\crossRepCupFiveGINERho{}$ and $+\crossRepCupFiveGPSRho{}$, both
+($p=\crossCupFiveGPSP{}$, $n=\crossCupFiveGPSN{}$) --- on this arm the two
+backbones agree in sign, and neither coefficient is one we are willing to call
+different from zero.\ifHasCrossedReplication{} The sign pattern is not a
+fixture of the design: on \crossRepDataset{} the same coefficients are
+$\crossRepCupFiveGINERho{}$ and $\crossRepCupFiveGPSRho{}$, both
 positive\ifHasCrossedThirdArm{}, and on \crossThirdDataset{}
-$\crossThirdCupFiveGINERho{}$ and $+\crossThirdCupFiveGPSRho{}$, opposite
-again\fi{}. What is a property of the cell is the coefficient, not its sign
-pattern, and we report all \crossNArms{} rather than the one whose signs make
-the point most cleanly.\fi{} Those $p$ are exact
-permutation tests like the transport ones, and unlike the transport ones they
-are not resolution-limited: at $n=\crossCupFiveGINEN{}$ the smallest
-coefficient that can reach $p<0.05$ is $\crossCupFiveGINECritRho{}$, so the
-GPS coupling fell short of a reachable threshold rather than an unreachable
-one. The two seeds are pooled here, which this section declines to do for the
-transport coefficient, and for a reason that does not apply there: a rank
-correlation across attributors is computed \emph{within} a seed and would be
-undefined if the seeds were merged, whereas this coefficient is across cells
-and the seed is one of the things a cell is indexed by. The cost is that each
-attributor contributes two points, so $n=\crossCupFiveGINEN{}$ overstates the
-independent information. The exclusion matters more here than it does for the
+$\crossThirdCupFiveGINERho{}$ and $\crossThirdCupFiveGPSRho{}$, which
+\emph{do} disagree\fi{}. What is a property of the cell is the coefficient,
+not its sign pattern, and we report all \crossNArms{} rather than the one
+whose signs make the point most cleanly. An earlier version of this paragraph
+read the opposite sign off \crossDataset{}'s first two seeds and built the
+cell-property argument on it; a third seed on the same arm removed it, and the
+argument now rests on the arms disagreeing with each other rather than on one
+arm's backbones disagreeing with each other.\fi{}
+\ifCrossCupFiveGINEPExact{}Those $p$ are exact permutation tests like the
+transport ones, and unlike the transport ones they are not
+resolution-limited: at $n=\crossCupFiveGINEN{}$ the smallest coefficient that
+can reach $p<0.05$ is $\crossCupFiveGINECritRho{}$, so a coupling that falls
+short falls short of a reachable threshold.\else{}At
+$n=\crossCupFiveGINEN{}$ these $p$ are \emph{not} exact: that is past the
+largest comparison this work enumerates, so they come from the
+$t$-approximation --- the same approximation \S\ref{sec:crossed} disavows for
+its transport coefficients, and for the same reason. The GPS coupling reads
+$p=\crossCupFiveGPSP{}$, which crosses $0.05$, and we do not call it
+significant: an approximation we have shown to be anticonservative on this
+design at $n=6$ is not evidence at $n=\crossCupFiveGPSN{}$ merely because the
+number it returns is small. Had the primary arm stayed at
+\crossNSeedsExact{} seeds this coefficient would have had an exact null; the
+third seed bought spread at the cost of
+enumerability.\fi{} The \crossNSeeds{} seeds are pooled here, which this
+section declines to do for the transport coefficient, and for a reason that
+does not apply there: a rank correlation across attributors is computed
+\emph{within} a seed and would be undefined if the seeds were merged, whereas
+this coefficient is across cells and the seed is one of the things a cell is
+indexed by. The cost is that each attributor contributes \crossNSeeds{}
+points, so $n=\crossCupFiveGINEN{}$ overstates the independent information. The exclusion matters more here than it does for the
 transport coefficients, because GraphMask is the extreme occlusion-$\rho$
-point on GINE; including it gives $+\crossCupGINERho{}$ and
+point on GINE; including it gives $\crossCupGINERho{}$ and
 $\crossCupGPSRho{}$ at $n=\crossCupGINEN{}$, which is past the size this
 design can enumerate exactly --- the same signs and the same
 non-significance.\ifGmRevalDone{} Those two figures are from the cells as
 committed; recomputed against the frozen predictor they become
-$+\gmRevalCupGINERho{}$ and $\gmRevalCupGPSRho{}$, still at
+$\gmRevalCupGINERho{}$ and $\gmRevalCupGPSRho{}$, still at
 $n=\gmRevalCupGINEN{}$ and still past exact enumeration.%
 \ifHasGmRevalRepCoupling{} The same recomputation on \gmRevalRepCupArm{} moves
-its six-attributor coupling from $+\gmRevalRepCupGINERhoBefore{}$ to
-$+\gmRevalRepCupGINERho{}$ on GINE and from
-$+\gmRevalRepCupGPSRhoBefore{}$ to $+\gmRevalRepCupGPSRho{}$ on GPS; the
+its six-attributor coupling from $\gmRevalRepCupGINERhoBefore{}$ to
+$\gmRevalRepCupGINERho{}$ on GINE and from
+$\gmRevalRepCupGPSRhoBefore{}$ to $\gmRevalRepCupGPSRho{}$ on GPS; the
 largest move of any of the four is \gmRevalCupMoveMax{}, on
 \gmRevalCupMoveArm{}/\gmRevalCupMoveBackbone{}, not on \crossDataset{}.\fi{}
 Two of these recomputed coefficients cross $p<0.05$ on the $t$-approximation
@@ -1732,11 +1759,20 @@ prediction vector between them in every cell
 from it in $\crossGmDisagreeN{}$ of $\crossGmComparableN{}$ comparable cells.
 Before the guard existed, the sharpest form of this paper's claim was sitting
 in those cells: on GINE GraphMask was the \emph{most} faithful attributor in
-the design by occlusion $\rho$ at both seeds (\crossGmOccSzero{} and
-\crossGmOccSone{}) while scoring \emph{below chance} on the nitro motif at
-both (\crossGmGtSzero{} and \crossGmGtSone{}) --- optimising faithfulness
-directly appearing to buy the best faithfulness score in the design together
-with an explanation worse than guessing.
+the design by occlusion $\rho$ at both of the \crossGmNPreGuard{} pre-guard
+seeds, \crossGmPreGuardSeeds{} (\crossGmOccSzero{} and \crossGmOccSone{}),
+while scoring \emph{below chance} on the nitro motif at both
+(\crossGmGtSzero{} and \crossGmGtSone{}) --- optimising faithfulness directly
+appearing to buy the best faithfulness score in the design together with an
+explanation worse than guessing.\ifHasCrossGmNativeSeed{} That sentence is
+about those seeds and not about the arm: seed \crossGmNativeSeeds{} was run
+later, under the guard from the start, and there GraphMask places
+\crossGmNativeOccRankGINE{} of \crossGmNativeOccOfGINE{} on GINE by occlusion
+$\rho$ (\crossGmOccStwo{}) and \crossGmNativeOccRankGPS{} of
+\crossGmNativeOccOfGPS{} on GPS, with \crossGmGtStwo{} on the motif. It is not
+the leader on GINE, and it is not an outlier either --- which is roughly where
+the recomputation puts the other two seeds, and the reason we read the gap as
+the guard rather than as GraphMask.\fi{}
 
 \ifGmRevalDone
 We have now recomputed all \gmRevalNCells{} of GraphMask's cells, on both the
@@ -1862,7 +1898,7 @@ a GINE side consisting largely of the near-ceiling cluster that cannot be
 ordered at all\fi, which is part of why the five-attributor coefficients sit
 further from zero. The within-backbone faithfulness--correctness coupling is
 computed on the same unaffected $\crossFiveAN{}$
-($+\crossCupFiveGINERho{}$ on GINE, $\crossCupFiveGPSRho{}$ on GPS,
+($\crossCupFiveGINERho{}$ on GINE, $\crossCupFiveGPSRho{}$ on GPS,
 $n=\crossCupFiveGINEN{}$ each) and keeps the signs the six-attributor version
 had.
 
@@ -2815,15 +2851,15 @@ $\metaPredLo{}$ to $+\metaPredHi{}$ --- the relationship on an unseen dataset
 is, on this evidence, unpredictable. Third, an attributor ranking need not be
 the same on two backbones, and nothing we measure predicts when it is: with
 dataset, split and molecules held fixed, the
-attributor ranking correlates at $\crossFiveARho{}$ and $\crossFiveBRho{}$
+attributor ranking correlates at \crossFiveRhoList{}
 between two backbones within $\crossAucSpread{}$ test AUC of each other on
 \crossDataset{}%
 \ifHasCrossedReplication{}, while on \crossRepDataset{} the same design
-preserves it ($\crossRepFiveARho{}$, $\crossRepFiveBRho{}$, on an arm near
+preserves it (\crossRepFiveRhoList{}, on an arm near
 ceiling where the finer ordering is a tie-break and the two backbones are
-further apart)\ifHasCrossedThirdArm{}, and on \crossThirdDataset{} the two
-seeds disagree about the sign ($\crossThirdFiveARho{}$ against
-$\crossThirdFiveBRho{}$)\fi{} --- so this is not a law, which case a given arm
+further apart)\ifHasCrossedSignSplit{}, and on \crossNArmsSignSplit{} of
+\crossNArms{} arms (\crossSignSplitArms{}) the seeds disagree about the
+sign\fi{} --- so this is not a law, which case a given arm
 is in cannot be read off a single backbone, and $\crossNArms{}$ arms cannot
 show that the architecture caused any of it%
 \fi. A reliability claim therefore has

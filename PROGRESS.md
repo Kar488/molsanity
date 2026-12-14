@@ -39,7 +39,7 @@ run named in this file's header; these arms were run separately.
 | `audit` | BA-2Motifs, BACE, BBBP, Benzene, ClinTox, DILI, ESOL, FluorideCarbonyl, FreeSolv, Lipophilicity, MUTAG, MolMotif, MolMotifHard, SIDER, ShapeGGen, SynthMotifs, Tox21, hERG | 186 | 186 | 0 | — |
 | `crippen` | CrippenLogP | 20 | 10 | 2 | — |
 | `crippen_gps` | CrippenLogP | 20 | 10 | 2 | — |
-| `crossed` | MUTAG | 24 | 12 | 2 | — |
+| `crossed` | MUTAG | 36 | 12 | 3 | — |
 | `crossed_hard` | MolMotifHard | 24 | 12 | 2 | — |
 | `crossed_mm` | MolMotif | 24 | 12 | 2 | — |
 | `gm_revalidation` | MUTAG, MolMotifHard | 8 | 4 | 2 | — |

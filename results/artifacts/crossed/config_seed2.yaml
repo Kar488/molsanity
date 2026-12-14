@@ -1,0 +1,60 @@
+# Crossed comparison: every attributor on both backbones, same dataset, same
+# split, same molecules, two seeds. The smallest design that can separate an
+# attributor effect from a backbone effect, which the committed sweep cannot:
+# there, only GINE varies the attributor and only IG varies the backbone.
+seed: 2
+seeds: [2]
+budget:
+  epochs: 40
+  ig_steps: 15
+  max_eval_molecules: 40
+split:
+  kind: scaffold
+  frac_train: 0.6
+  frac_val: 0.1
+model:
+  hidden_channels: 32
+  num_layers: 3
+  dropout: 0.5
+  pool: mean
+train:
+  lr: 0.001
+  weight_decay: 0.0005
+  batch_size: 32
+cells:
+  - dataset: MUTAG
+    backbone: GINE
+    attributor: IntegratedGradients
+  - dataset: MUTAG
+    backbone: GINE
+    attributor: Saliency
+  - dataset: MUTAG
+    backbone: GINE
+    attributor: InputXGradient
+  - dataset: MUTAG
+    backbone: GINE
+    attributor: GuidedBackprop
+  - dataset: MUTAG
+    backbone: GINE
+    attributor: GNNExplainer
+  - dataset: MUTAG
+    backbone: GINE
+    attributor: GraphMask
+  - dataset: MUTAG
+    backbone: GPS
+    attributor: IntegratedGradients
+  - dataset: MUTAG
+    backbone: GPS
+    attributor: Saliency
+  - dataset: MUTAG
+    backbone: GPS
+    attributor: InputXGradient
+  - dataset: MUTAG
+    backbone: GPS
+    attributor: GuidedBackprop
+  - dataset: MUTAG
+    backbone: GPS
+    attributor: GNNExplainer
+  - dataset: MUTAG
+    backbone: GPS
+    attributor: GraphMask

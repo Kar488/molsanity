@@ -705,6 +705,15 @@ def revalidation(reval_root: Path | str = REVALIDATION_ROOT,
                 "rank_after": _rank_of(peers_a, suspect, rank_by),
                 "n_peers": len(peers_b),
                 "diff": diffs.get(key, {}),
+                # Whether an overlay replaced THIS cell. Every cell of the arm
+                # is reported, because a reader comparing the two readings
+                # needs the unchanged ones too -- but a cell with no overlay
+                # has before == after trivially, and counting it as part of
+                # the repair would overstate what was recomputed. It matters
+                # as soon as an arm gains a seed that was run under the guard
+                # from the start: such a cell needed no recomputation and is
+                # not evidence that recomputation works.
+                "recomputed": key in diffs,
             }
         out["arms"][sub.name] = {
             "n_cells": sum(1 for _ in _record_files(sub)),
@@ -759,27 +768,34 @@ def predictive_quality(root: Path | str = CROSSED_ROOT) -> dict:
     damage. Parsed from the run's committed ``RESULTS.md`` rather than quoted,
     so the figures in the manuscript and the figures in the artifact cannot
     drift apart.
+
+    Every ``RESULTS*.md`` in the arm root is read, not just ``RESULTS.md``. A
+    seed added to an arm later arrives as its own run with its own report, and
+    reading only the original file left that seed with no test AUC at all --
+    silently, because an unemitted ``crossAuc...Stwo`` macro is just a macro
+    the prose does not mention. Files are read in sorted order and the first
+    value for a (backbone, seed) wins, so re-landing a seed cannot overwrite
+    the arm's own earlier reading of it.
     """
-    path = Path(root) / "RESULTS.md"
-    if not path.exists():
-        return {}
     out: dict[tuple, float] = {}
-    header: list[str] | None = None
-    for line in path.read_text().splitlines():
-        if not line.startswith("|"):
-            continue
-        parts = [c.strip() for c in line.strip("|").split("|")]
-        if "backbone" in parts and "auc" in parts:
-            header = parts
-            continue
-        if header is None or len(parts) != len(header) or set(parts[0]) <= {"-"}:
-            continue
-        row = dict(zip(header, parts))
-        try:
-            key = (row["backbone"], int(row["seed"]))
-            out.setdefault(key, float(row["auc"]))
-        except (KeyError, ValueError):
-            continue
+    for path in sorted(Path(root).glob("RESULTS*.md")):
+        header: list[str] | None = None
+        for line in path.read_text().splitlines():
+            if not line.startswith("|"):
+                continue
+            parts = [c.strip() for c in line.strip("|").split("|")]
+            if "backbone" in parts and "auc" in parts:
+                header = parts
+                continue
+            if (header is None or len(parts) != len(header)
+                    or set(parts[0]) <= {"-"}):
+                continue
+            row = dict(zip(header, parts))
+            try:
+                key = (row["backbone"], int(row["seed"]))
+                out.setdefault(key, float(row["auc"]))
+            except (KeyError, ValueError):
+                continue
     return out
 
 

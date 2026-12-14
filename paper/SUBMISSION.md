@@ -99,35 +99,35 @@ the preprint and the journal version do not end up under different terms.
 Feature attributions justify molecular GNN predictions to chemists but are
 rarely audited for reliability: existing frameworks ask whether an explanation
 is faithful to the model, not whether it recovers the chemistry or where it
-stops being trustworthy. MolSanity audits attributions rather than proposing
-one, scoring every (dataset × backbone × attributor × split) cell on six axes
-including coherence, faithfulness, ground-truth localisation, stability and
-calibration under scaffold shift. Whether faithfulness tracks correctness
-depends on which metric is asked: across 4 metrics on 47 ground-truth cells,
-our occlusion operator shows nothing surviving leave-one-arm-out (-0.124 under
-shift) while Fidelity+ and GraphFramEx's characterisation score reach +0.450
-and +0.375 (p=0.002, p=0.009) and survive every refit. Attributor rankings
-also need not agree between backbones. Over the 5 unaffected attributors, the
-GINE and graph-transformer orderings correlate at -0.400 and -0.900 on MUTAG,
-its two backbones within 0.018 test AUC, and at +0.900 and +0.700 on
-MolMotifHard, where GINE is further ahead (0.990-0.997 against 0.918-0.953)
-and near ceiling, and at +0.600 against -0.359 on MolMotif, whose two seeds
-disagree in sign. The benchmarks disagree: the ranking is not a property of
-the attributor alone and cannot be read off one backbone or seed. Nothing
-shows architecture caused it; nothing reaches p<0.05 by exact permutation,
+stops being trusted. MolSanity audits attributions rather than proposing one,
+scoring every (dataset × backbone × attributor × split) cell on six axes:
+coherence, faithfulness, ground-truth localisation, stability and calibration
+under scaffold shift. Whether faithfulness tracks correctness depends on which
+metric is asked: across 4 metrics on 47 ground-truth cells, nothing survives
+leave-one-arm-out under our occlusion operator (-0.124 under shift) while
+Fidelity+ and GraphFramEx's characterisation score reach +0.450 and +0.375
+(p=0.002, p=0.009) and survive every refit. Rankings also need not agree
+between backbones. Over the 5 unaffected attributors, the GINE and graph-
+transformer orderings correlate at -0.400, -0.900 and +0.300 over 3 seeds on
+MUTAG, its backbones within 0.018 test AUC, at +0.900 and +0.700 on
+MolMotifHard, where GINE leads near ceiling (0.990-0.997 against 0.918-0.953),
+and at +0.600 and -0.359 on MolMotif: inverting in 3 of 7 comparisons and
+flipping sign between seeds on 2 of 3 arms. Benchmarks disagree, and so do
+seeds within an arm: the ranking is not a property of the attributor. Nothing
+shows architecture caused it, and nothing reaches p<0.05 by exact permutation,
 where only |rho|=1.000 can at n=5. A faithfulness-only ranking misses the
 ground-truth-best attributor in 26 of 30 tests, no less often in distribution
-than under shift. All of this scores where an attribution points, not its
+than under shift. All this scores where an attribution points, not its
 direction: a mask cannot express a sign. Crippen logP, whose signed per-atom
 contributions sum exactly to the label, makes sign checkable: the edge over
-each molecule's own constant-sign baseline is positive in 1 of 16 cells
-(median -0.111), on occlusion-faithful models at R^2 0.621-0.815, and in 0 of
-16 on a graph transformer at R^2 0.499-0.820. Magnitude survives, sign does
-not. Whether localisation predicts direction is backbone-dependent: rho=0.012
-on GINE against 0.485 (p=0.057) on the transformer, 16 dependent cells each,
-neither significant. Limits: 186 of 1260 factorial cells; homogeneity power
-0.12-0.34 on 5 arms; an unaudited arm's prediction interval -0.917-+0.924. All
-figures regenerate from committed artifacts.
+each molecule's constant-sign baseline is positive in 1 of 16 (median -0.111),
+on occlusion-faithful models at R^2 0.621-0.815, and in 0 of 16 on a graph
+transformer at R^2 0.499-0.820. Magnitude survives, sign does not. Whether
+localisation predicts direction is backbone-dependent: rho=0.012 on GINE
+against 0.485 (p=0.057) on the transformer, 16 dependent cells each, neither
+significant. Limits: 186 of 1260 factorial cells; homogeneity power 0.12-0.34
+on 5 arms; an unaudited arm's prediction interval -0.917-+0.924. Figures
+regenerate from committed artifacts.
 
 ## Collection *(journal only)*
 

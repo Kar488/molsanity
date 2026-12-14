@@ -187,11 +187,22 @@ def test_the_committed_revalidation_reproduces_the_published_figures():
     # And the defect was real, so the two readings must differ somewhere.
     assert got["before"][0] > 0
     for arm in got["arms"].values():
-        # Each revalidated cell is a cell the arm has, under one suspect.
-        assert arm["n_cells"] == len(arm["cells"])
+        # Every cell of the arm is reported, but only the ones an overlay
+        # actually replaced count as recomputed. An arm can hold more -- a
+        # seed added later and run under the guard from the start needs no
+        # recomputation, and counting it would overstate the repair.
+        recomputed = [c for c in arm["cells"].values() if c["recomputed"]]
+        assert arm["n_cells"] == len(recomputed)
+        assert len(arm["cells"]) >= len(recomputed)
         for cell in arm["cells"].values():
             assert cell["rank_before"] is not None
             assert cell["rank_after"] is not None
+        # A cell nothing replaced must read as unchanged, or the "before" and
+        # "after" columns would differ for a reason that is not the guard.
+        for cell in arm["cells"].values():
+            if not cell["recomputed"]:
+                assert cell["before"] == cell["after"]
+                assert cell["rank_before"] == cell["rank_after"]
 
 
 # --- the per-molecule diff ----------------------------------------------
@@ -233,3 +244,29 @@ def test_an_identical_cell_reads_as_wholly_unchanged(tmp_path):
     assert diff["attribution_changed"] == 0
     assert diff["faithfulness_changed"] == 0
     assert diff["pred_changed"] == 0
+
+
+def test_the_recomputed_count_macro_counts_only_recomputed_cells():
+    """\\gmRevalNCells sits under "we have now recomputed all N".
+
+    It was built from every cell of each revalidated arm, so a seed landed
+    later -- run under the guard already and never recomputed -- inflated it
+    and made that sentence false. Pinned at the macro, because the sentence is
+    what a reader sees.
+    """
+    import pathlib
+    import re
+
+    macros = pathlib.Path("paper") / "generated" / "macros.tex"
+    if not macros.exists():
+        pytest.skip("run paper/figs/make_tables.py first")
+    m = re.search(r"\\newcommand\{\\gmRevalNCells\}\{(\d+)\}",
+                  macros.read_text())
+    if not m:
+        pytest.skip("no revalidation in this run")
+    got = revalidation()
+    recomputed = sum(1 for a in got["arms"].values()
+                     for c in a["cells"].values() if c["recomputed"])
+    assert int(m.group(1)) == recomputed
+    # And it must be the overlay's own file count, independently.
+    assert recomputed == sum(a["n_cells"] for a in got["arms"].values())

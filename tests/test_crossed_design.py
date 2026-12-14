@@ -361,3 +361,55 @@ def test_the_tie_audit_reports_both_readings_of_the_committed_design():
         # Neither reading comes anywhere near significance on this design, so
         # the correction does not rescue or destroy a claim.
         assert min(free, aware) > 0.05
+
+
+# --- a third seed on the primary arm ------------------------------------
+
+def test_a_seed_added_later_is_read_by_every_crossed_measurement():
+    """A landed seed must reach the coefficients, not just sit on disk.
+
+    The arm's test AUC is parsed from its committed report, and the seed-2 run
+    wrote its own; reading only ``RESULTS.md`` left that seed with no AUC and
+    no macro, silently. The transport list and the consensus count must see it
+    too.
+    """
+    import pathlib
+
+    from molsanity.benchmark.crossed import (load_arms, predictive_quality,
+                                             prediction_consensus, transport)
+
+    root = pathlib.Path("results") / "artifacts" / "crossed"
+    if not root.is_dir():
+        pytest.skip("no crossed arm committed in this checkout")
+    seeds = {a.seed for a in load_arms(root)}
+    pq_seeds = {s for _bb, s in predictive_quality(root)}
+    assert pq_seeds == seeds, (
+        f"test AUC is missing for {sorted(seeds - pq_seeds)}: a seed landed "
+        f"without its RESULTS report, so its macros are never emitted")
+    five = [a for a in load_arms(root) if a.attributor != "GraphMask"]
+    assert {t.seed for t in transport(five, "gt_auroc")} == seeds
+    assert {s for _d, _b, _sp, s in prediction_consensus(root)} == seeds
+
+
+def test_the_primary_arm_no_longer_claims_one_sign():
+    """Two seeds agreed on the sign; a third did not, and that must show.
+
+    Pinned because the prose once said "negative at both seeds", which is the
+    kind of sentence that keeps typesetting cleanly after a third seed lands.
+    If this ever reads as a single sign again, the claim has to be rechecked
+    rather than the test relaxed.
+    """
+    import pathlib
+
+    from molsanity.benchmark.crossed import load_arms, transport
+
+    root = pathlib.Path("results") / "artifacts" / "crossed"
+    if not root.is_dir():
+        pytest.skip("no crossed arm committed in this checkout")
+    ts = transport([a for a in load_arms(root) if a.attributor != "GraphMask"],
+                   "gt_auroc")
+    if len(ts) < 3:
+        pytest.skip("fewer than three seeds landed on the primary arm")
+    assert len({t.rho > 0 for t in ts}) > 1, (
+        "the primary arm's seeds agree on the sign again; the manuscript "
+        "says they do not and the prose must be rechecked")

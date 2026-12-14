@@ -1,0 +1,1795 @@
+2026-12-14 21:50:21,214 | INFO    | molsanity | === MolSanity run: crossed.yaml (seed=2) ===
+2026-12-14 21:50:22,159 | INFO    | molsanity | Preflight: attributor dependencies OK.
+2026-12-14 21:50:22,159 | INFO    | molsanity | Seeds: [2]
+2026-12-14 21:50:22,160 | INFO    | molsanity | [stage cell_MUTAG__GINE__IntegratedGradients__scaffold] running (f8d052913a7261d9)
+Downloading https://www.chrsmrrs.com/graphkerneldatasets/MUTAG.zip
+Processing...
+Done!
+2026-12-14 21:50:23,608 | INFO    | molsanity | MUTAG checksum recorded: de1d4cec357f
+2026-12-14 21:50:23,609 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:50:23,792 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+/home/user/molsanity/molsanity/models/train.py:115: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  total += float(loss) * batch.num_graphs
+2026-12-14 21:50:25,704 | INFO    | molsanity | Saved early checkpoint @epoch 8 -> gine_9bd9e9c20d8dc299_early.pt
+2026-12-14 21:50:26,781 | INFO    | molsanity | Training done: best val_acc=0.737 @epoch 21 | test_acc=0.849 test_auc=0.947 T=3.460
+2026-12-14 21:50:26,783 | INFO    | molsanity | Saved checkpoint gine_9bd9e9c20d8dc299.pt
+2026-12-14 21:50:26,790 | INFO    | molsanity | [cell MUTAG__GINE__IntegratedGradients__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:50:31,192 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GINE__IntegratedGradients__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 21:50:31,199 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GINE__IntegratedGradients__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 21:50:31,201 | INFO    | molsanity | [cell MUTAG__GINE__IntegratedGradients__scaffold] DONE — acc=0.90 gt_auroc=0.27762895261057025 n=40 (capped)
+2026-12-14 21:50:31,202 | INFO    | molsanity | [stage cell_MUTAG__GINE__Saliency__scaffold] running (3e472c5a4d687dda)
+2026-12-14 21:50:31,218 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:50:31,354 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+2026-12-14 21:50:31,360 | INFO    | molsanity | Loaded existing checkpoint gine_9bd9e9c20d8dc299.pt
+2026-12-14 21:50:31,367 | INFO    | molsanity | [cell MUTAG__GINE__Saliency__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+2026-12-14 21:50:32,874 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GINE__Saliency__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 21:50:32,876 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GINE__Saliency__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 21:50:32,878 | INFO    | molsanity | [cell MUTAG__GINE__Saliency__scaffold] DONE — acc=0.90 gt_auroc=0.019885106723342018 n=40 (capped)
+2026-12-14 21:50:32,880 | INFO    | molsanity | [stage cell_MUTAG__GINE__InputXGradient__scaffold] running (4b6937a1b728f80e)
+2026-12-14 21:50:32,897 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:50:33,032 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+2026-12-14 21:50:33,039 | INFO    | molsanity | Loaded existing checkpoint gine_9bd9e9c20d8dc299.pt
+2026-12-14 21:50:33,045 | INFO    | molsanity | [cell MUTAG__GINE__InputXGradient__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+2026-12-14 21:50:34,319 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GINE__InputXGradient__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 21:50:34,321 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GINE__InputXGradient__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 21:50:34,324 | INFO    | molsanity | [cell MUTAG__GINE__InputXGradient__scaffold] DONE — acc=0.90 gt_auroc=0.00837347837347837 n=40 (capped)
+2026-12-14 21:50:34,325 | INFO    | molsanity | [stage cell_MUTAG__GINE__GuidedBackprop__scaffold] running (c25714e2dae400c7)
+2026-12-14 21:50:34,341 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:50:34,473 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+2026-12-14 21:50:34,484 | INFO    | molsanity | Loaded existing checkpoint gine_9bd9e9c20d8dc299.pt
+2026-12-14 21:50:34,490 | INFO    | molsanity | [cell MUTAG__GINE__GuidedBackprop__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+2026-12-14 21:50:35,816 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GINE__GuidedBackprop__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 21:50:35,819 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GINE__GuidedBackprop__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 21:50:35,821 | INFO    | molsanity | [cell MUTAG__GINE__GuidedBackprop__scaffold] DONE — acc=0.90 gt_auroc=0.06828971273824216 n=40 (capped)
+2026-12-14 21:50:35,823 | INFO    | molsanity | [stage cell_MUTAG__GINE__GNNExplainer__scaffold] running (ca4323ee39812b82)
+2026-12-14 21:50:35,841 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:50:35,995 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+2026-12-14 21:50:36,002 | INFO    | molsanity | Loaded existing checkpoint gine_9bd9e9c20d8dc299.pt
+2026-12-14 21:50:36,008 | INFO    | molsanity | [cell MUTAG__GINE__GNNExplainer__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:51:00,082 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GINE__GNNExplainer__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 21:51:00,085 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GINE__GNNExplainer__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 21:51:00,089 | INFO    | molsanity | [cell MUTAG__GINE__GNNExplainer__scaffold] DONE — acc=0.90 gt_auroc=0.8493883866677983 n=40 (capped)
+2026-12-14 21:51:00,091 | INFO    | molsanity | [stage cell_MUTAG__GINE__GraphMask__scaffold] running (81552a8278f85c94)
+2026-12-14 21:51:00,108 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:51:00,251 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+2026-12-14 21:51:00,257 | INFO    | molsanity | Loaded existing checkpoint gine_9bd9e9c20d8dc299.pt
+2026-12-14 21:51:00,265 | INFO    | molsanity | [cell MUTAG__GINE__GraphMask__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:52:00,452 | INFO    | molsanity | [cell MUTAG__GINE__GraphMask__scaffold] 32/40 molecules (1.9s each, ~0 min left)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:52:14,003 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GINE__GraphMask__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 21:52:14,005 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GINE__GraphMask__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 21:52:14,008 | INFO    | molsanity | [cell MUTAG__GINE__GraphMask__scaffold] DONE — acc=0.90 gt_auroc=0.25733178858178857 n=40 (capped)
+2026-12-14 21:52:14,010 | INFO    | molsanity | [stage cell_MUTAG__GPS__IntegratedGradients__scaffold] running (39f6df4d7b4aa335)
+2026-12-14 21:52:14,025 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:52:14,154 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+2026-12-14 21:52:14,875 | INFO    | molsanity | Saved early checkpoint @epoch 8 -> gps_51f0e75a359f0f6d_early.pt
+2026-12-14 21:52:17,515 | INFO    | molsanity | Training done: best val_acc=0.632 @epoch 38 | test_acc=0.849 test_auc=0.937 T=0.914
+2026-12-14 21:52:17,519 | INFO    | molsanity | Saved checkpoint gps_51f0e75a359f0f6d.pt
+2026-12-14 21:52:17,530 | INFO    | molsanity | [cell MUTAG__GPS__IntegratedGradients__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:52:26,728 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GPS__IntegratedGradients__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 21:52:26,731 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GPS__IntegratedGradients__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 21:52:26,734 | INFO    | molsanity | [cell MUTAG__GPS__IntegratedGradients__scaffold] DONE — acc=0.93 gt_auroc=0.03991665877695289 n=40 (capped)
+2026-12-14 21:52:26,736 | INFO    | molsanity | [stage cell_MUTAG__GPS__Saliency__scaffold] running (755c9171d067116b)
+2026-12-14 21:52:26,752 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:52:26,890 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+2026-12-14 21:52:26,909 | INFO    | molsanity | Loaded existing checkpoint gps_51f0e75a359f0f6d.pt
+2026-12-14 21:52:26,922 | INFO    | molsanity | [cell MUTAG__GPS__Saliency__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+2026-12-14 21:52:29,528 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GPS__Saliency__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 21:52:29,531 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GPS__Saliency__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 21:52:29,535 | INFO    | molsanity | [cell MUTAG__GPS__Saliency__scaffold] DONE — acc=0.93 gt_auroc=0.11774175647337412 n=40 (capped)
+2026-12-14 21:52:29,537 | INFO    | molsanity | [stage cell_MUTAG__GPS__InputXGradient__scaffold] running (14a5cf5dead0d0a2)
+2026-12-14 21:52:29,554 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:52:29,714 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+2026-12-14 21:52:29,729 | INFO    | molsanity | Loaded existing checkpoint gps_51f0e75a359f0f6d.pt
+2026-12-14 21:52:29,743 | INFO    | molsanity | [cell MUTAG__GPS__InputXGradient__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+2026-12-14 21:52:32,163 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GPS__InputXGradient__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 21:52:32,165 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GPS__InputXGradient__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 21:52:32,169 | INFO    | molsanity | [cell MUTAG__GPS__InputXGradient__scaffold] DONE — acc=0.93 gt_auroc=0.08828447900139076 n=40 (capped)
+2026-12-14 21:52:32,171 | INFO    | molsanity | [stage cell_MUTAG__GPS__GuidedBackprop__scaffold] running (92ffc1c48be23b3f)
+2026-12-14 21:52:32,188 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:52:32,345 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+2026-12-14 21:52:32,364 | INFO    | molsanity | Loaded existing checkpoint gps_51f0e75a359f0f6d.pt
+2026-12-14 21:52:32,378 | INFO    | molsanity | [cell MUTAG__GPS__GuidedBackprop__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:63: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/guided_backprop_deconvnet.py:66: UserWarning: Setting backward hooks on ReLU activations.The hooks will be removed after the attribution is finished
+  warnings.warn(
+2026-12-14 21:52:35,146 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GPS__GuidedBackprop__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 21:52:35,148 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GPS__GuidedBackprop__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 21:52:35,151 | INFO    | molsanity | [cell MUTAG__GPS__GuidedBackprop__scaffold] DONE — acc=0.93 gt_auroc=0.09960368675442206 n=40 (capped)
+2026-12-14 21:52:35,153 | INFO    | molsanity | [stage cell_MUTAG__GPS__GNNExplainer__scaffold] running (7e0a72814548df19)
+2026-12-14 21:52:35,171 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:52:35,327 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+2026-12-14 21:52:35,339 | INFO    | molsanity | Loaded existing checkpoint gps_51f0e75a359f0f6d.pt
+2026-12-14 21:52:35,351 | INFO    | molsanity | [cell MUTAG__GPS__GNNExplainer__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:53:27,903 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GPS__GNNExplainer__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 21:53:27,905 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GPS__GNNExplainer__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 21:53:27,908 | INFO    | molsanity | [cell MUTAG__GPS__GNNExplainer__scaffold] DONE — acc=0.93 gt_auroc=0.5090515713861302 n=40 (capped)
+2026-12-14 21:53:27,915 | INFO    | molsanity | [stage cell_MUTAG__GPS__GraphMask__scaffold] running (06120dbd7c6947e9)
+2026-12-14 21:53:27,935 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:53:28,087 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 116 / val 19 / test 53
+2026-12-14 21:53:28,107 | INFO    | molsanity | Loaded existing checkpoint gps_51f0e75a359f0f6d.pt
+2026-12-14 21:53:28,129 | INFO    | molsanity | [cell MUTAG__GPS__GraphMask__scaffold] auditing 40 molecules (capped from 53)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:54:30,673 | INFO    | molsanity | [cell MUTAG__GPS__GraphMask__scaffold] 15/40 molecules (4.2s each, ~2 min left)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:55:40,354 | INFO    | molsanity | [cell MUTAG__GPS__GraphMask__scaffold] 29/40 molecules (4.6s each, ~1 min left)
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/home/user/molsanity/molsanity/attributors/graph_mask.py:121: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+2026-12-14 21:56:13,170 | INFO    | molsanity | Wrote GT-validation figure: artifacts/figures/MUTAG__GPS__GraphMask__scaffold/gt_validation.pdf (+ .svg)
+2026-12-14 21:56:13,172 | INFO    | molsanity | Wrote molecule attribution SVG: artifacts/figures/MUTAG__GPS__GraphMask__scaffold/case_molecule.svg (GT atoms: [14, 15, 16])
+2026-12-14 21:56:13,175 | INFO    | molsanity | [cell MUTAG__GPS__GraphMask__scaffold] DONE — acc=0.93 gt_auroc=0.19529069922452275 n=40 (capped)
+2026-12-14 21:56:13,179 | INFO    | molsanity | Wrote SEED_VARIANCE.md (0 multi-seed cells)
+2026-12-14 21:56:13,187 | INFO    | molsanity | Wrote ABSTENTION.md (5 signals ranked)
+2026-12-14 21:56:13,187 | INFO    | molsanity | Wrote ABSTENTION.md (5 signals ranked over 480 records)
+2026-12-14 21:56:13,188 | INFO    | molsanity | Wrote RATIONALE_USE.md (0 molecules where the model reads the ground truth, 0 anti-aligned despite that)
+2026-12-14 21:56:13,273 | INFO    | molsanity | Wrote BENCHMARK.md (12 cells)
+2026-12-14 21:56:13,308 | INFO    | molsanity | Wrote BENCHMARK_GT.md (faithfulness-vs-ground-truth)
+2026-12-14 21:56:13,771 | INFO    | molsanity | Wrote summary figure: artifacts/figures/_summary/attributor_gt_bar_MUTAG.pdf
+2026-12-14 21:56:14,697 | INFO    | molsanity | Wrote summary figure: artifacts/figures/_summary/faithfulness_stability_ecdf.pdf
+2026-12-14 21:56:15,188 | INFO    | molsanity | Wrote summary figure: artifacts/figures/_summary/regime_stratification.pdf
+2026-12-14 21:56:15,819 | INFO    | molsanity | Wrote rich figure: artifacts/figures/_summary/joint_faithful_correct.pdf
+2026-12-14 21:56:16,485 | INFO    | molsanity | Wrote rich figure: artifacts/figures/_summary/raincloud_gt_MUTAG.pdf
+2026-12-14 21:56:16,930 | INFO    | molsanity | Wrote rich figure: artifacts/figures/_summary/heatmap_gt.pdf
+2026-12-14 21:56:18,282 | INFO    | molsanity | Wrote composite figure: artifacts/figures/_summary/results_composite.pdf
+2026-12-14 21:56:18,298 | INFO    | molsanity | Loaded MUTAG: 188 graphs, checksum de1d4cec357f
+2026-12-14 21:56:18,434 | INFO    | molsanity | Scaffold split: 47 scaffolds over 188 molecules (2 scaffold-less, 89.4% of molecules in multi-member groups) -> train 150 / val 18 / test 20
+2026-12-14 21:56:19,516 | INFO    | molsanity | Training done: best val_acc=0.944 @epoch 8 | test_acc=0.800 test_auc=0.906 T=0.597
+2026-12-14 21:56:19,518 | INFO    | molsanity | Saved checkpoint gine_f0f03e5089058af8.pt
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+2026-12-14 21:56:22,224 | INFO    | molsanity | Wrote molecule grid: artifacts/figures/_summary/molgrid_MUTAG.pdf
+2026-12-14 21:56:23,041 | INFO    | molsanity | Generated SynthMotifs: 1000 graphs (house/cycle), exact node GT
+2026-12-14 21:56:23,058 | INFO    | molsanity | SynthMotifs checksum recorded: dec19662af21
+2026-12-14 21:56:23,059 | INFO    | molsanity | Loaded SynthMotifs: 1000 graphs, checksum dec19662af21
+2026-12-14 21:56:23,063 | INFO    | molsanity | Scaffold split: 1000 scaffolds over 1000 molecules (1000 scaffold-less, 0.0% of molecules in multi-member groups) -> train 800 / val 100 / test 100
+2026-12-14 21:56:23,063 | WARNING | molsanity | Scaffold split is DEGENERATE: only 0.0% of molecules share a scaffold with another molecule, so this partition is deterministic but not a chemical shift regime. Do not report it as scaffold shift.
+2026-12-14 21:56:39,641 | INFO    | molsanity | Training done: best val_acc=1.000 @epoch 6 | test_acc=1.000 test_auc=1.000 T=0.243
+2026-12-14 21:56:39,643 | INFO    | molsanity | Saved checkpoint gine_92f8d045d39e08c5.pt
+/home/user/molsanity/molsanity/attributors/base.py:203: UserWarning: The 'target' should not be provided for the explanation type 'model'
+  explanation = self._explainer(
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/saliency.py:129: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+/usr/local/lib/python3.13/site-packages/captum/attr/_core/input_x_gradient.py:118: UserWarning: Input Tensor 0 did not already require gradients, required_grads has been set automatically.
+  gradient_mask = apply_gradient_requirements(inputs_tuple)
+2026-12-14 21:56:41,843 | INFO    | molsanity | Wrote molecule grid: artifacts/figures/_summary/molgrid_SynthMotifs.pdf
+2026-12-14 21:56:41,844 | INFO    | molsanity | Wrote 9 summary figure(s)
+2026-12-14 21:56:41,868 | WARNING | molsanity | Dissociation figure generation failed: need two analysed regimes for the dissociation figure
+2026-12-14 21:56:41,879 | INFO    | molsanity | Collected figures -> figures/ (54 files, 12 cells)
+2026-12-14 21:56:41,880 | INFO    | molsanity | === Run complete: {'done': 12, 'failed': 0, 'skipped': 0, 'running': 0} ===

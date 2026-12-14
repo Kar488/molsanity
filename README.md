@@ -125,6 +125,17 @@ model yet fail to recover the true motif. On MUTAG under a **scaffold split**
   degenerate and excluded — and unsaturated, where MolMotif sits at GT AUROC
   ≈0.99 and ranking attributors is noise around a ceiling. See
   [`SEED_VARIANCE.md`](SEED_VARIANCE.md) and [`LIMITATIONS.md`](LIMITATIONS.md).
+- **An attributor ranking need not transport between backbones — and need not
+  be a property of the benchmark or the seed either.** The crossed design
+  (attributor × backbone, same molecules, same split) runs on three arms. Over
+  the five attributors unaffected by the GraphMask defect the ranking inverts
+  on MUTAG at 2 of 3 seeds (ρ = −0.400, −0.900, **+0.300**), holds on
+  MolMotifHard (+0.900, +0.700), and splits sign on MolMotif (+0.600, −0.359).
+  Two of the three arms disagree with themselves across seeds. Nothing here
+  reaches p < 0.05 under an exact permutation test — at n = 5 only a perfect
+  |ρ| could — and nothing shows the architecture *caused* any of it. The
+  tables are in [`RESULTS.md`](RESULTS.md) under *Crossed design*, regenerated
+  by `python scripts/crossed_results.py`.
 
 The capstone figure for that last point is
 [`figures/key/dissociation.pdf`](figures/key/dissociation.pdf). (MUTAG's motif

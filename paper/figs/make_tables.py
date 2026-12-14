@@ -93,6 +93,21 @@ def nm(v, nd=3, dash="---"):
     return f"{v:.{nd}f}"
 
 
+def _andlist(items: list[str]) -> str:
+    """``a``, ``a and b``, ``a, b and c`` -- an Oxford-comma-free list.
+
+    Exists so prose can report every seed of an arm without a sentence that
+    hard-codes how many there are. The hand-written "at seed X ... and at seed
+    Y ..." construction does not merely go stale when a seed is added: it keeps
+    typesetting cleanly while leaving the new seed out.
+    """
+    if not items:
+        return ""
+    if len(items) == 1:
+        return items[0]
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
 def pfmt(p, dash="---"):
     if p is None or (isinstance(p, float) and math.isnan(p)):
         return dash
@@ -1185,7 +1200,7 @@ def macros():
             for i, t in enumerate(ts):
                 tag = f"cross{'ABCDEFGH'[i]}"
                 add(tag + "Seed", str(t.seed))
-                add(tag + "Rho", num(t.rho))
+                add(tag + "Rho", snum(t.rho))
                 add(tag + "P", pfmt(t.p))
                 add(tag + "N", t.n_attributors)
                 add(tag + "BestA", SHORT.get(t.best_a, t.best_a))
@@ -1195,10 +1210,18 @@ def macros():
             # spelled out. A macro named ...S0 defines nothing and silently
             # leaves the number out of the PDF.
             words = {0: "Szero", 1: "Sone", 2: "Stwo", 3: "Sthree"}
-            for (bb, sd), auc in sorted(
-                    predictive_quality(D.RES / "artifacts" / "crossed").items()):
+            _pq = predictive_quality(D.RES / "artifacts" / "crossed")
+            for (bb, sd), auc in sorted(_pq.items()):
                 if sd in words:
                     add(f"crossAuc{bb}{words[sd]}", num(auc))
+            # Every seed's fit as one list per backbone, for the same reason
+            # the coefficients are listed: a sentence naming seed zero and
+            # seed one keeps typesetting after a third seed lands and quietly
+            # describes two thirds of the arm.
+            for bb in sorted({b for b, _ in _pq}):
+                add(f"crossAuc{bb}List",
+                    _andlist([num(_pq[(b, s)]) for b, s in sorted(_pq)
+                              if b == bb]))
             # How close the primary arm's two backbones are in fit, so the
             # prose can contrast it with the replication arm rather than
             # asserting "of similar accuracy" about both.
@@ -1208,13 +1231,48 @@ def macros():
                 add("crossAucSpread", num(max(_aucs) - min(_aucs)))
             # Named cells the prose quotes, looked up rather than typed.
             cl = {(a.backbone, a.attributor, a.seed): a for a in carms}
-            for sd, word in ((0, "Szero"), (1, "Sone")):
+            for sd, word in sorted(words.items()):
                 gm = cl.get(("GINE", "GraphMask", sd))
                 if gm:
                     if gm.metrics.get("occ_spearman") is not None:
                         add(f"crossGmOcc{word}", num(gm.metrics["occ_spearman"]))
                     if gm.metrics.get("gt_auroc") is not None:
                         add(f"crossGmGt{word}", num(gm.metrics["gt_auroc"]))
+            # Which of this arm's seeds predate the frozen-predictor guard and
+            # which were run under it from the start. The paragraph below is
+            # about the pre-guard cells only, and it said "at both seeds" when
+            # the arm had two; a seed added afterwards ran under the guard, so
+            # the sentence would have silently absorbed a cell it is not about.
+            # Derived from what the revalidation actually covers, not asserted.
+            from molsanity.benchmark.crossed import _rank_of, revalidation
+            try:
+                _rv = revalidation()
+            except Exception:                              # noqa: BLE001
+                _rv = {"arms": {}}
+            _pre = sorted({sd for _an, _a in _rv.get("arms", {}).items()
+                           if _an == CROSSED_PRIMARY_ARM
+                           for (_bb, sd), _c in _a["cells"].items()
+                           if _c["recomputed"]})
+            _native = sorted({a.seed for a in carms
+                              if a.attributor == "GraphMask"}
+                             - set(_pre))
+            add_flag("HasCrossGmNativeSeed", bool(_pre) and bool(_native))
+            if _pre:
+                add("crossGmNPreGuard", str(len(_pre)))
+                add("crossGmPreGuardSeeds", _andlist([str(s) for s in _pre]))
+            if _native:
+                add("crossGmNNative", str(len(_native)))
+                add("crossGmNativeSeeds", _andlist([str(s) for s in _native]))
+                # Where GraphMask lands on faithfulness in a cell that never
+                # needed recomputing, which is the cleanest available reading
+                # of what the guard was worth on this arm.
+                for _bb in sorted({a.backbone for a in carms}):
+                    _sub = [a for a in carms
+                            if a.seed == _native[0] and a.backbone == _bb]
+                    _rk = _rank_of(_sub, "GraphMask", "occ_spearman")
+                    if _rk is not None:
+                        add(f"crossGmNativeOccRank{_bb}", str(_rk))
+                        add(f"crossGmNativeOccOf{_bb}", str(len(_sub)))
             for bb in ("GINE", "GPS"):
                 ig = cl.get((bb, "IntegratedGradients", 0))
                 if ig and ig.metrics.get("gt_auroc") is not None:
@@ -1237,7 +1295,8 @@ def macros():
             # What this comparison could ever detect. With six attributors no
             # coefficient weaker than this reaches p<0.05 under an exact test,
             # so a null here is a statement about resolution, not effect.
-            from molsanity.benchmark.crossed import exact_spearman_critical
+            from molsanity.benchmark.crossed import (_EXACT_MAX_N,
+                                                    exact_spearman_critical)
             _ns = {t.n_attributors for t in ts}
             if len(_ns) == 1:
                 _crit = exact_spearman_critical(next(iter(_ns)))
@@ -1245,7 +1304,7 @@ def macros():
                     add("crossCritRho", num(_crit))
                     add("crossCritN", str(next(iter(_ns))))
             for bb, (r, pv, k, ex) in within_backbone_coupling(carms).items():
-                add(f"crossCup{bb}Rho", num(r))
+                add(f"crossCup{bb}Rho", snum(r))
                 add(f"crossCup{bb}P", pfmt(pv))
                 add(f"crossCup{bb}N", k)
                 add_flag(f"CrossCup{bb}PExact", ex)
@@ -1256,16 +1315,34 @@ def macros():
             # cannot claim the coupling holds without it unless it is shown.
             _five = [a for a in carms if a.attributor != "GraphMask"]
             for bb, (r, pv, k, ex) in within_backbone_coupling(_five).items():
-                add(f"crossCupFive{bb}Rho", num(r))
+                add(f"crossCupFive{bb}Rho", snum(r))
                 add(f"crossCupFive{bb}P", pfmt(pv))
                 add(f"crossCupFive{bb}N", k)
                 add_flag(f"CrossCupFive{bb}PExact", ex)
                 # What a coupling at this n could certify at all, so the
                 # non-significance is a statement about resolution and not
-                # about the effect. Unlike n=5 this threshold is reachable.
+                # about the effect. Unlike n=5 this threshold is reachable --
+                # but only while n stays inside the enumerable range. A third
+                # seed takes the primary arm's coupling to n=15, where there is
+                # no exact null at all, so the prose has to branch rather than
+                # quote a threshold that was not computed.
                 _ccrit = exact_spearman_critical(k)
+                add_flag(f"HasCrossCupFive{bb}Crit", _ccrit is not None)
                 if _ccrit is not None:
                     add(f"crossCupFive{bb}CritRho", num(_ccrit))
+                else:
+                    # How many seeds this coupling could have carried and
+                    # still had an exact null, so the paragraph can say what
+                    # the extra seed cost rather than only that it cost
+                    # something. k = n_attributors * n_seeds.
+                    # Emitted once: the loop runs per backbone and the answer
+                    # depends only on n, so a second \newcommand would make
+                    # LaTeX refuse the file outright.
+                    _per = k // max(1, len({a.seed for a in _five}))
+                    _ns_exact = str(max(1, _EXACT_MAX_N // max(1, _per)))
+                    if not any(x.startswith("\\newcommand{\\crossNSeedsExact}")
+                               for x in m):
+                        add("crossNSeedsExact", _ns_exact)
             # The same coupling on every OTHER arm. It was computed on the
             # primary arm alone while the prose read as a statement about the
             # design, and the opposite-sign observation that carries the
@@ -1278,7 +1355,7 @@ def macros():
                 _signs = set()
                 for bb, (r, pv, k, ex) in \
                         within_backbone_coupling(_r5).items():
-                    add(f"{_tag}{bb}Rho", num(r))
+                    add(f"{_tag}{bb}Rho", snum(r))
                     add(f"{_tag}{bb}P", pfmt(pv))
                     add(f"{_tag}{bb}N", k)
                     _signs.add(r > 0)
@@ -1434,11 +1511,22 @@ def macros():
                         sum(1 for d in dfs if (d["pred_changed"] or 0) == 0
                             and (d["faithfulness_changed"] or 0) > 0))
 
-                _reval_cell_macros([c for a in _rv["arms"].values()
-                                    for c in a["cells"].values()], "gmReval")
+                # Only the cells an overlay actually replaced. `cells` holds
+                # every cell of the arm so the unchanged ones stay visible in
+                # the artifact, but a cell that was already run under the
+                # guard was not recomputed, and counting it here made
+                # \gmRevalNCells say 10 under a sentence reading "we have now
+                # recomputed all N of GraphMask's cells" -- which was false
+                # from the moment a third seed landed, and would have shipped.
+                def _recomputed(cells):
+                    return [c for c in cells if c["recomputed"]]
+
+                _reval_cell_macros(_recomputed(
+                    [c for a in _rv["arms"].values()
+                     for c in a["cells"].values()]), "gmReval")
                 if CROSSED_PRIMARY_ARM in _rv["arms"]:
-                    _reval_cell_macros(
-                        list(_rv["arms"][CROSSED_PRIMARY_ARM]["cells"].values()),
+                    _reval_cell_macros(_recomputed(
+                        _rv["arms"][CROSSED_PRIMARY_ARM]["cells"].values()),
                         "gmRevalPri")
                 add_flag("GmRevalPrimaryDone",
                          CROSSED_PRIMARY_ARM in _rv["arms"])
@@ -1485,11 +1573,11 @@ def macros():
                     _pre = ("gmRevalCup" if _nm == CROSSED_PRIMARY_ARM
                             else "gmRevalRepCup")
                     for _bb, _v in sorted(_a["coupling_after"].items()):
-                        add(f"{_pre}{_bb}Rho", num(_v[0]))
+                        add(f"{_pre}{_bb}Rho", snum(_v[0]))
                         add(f"{_pre}{_bb}P", pfmt(_v[1]))
                         add(f"{_pre}{_bb}N", _v[2])
                     for _bb, _v in sorted(_a["coupling_before"].items()):
-                        add(f"{_pre}{_bb}RhoBefore", num(_v[0]))
+                        add(f"{_pre}{_bb}RhoBefore", snum(_v[0]))
                     if _nm != CROSSED_PRIMARY_ARM:
                         add_flag("HasGmRevalRepCoupling", True)
                         add("gmRevalRepCupArm", _armname(_nm))
@@ -1521,7 +1609,7 @@ def macros():
             for i, t in enumerate(rts):
                 tag = f"crossRep{'ABCDEFGH'[i]}"
                 add(tag + "Seed", str(t.seed))
-                add(tag + "Rho", num(t.rho))
+                add(tag + "Rho", snum(t.rho))
                 add(tag + "P", pfmt(t.p))
                 add(tag + "N", t.n_attributors)
                 add(tag + "BestA", SHORT.get(t.best_a, t.best_a))
@@ -1594,6 +1682,22 @@ def macros():
                         str(sum(1 for t in _ts5 if t.inverts)))
                     add(_pfx + "NSameBest",
                         str(sum(1 for t in _ts5 if t.same_best)))
+                    # The complement, so prose can say "differs in N" without
+                    # negating a counter that reads the other way -- the slip
+                    # that once produced "differs in 0 of 2, that is, in all".
+                    add(_pfx + "NDiffBest",
+                        str(sum(1 for t in _ts5 if not t.same_best)))
+                    add(_pfx + "NSeeds", str(len(_ts5)))
+                    # Every seed's coefficient as one list, so the prose can
+                    # report an arm without naming its seeds one at a time.
+                    # The hand-enumerated version ("at seed A ... and at seed
+                    # B ...") silently dropped the third seed the moment it
+                    # landed, and its summary sentence -- "negative at both
+                    # seeds" -- stayed true-looking while being false.
+                    add(_pfx + "RhoList",
+                        _andlist([f"${snum(t.rho)}$" for t in _ts5]))
+                    add(_pfx + "PList",
+                        _andlist([f"${pfmt(t.p)}$" for t in _ts5]))
                 _all5.extend(_ts5)
             # Whether the "exact permutation test" the captions advertise was
             # computed against the right null. The tie-free enumeration is the

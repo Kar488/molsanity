@@ -60,9 +60,63 @@ class GraphMaskAttributor(BaseExplainerAttributor):
             algorithm=GraphMaskExplainer(self.num_layers, epochs=self.epochs,
                                          log=False),
             explanation_type="model",
-            node_mask_type="attributes",
+            # No node_mask_type: the node mask this algorithm returns does not
+            # depend on the model, so asking for one invites reading it.
             edge_mask_type="object",
             model_config=dict(mode=mode, task_level="graph", return_type="raw"),
+        )
+
+    def attribute(self, data, target: int | None = None):
+        """Node attributions aggregated from the trained edge gates.
+
+        The base flow reads ``node_mask``; this algorithm's is not a function
+        of the model, so the edge mask is the only output that carries what
+        GraphMask learned. Incident-edge importance is summed onto both
+        endpoints, matching how the PGExplainer adapter treats an edge-native
+        method, so the two are scored on the same footing.
+        """
+        import numpy as np
+        import torch
+
+        from .base import Attribution
+
+        self.model.eval()
+        device = next(self.model.parameters()).device
+        data = data.to(device)
+        batch = torch.zeros(data.num_nodes, dtype=torch.long, device=device)
+        with torch.no_grad():
+            out = self.model(data.x, data.edge_index, data.edge_attr, batch)
+        pred = int(out.argmax(dim=1)) if self.task == "graph-classification" else 0
+        tgt = target if target is not None else pred
+
+        gid = int(getattr(data, "graph_id", 0))
+        # Seeded per molecule, so a gate fit cannot depend on how many
+        # molecules were explained before this one.
+        torch.manual_seed(self.attribution_seed + (gid if gid >= 0 else 0))
+        explanation = self._explainer(
+            x=data.x.float(), edge_index=data.edge_index,
+            target=torch.tensor([tgt], device=device),
+            edge_attr=(data.edge_attr.float()
+                       if getattr(data, "edge_attr", None) is not None else None),
+            batch=batch,
+        )
+        n = int(data.num_nodes)
+        edge_mask = explanation.get("edge_mask")
+        node_attr = np.zeros(n, dtype=np.float64)
+        em = None
+        if edge_mask is not None:
+            em = edge_mask.detach().abs().cpu().numpy()
+            ei = data.edge_index.cpu().numpy()
+            for k in range(ei.shape[1]):
+                node_attr[ei[0, k]] += em[k]
+                node_attr[ei[1, k]] += em[k]
+        return Attribution(
+            graph_id=gid, node_attr=node_attr,
+            edge_attr=em.astype(np.float64) if em is not None else None,
+            # A keep-or-drop gate, not a signed contribution.
+            node_attr_signed=None, edge_attr_signed=None,
+            method=self.method, target=tgt,
+            meta={"pred": pred, **self._extra_meta()},
         )
 
     def _extra_meta(self) -> dict:

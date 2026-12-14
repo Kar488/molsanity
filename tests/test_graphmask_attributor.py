@@ -29,8 +29,11 @@ from molsanity.attributors import ATTRIBUTORS, build_attributor  # noqa: E402
 from molsanity.models.backbones import build_backbone  # noqa: E402
 
 
-def _model_and_graph(num_layers: int = 3):
-    torch.manual_seed(0)
+def _model_and_graph(num_layers: int = 3, weight_seed: int = 0):
+    # The seed is a parameter: a caller comparing two *different* models must
+    # be able to get them, and an unconditional manual_seed(0) here silently
+    # handed back the same weights twice.
+    torch.manual_seed(weight_seed)
     g = Data(x=torch.randn(8, 4), edge_index=torch.randint(0, 8, (2, 18)),
              edge_attr=torch.randn(18, 3), y=torch.tensor([1]))
     g.graph_id = 0
@@ -89,3 +92,44 @@ def test_it_reports_no_direction():
                          gm_epochs=3).attribute(g)
     assert not a.has_direction
     assert a.node_attr_signed is None
+
+
+def test_its_attributions_depend_on_the_model():
+    """The defect that produced a result shaped like a finding.
+
+    PyG's GraphMaskExplainer also returns a node_mask, and that mask is
+    model-independent: two backbones with different weights give bit-identical
+    node masks while their edge masks differ correctly. Reading it made every
+    GraphMask cell score 0.524 on both GINE and GPS and both seeds, which read
+    as "the faithfulness-trained explainer sits at chance" and was an adapter
+    reading the wrong array.
+
+    An explainer whose output does not change when the model changes is
+    explaining nothing.
+    """
+    import numpy as np
+
+    outs = []
+    for weight_seed in (0, 99):
+        m, g = _model_and_graph(weight_seed=weight_seed)
+        a = build_attributor("GraphMask", m, task="graph-classification",
+                             gm_epochs=3).attribute(g)
+        outs.append(a.node_attr)
+    assert not np.allclose(outs[0], outs[1]), (
+        "two models with different weights gave identical attributions; the "
+        "adapter is reading an array that does not depend on the model")
+
+
+def test_the_same_check_for_every_attributor_that_wraps_pyg():
+    """Generalised, because this class of defect is not GraphMask-specific."""
+    import numpy as np
+
+    for name in ("IntegratedGradients", "GNNExplainer", "GraphMask"):
+        outs = []
+        for weight_seed in (0, 99):
+            m, g = _model_and_graph(weight_seed=weight_seed)
+            kw = {"gm_epochs": 3} if name == "GraphMask" else {}
+            outs.append(build_attributor(name, m, task="graph-classification",
+                                         **kw).attribute(g).node_attr)
+        assert not np.allclose(outs[0], outs[1]), (
+            f"{name} ignores the model's weights")

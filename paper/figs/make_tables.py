@@ -1877,6 +1877,75 @@ def macros():
                     add("dirCountNMolecules", _nd)
                     add("dirCountNRepeated", _nmaps - _nd)
 
+                # The same recount on the second backbone. The single-sign
+                # share was a one-backbone number reported without a backbone
+                # in its name, and it does not survive the move: on the arm
+                # below the largest share is a different attributor and the
+                # smallest is an order of magnitude smaller.
+                _alt = [p for p in sorted(
+                    (D.RES / "artifacts").glob("crippen*"))
+                    if p.name != "crippen"
+                    and load_sign_recount(p) is not None]
+                add_flag("HasDirCountSecondBackbone", bool(_alt))
+                for _p in _alt[:1]:
+                    _rc2 = load_sign_recount(_p)
+                    _s2 = _rc2["summary"]
+                    # The backbone is read from the recount's own cell keys,
+                    # which carry it, rather than from the directory name.
+                    _bbs = {k.split("|")[1] for k in _rc2["counts"]
+                            if len(k.split("|")) >= 4}
+                    if len(_bbs) == 1:
+                        add("dirCountAltBackbone", tex(sorted(_bbs)[0]))
+                    _one2 = {a: r["one_sign_share"] for a, r in _s2.items()
+                             if r["one_sign_share"] is not None}
+                    if not _one2:
+                        continue
+                    _hi2, _lo2 = max(_one2, key=_one2.get), min(_one2,
+                                                                key=_one2.get)
+                    add("dirCountAltOneSignMaxPct", f"{100 * _one2[_hi2]:.0f}\\%")
+                    add("dirCountAltOneSignMinPct", f"{100 * _one2[_lo2]:.0f}\\%")
+                    add("dirCountAltOneSignMaxAttr", SHORT.get(_hi2, tex(_hi2)))
+                    add("dirCountAltOneSignMinAttr", SHORT.get(_lo2, tex(_lo2)))
+                    add("dirCountAltNMol", max(r["n"] for r in _s2.values()))
+                    add("dirCountAltNAttr", len(_one2))
+                    # Is the leading attributor even the same one?
+                    add_flag("DirCountAltSameLeader",
+                             bool(one) and _hi2 == max(one, key=one.get))
+                    # The widest per-attributor gap between the two arms, and
+                    # how many attributors the two agree on at all.
+                    _shared = sorted(set(one) & set(_one2))
+                    if _shared:
+                        _gaps = {a: one[a] - _one2[a] for a in _shared}
+                        _wa = max(_gaps, key=lambda a: abs(_gaps[a]))
+                        add("dirCountAltGapAttr", SHORT.get(_wa, tex(_wa)))
+                        add("dirCountAltGapHere", f"{100 * one[_wa]:.0f}\\%")
+                        add("dirCountAltGapThere", f"{100 * _one2[_wa]:.0f}\\%")
+                        add("dirCountAltNShared", len(_shared))
+                        # Attributors whose share drops by more than half.
+                        add("dirCountAltNHalved",
+                            sum(1 for a in _shared
+                                if one[a] > 0 and _one2[a] < 0.5 * one[a]))
+                    # And does the detector agree with the recount here too?
+                    # This is the first arm the detector was checked against
+                    # that it was not built on.
+                    from molsanity.benchmark.direction import (
+                        single_sign_share as _sss)
+                    _ss2 = _sss(_p)
+                    _cmp2 = compare_with_detector(_s2, _ss2) if _ss2 else {}
+                    if _cmp2:
+                        assert all(c["populations_match"]
+                                   for c in _cmp2.values()), (
+                            f"{_p.name}: detector and recount scored "
+                            "different populations: "
+                            + repr({a: (c["n_detector"], c["n_counted"])
+                                    for a, c in _cmp2.items()}))
+                        _d2 = [c["detector_minus_counted"]
+                               for c in _cmp2.values()]
+                        add("dirCountAltNAgree", sum(1 for d in _d2 if d == 0))
+                        add("dirCountAltNCompared", len(_d2))
+                        add("dirCountAltOverCountMax", max(_d2))
+                        add("dirCountAltUnderCountMax", -min(_d2))
+
             # The two branches of a single-signed attribution, which the
             # share above adds together: right constant (edge zero) and wrong
             # constant (edge about -0.4). The distinction is what the failure

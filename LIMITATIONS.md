@@ -504,13 +504,39 @@ not.
   threaded from the run. All now recorded. Note that the audited checkpoints
   for this arm live outside the repository, so the hashes are what makes "from
   the arm's own checkpoints" checkable at all.
-- **Remaining, not fixed:** `recount()` fixes the dataset, the single backbone
-  and the split list rather than reading them from `cfg["cells"]`, and does not
-  honour per-attributor `max_eval_molecules` overrides; `single_sign_share`
-  pools across backbones. On this arm the populations coincide exactly. The
-  consequence is guarded rather than removed: `compare_with_detector` now
-  reports `populations_match` and the figure generator asserts it before
-  emitting any macro.
+- **Fixed 2026-12-14:** `recount()` now reads the dataset, backbone and split
+  list from `cfg["cells"]`, `cfg["split"]["kind"]` and `cfg["extra_splits"]`,
+  keys each cell by `attributor|backbone|split|seed`, and hashes the
+  checkpoints of every dataset the config names. `summarise_sign_counts`
+  aggregates on the first field, so a three-field key from an earlier run
+  still reads correctly. A config with no matching cell now raises instead of
+  returning an empty result that summarises to "no disagreement".
+- **Still not fixed:** per-attributor `max_eval_molecules` overrides are not
+  honoured, and `single_sign_share` pools across backbones within an arm. On
+  both committed arms the populations coincide exactly. The consequence is
+  guarded rather than removed: `compare_with_detector` reports
+  `populations_match` and the figure generator asserts it before emitting any
+  macro, now for both arms.
+
+## The single-sign share is a per-backbone figure 2026-12-14
+
+- **The 55–56% single-sign share does not survive a change of backbone, and is
+  no longer reported as if it did.** The recount was run on the GPS Crippen arm
+  (`results/artifacts/crippen_gps/sign_recount.json`, 80 maps per attributor,
+  the arm's own cached checkpoints hashed in its provenance block). Per
+  attributor, GINE against GPS: Deconvolution 55.0% → 18.8%, GuidedBackprop
+  56.2% → 2.5%, InputXGradient 5.0% → 1.2%, IntegratedGradients 55.0% → 50.0%.
+  Three of the four shares more than halve and the leading attributor is not
+  the same one. The body now reports the share per backbone and says
+  explicitly that the section's argument does not need it to be a property of
+  the attributors — an attribution with no sign structure cannot express a
+  per-atom direction however many of them there are.
+- **The detector has now been checked on an arm it was not designed on.** On
+  GPS the detected and counted single-sign figures agree for 4 of 4
+  attributors over matched populations (80 maps each), largest excess 0,
+  largest shortfall 0. This is what stops the GINE agreement from being an
+  artefact of the arm the check was built on. It is still only two arms, one
+  dataset and one split pair.
 
 ## Five-attributor rebase 2026-12-14
 

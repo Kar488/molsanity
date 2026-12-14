@@ -1280,6 +1280,22 @@ is the case for between $\dirCountOneSignMinPct{}$ of them
 (\dirCountOneSignMinAttr{}) and $\dirCountOneSignMaxPct{}$
 (\dirCountOneSignMaxAttr{}).
 
+\ifHasDirCountSecondBackbone
+Those shares are a property of the cell as much as anything else here, and the
+second backbone says so. Recounting the same \dirCountAltNAttr{} attributors
+on \dirCountAltBackbone{}, over \dirCountAltNMol{} maps apiece, gives
+$\dirCountAltOneSignMinPct{}$ (\dirCountAltOneSignMinAttr{}) to
+$\dirCountAltOneSignMaxPct{}$ (\dirCountAltOneSignMaxAttr{}), and
+\ifDirCountAltSameLeader the same attributor leads\else the leading attributor
+is not even the same one\fi: \dirCountAltNHalved{} of the
+\dirCountAltNShared{} shares more than halve, \dirCountAltGapAttr{} furthest
+of all, from $\dirCountAltGapHere{}$ here to $\dirCountAltGapThere{}$ there.
+We therefore report the share as a per-backbone figure and not as a property
+of the attributors, and nothing in this section's argument needs it to be one:
+the point is that an attribution with no sign structure cannot express a
+per-atom direction, which is true of however many of them there are.
+\fi
+
 Those shares were originally \emph{detected from the score} rather than
 counted, and whether detection inflates them is an empirical question rather
 than a matter of argument. A single-signed map lands exactly on its
@@ -1304,6 +1320,13 @@ counted single-signed. The nearest approach among the unflagged maps misses by
 $\dirNearestTieMargin{}$, which is also the sense in which the conclusion
 depends on the tolerance used to test equality: it is three orders of
 magnitude above that tolerance and two below a reading that would flip.
+\ifHasDirCountSecondBackbone{} The detector has now also been checked on an
+arm it was not built on: on \dirCountAltBackbone{} the detected and counted
+figures agree for \dirCountAltNAgree{} of \dirCountAltNCompared{} attributors
+over matched populations, with a largest excess of
+\dirCountAltOverCountMax{} and a largest shortfall of
+\dirCountAltUnderCountMax{} --- so the agreement above is not an artefact of
+the arm the check was designed on.\fi
 
 The recount does expose one case the detector misses on this arm, and it
 runs the other way. A map whose every scored atom is exactly zero carries no

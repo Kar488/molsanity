@@ -223,3 +223,142 @@ def test_too_few_atoms_cannot_make_a_mixed_set():
 
     assert mixed_sign_tie_is_reachable([1.0, -1.0]) is False
     assert mixed_sign_tie_is_reachable([]) is False
+
+
+# --- the recount reads its cells from the arm's own config ----------------
+
+def _fake_pipeline(monkeypatch, seen):
+    """Stub out dataset loading, training and attribution.
+
+    The recount's structure is what these tests are about -- which cells it
+    visits, under which backbone and split -- not what a model computes, and a
+    real pass trains a network per (backbone, split, seed).
+    """
+    import types
+    from pathlib import Path
+
+    import numpy as np
+
+    from molsanity.benchmark import sign_recount as sr
+
+    class _G:
+        node_gt_signed = np.array([1.0, -1.0, 1.0, -1.0, 1.0, -1.0])
+
+    class _DS:
+        def __getitem__(self, i):
+            return _G()
+
+    class _Split:
+        test = [0, 1, 2]
+
+    def load_dataset(name):
+        seen.setdefault("datasets", []).append(name)
+        return types.SimpleNamespace(dataset=_DS(), task="graph-regression")
+
+    def make_split(dataset, kind, frac_train, frac_val, seed, labels):
+        seen.setdefault("splits", []).append((kind, seed))
+        return _Split()
+
+    def train_model(dataset, split, model_cfg, train_cfg, ckpt_dir, seed,
+                    backbone, save_intermediate_epoch):
+        seen.setdefault("trained", []).append((backbone, seed,
+                                               Path(ckpt_dir).name))
+        return types.SimpleNamespace(eval=lambda: None), {}
+
+    def build_attributor(name, model, task, ig_steps, seed):
+        return types.SimpleNamespace(
+            attribute=lambda g: types.SimpleNamespace(
+                node_attr_signed=np.array([1.0, 1.0, 1.0,
+                                           -1.0, -1.0, -1.0])))
+
+    import molsanity.data as dataio
+    import molsanity.models as models
+    import molsanity.attributors as attributors
+    monkeypatch.setattr(dataio, "load_dataset", load_dataset)
+    monkeypatch.setattr(dataio, "make_split", make_split)
+    monkeypatch.setattr(models, "train_model", train_model)
+    monkeypatch.setattr(attributors, "build_attributor", build_attributor)
+    return sr
+
+
+def _cfg(tmp_path, cells, extra_splits=("random",), seeds=(0, 1)):
+    import yaml
+
+    p = tmp_path / "arm.yaml"
+    p.write_text(yaml.safe_dump({
+        "seeds": list(seeds),
+        "split": {"kind": "scaffold", "frac_train": 0.6, "frac_val": 0.1},
+        "extra_splits": list(extra_splits),
+        "budget": {"epochs": 5, "ig_steps": 3, "max_eval_molecules": 3},
+        "model": {"hidden_channels": 8}, "train": {"lr": 0.01},
+        "cells": cells,
+    }))
+    return p
+
+
+def test_the_recount_visits_the_backbone_the_config_names(tmp_path,
+                                                          monkeypatch):
+    """A second backbone was added to this design after the recount was
+
+    written. With GINE fixed in the code, the recount would have scored one
+    arm's maps and compared them against another arm's detected counts.
+    """
+    seen: dict = {}
+    sr = _fake_pipeline(monkeypatch, seen)
+    cfg = _cfg(tmp_path, [{"dataset": "D", "backbone": "GPS",
+                           "attributor": "IntegratedGradients"}])
+    got = sr.recount(cfg, tmp_path / "ckpt",
+                     attributors=("IntegratedGradients",))
+    assert {b for b, _s, _d in seen["trained"]} == {"GPS"}
+    assert all(k.split("|")[1] == "GPS" for k in got["counts"])
+
+
+def test_the_recount_covers_every_split_the_config_lists(tmp_path,
+                                                         monkeypatch):
+    seen: dict = {}
+    sr = _fake_pipeline(monkeypatch, seen)
+    cfg = _cfg(tmp_path, [{"dataset": "D", "backbone": "GINE",
+                           "attributor": "Saliency"}],
+               extra_splits=("random", "stratified"))
+    got = sr.recount(cfg, tmp_path / "ckpt", attributors=None)
+    assert {k.split("|")[2] for k in got["counts"]} == {
+        "scaffold", "random", "stratified"}
+    assert {k.split("|")[3] for k in got["counts"]} == {"0", "1"}
+
+
+def test_two_backbones_in_one_config_are_kept_apart(tmp_path, monkeypatch):
+    seen: dict = {}
+    sr = _fake_pipeline(monkeypatch, seen)
+    cfg = _cfg(tmp_path, [{"dataset": "D", "backbone": "GINE",
+                           "attributor": "Saliency"},
+                          {"dataset": "D", "backbone": "GPS",
+                           "attributor": "Saliency"}],
+               extra_splits=(), seeds=(0,))
+    got = sr.recount(cfg, tmp_path / "ckpt", attributors=None)
+    assert sorted(got["counts"]) == ["Saliency|GINE|scaffold|0",
+                                     "Saliency|GPS|scaffold|0"]
+    # ...and pooled by attributor, as the summary has always done.
+    assert set(summarise_sign_counts(got["counts"])) == {"Saliency"}
+
+
+def test_the_checkpoint_directory_follows_the_dataset(tmp_path, monkeypatch):
+    seen: dict = {}
+    sr = _fake_pipeline(monkeypatch, seen)
+    cfg = _cfg(tmp_path, [{"dataset": "SomeOtherSet", "backbone": "GINE",
+                           "attributor": "Saliency"}],
+               extra_splits=(), seeds=(0,))
+    sr.recount(cfg, tmp_path / "ckpt", attributors=None)
+    assert {d for _b, _s, d in seen["trained"]} == {"SomeOtherSet"}
+    assert seen["datasets"] == ["SomeOtherSet"]
+
+
+def test_a_config_with_no_matching_cell_is_an_error_not_an_empty_result(
+        tmp_path, monkeypatch):
+    # An empty recount would summarise to an empty dict, which reads the same
+    # as "no disagreement with the detector" downstream.
+    seen: dict = {}
+    sr = _fake_pipeline(monkeypatch, seen)
+    cfg = _cfg(tmp_path, [{"dataset": "D", "backbone": "GINE",
+                           "attributor": "Saliency"}])
+    with pytest.raises(ValueError, match="no cells match"):
+        sr.recount(cfg, tmp_path / "ckpt", attributors=("GraphMask",))

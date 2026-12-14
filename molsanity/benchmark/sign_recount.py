@@ -230,24 +230,28 @@ def tie_reachability(records_root: Path | str, dataset_name: str,
 
 
 def recount(config_path: Path | str, ckpt_root: Path | str,
-            attributors: tuple[str, ...] = SIGNED_ATTRIBUTORS,
+            attributors: tuple[str, ...] | None = SIGNED_ATTRIBUTORS,
             min_scored: int = 5) -> dict:
     """Re-derive every audited map and count its positive/negative atoms.
 
-    Reads the arm's committed config so that the seeds, the training budget
-    and the evaluation indices are the audited ones. ``ckpt_root`` is the
-    checkpoint directory to train into or reuse; with the arm's own
-    checkpoints present nothing is retrained.
+    Reads the arm's committed config so that the cells, the seeds, the
+    training budget and the evaluation indices are the audited ones.
+    ``ckpt_root`` is the checkpoint directory to train into or reuse; with the
+    arm's own checkpoints present nothing is retrained.
 
-    Scoped to this arm by design, and the scope is a real limit: the dataset,
-    the single GINE backbone and the two splits are fixed here rather than
-    read from ``cfg["cells"]``, and the per-attributor ``max_eval_molecules``
-    overrides that ``effective_budget`` applies are not honoured. On this arm
-    none of that bites -- one backbone, no overrides -- and the populations
-    coincide exactly. On an arm where it did, the two sides would compare
-    different molecule sets, which is why every caller must check
-    ``populations_match`` from :func:`compare_with_detector` before quoting a
-    difference.
+    The dataset, backbone and split list all come from ``cfg["cells"]``,
+    ``cfg["split"]["kind"]`` and ``cfg["extra_splits"]``, so a second backbone
+    is recounted rather than silently audited as the first: an arm on GPS was
+    added after this function was written, and with the backbone fixed at GINE
+    the recount would have compared one arm's maps against another arm's
+    detected counts without saying so. ``attributors`` narrows the config's
+    cells; pass ``None`` to take whatever the config lists.
+
+    What is still not honoured is the per-attributor ``max_eval_molecules``
+    override that ``effective_budget`` applies, so on an arm that uses one the
+    two sides would score different molecule sets. Every caller must therefore
+    still check ``populations_match`` from :func:`compare_with_detector` before
+    quoting a difference.
     """
     import numpy as np
     import yaml
@@ -257,56 +261,84 @@ def recount(config_path: Path | str, ckpt_root: Path | str,
     from ..models import train_model
 
     cfg_all = yaml.safe_load(Path(config_path).read_text())
-    loaded = dataio.load_dataset("CrippenLogP")
-    dataset = loaded.dataset
-    task = getattr(loaded, "task", "graph-regression")
+    wanted = None if attributors is None else set(attributors)
+
+    # Cells as the arm declared them, grouped by what a checkpoint is keyed
+    # by. Order is the config's, so the printed log matches the run's.
+    groups: dict[tuple[str, str], list[str]] = {}
+    for cell in cfg_all.get("cells", []):
+        ds = cell.get("dataset")
+        bb = cell.get("backbone")
+        at = cell.get("attributor")
+        if not (ds and bb and at) or (wanted is not None and at not in wanted):
+            continue
+        slot = groups.setdefault((ds, bb), [])
+        if at not in slot:
+            slot.append(at)
+    if not groups:
+        raise ValueError(
+            f"{config_path}: no cells match {sorted(wanted) if wanted else 'any'}")
+
+    split_kinds = ([cfg_all["split"]["kind"]]
+                   + list(cfg_all.get("extra_splits", [])))
 
     counts: dict[str, list] = {}
     molecules: dict[str, list] = {}
-    for split_kind in ("scaffold", "random"):
-        for seed in cfg_all["seeds"]:
-            cfg = {**cfg_all, "seed": seed}
-            split = dataio.make_split(
-                dataset, kind=split_kind,
-                frac_train=cfg["split"]["frac_train"],
-                frac_val=cfg["split"]["frac_val"], seed=seed, labels=None)
-            model_cfg = {**cfg["model"], "task": task, "out_channels": 1}
-            train_cfg = {**cfg["train"], "epochs": cfg["budget"]["epochs"]}
-            model, _ = train_model(
-                dataset, split, model_cfg, train_cfg,
-                ckpt_dir=Path(ckpt_root) / "CrippenLogP", seed=seed,
-                backbone="GINE",
-                save_intermediate_epoch=max(1, cfg["budget"]["epochs"] // 5))
-            model.eval()
-            eval_idx = list(split.test)[:cfg["budget"]["max_eval_molecules"]]
+    for (dataset_name, backbone), names in groups.items():
+        loaded = dataio.load_dataset(dataset_name)
+        dataset = loaded.dataset
+        task = getattr(loaded, "task", "graph-regression")
+        for split_kind in split_kinds:
+            for seed in cfg_all["seeds"]:
+                cfg = {**cfg_all, "seed": seed}
+                split = dataio.make_split(
+                    dataset, kind=split_kind,
+                    frac_train=cfg["split"]["frac_train"],
+                    frac_val=cfg["split"]["frac_val"], seed=seed, labels=None)
+                model_cfg = {**cfg["model"], "task": task, "out_channels": 1}
+                train_cfg = {**cfg["train"],
+                             "epochs": cfg["budget"]["epochs"]}
+                model, _ = train_model(
+                    dataset, split, model_cfg, train_cfg,
+                    ckpt_dir=Path(ckpt_root) / dataset_name, seed=seed,
+                    backbone=backbone,
+                    save_intermediate_epoch=max(
+                        1, cfg["budget"]["epochs"] // 5))
+                model.eval()
+                eval_idx = list(
+                    split.test)[:cfg["budget"]["max_eval_molecules"]]
 
-            for name in attributors:
-                attr = build_attributor(
-                    name, model, task=task,
-                    ig_steps=cfg["budget"]["ig_steps"], seed=seed)
-                rows: list = []
-                ids: list = []
-                for i in eval_idx:
-                    g = dataset[i]
-                    signed = attr.attribute(g).node_attr_signed
-                    if signed is None:
-                        continue
-                    gt = np.asarray(g.node_gt_signed, dtype=np.float64).ravel()
-                    signed = np.asarray(signed, dtype=np.float64).ravel()
-                    if signed.shape != gt.shape:
-                        continue
-                    nz = gt != 0.0
-                    if nz.sum() < min_scored:
-                        continue
-                    v = signed[nz]
-                    rows.append([int((v > 0).sum()), int((v < 0).sum())])
-                    ids.append(int(i))
-                counts[f"{name}|{split_kind}|{seed}"] = rows
-                molecules[f"{name}|{split_kind}|{seed}"] = ids
-                print(f"{name}|{split_kind}|{seed}: "
-                      f"n={len(rows)} one_sign="
-                      f"{sum(1 for p, q in rows if p == 0 or q == 0)}",
-                      flush=True)
+                for name in names:
+                    attr = build_attributor(
+                        name, model, task=task,
+                        ig_steps=cfg["budget"]["ig_steps"], seed=seed)
+                    rows: list = []
+                    ids: list = []
+                    for i in eval_idx:
+                        g = dataset[i]
+                        signed = attr.attribute(g).node_attr_signed
+                        if signed is None:
+                            continue
+                        gt = np.asarray(g.node_gt_signed,
+                                        dtype=np.float64).ravel()
+                        signed = np.asarray(signed, dtype=np.float64).ravel()
+                        if signed.shape != gt.shape:
+                            continue
+                        nz = gt != 0.0
+                        if nz.sum() < min_scored:
+                            continue
+                        v = signed[nz]
+                        rows.append([int((v > 0).sum()), int((v < 0).sum())])
+                        ids.append(int(i))
+                    # The backbone joins the key. ``summarise_sign_counts``
+                    # aggregates on the first field, so a three-field key
+                    # written by an earlier run still reads correctly.
+                    key = f"{name}|{backbone}|{split_kind}|{seed}"
+                    counts[key] = rows
+                    molecules[key] = ids
+                    print(f"{key}: n={len(rows)} one_sign="
+                          f"{sum(1 for p, q in rows if p == 0 or q == 0)}",
+                          flush=True)
     return {"counts": counts, "molecules": molecules}
 
 
@@ -389,11 +421,19 @@ def main(argv: list[str] | None = None) -> int:
     counts, molecules = got["counts"], got["molecules"]
     summary = summarise_sign_counts(counts)
     # Hash whatever checkpoints the run actually loaded, so "cached
-    # checkpoints" is a checkable statement rather than a description.
-    ckpt_dir = Path(args.ckpt_root) / "CrippenLogP"
-    loaded = {f.name: _sha256(f) for f in sorted(ckpt_dir.glob("*.pt"))} \
-        if ckpt_dir.exists() else {}
-    seeds = yaml.safe_load(Path(args.config).read_text()).get("seeds", [])
+    # checkpoints" is a checkable statement rather than a description. The
+    # datasets come from the config for the same reason the cells do: an arm
+    # on another dataset would otherwise record an empty checkpoint list and
+    # still claim to have been re-derived from cached checkpoints.
+    cfg_all = yaml.safe_load(Path(args.config).read_text())
+    loaded = {}
+    for ds in sorted({c.get("dataset") for c in cfg_all.get("cells", [])
+                      if c.get("dataset")}):
+        ckpt_dir = Path(args.ckpt_root) / ds
+        if ckpt_dir.exists():
+            loaded.update({f"{ds}/{f.name}": _sha256(f)
+                           for f in sorted(ckpt_dir.glob("*.pt"))})
+    seeds = cfg_all.get("seeds", [])
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(

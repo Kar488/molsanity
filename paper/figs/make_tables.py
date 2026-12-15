@@ -228,27 +228,27 @@ def macros():
         _missing = sorted(_on_disk - _in_tag)
         _rev = _sp.run(["git", "rev-list", "--count", f"{_tag}..HEAD"],
                        cwd=D.REPO, capture_output=True, text=True, timeout=60)
-        add("reproTag", r"\texttt{" + tex(_tag) + "}")
-        add("reproNArms", len(_on_disk))
-        add("reproNArmsInTag", len(_on_disk & _in_tag))
-        add("reproNArmsNotInTag", len(_missing))
-        add("reproArmsNotInTag",
+        add("archiveTag", r"\texttt{" + tex(_tag) + "}")
+        add("archiveNArms", len(_on_disk))
+        add("archiveNArmsInTag", len(_on_disk & _in_tag))
+        add("archiveNArmsNotInTag", len(_missing))
+        add("archiveArmsNotInTag",
             _andlist([r"\texttt{" + tex(a) + "}" for a in _missing]))
         if _rev.returncode == 0 and _rev.stdout.strip().isdigit():
-            add("reproNCommitsSinceTag", int(_rev.stdout.strip()))
-            add_flag("HasReproCommitsSinceTag", True)
+            add("archiveNCommitsSinceTag", int(_rev.stdout.strip()))
+            add_flag("HasArchiveCommitsSinceTag", True)
         else:
-            add_flag("HasReproCommitsSinceTag", False)
-        add_flag("HasReproTagGap", bool(_missing))
-        add_flag("HasReproTagMeasurement", True)
+            add_flag("HasArchiveCommitsSinceTag", False)
+        add_flag("HasArchiveTagGap", bool(_missing))
+        add_flag("HasArchiveTagMeasurement", True)
     except Exception as exc:  # noqa: BLE001
         # No git, a shallow clone, or the tag not fetched. Say nothing rather
         # than claim the tag is current.
         print(f"  release-tag macros unavailable "
               f"({type(exc).__name__}: {exc})")
-        add_flag("HasReproTagGap", False)
-        add_flag("HasReproCommitsSinceTag", False)
-        add_flag("HasReproTagMeasurement", False)
+        add_flag("HasArchiveTagGap", False)
+        add_flag("HasArchiveCommitsSinceTag", False)
+        add_flag("HasArchiveTagMeasurement", False)
 
     led = COV["ledger"]
     add("nDone", led["done"])
@@ -1916,6 +1916,66 @@ def macros():
                 add("crossSchemaNRenamed", str(_renamed))
                 add("crossSchemaNArmsUniform",
                     str(sum(1 for v in _sp.values() if v["uniform"])))
+            # --- and the control that turns that confound into a measurement.
+            # schema_provenance says the later seed was written by later code.
+            # It cannot say whether that code moved a number the earlier seeds
+            # already reported. Re-running those seeds under the later code,
+            # from a byte-identical configuration, can -- and this is the
+            # arm that does it. Reported whether or not it reproduces: a
+            # control quoted only when it agrees is not a control.
+            try:
+                from molsanity.benchmark.crossed import (CONTROL_MARKER,
+                                                         control_roots,
+                                                         reproduction_diff)
+                _ctrl = [c for c in control_roots(D.RES / "artifacts")
+                         if (c / CONTROL_MARKER).exists()]
+                if _ctrl:
+                    _c = _ctrl[0]
+                    _rd = reproduction_diff(D.RES / "artifacts" / "crossed", _c)
+                    _gm = {k: v for k, v in _rd["cells"].items()
+                           if "GraphMask" in k[0]}
+                    _non = {k: v for k, v in _rd["cells"].items()
+                            if "GraphMask" not in k[0]}
+                    add("reproArm", r"\texttt{" + tex(_c.name) + "}")
+                    add("reproNCells", str(_rd["n_cells"]))
+                    add("reproNRecords", str(_rd["n_records"]))
+                    add("reproNFields", str(_rd["n_fields"]))
+                    add("reproNSeeds",
+                        str(len({s for _cell, s in _rd["cells"]})))
+                    add("reproNCellsClean", str(len(_non)))
+                    add("reproNDiffClean", str(sum(_non.values())))
+                    add("reproNCellsGm", str(len(_gm)))
+                    add("reproNDiffGm", str(sum(_gm.values())))
+                    add_flag("ReproClean", sum(_non.values()) == 0)
+                    add_flag("HasRepro", True)
+                    # Second leg: do the control's GraphMask cells match the
+                    # revalidation overlay the manuscript already reports? If
+                    # they do, that overlay is reproducible from its config
+                    # rather than being a single unrepeatable run.
+                    _rev = D.RES / "artifacts" / "gm_revalidation" / "crossed"
+                    if _rev.is_dir():
+                        _rr = reproduction_diff(_rev, _c)
+                        add("reproRevNCells", str(_rr["n_cells"]))
+                        add("reproRevNRecords", str(_rr["n_records"]))
+                        add("reproRevNFields", str(_rr["n_fields"]))
+                        add("reproRevNDiff", str(_rr["n_differing"]))
+                        add_flag("ReproRevClean", _rr["n_differing"] == 0)
+                        add_flag("HasReproRev", True)
+                    else:
+                        add_flag("HasReproRev", False)
+                        add_flag("ReproRevClean", False)
+                else:
+                    add_flag("HasRepro", False)
+                    add_flag("ReproClean", False)
+                    add_flag("HasReproRev", False)
+                    add_flag("ReproRevClean", False)
+            except Exception as exc:  # noqa: BLE001
+                print(f"  reproduction-control macros unavailable "
+                      f"({type(exc).__name__}: {exc})")
+                add_flag("HasRepro", False)
+                add_flag("ReproClean", False)
+                add_flag("HasReproRev", False)
+                add_flag("ReproRevClean", False)
             # Further arms: named, sized and scored, so the prose cannot cite
             # a third arm's coefficient without the reader being able to see
             # how well its backbones fit or how separable its attributors are.

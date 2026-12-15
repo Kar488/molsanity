@@ -49,6 +49,14 @@ CROSSED_ROOT = _RESULTS / "artifacts" / "crossed"
 #: hard-coded list, is how the first arm came to be quoted as though it were
 #: the whole design.
 CROSSED_ROOT_GLOB = "crossed*"
+#: A root holding this file is a control, not a replication, and is skipped by
+#: :func:`discover_crossed_roots`. Needed the moment the first reproduction arm
+#: landed: it re-runs cells the published arm already has, on the same dataset,
+#: so discovery grouped it under MUTAG alongside the originals and every
+#: coefficient on that arm would have been computed over each cell twice. The
+#: marker travels with the artifacts, so the exclusion cannot be lost by
+#: renaming a directory or by copying it somewhere else.
+CONTROL_MARKER = "REPRODUCTION_CONTROL"
 
 
 class Arm(NamedTuple):
@@ -157,14 +165,32 @@ def load_arms(root: Path | str = CROSSED_ROOT,
 
 def discover_crossed_roots(parent: Path | str = _RESULTS / "artifacts",
                            ) -> list[Path]:
-    """Every crossed-design artifact directory that actually holds records."""
+    """Every crossed-design artifact directory that actually holds records.
+
+    Roots marked with :data:`CONTROL_MARKER` are left out: they hold re-runs of
+    cells a published arm already has, so including them would count those
+    cells twice.
+    """
     from ..audit.paths import iter_record_files
 
     out = []
     for d in sorted(Path(parent).glob(CROSSED_ROOT_GLOB)):
-        if d.is_dir() and any(True for _ in iter_record_files(d)):
+        if not d.is_dir() or (d / CONTROL_MARKER).exists():
+            continue
+        if any(True for _ in iter_record_files(d)):
             out.append(d)
     return out
+
+
+def control_roots(parent: Path | str = _RESULTS / "artifacts",
+                  pattern: str = CROSSED_ROOT_GLOB) -> list[Path]:
+    """The roots :func:`discover_crossed_roots` skips, so they can be audited.
+
+    An exclusion nobody can enumerate is indistinguishable from a bug, and a
+    control that no test reads is indistinguishable from dead weight.
+    """
+    return [d for d in sorted(Path(parent).glob(pattern))
+            if d.is_dir() and (d / CONTROL_MARKER).exists()]
 
 
 def crossed_arms_by_dataset(parent: Path | str = _RESULTS / "artifacts",
@@ -904,7 +930,12 @@ def schema_provenance(parent: Path | str = _RESULTS / "artifacts",
     """
     out: dict[str, dict] = {}
     for root in sorted(Path(parent).glob(pattern)):
-        if not root.is_dir():
+        # Controls are re-runs of cells a published arm already has, so they
+        # are not arms of the design and must not be counted among them. The
+        # first one to land turned "2 of the 3 arms were written entirely
+        # under one schema" into "3 of the 3", in a sentence that goes on to
+        # say this one was not.
+        if not root.is_dir() or (root / CONTROL_MARKER).exists():
             continue
         per_seed: dict = {}
         for path in sorted(Path(root).glob("*/seed-*/records.json")):
@@ -954,6 +985,15 @@ def reproduction_diff(committed: Path | str, recomputed: Path | str,
     code moved any reported number; recomputing a seed that already exists,
     under the same configuration and today's code, measures it. NaNs compare
     equal here, for the reason :func:`_same_value` gives.
+
+    Raises ``FileNotFoundError`` if no cell under ``recomputed`` lines up with
+    one under ``committed``. That case used to return every count at zero with
+    an empty ``missing``, which reads exactly like a perfect reproduction --
+    and the first real use of this function hit it, because a staged run keeps
+    its records under ``artifacts/audit/`` while a committed arm root holds
+    them directly. A function whose answer to "nothing to compare" and
+    "everything matched" is the same string of zeros cannot be used to make a
+    claim about reproducibility, so it refuses instead.
     """
     committed, recomputed = Path(committed), Path(recomputed)
     cells: dict = {}
@@ -986,6 +1026,14 @@ def reproduction_diff(committed: Path | str, recomputed: Path | str,
             n_cell += d
         cells[(path.parent.parent.name, seed)] = n_cell
         n_records += len(old)
+    if not cells:
+        raise FileNotFoundError(
+            f"no cell under {recomputed} lines up with one under {committed}: "
+            f"{len(list(recomputed.glob('*/seed-*/records.json')))} record "
+            f"file(s) found under the recomputed root, "
+            f"{len(missing)} of them with no committed counterpart. A staged "
+            "run keeps its records under artifacts/audit/<cell>/seed-<n>/, "
+            "so that is usually the root to pass, not artifacts/.")
     return {"n_cells": len(cells), "n_records": n_records,
             "n_fields": len(common or ()), "n_differing": sum(cells.values()),
             "fields": dict(sorted(per_field.items())), "cells": cells,
@@ -1073,10 +1121,11 @@ def format_transport(ts: Iterable[Transport]) -> str:
     return "\n".join(lines)
 
 
-__all__ = ["CROSSED_ROOT", "CROSSED_ROOT_GLOB", "REVALIDATION_ROOT",
+__all__ = ["CROSSED_ROOT", "CROSSED_ROOT_GLOB", "CONTROL_MARKER",
+           "REVALIDATION_ROOT",
            "ATTRIBUTION_ONLY_FIELDS", "Arm", "Transport",
            "load_arms", "transport", "discover_crossed_roots",
-           "crossed_arms_by_dataset",
+           "control_roots", "crossed_arms_by_dataset",
            "average_ranks", "has_ties",
            "exact_spearman_p", "exact_spearman_p_from_values",
            "exact_spearman_critical", "exact_spearman_critical_from_values",

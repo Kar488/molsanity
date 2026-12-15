@@ -80,8 +80,15 @@ def build(parent: Path) -> str:
              "from a run log. The main sweep's tally is above and describes the",
              "run named in this file's header; these arms were run separately.",
              "",
-             "| arm | dataset(s) | cell-runs | cells | seeds | failed |",
-             "| --- | --- | --- | --- | --- | --- |"]
+             "A row marked **control** re-runs cells a published arm already",
+             "holds, to measure reproducibility. Its cells are duplicates and",
+             "are excluded from every coefficient; see the marker file in that",
+             "directory.",
+             "",
+             "| arm | dataset(s) | cell-runs | cells | seeds | failed | role |",
+             "| --- | --- | --- | --- | --- | --- | --- |"]
+    from molsanity.benchmark.crossed import CONTROL_MARKER
+
     for d in sorted(p for p in parent.iterdir()
                     if p.is_dir() and p.name not in NOT_AN_ARM):
         runs, cells, seeds = _cells(d)
@@ -89,10 +96,11 @@ def build(parent: Path) -> str:
             continue
         ds = _datasets(d)
         failed = _failed(d)
+        role = "**control**" if (d / CONTROL_MARKER).exists() else "arm"
         lines.append(
             f"| `{d.name}` | {', '.join(ds) if ds else '—'} | {runs} | "
             f"{cells} | {seeds} | "
-            f"{'—' if failed is None else failed} |")
+            f"{'—' if failed is None else failed} | {role} |")
     lines += ["", END]
     return "\n".join(lines)
 

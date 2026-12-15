@@ -1,0 +1,68 @@
+# Reproduction check for the primary crossed arm.
+#
+# The committed seed-0 and seed-1 records were written by an earlier audit
+# schema (30 record fields); seed 2, landed later, carries 36 (six added
+# dir_* fields and gt_topk_tied renamed to gt_topk_n_tied). The manuscript
+# compares seed 2 against seeds 0 and 1, so the code version is confounded
+# with the seed unless the change is shown not to move the metrics.
+#
+# This run recomputes seeds 0 and 1 under today's code, from the same
+# configuration, so the committed records can be diffed field by field
+# against freshly computed ones. Everything below is copied verbatim from
+# results/artifacts/crossed/config.yaml -- only the comments differ.
+seed: 0
+seeds: [0, 1]
+budget:
+  epochs: 40
+  ig_steps: 15
+  max_eval_molecules: 40
+split:
+  kind: scaffold
+  frac_train: 0.6
+  frac_val: 0.1
+model:
+  hidden_channels: 32
+  num_layers: 3
+  dropout: 0.5
+  pool: mean
+train:
+  lr: 0.001
+  weight_decay: 0.0005
+  batch_size: 32
+cells:
+  - dataset: MUTAG
+    backbone: GINE
+    attributor: IntegratedGradients
+  - dataset: MUTAG
+    backbone: GINE
+    attributor: Saliency
+  - dataset: MUTAG
+    backbone: GINE
+    attributor: InputXGradient
+  - dataset: MUTAG
+    backbone: GINE
+    attributor: GuidedBackprop
+  - dataset: MUTAG
+    backbone: GINE
+    attributor: GNNExplainer
+  - dataset: MUTAG
+    backbone: GINE
+    attributor: GraphMask
+  - dataset: MUTAG
+    backbone: GPS
+    attributor: IntegratedGradients
+  - dataset: MUTAG
+    backbone: GPS
+    attributor: Saliency
+  - dataset: MUTAG
+    backbone: GPS
+    attributor: InputXGradient
+  - dataset: MUTAG
+    backbone: GPS
+    attributor: GuidedBackprop
+  - dataset: MUTAG
+    backbone: GPS
+    attributor: GNNExplainer
+  - dataset: MUTAG
+    backbone: GPS
+    attributor: GraphMask

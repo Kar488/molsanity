@@ -87,14 +87,14 @@ def test_the_prose_matches_what_the_tag_actually_holds():
                 f"{len(missing)} artifact arm(s) ({', '.join(missing)}). "
                 "Either cut a fresh tag and re-archive, or say in the prose "
                 "which arms the tag predates.")
-        assert "\\ifHasReproTagGap" in body, (
+        assert "\\ifHasArchiveTagGap" in body, (
             f"the tag is missing {', '.join(missing)} but the body has no "
-            "\\ifHasReproTagGap branch, so nothing in the manuscript tells the "
+            "\\ifHasArchiveTagGap branch, so nothing in the manuscript tells the "
             "reader that fetching the tag will not reproduce these numbers.")
     else:
         # The happy case still has to be stated by the generated flag, not by
         # a hand-written sentence that would rot the next time an arm lands.
-        assert "\\ifHasReproTagGap" in body, (
+        assert "\\ifHasArchiveTagGap" in body, (
             "the tag currently holds every arm, but the body states that "
             "unconditionally; keep the generated branch so the claim is "
             "recomputed when the next arm lands.")
@@ -104,13 +104,13 @@ def test_the_generated_gap_macro_equals_what_git_says():
     if not MACROS.exists():
         pytest.skip("macros.tex has not been generated")
     macros = MACROS.read_text()
-    if "\\HasReproTagMeasurementtrue" not in macros:
+    if "\\HasArchiveTagMeasurementtrue" not in macros:
         pytest.skip("the build could not measure the tag (no git, or no tag)")
     on_disk, in_tag = _arms()
     want = {
-        "reproNArms": len(on_disk),
-        "reproNArmsInTag": len(on_disk & in_tag),
-        "reproNArmsNotInTag": len(sorted(on_disk - in_tag)),
+        "archiveNArms": len(on_disk),
+        "archiveNArmsInTag": len(on_disk & in_tag),
+        "archiveNArmsNotInTag": len(sorted(on_disk - in_tag)),
     }
     for name, expected in want.items():
         m = re.search(r"\\newcommand\{\\" + name + r"\}\{(\d+)\}", macros)
@@ -118,9 +118,9 @@ def test_the_generated_gap_macro_equals_what_git_says():
         assert int(m.group(1)) == expected, (
             f"\\{name} is {m.group(1)} in macros.tex but git says {expected}. "
             "Re-run paper/figs/make_tables.py.")
-    flag_set = "\\HasReproTagGaptrue" in macros
+    flag_set = "\\HasArchiveTagGaptrue" in macros
     assert flag_set == bool(on_disk - in_tag), (
-        f"\\ifHasReproTagGap is {'true' if flag_set else 'false'} but git says "
+        f"\\ifHasArchiveTagGap is {'true' if flag_set else 'false'} but git says "
         f"{len(on_disk - in_tag)} arm(s) are missing from the tag.")
 
 
@@ -129,18 +129,18 @@ def test_the_arms_the_prose_names_are_the_arms_that_are_missing():
     if not MACROS.exists():
         pytest.skip("macros.tex has not been generated")
     macros = MACROS.read_text()
-    if "\\HasReproTagMeasurementtrue" not in macros:
+    if "\\HasArchiveTagMeasurementtrue" not in macros:
         pytest.skip("the build could not measure the tag (no git, or no tag)")
     on_disk, in_tag = _arms()
     missing = sorted(on_disk - in_tag)
-    m = re.search(r"\\newcommand\{\\reproArmsNotInTag\}\{(.*)\}", macros)
+    m = re.search(r"\\newcommand\{\\archiveArmsNotInTag\}\{(.*)\}", macros)
     if not missing:
         assert not m or not m.group(1).strip(), (
-            "nothing is missing from the tag, but \\reproArmsNotInTag names "
+            "nothing is missing from the tag, but \\archiveArmsNotInTag names "
             "arms")
         return
-    assert m, "\\reproArmsNotInTag is not defined in macros.tex"
+    assert m, "\\archiveArmsNotInTag is not defined in macros.tex"
     named = set(re.findall(r"\\texttt\{([A-Za-z0-9\\_]+)\}", m.group(1)))
     named = {s.replace("\\_", "_") for s in named}
     assert named == set(missing), (
-        f"\\reproArmsNotInTag names {sorted(named)} but git says {missing}")
+        f"\\archiveArmsNotInTag names {sorted(named)} but git says {missing}")

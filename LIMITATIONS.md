@@ -752,6 +752,47 @@ not.
   independent recomputation pass, not by us, and nothing in the build would
   have surfaced it — which is why the check is now a generated number rather
   than a diff someone has to think to run.
+- **And then we measured it rather than arguing about it (2026-12-15).** The
+  schema difference says the third seed was written by later code; it says
+  nothing about whether that code moved any number the earlier seeds already
+  reported. `results/artifacts/crossed_repro/` re-runs the primary arm's seeds
+  0 and 1 under the later code from a byte-identical configuration. Of its 24
+  cells and 960 molecule-records, the **20 non-GraphMask cells reproduce
+  exactly** — 0 differing field-molecules over the 29 fields the two schemas
+  share — so the six added fields are additive and the shared schema computes
+  what it computed before. The 4 GraphMask cells differ in 1,666
+  field-molecules and instead match the `gm_revalidation` overlay exactly (0
+  differing over 36 fields and 160 records), which is the frozen-predictor
+  guard and makes that overlay reproducible from its configuration rather than
+  one unrepeatable run. **What this does and does not buy:** it removes the
+  measurement half of the confound and leaves the seed. It does *not* restore
+  the withdrawn claim — three seeds that split on sign are still three seeds
+  that split on sign — and the control is excluded from every coefficient,
+  because its cells are duplicates of cells the published arm already holds.
+- **Landing that control broke two things before any test caught them, and
+  both were silent.** (1) `crossed_arms_by_dataset()` groups by dataset, so
+  the new directory put all 24 of its cells into the MUTAG group a second
+  time; every coefficient on the primary arm would have been computed over
+  each cell twice, with no error and no warning. (2) `schema_provenance()`
+  counted it as a fourth arm, turning "2 of the 3 arms were written entirely
+  under one schema" into "3 of the 3" in a sentence that goes on to say this
+  one was not. Both are fixed by a `REPRODUCTION_CONTROL` marker file that
+  travels with the artifacts and that both functions skip, and
+  `tests/test_reproduction_control.py` fails if a control is discovered as an
+  arm or if any dataset group holds a duplicated cell — the latter
+  deliberately without the fixture that would skip when no marker is found,
+  because the first version of the file turned into skips in exactly the case
+  it was written to catch. Verified by deleting the marker and watching it go
+  red with "MUTAG holds 24 duplicated cell(s)".
+- **`reproduction_diff()` answered "nothing to compare" and "everything
+  matched" with the same string of zeros.** Handed a root whose layout did not
+  line up it returned `n_cells: 0, n_differing: 0, missing: []`, which reads
+  exactly like a perfect reproduction — and the first real call hit it, because
+  a staged run keeps its records under `artifacts/audit/` while a committed arm
+  root holds them directly. Had that gone unnoticed, this file would now carry
+  a reproduction claim resting on a comparison of nothing against nothing. It
+  raises `FileNotFoundError` now, and two tests pin both halves: the refusal,
+  and that a genuine zero is still reported as zero.
 - **Two of three arms now sign-split across seeds, the primary among them.**
   MolMotif was described as the one arm whose seeds disagree; MUTAG has joined
   it. Pooled over the three arms and seven comparisons the split is 3

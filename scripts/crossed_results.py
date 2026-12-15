@@ -36,14 +36,18 @@ def _fmt(v, nd: int = 3) -> str:
 
 def build() -> str:
     from molsanity.benchmark.crossed import (average_ranks, has_ties,
+                                             control_roots,
                                              coupling_tie_audit,
                                              discover_crossed_roots, load_arms,
                                              predictive_quality,
                                              prediction_consensus,
+                                             reproduction_diff,
                                              revalidation, schema_provenance,
                                              suspect_disagreement,
                                              transport,
                                              within_backbone_coupling)
+
+    _RES = ROOT / "results" / "artifacts"
 
     out: list[str] = [BEGIN, ""]
     out.append("## Crossed design (attributor x backbone, same molecules)")
@@ -131,6 +135,64 @@ def build() -> str:
                    f"{'yes' if sp['uniform'] else '**split**'} | "
                    f"{added} | {renamed} |")
     out.append("")
+
+    out.append("### The reproduction control")
+    out.append("")
+    out.append(
+        "The schema table above says the third seed was written by later "
+        "code. It cannot say whether that code moved any number the earlier "
+        "seeds already reported. This arm measures that: it re-runs the "
+        "primary arm's seeds 0 and 1 under the later code, from a "
+        "configuration whose non-comment lines are byte-identical to the "
+        "original's. It is excluded from every coefficient in the manuscript "
+        "-- its cells are duplicates -- and carries a `REPRODUCTION_CONTROL` "
+        "marker so `discover_crossed_roots()` and `schema_provenance()` skip "
+        "it. Counts below are field-molecules: one record field of one "
+        "molecule.")
+    out.append("")
+    _ctrls = control_roots()
+    if not _ctrls:
+        out.append("_No reproduction control on disk._")
+        out.append("")
+    else:
+        out.append("| control | compared against | cells | records | "
+                   "shared fields | differing |")
+        out.append("| --- | --- | --- | --- | --- | --- |")
+        for _c in _ctrls:
+            for _label, _against in (
+                    ("`crossed/` (non-GraphMask)", _RES / "crossed"),
+                    ("`crossed/` (GraphMask only)", _RES / "crossed"),
+                    ("`gm_revalidation/crossed/`",
+                     _RES / "gm_revalidation" / "crossed")):
+                if not _against.is_dir():
+                    continue
+                try:
+                    _d = reproduction_diff(_against, _c)
+                except FileNotFoundError:
+                    continue
+                if _label.endswith("(non-GraphMask)"):
+                    _sel = {k: v for k, v in _d["cells"].items()
+                            if "GraphMask" not in k[0]}
+                elif _label.endswith("(GraphMask only)"):
+                    _sel = {k: v for k, v in _d["cells"].items()
+                            if "GraphMask" in k[0]}
+                else:
+                    _sel = _d["cells"]
+                if not _sel:
+                    continue
+                _recs = _d["n_records"] // max(_d["n_cells"], 1) * len(_sel)
+                out.append(f"| `{_c.name}` | {_label} | {len(_sel)} | "
+                           f"{_recs} | {_d['n_fields']} | "
+                           f"{sum(_sel.values())} |")
+        out.append("")
+        out.append(
+            "The non-GraphMask cells reproduce exactly, so the fields the "
+            "later code added are additive and the shared schema computes the "
+            "same values it did before. The GraphMask cells do not, and match "
+            "the revalidation overlay instead -- which is the frozen-predictor "
+            "guard, and makes that overlay reproducible from its "
+            "configuration rather than a single unrepeatable run.")
+        out.append("")
 
     out.append("### Ties in the exact nulls")
     out.append("")

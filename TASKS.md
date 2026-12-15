@@ -693,9 +693,17 @@ Open, in priority order:
 - [ ] **Decide the abstract.** JCIM's stated instruction is 3–4 sentences and
       ours is ~350 words. A four-sentence draft is in `SUBMISSION.md`. Whether
       the instruction is enforced for Articles was not checked.
-- [ ] **Re-run a landed seed under one code version.** The reproduction run
-      for the primary arm's seeds 0 and 1 under today's code was started on
-      2026-12-14; when it finishes, diff it against the committed records with
-      `reproduction_diff()`. If it reproduces, the schema confound on the third
-      seed is bounded by measurement rather than by argument. Future seeds on
-      an existing arm should be landed with that diff attached.
+- [x] **Re-run a landed seed under one code version.** Done 2026-12-15 and
+      committed as `results/artifacts/crossed_repro/`. 24 cells, 0 failed. The
+      20 non-GraphMask cells reproduce exactly (0 differing field-molecules
+      over 29 shared fields, 800 records); the 4 GraphMask cells differ in
+      1,666 and match the `gm_revalidation` overlay exactly instead. So the
+      schema confound is bounded by measurement, and the overlay is
+      reproducible from its configuration. The arm is excluded from every
+      coefficient via a `REPRODUCTION_CONTROL` marker.
+- [ ] **Land future seeds on an existing arm with a reproduction diff
+      attached.** The procedure now exists (`reproduction_diff()`, the marker,
+      `tests/test_reproduction_control.py`); what is missing is making it a
+      precondition rather than a thing someone remembers. A fourth seed on any
+      arm should not be quotable until a control for an existing seed of that
+      arm is on disk and clean.

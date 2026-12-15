@@ -1560,6 +1560,41 @@ original claim either way --- a coefficient that moves when the seed and the
 code move together is no better support for ``the ranking inverts on MUTAG''
 than one that moves with the seed alone. \crossSchemaNArmsUniform{} of the
 \crossNArms{} arms were written entirely under one schema; this one was not.
+\ifHasRepro
+We then measured what that code change did to the numbers the earlier seeds
+already reported, rather than leaving the confound as an argument. Arm
+\reproArm{} re-runs seeds \crossSchemaOldSeeds{} of this arm under the later
+code, from a configuration whose non-comment lines are byte-identical to the
+original's, and \reproArm{} is excluded from every coefficient in this paper
+for the obvious reason that its cells are duplicates.
+\ifReproClean Of the \reproNCells{} cells and \reproNRecords{} molecule-records
+it reproduces, the \reproNCellsClean{} that do not involve GraphMask come back
+\emph{identical} on all \reproNFields{} fields the two schemas share:
+\reproNDiffClean{} differing field-molecules. The \reproNCellsGm{} GraphMask
+cells differ in \reproNDiffGm{}, which is the frozen-predictor guard doing
+exactly what \S\ref{sec:graphmask} says it does.\else Of the \reproNCells{}
+cells it reproduces, \reproNDiffClean{} field-molecules differ outside
+GraphMask and \reproNDiffGm{} within it; the shared schema is therefore
+\emph{not} stable under the code change, and the third seed's coefficient
+cannot be compared with the first two at all.\fi{}
+\ifReproClean So the \crossSchemaNAdded{} added fields are additive: the code
+that wrote the third seed computes every shared quantity the way the code that
+wrote the first two did. That removes the measurement half of the confound and
+leaves the seed. We have not restated the earlier claim on the strength of it
+--- three seeds that split on sign are three seeds that split on sign --- but
+the reason for the split is now the seed rather than an unmeasured difference
+in the audit.\fi{}
+\ifHasReproRev Separately, the same run's \reproRevNCells{} GraphMask cells
+match the revalidation overlay of \S\ref{sec:graphmask} on
+\ifReproRevClean all \reproRevNFields{} shared fields and all
+\reproRevNRecords{} records, with \reproRevNDiff{} differing: that overlay is
+reproducible from its configuration rather than being one unrepeatable run.%
+\else{} \reproRevNFields{} shared fields with \reproRevNDiff{} differing
+field-molecules over \reproRevNRecords{} records, so the overlay is not
+reproducible from its configuration and is reported as provisional for that
+reason as well.\fi
+\fi
+\fi
 \fi{}
 Those $p$-values are exact, enumerated over all rank permutations rather than
 taken from the $t$-approximation, which at this $n$ is not trustworthy and on
@@ -2969,17 +3004,17 @@ invocation of \texttt{\runConfig{}}, seeds \runSeedList{}, launched at git
 revision \texttt{\runGitRev{}} --- the revision the manifest records, and the
 state of the pipeline when the sweep started; its outputs were committed
 afterwards, so that revision is not itself a reproducible checkout.
-\ifHasReproTagMeasurement
+\ifHasArchiveTagMeasurement
 The code, configurations and results of the main sweep are archived at tag
-\reproTag{}.
-\ifHasReproTagGap That tag is \emph{not} the state this manuscript was built
+\archiveTag{}.
+\ifHasArchiveTagGap That tag is \emph{not} the state this manuscript was built
 from, and we say so rather than let the reader discover it: of the
-\reproNArms{} artifact arms on disk only \reproNArmsInTag{} is in its tree,
-and the \reproNArmsNotInTag{} that are not --- \reproArmsNotInTag{} --- carry
+\archiveNArms{} artifact arms on disk only \archiveNArmsInTag{} is in its tree,
+and the \archiveNArmsNotInTag{} that are not --- \archiveArmsNotInTag{} --- carry
 the crossed design, the signed-oracle arm and the GraphMask revalidation,
 which is to say most of what this paper claims
-beyond the main sweep.\ifHasReproCommitsSinceTag{} There are
-\reproNCommitsSinceTag{} commits between that tag and the revision these pages
+beyond the main sweep.\ifHasArchiveCommitsSinceTag{} There are
+\archiveNCommitsSinceTag{} commits between that tag and the revision these pages
 were typeset from.\fi{} A reader who wants the state behind the numbers here
 should take the head of the repository until a tag is cut at submission; the
 existing tag is kept unrenamed because the Zenodo deposit is keyed to it. The
@@ -3121,10 +3156,10 @@ All code, configurations, trained checkpoints, per-combination results,
 per-molecule audit records and the run manifest (seed, library versions,
 hardware, and the per-combination outcome ledger) are available at
 \url{https://github.com/Kar488/molsanity}, released under the MIT licence.
-\ifHasReproTagMeasurement
-Tag \reproTag{} archives the main sweep and is the tag the Zenodo deposit of
-the trained weights is keyed to\ifHasReproTagGap{}; it predates
-\reproNArmsNotInTag{}, so it is not the state behind every number here
+\ifHasArchiveTagMeasurement
+Tag \archiveTag{} archives the main sweep and is the tag the Zenodo deposit of
+the trained weights is keyed to\ifHasArchiveTagGap{}; it predates
+\archiveNArmsNotInTag{}, so it is not the state behind every number here
 (\S\ref{sec:repro})\fi.
 \else
 Tag \texttt{v1.0.0-jcheminf} archives the main sweep, from

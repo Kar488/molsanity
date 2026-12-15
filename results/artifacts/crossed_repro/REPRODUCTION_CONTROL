@@ -1,0 +1,50 @@
+This directory is a CONTROL, not a replication of the crossed design.
+
+It re-runs the primary crossed arm (MUTAG, both backbones, six attributors,
+seeds 0 and 1) under the code of 2026-12-14, from a configuration whose
+non-comment lines are byte-identical to `results/artifacts/crossed/config.yaml`
+(`config.yaml` here is that file). Its cells therefore duplicate cells the
+published `crossed` arm already holds, on the same dataset and the same
+molecules.
+
+Because `crossed_arms_by_dataset()` groups by dataset rather than by directory,
+including this root would have placed each of those cells in the MUTAG group
+twice and computed every coefficient on the primary arm over the duplicates.
+The presence of this file is what stops that: `discover_crossed_roots()` skips
+any root containing it, and `control_roots()` lists them. Do not delete it to
+"include more data"; the data is already included, once, under `crossed/`.
+
+What it is for
+--------------
+Two claims that could not otherwise be measured:
+
+1. **The audit-schema confound on the third seed.** Seeds 0 and 1 of the
+   primary arm were written by code that recorded 30 fields per molecule;
+   seed 2 was written by code that records 36. Knowing a later seed was written
+   by later code says nothing about whether the code moved any *shared* number.
+   Re-running seeds 0 and 1 under the later code measures it.
+
+2. **The GraphMask repair.** The four GraphMask cells here were run with the
+   frozen-predictor guard in place, against the same checkpoints.
+
+What it showed, measured by `reproduction_diff()`:
+
+  vs. `results/artifacts/crossed/`          24 cells, 960 molecule-records,
+                                            29 shared fields
+      - the 20 non-GraphMask cells:         0 differing field-molecules
+      - the 4 GraphMask cells:              1666 differing field-molecules
+
+  vs. `results/artifacts/gm_revalidation/crossed/`
+      - the 4 GraphMask cells:              0 differing, over 36 shared fields
+
+So the shared schema is unchanged by the code that added the six fields, and
+the revalidation overlay is reproducible from the configuration rather than
+being a one-off.
+
+Provenance
+----------
+  config.yaml        the configuration this run used
+  run.log            its full stdout/stderr
+  run_manifest.json  seeds, library versions, platform, device count
+  RESULTS.md         the run's own audit matrix
+  <cell>/seed-<n>/   records.json + aggregate.json per cell

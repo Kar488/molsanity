@@ -160,6 +160,18 @@ Records carry no schema version, so the generation of the audit code that wrote 
 | `crossed_hard` | 0:36, 1:36 | yes | — | — |
 | `crossed_mm` | 0:36, 1:36 | yes | — | — |
 
+### The reproduction control
+
+The schema table above says the third seed was written by later code. It cannot say whether that code moved any number the earlier seeds already reported. This arm measures that: it re-runs the primary arm's seeds 0 and 1 under the later code, from a configuration whose non-comment lines are byte-identical to the original's. It is excluded from every coefficient in the manuscript -- its cells are duplicates -- and carries a `REPRODUCTION_CONTROL` marker so `discover_crossed_roots()` and `schema_provenance()` skip it. Counts below are field-molecules: one record field of one molecule.
+
+| control | compared against | cells | records | shared fields | differing |
+| --- | --- | --- | --- | --- | --- |
+| `crossed_repro` | `crossed/` (non-GraphMask) | 20 | 800 | 29 | 0 |
+| `crossed_repro` | `crossed/` (GraphMask only) | 4 | 160 | 29 | 1666 |
+| `crossed_repro` | `gm_revalidation/crossed/` | 4 | 160 | 36 | 0 |
+
+The non-GraphMask cells reproduce exactly, so the fields the later code added are additive and the shared schema computes the same values it did before. The GraphMask cells do not, and match the revalidation overlay instead -- which is the frozen-predictor guard, and makes that overlay reproducible from its configuration rather than a single unrepeatable run.
+
 ### Ties in the exact nulls
 
 An exact permutation test enumerated over tie-free rankings is the wrong null as soon as two attributors land on an identical cell-mean score. The first version of this audit covered the transport comparisons only; the couplings are included here because one of them is tied as well, by the same pair of attributors. The correction has no fixed direction and is reported rather than reasoned about: on this design it widened one p-value (0.517 to 0.633) while moving both affected resolution limits *down*, so the tie-free critical value quoted beside a tied comparison is not optimistic -- at n=5 it is simply unreachable by those ranks.

@@ -34,14 +34,20 @@ Counted from `results/artifacts/` by `scripts/arm_index.py`, not
 from a run log. The main sweep's tally is above and describes the
 run named in this file's header; these arms were run separately.
 
-| arm | dataset(s) | cell-runs | cells | seeds | failed |
-| --- | --- | --- | --- | --- | --- |
-| `audit` | BA-2Motifs, BACE, BBBP, Benzene, ClinTox, DILI, ESOL, FluorideCarbonyl, FreeSolv, Lipophilicity, MUTAG, MolMotif, MolMotifHard, SIDER, ShapeGGen, SynthMotifs, Tox21, hERG | 186 | 186 | 0 | — |
-| `crippen` | CrippenLogP | 20 | 10 | 2 | — |
-| `crippen_gps` | CrippenLogP | 20 | 10 | 2 | — |
-| `crossed` | MUTAG | 36 | 12 | 3 | — |
-| `crossed_hard` | MolMotifHard | 24 | 12 | 2 | — |
-| `crossed_mm` | MolMotif | 24 | 12 | 2 | — |
-| `gm_revalidation` | MUTAG, MolMotifHard | 8 | 4 | 2 | — |
+A row marked **control** re-runs cells a published arm already
+holds, to measure reproducibility. Its cells are duplicates and
+are excluded from every coefficient; see the marker file in that
+directory.
+
+| arm | dataset(s) | cell-runs | cells | seeds | failed | role |
+| --- | --- | --- | --- | --- | --- | --- |
+| `audit` | BA-2Motifs, BACE, BBBP, Benzene, ClinTox, DILI, ESOL, FluorideCarbonyl, FreeSolv, Lipophilicity, MUTAG, MolMotif, MolMotifHard, SIDER, ShapeGGen, SynthMotifs, Tox21, hERG | 186 | 186 | 0 | — | arm |
+| `crippen` | CrippenLogP | 20 | 10 | 2 | — | arm |
+| `crippen_gps` | CrippenLogP | 20 | 10 | 2 | — | arm |
+| `crossed` | MUTAG | 36 | 12 | 3 | — | arm |
+| `crossed_hard` | MolMotifHard | 24 | 12 | 2 | — | arm |
+| `crossed_mm` | MolMotif | 24 | 12 | 2 | — | arm |
+| `crossed_repro` | MUTAG | 24 | 12 | 2 | — | **control** |
+| `gm_revalidation` | MUTAG, MolMotifHard | 8 | 4 | 2 | — | arm |
 
 <!-- END ARM INDEX -->

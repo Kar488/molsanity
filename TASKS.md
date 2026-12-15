@@ -679,10 +679,30 @@ Open, in priority order:
       The four-sentence draft in `SUBMISSION.md` says the same. Trimmed three
       sentences elsewhere to stay under the 350-word ceiling the test enforces
       (348).
-- [ ] **Resolve the four open JCIM questions** listed under *Open items before
-      submitting* in `paper/SUBMISSION.md`: manuscript file format, licence,
-      abstract length, TOC graphic. Each needs a page fetched or a form read;
-      none should be answered from memory.
+- [x] **TOC graphic: resolved, and it was required all along.** The ACS
+      specification document (fetched and text-extracted 2026-12-15) says "A
+      graphic must be included with each manuscript", with no article-type
+      exception — the author-guidelines page, which only names Viewpoints,
+      Reviews and Perspectives, is not the whole rule. The paper had none.
+      `paper/figs/make_toc_graphic.py` now builds one at the exact 3.25 × 1.75
+      in cap, in EPS and 300 dpi RGB TIF, from numbers read out of
+      `macros.tex`; `main.tex` places it on the last page under the required
+      label. **Needs your sign-off on the three statistics chosen and on the
+      originality declaration.**
+- [x] **Figure widths: the submission file was claiming compliance it did not
+      have.** It said every figure was "drawn at 7.0 in wide = 504 points ...
+      No figure needs resizing". They were drawn at 7.1 in, and the text block
+      renders full-width figures at 508.3 ACS points against a 504 maximum,
+      single-column at 244.1 against 240. Figures are now drawn at 7.0 in, the
+      overage is stated with the point/bp conversion spelled out, and
+      `tests/test_figure_sizes.py` measures it every run. Whether those bands
+      bind the initial-submission PDF at all is **not established**.
+- [ ] **Resolve the three JCIM questions still open** under *Open items before
+      submitting* in `paper/SUBMISSION.md`: manuscript file format at initial
+      submission, licence and copyright options, and abstract length. All three
+      live on `pubs.acs.org`, which refuses automated fetches (HTTP 403), so
+      they need a browser or the submission form itself. None should be
+      answered from memory.
 - [ ] **Cut a fresh release tag at submission and deposit it to Zenodo.** The
       existing `v1.0.0-jcheminf` holds one of the seven artifact arms; the six
       it is missing carry the crossed design, the signed-oracle arm and the

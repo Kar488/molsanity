@@ -82,7 +82,7 @@ def fig_faithfulness_correctness(out: Path):
     no_gt = [r for r in ROWS if r.get("gt_auroc") is None
              and r["occ_spearman"] is not None]
 
-    fig, axes = plt.subplots(1, 2, figsize=(7.1, 3.15),
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.15),
                              gridspec_kw={"width_ratios": [1.35, 1.0]})
     ax = axes[0]
     ax.axhspan(0, 0.5, color="#f3f4f6", zorder=0)
@@ -195,7 +195,7 @@ def fig_dissociation(out: Path):
     # block, so rows are compressed to fit a full-page float rather than
     # dropping an arm from the figure the caption enumerates.
     row_h = min(2.35, 8.55 / len(ARMS))
-    fig, axes = plt.subplots(len(ARMS), 2, figsize=(7.1, row_h * len(ARMS)))
+    fig, axes = plt.subplots(len(ARMS), 2, figsize=(7.0, row_h * len(ARMS)))
     for row, (ds, bb) in enumerate(ARMS):
         for col, (sp, title) in enumerate([("random", "in-distribution"),
                                            ("scaffold", "scaffold shift")]):
@@ -331,7 +331,7 @@ def fig_heatmaps(out: Path):
             sp.set_visible(False)
         return im
 
-    fig = plt.figure(figsize=(7.1, 3.3))
+    fig = plt.figure(figsize=(7.0, 3.3))
     gs = fig.add_gridspec(2, 2, width_ratios=[1, 1],
                           height_ratios=[len(gt_sets), len(datasets) - len(gt_sets)],
                           wspace=0.42, hspace=0.0)
@@ -405,7 +405,7 @@ def fig_backbone(out: Path):
 
 # ---------------------------------------------------------------- figure 5
 def fig_distributions(out: Path):
-    fig, axes = plt.subplots(1, 3, figsize=(7.1, 2.35))
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.35))
     rng = np.random.default_rng(1)
 
     ax = axes[0]
@@ -500,7 +500,7 @@ def fig_regime(out: Path):
     labels = ["confident\ncorrect", "confident\nerror", "borderline"]
     colors = ["#0072B2", "#D55E00", "#9aa2ad"]
 
-    fig, axes = plt.subplots(1, 3, figsize=(7.1, 2.3))
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.3))
 
     for ax, (field, name, chance) in zip(
             axes[:2], [("occ_spearman", "occlusion faithfulness ($\\rho$)", 0.0),
@@ -938,7 +938,7 @@ def fig_abstention(out: Path):
     LABEL = {"confidence": "confidence", "rationale_reliance": "rationale reliance",
              "occ_spearman": "occlusion faith.", "stability": "stability",
              "motif_top1_share": "motif top-1 share"}
-    fig, axes = plt.subplots(1, 2, figsize=(7.1, 2.9))
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.9))
     for i, r in enumerate(ranked):
         cov = [pt["coverage"] for pt in r["curve"]]
         # The best signal and any anti-predictive one are the two the text
@@ -1002,7 +1002,7 @@ def fig_lead(out: Path):
     ks = sorted(paired)
 
     fig, axes = plt.subplots(
-        1, 3, figsize=(7.1, 2.9), constrained_layout=True,
+        1, 3, figsize=(7.0, 2.9), constrained_layout=True,
         gridspec_kw={"width_ratios": [1, 1, 1.35]})
 
     handles = []
@@ -1120,8 +1120,11 @@ def fig_overview(out: Path):
     PAD, LEAD = 2.6, 3.3            # inset from every edge; body line pitch
 
     W, HIN = 100.0, 3.55
-    H = HIN * (W / 7.1)             # equal aspect: same units per inch
-    fig, ax = plt.subplots(figsize=(7.1, HIN))
+    # Equal aspect: the same data units per inch on both axes, so the divisor
+    # here must stay equal to the figsize width below. Both were 7.1 and both
+    # are now 7.0; they must move together.
+    H = HIN * (W / 7.0)
+    fig, ax = plt.subplots(figsize=(7.0, HIN))
     ax.set_xlim(0, W)
     ax.set_ylim(H, 0)               # lay out downward, in reading order
     ax.set_aspect("equal")

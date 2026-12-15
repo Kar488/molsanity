@@ -113,16 +113,125 @@ sized up to 240 points wide (3.33 in.) and double-column graphics must be sized
 between 300 and 504 points." Minimum resolution: line art 1200 dpi, grayscale
 600 dpi, colour 300 dpi.
 
-Every figure in this manuscript is drawn at 7.0 in wide = **504 points**, i.e.
-exactly the double-column maximum, and all are vector PDF, so the dpi minima do
-not apply. No figure needs resizing.
+Also verbatim from that appendix **[verified]**: graphics "must fit a one- or
+two-column format", the maximum depth is "660 points (9.167 in.)" including the
+caption, and "Lettering should be no smaller than 4.5 points in the final
+published format."
 
-A Table of Contents / abstract graphic is required for Viewpoints, Reviews and
-Perspectives **[verified]**; for Articles the page does not say **[not
-established]**. The specification lives in a separate "Guidelines for Table of
-Contents/Abstract Graphics" document that was **not fetched**. If the form
-requires one, `paper/figs/fig_lead.pdf` is the candidate — check its
-dimensions against that document first.
+**The previous version of this section was wrong and said so with confidence.**
+It read: "Every figure in this manuscript is drawn at 7.0 in wide = 504 points,
+i.e. exactly the double-column maximum ... No figure needs resizing." Measured:
+
+**A unit trap first, because it changes the numbers.** ACS's "points" are
+PostScript points, 72 to the inch: the guidelines gloss 240 points as "3.33
+in." and 504 points as "7 in.", which is 72/in exactly. TeX's point is 72.27 to
+the inch. A TeX length compared against an ACS figure without converting is
+wrong by 0.37%, which at this scale is about 2 pt — the same order as the
+overage being measured. Everything below is given in both.
+
+- `\textwidth` in this build is **510.2 TeX pt = 7.0600 in = 508.3 ACS
+  points**, so every figure included at `width=\textwidth` renders **4.3
+  points over** the 504-point double-column maximum.
+- `\columnwidth` is **245.0 TeX pt = 3.3900 in = 244.1 ACS points**, so a
+  figure at `width=\columnwidth` (`fig_abstention`) renders **4.1 points
+  over** the 240-point single-column maximum.
+- The figures were drawn at 7.1 in, not the 7.0 in the old sentence claimed.
+  They are now drawn at 7.0 in = 504 ACS points, so the *file* sits at the
+  maximum even though the text block it is scaled into is 4.3 points wider.
+- The two `fig_molgrid_*` panels sit in one `figure*` under one caption at
+  0.495 `\textwidth` each. Read as one double-column graphic that is 508.3
+  points, as above. Read as two separate graphics they would be 251.6 points
+  each, which falls in the gap ACS leaves between 240 and 300 — so if a
+  production editor treats them separately they will need splitting or
+  merging. Noted because the distinction is not ours to make.
+- Depth: the tallest is `fig_dissociation`, 512 TeX pt as drawn and 510 ACS
+  points as rendered, against a 660-point limit. No figure is close.
+
+What is **not established** is whether those bands bind the *initial submission
+PDF* at all, or only graphics supplied for production. JCIM uses Fast Format,
+under which the manuscript is not typeset to ACS style at submission, and ACS
+re-typesets an accepted paper into its own template — so a 6.2 pt overage in
+the author's two-column preprint may be irrelevant. Nothing on the fetched
+pages settles it.
+
+Two reasons not to chase it by shrinking the text block: it costs a page (47 to
+48) and introduces layout warnings, and the figures are vector PDFs generated
+by `paper/figs/make_figures.py`, so if ACS asks for exact widths every one can
+be re-emitted at 504 pt or 240 pt by changing one constant. The overage is
+recorded here rather than hidden, and `tests/test_figure_sizes.py` measures it
+on every run so this section cannot drift from the build again.
+
+## Table of Contents / abstract graphic — REQUIRED, and we do not have one
+
+**[verified]**, from "Guidelines for Table of Contents/Abstract Graphics",
+`pubsapp.acs.org/paragonplus/submission/toc_abstract_graphics_guidelines.pdf`,
+dated "Updated February 28, 2024", fetched and text-extracted 2026-12-15. The
+earlier reading of this file — "required for Viewpoints, Reviews and
+Perspectives; for Articles the page does not say" — was drawn from the
+author-guidelines page, which indeed does not say. The specification document
+does, and it does not carve out Articles:
+
+> "A graphic must be included with each manuscript for display in the table of
+> contents (TOC) and the abstract."
+
+Specifications, verbatim:
+
+- "Submit the graphic at the actual size to be used for the TOC so that it will
+  fit in an area no larger than 3.25 inches by 1.75 inches (approx. 8.25 cm by
+  4.45 cm)."
+- "Use a sans serif font type such as Helvetica, preferably at 8 pt. but no
+  smaller than 6 pt."
+- "The graphic file should be saved as either: TIF at 300 dpi for color and at
+  1200 dpi for black and white. EPS in RGB document color mode with all fonts
+  converted to outlines or embedded in the file."
+- "Label the graphic 'For Table of Contents Only' and provide it on the last
+  page of the submitted manuscript. It can also be uploaded with the manuscript
+  as 'Graphics for manuscript' in addition to being included in the manuscript
+  file."
+- "The graphic must be entirely original, unpublished artwork created by one of
+  the coauthors."
+- "Avoid choosing a graphic that already appears within the text of the
+  manuscript."
+- "The graphic should not include a photograph, drawing, or caricature of any
+  person, living or deceased."
+
+Two consequences. First, **`paper/figs/fig_lead.pdf` is not a candidate** — the
+last rule rules out anything already in the text, and that figure is in it. A
+new graphic was needed. Second, the format requirement is TIF or EPS, not PDF,
+and no manuscript figure was in either.
+
+**Status: drafted, needs your approval.** `paper/figs/make_toc_graphic.py`
+builds it and emits all three files:
+
+| file | what it is for |
+| --- | --- |
+| `paper/figs/fig_toc_graphic.eps` | the submission upload (EPS, fonts embedded as Type 42) |
+| `paper/figs/fig_toc_graphic.tif` | the alternative submission upload (RGB, 300 dpi) |
+| `paper/figs/fig_toc_graphic.pdf` | for the last page of the manuscript only, not a submission format |
+
+It is a 3.25 × 1.75 in card — the exact maximum, not cropped to the ink —
+carrying the title, a two-line strapline, and three ratios: `\nSelMismatch` of
+`\nSelectionTests`, `\dirNAboveChance` of `\dirNEdges`, and
+`\crossAllFiveNInverting` of `\crossAllFiveNComparisons`. **Every number is
+read from `paper/generated/macros.tex`**, so it cannot drift from the
+manuscript, and `tests/test_toc_graphic.py` fails if it does.
+
+It deviates from the house style in one respect, deliberately: the manuscript
+is set in a Pagella serif, and ACS asks for "a sans serif font type such as
+Helvetica". The graphic uses TeX Gyre Heros, a Helvetica metric clone, at 8 pt
+— ACS's preferred size, above their 6 pt floor.
+
+`main.tex` puts it on the last page under the label "For Table of Contents
+Only", which is where the guideline asks for it. The label is on the page and
+not inside the artwork: the artwork is reproduced in the published table of
+contents, where that label would be wrong, and it would also eat part of the
+capped area.
+
+Three things only you can settle: whether the three ratios are the three you
+want leading the paper; whether the wording on them is right; and the
+authorship rule — "entirely original, unpublished artwork created by one of the
+coauthors" — which is a declaration you make, not something a generator can
+assert on your behalf.
 
 ## Keywords
 

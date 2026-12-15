@@ -209,4 +209,27 @@
 
 \input{body}
 
+% --- ACS Table of Contents / abstract graphic -----------------------------
+% "Label the graphic 'For Table of Contents Only' and provide it on the last
+% page of the submitted manuscript." -- Guidelines for Table of
+% Contents/Abstract Graphics, updated 2024-02-28. The label goes on the page,
+% not inside the artwork: the artwork is reproduced in the published table of
+% contents, where the label would be wrong, and it would also eat part of the
+% 3.25 x 1.75 in area the same document caps the graphic at.
+%
+% The graphic is built by paper/figs/make_toc_graphic.py, which also emits the
+% EPS and TIF that ACS actually accepts; the PDF included here is for this page
+% only. \clearpage before it, so it is the last page rather than wherever a
+% float lands.
+\clearpage
+\onecolumn
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+  {\small For Table of Contents Only\par}
+  \vspace{10pt}
+  \includegraphics{figs/fig_toc_graphic.pdf}
+\end{center}
+\vspace*{\fill}
+
 \end{document}

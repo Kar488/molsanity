@@ -977,6 +977,46 @@ arithmetic was sound and the *prose* had not finished catching up with it.
   the manuscript points a reader at the head of the repository, which is not
   an immutable archive.
 
+## Two submission claims that were confidently wrong 2026-12-15
+
+Both were in `paper/SUBMISSION.md`, the file whose entire point is to separate
+what has been verified from what has not. Neither was a number from the
+pipeline, which is why none of the existing checks could see them.
+
+- **"Every figure in this manuscript is drawn at 7.0 in wide = 504 points, i.e.
+  exactly the double-column maximum ... No figure needs resizing."** Measured:
+  the figures were drawn at **7.1 in**, and the text block renders a full-width
+  figure at **508.3 ACS points** against ACS's 504 maximum and a single-column
+  figure at **244.1** against 240. There is also a unit trap underneath it that
+  the original sentence walked straight into: ACS's "points" are PostScript
+  points (72/in; they gloss 504 as "7 in."), TeX's are 72.27/in, and comparing
+  the two without converting is wrong by 0.37% — about 2 points here, the same
+  order as the overage. The figures are now drawn at 7.0 in, both numbers are
+  stated in both units, and `tests/test_figure_sizes.py` fails if the file's
+  numbers stop matching the build. What is **not established** is whether those
+  bands bind the initial-submission PDF at all or only production graphics;
+  shrinking the text block to comply costs a page and adds layout warnings, so
+  it has not been done.
+- **"A Table of Contents / abstract graphic is required for Viewpoints,
+  Reviews and Perspectives; for Articles the page does not say [not
+  established]."** The author-guidelines page indeed does not say. The separate
+  specification document does, and it has no article-type exception: "A graphic
+  must be included with each manuscript for display in the table of contents
+  (TOC) and the abstract." So a required deliverable was recorded as an open
+  question and the paper had none. The earlier note also proposed
+  `fig_lead.pdf` for it, which the same document forbids — "Avoid choosing a
+  graphic that already appears within the text of the manuscript."
+  `paper/figs/make_toc_graphic.py` now builds an original one at the exact cap,
+  in the two formats ACS accepts, from numbers read out of `macros.tex`.
+- **The general lesson, which is the same one as the release tag.** Three times
+  now the error has been a confident claim *about* the work rather than a wrong
+  measurement *in* it: the tag that was not this manuscript's state, the
+  figures that were not 504 points, the required graphic recorded as optional.
+  The pipeline's numbers are checked to several decimal places; the sentences
+  around them were not checked at all until each one was caught by hand. The
+  three new test files exist to close that gap, but they close it only for the
+  three claims that happened to be caught.
+
 ## The documented build command produced a manuscript with numbers missing 2026-12-14
 
 - **Every artifact reader took a working-directory-relative default path.**

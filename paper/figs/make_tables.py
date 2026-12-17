@@ -2117,6 +2117,25 @@ def macros():
                 add("crossAllFiveNNeither",
                     str(sum(1 for t in _all5
                             if not t.inverts and not t.same_best)))
+                # The agreeing side of the same tally, stated rather than left
+                # to subtraction. "Inverting in N of M" read as though
+                # inversion were the usual outcome; it is the minority one,
+                # and the defensible claim is that a ranking CAN change
+                # between backbones and seeds, not that it generally
+                # reverses. Reported alongside the strongest agreement in the
+                # design so the reader can see the spread, not just its worst
+                # end.
+                _pos5 = [t for t in _all5
+                         if t.rho is not None and t.rho > 0]
+                add("crossAllFiveNAgreeing", str(len(_pos5)))
+                _perfect = [t for t in _pos5 if abs(t.rho - 1.0) < 1e-9]
+                add("crossAllFiveNPerfect", str(len(_perfect)))
+                add_flag("HasCrossFivePerfect", bool(_perfect))
+                _rhos5 = [t.rho for t in _all5 if t.rho is not None]
+                if _rhos5:
+                    add("crossAllFiveRhoMin", snum(min(_rhos5)))
+                    add("crossAllFiveRhoMax", snum(max(_rhos5)))
+                    add("crossAllFiveRhoMedian", snum(_median(_rhos5)))
                 # How many comparisons actually reach p<0.05, counted rather
                 # than asserted. The abstract and three places in the body
                 # said "nothing reaches p<0.05" as fixed prose, which was

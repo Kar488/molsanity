@@ -267,35 +267,35 @@ file that they match was unfounded. Read the agreement on the form.
 
 Feature attributions justify molecular GNN predictions but are rarely audited
 for reliability: existing frameworks ask whether an explanation is faithful to
-the model, not whether it recovers the chemistry or where it stops being
-trusted. MolSanity audits attributions rather than proposing one, scoring
-every (dataset × backbone × attributor × split) cell on six axes including
-coherence, faithfulness, ground-truth localisation, stability and calibration.
-Whether faithfulness tracks correctness depends on which metric is asked:
-across 4 metrics on 47 ground-truth cells, nothing survives leave-one-arm-out
-under our occlusion operator (-0.124) while Fidelity+ and GraphFramEx's
-characterisation score reach +0.450 and +0.375 (p=0.002 and 0.009), surviving
-every refit. Rankings also need not agree between backbones. Over the 5 of 6
-attributors free of an instrumentation fault we found in GraphMask (held out
-until revalidated), GINE and graph-transformer orderings correlate at -0.400,
--0.900 and +0.300 over 3 seeds on MUTAG, backbones within 0.018 test AUC, at
-+0.900, +0.700 and +0.100 on MolMotifHard (GINE 0.990-0.997 vs. 0.918-0.985),
-and at +0.600, -0.359 and +1.000 on MolMotif: inverting in 3 of 9 comparisons
-and flipping sign between seeds on 2 of 3 arms. Descriptively: the ranking
-cannot be read off one backbone or one seed. Nothing shows architecture caused
-it. By exact permutation 1 of 9 comparisons reaches p<0.05, and at n=5 only a
-perfect |rho|=1.000 can: this design certifies agreement only when total. A
+the model, not whether it recovers the chemistry. MolSanity audits
+attributions rather than proposing one, scoring every (dataset × backbone ×
+attributor × split) cell on six axes including coherence, faithfulness,
+ground-truth localisation, stability and calibration. Whether faithfulness
+tracks correctness depends on which metric is asked: across 4 metrics on 47
+ground-truth cells, nothing survives leave-one-arm-out under our occlusion
+operator (-0.124) while Fidelity+ and GraphFramEx's characterisation score
+reach +0.450 and +0.375 (p=0.002 and 0.009), surviving every refit. Over the 5
+of 6 attributors free of an instrumentation fault we found in GraphMask (held
+out until revalidated), GINE and graph-transformer orderings correlate at
+-0.400, -0.900 and +0.300 over 3 seeds on MUTAG, backbones within 0.018 test
+AUC, at +0.900, +0.700 and +0.100 on MolMotifHard, and at +0.600, -0.359 and
++1.000 on MolMotif: agreeing in sign in 6 of 9 comparisons and inverting in 3
+(median +0.300), and flipping sign between seeds on 2 of 3 arms. So a ranking
+can change with backbone or seed - not that it generally reverses - and no
+single backbone or seed settles it. Nothing shows architecture caused it. By
+exact permutation 1 of 9 comparisons reaches p<0.05, and at n=5 only a perfect
+|rho|=1.000 can: this design certifies agreement only when total. A
 faithfulness-only ranking misses the ground-truth-best attributor in 26 of 30
 tests, no less often in distribution than under shift. All this scores where
-an attribution points, not its sign: a mask cannot express one. Crippen logP,
-whose signed per-atom contributions sum exactly to the label, makes sign
-checkable: the edge over each molecule's constant-sign baseline is positive in
-1 of 16 at R^2 0.621-0.815, and 0 of 16 on a graph transformer at R^2
-0.499-0.820. Magnitude survives, sign does not. Whether localisation predicts
-direction is unsettled: rho=0.012 (p=0.966) on GINE and 0.485 (p=0.057) on the
-transformer, 16 cells each. Limits: 186 of 1260 factorial cells; homogeneity
-power 0.12-0.34 on 5 arms; an unaudited arm's prediction interval
--0.917-+0.924. Figures regenerate from committed artifacts.
+an attribution points, not its sign. Crippen logP, whose signed per-atom
+contributions sum exactly to the label, makes sign checkable: the edge over
+each molecule's constant-sign baseline is positive in 1 of 16 at R^2
+0.621-0.815, and 0 of 16 on a graph transformer at R^2 0.499-0.820. Magnitude
+survives; sign agreement rarely beats that baseline - weaker than showing none
+is recovered. Whether localisation predicts direction is unsettled: rho=0.012
+(p=0.966)% and 0.485 (p=0.057), 16 cells each. Limits: 186 of 1260 factorial
+cells; homogeneity power 0.12-0.34 on 5 arms; an unaudited arm's prediction
+interval -0.917-+0.924.
 
 ## The abstract length is an open decision
 
@@ -417,11 +417,18 @@ policy, not optional courtesy.
 >
 > Third, that third seed was run under a later version of our audit code than
 > the first two -- the configuration differs only in the seed, but the record
-> schema gained six fields and renamed one. The seed and the code version are
-> therefore not separated, and we say so in the manuscript rather than
-> presenting the run as a clean replicate. It does not change the conclusion,
-> which is in either case weaker than the one we started with. We treat all
-> three episodes as findings about how narrowly such claims generalise, and the
+> schema gained six fields and renamed one. Rather than leave the seed and the
+> code version confounded, we re-ran each arm at *all* of its seeds under the
+> current code and diffed the already-recorded seeds field by field, molecule
+> by molecule, against the committed cells. On the MolMotif arm nothing
+> differed: 0 of 960 field-molecule comparisons across 24 cells and 36 shared
+> fields. On MolMotifHard every difference was confined to the four GraphMask
+> cells -- the attributor whose frozen-predictor defect we describe above --
+> and the twenty cells using the other five attributors differed in 0 of 800.
+> The code change therefore does not account for the third seed's result. The
+> diffs are committed alongside the runs they describe, and the landing tool
+> now refuses to add a seed to an existing arm without one. We treat all three
+> episodes as findings about how narrowly such claims generalise, and the
 > manuscript reports negative and null results at the same length as positive
 > ones throughout.
 >

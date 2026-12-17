@@ -153,17 +153,24 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
   $\crossRepFiveTiedMax{}$ of $\crossRepFiveTiedOf{}$ attributors are within
   two standard errors of each other and the finer ordering is a tie-break, and its
   two backbones are further apart in test AUROC
-  ($\crossRepAucGINESone{}$--$\crossRepAucGINESzero{}$ against
-  $\crossRepAucGPSSzero{}$--$\crossRepAucGPSSone{}$). Over the
+  ($\crossRepAucGINELo{}$--$\crossRepAucGINEHi{}$ against
+  $\crossRepAucGPSLo{}$--$\crossRepAucGPSHi{}$). Over the
   $\crossAllFiveNComparisons{}$ comparisons the $\crossNArms{}$ arms give, the
-  ranking inverts in $\crossAllFiveNInverting{}$, holds in
-  $\crossAllFiveNSameBest{}$ and does neither in
-  $\crossAllFiveNNeither{}$\ifHasCrossedSignSplit{}, and on
+  two backbones agree in sign in $\crossAllFiveNAgreeing{}$ and the ranking
+  inverts in $\crossAllFiveNInverting{}$ (median
+  $\crossAllFiveRhoMedian{}$, range $\crossAllFiveRhoMin{}$ to
+  $\crossAllFiveRhoMax{}$); separately, the two backbones name the same best
+  attributor in $\crossAllFiveNSameBest{}$ and neither agree in sign nor
+  name the same best in $\crossAllFiveNNeither{}$ --- those two counts
+  describe a different cut and do not partition the
+  comparisons\ifHasCrossedSignSplit{}; on
   $\crossNArmsSignSplit{}$ of $\crossNArms{}$ arms the seeds disagree about the
   sign\fi. We
-  report that descriptively: the benchmarks disagree, so transport failure is
-  not a general law and cannot be read off a single backbone, but nothing here
-  isolates architecture as its cause (\nameref{sec:crossed}). Every coefficient quoted is over the
+  report that descriptively, and at the strength the counts support: agreement
+  is the majority outcome, so the claim is that a ranking \emph{can} change
+  between backbones, not that it generally reverses. Transport failure is
+  therefore not a general law and cannot be read off a single backbone, but
+  nothing here isolates architecture as its cause (\nameref{sec:crossed}). Every coefficient quoted is over the
   $\crossFiveAN{}$ attributors a frozen-predictor defect in GraphMask does not
   affect (\nameref{sec:crossed}).
   \else
@@ -1730,8 +1737,8 @@ $\crossFiveTiedMax{}$ of $\crossFiveTiedOf{}$, so there the inversion is
 between attributors the measurement does separate. Third, the two backbones
 are not
 as comparable here as they are on \crossDataset{}: test AUC is
-\crossRepAucGINESzero{} and \crossRepAucGINESone{} on GINE against
-\crossRepAucGPSSzero{} and \crossRepAucGPSSone{} on GPS, where on
+\crossRepAucGINEList{} on GINE against
+\crossRepAucGPSList{} on GPS, where on
 \crossDataset{} the two sit within \crossAucSpread{} of each other. The
 preserved ranking on this arm is therefore measured across a wider gap in
 predictive quality, not a narrower one. The asymmetry matters: this

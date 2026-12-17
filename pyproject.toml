@@ -37,10 +37,15 @@ graph = [
     "rdkit>=2023.9",
 ]
 tdc = ["PyTDC>=0.4"]
-# SubgraphX. DIG needs the compiled torch_sparse/torch_scatter extensions;
-# where no wheel matches the installed torch they build from source (slow, but
-# it does work), and if the import still fails the audit skips and logs the
-# SubgraphX cells rather than aborting the run.
+# SubgraphX. These are the dependencies DIG *declares*, not the ones this
+# integration needs: attributors/subgraphx.py imports
+# dig.xgraph.method.subgraphx past the package initialiser, so torch_sparse
+# and torch_scatter are never imported and a source checkout of DIG on
+# PYTHONPATH is sufficient. Installing this extra is therefore optional even
+# for SubgraphX, and on some torch versions torch-scatter will not build at
+# all (its setup.py uses setuptools' removed install_layout). If the import
+# does fail, the audit logs and skips the SubgraphX cells rather than
+# aborting the run. See LIMITATIONS.md.
 subgraphx = [
     "torch-scatter>=2.1",
     "torch-sparse>=0.6",

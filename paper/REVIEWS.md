@@ -206,25 +206,30 @@ Still open or partly done, and why:
 
 ## What this means for the resubmission
 
-The revision work since the rejection has been deep on a narrow front. It
+The revision work since the rejection was deep on a narrow front first. It
 answered the two comments that bear hardest on the science — backbone
 performance as a confounder (R2) and the missing sign/direction analysis
 (R1.4) — and the second of those became a new section and a new headline
 result. It also withdrew the general claims R1.1 attacked.
 
-It has barely touched the presentation complaints, which is what the editor's
-letter led with ("significant improvements are needed in the scientific
-framing, structure and presentation"). Reviewer 2's central charge is that the
-manuscript reads as unedited model output, and four of his five examples of
-that are still in the main text, as is almost every one of his twelve minor
-points. Those are cheap to fix and expensive to leave: at a new venue they
-will read exactly as they did at the old one.
+The presentation complaints, which is what the editor's letter led with
+("significant improvements are needed in the scientific framing, structure and
+presentation"), were then worked through on 2026-12-17. Reviewer 2's central
+charge is that the manuscript reads as unedited model output; all five of his
+examples are now addressed and eleven of his twelve minor points are done.
 
-Two of the open items are not cheap and should be decided deliberately:
+What is left is of two kinds. Most of it is a decision, not a task: whether to
+replace the Tier 2/3 datasets with OpenADMET, whether the no-ground-truth
+datasets earn their space, whether to add a fingerprint-clustering split, and
+whether to make the tests one-sided. Each is recorded above with what the
+manuscript currently says.
+
+Two items are neither cheap nor decided:
 
 - **R1.5**, running the selection-consistency test per seed, needs the
   selection arm re-run so the records carry their seed. The headline 26-of-30
-  rests on it.
+  rests on it. `configs/selection.yaml` is that re-run; it is in progress.
 - **R2's restructure**, which the editor explicitly called "beyond the scope of
-  a conventional revision". Nothing has been done here, and nothing in the
-  current plan does it.
+  a conventional revision". The forward references the comment named are
+  fixed, but the introduction still carries a numbered contributions list with
+  statistics in it, which is the shape he objected to.

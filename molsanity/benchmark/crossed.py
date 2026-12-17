@@ -219,6 +219,69 @@ def crossed_arms_by_dataset(parent: Path | str = _RESULTS / "artifacts",
 # asymptotic wherever it is reported.
 _EXACT_MAX_N = 10
 
+#: Resamples for the Monte Carlo permutation test used above
+#: ``_EXACT_MAX_N``. The alternative there used to be scipy's asymptotic
+#: p-value, which this work disavows elsewhere for being anticonservative at
+#: small n -- so quoting it for the couplings while refusing it for the
+#: transport coefficients was an inconsistency the paper had to label rather
+#: than resolve. A permutation test makes no distributional assumption; the
+#: only thing lost against enumeration is resolution, and that is quantified
+#: and reported as a Monte Carlo standard error rather than hidden.
+#: At 200,000 resamples the standard error near p = 0.05 is about 0.0005.
+_MC_RESAMPLES = 200_000
+#: Fixed so the p-values are reproducible: a seed that changed between runs
+#: would move a reported number with no change in the data.
+_MC_SEED = 20261217
+
+
+def permutation_spearman_p_from_values(
+        xs: Sequence[float], ys: Sequence[float],
+        n_resamples: int = _MC_RESAMPLES,
+        seed: int = _MC_SEED) -> tuple[float, float] | None:
+    """Monte Carlo two-sided permutation p-value for Spearman's rho.
+
+    Returns ``(p, mc_standard_error)``, or ``None`` if a ranking is constant.
+    Use where :func:`exact_spearman_p_from_values` returns ``None`` because
+    *n* is past the enumerable range.
+
+    The estimator is ``(1 + #{|rho*| >= |rho|}) / (1 + B)``. The added one is
+    not a rounding convenience: without it the test can return exactly zero,
+    which is a probability no permutation test is entitled to report, and the
+    plus-one form is the one that keeps the test valid at its nominal level.
+
+    Ties are handled by construction -- the null is built by permuting the
+    observed ranks, so whatever ties they carry are carried into every
+    resample, exactly as :func:`_tied_rho_distribution` does by enumeration.
+    """
+    import numpy as np
+
+    n = len(xs)
+    if n != len(ys) or n < 2:
+        return None
+    rx = np.asarray(average_ranks(xs), dtype=float)
+    ry = np.asarray(average_ranks(ys), dtype=float)
+    if len(set(rx.tolist())) < 2 or len(set(ry.tolist())) < 2:
+        return None
+
+    def _std(v):
+        return (v - v.mean()) / v.std()
+
+    zx, zy = _std(rx), _std(ry)
+    rho = float(zx @ zy / n)
+    rng = np.random.default_rng(seed)
+    # Chunked so the permutation matrix never has to fit in memory whole.
+    hits = 0
+    done = 0
+    target = abs(rho) - 1e-12
+    while done < n_resamples:
+        b = min(50_000, n_resamples - done)
+        perms = rng.random((b, n)).argsort(axis=1)
+        rhos = (zy[perms] @ zx) / n
+        hits += int(np.count_nonzero(np.abs(rhos) >= target))
+        done += b
+    return (1.0 + hits) / (1.0 + n_resamples), \
+        float(np.sqrt(max(hits, 1) / (n_resamples ** 2)))
+
 
 @lru_cache(maxsize=None)
 def _rho_distribution(n: int) -> tuple[tuple[float, int], ...]:
@@ -580,10 +643,15 @@ def within_backbone_coupling(arms: Iterable[Arm], x: str = "occ_spearman",
     pooled coefficient can be produced or destroyed by that offset alone.
 
     Returns ``{backbone: (rho, p, n, p_is_exact)}``. The p-value is the exact
-    permutation one where ``n`` allows it and scipy's asymptotic one
-    otherwise, with the flag saying which: the crossed tables disavow the
-    t-approximation for their n=5 coefficients, so a coupling p-value from
-    that same approximation cannot be reported beside them unlabelled.
+    enumerated permutation one where ``n`` allows it, and a Monte Carlo
+    permutation p-value otherwise; ``p_is_exact`` says which. Neither is the
+    t-approximation, which this module disavows for its n=5 coefficients and
+    therefore must not quote for a coupling reported beside them. That is
+    what it used to do, labelled: the third seeds took every coupling to
+    n=15, so *every* coupling in the paper was carrying an approximation the
+    paper refuses elsewhere, and labelling it is not the same as not
+    depending on it. :func:`coupling_p_detail` reports the resolution of the
+    Monte Carlo ones so the cost of not enumerating is quantified.
     """
     from scipy.stats import spearmanr
 
@@ -596,13 +664,45 @@ def within_backbone_coupling(arms: Iterable[Arm], x: str = "occ_spearman",
             continue
         xs = [a.metrics[x] for a in sub]
         ys = [a.metrics[y] for a in sub]
-        r = spearmanr(xs, ys)
-        rho = float(r.correlation)
+        rho = float(spearmanr(xs, ys).correlation)
         got = exact_spearman_p_from_values(xs, ys)
-        out[bb] = (rho,
-                   float(r.pvalue) if got is None else got[0],
-                   len(sub),
-                   got is not None)
+        if got is not None:
+            out[bb] = (rho, got[0], len(sub), True)
+            continue
+        mc = permutation_spearman_p_from_values(xs, ys)
+        if mc is None:                       # a constant ranking: no test
+            continue
+        out[bb] = (rho, mc[0], len(sub), False)
+    return out
+
+
+def coupling_p_detail(arms: Iterable[Arm], x: str = "occ_spearman",
+                      y: str = "gt_auroc") -> dict:
+    """How each coupling's p-value was obtained, and at what resolution.
+
+    Returns ``{backbone: {"method": "enumerated"|"montecarlo", "n": int,
+    "n_resamples": int|None, "mc_se": float|None}}``. Reported so the prose
+    can state the precision of a Monte Carlo p rather than present it as if
+    it were enumerated.
+    """
+    arms = [a for a in arms
+            if a.metrics.get(x) is not None and a.metrics.get(y) is not None]
+    out = {}
+    for bb in sorted({a.backbone for a in arms}):
+        sub = [a for a in arms if a.backbone == bb]
+        if len(sub) < 4:
+            continue
+        xs = [a.metrics[x] for a in sub]
+        ys = [a.metrics[y] for a in sub]
+        if exact_spearman_p_from_values(xs, ys) is not None:
+            out[bb] = {"method": "enumerated", "n": len(sub),
+                       "n_resamples": None, "mc_se": None}
+            continue
+        mc = permutation_spearman_p_from_values(xs, ys)
+        if mc is None:
+            continue
+        out[bb] = {"method": "montecarlo", "n": len(sub),
+                   "n_resamples": _MC_RESAMPLES, "mc_se": mc[1]}
     return out
 
 

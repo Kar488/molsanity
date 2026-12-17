@@ -106,7 +106,7 @@
 
 ## Crossed design (attributor x backbone, same molecules)
 
-Recomputed from `results/artifacts/crossed*/` by `scripts/crossed_results.py`, not copied from the manuscript. **Five attributors** throughout: GraphMask is excluded from every coefficient below because its committed cells on two of the three arms predate the frozen-predictor guard (see the revalidation table). `p` is the exact permutation p-value where *n* allows enumeration and the t-approximation otherwise, marked `~`.
+Recomputed from `results/artifacts/crossed*/` by `scripts/crossed_results.py`, not copied from the manuscript. **Five attributors** throughout: GraphMask is excluded from every coefficient below because its committed cells on two of the three arms predate the frozen-predictor guard (see the revalidation table). `p` is a permutation p-value throughout: enumerated over all rank permutations where *n* allows it, and Monte Carlo over 200,000 relabellings otherwise, marked `~`. The t-approximation is used nowhere.
 
 ### Rank transport between backbones (gt_auroc, five attributors)
 
@@ -124,14 +124,14 @@ Recomputed from `results/artifacts/crossed*/` by `scripts/crossed_results.py`, n
 
 ### Within-backbone faithfulness-correctness coupling (five attributors)
 
-| arm | dataset | backbone | n | rho | p | exact |
+| arm | dataset | backbone | n | rho | p | enumerated |
 | --- | --- | --- | --- | --- | --- | --- |
 | `crossed` | MUTAG | GINE | 15 | -0.207 | ~0.459 | no |
-| `crossed` | MUTAG | GPS | 15 | -0.543 | ~0.037 | no |
-| `crossed_hard` | MolMotifHard | GINE | 15 | +0.179 | ~0.524 | no |
+| `crossed` | MUTAG | GPS | 15 | -0.543 | ~0.039 | no |
+| `crossed_hard` | MolMotifHard | GINE | 15 | +0.179 | ~0.523 | no |
 | `crossed_hard` | MolMotifHard | GPS | 15 | +0.307 | ~0.265 | no |
 | `crossed_mm` | MolMotif | GINE | 15 | -0.100 | ~0.723 | no |
-| `crossed_mm` | MolMotif | GPS | 15 | +0.118 | ~0.676 | no |
+| `crossed_mm` | MolMotif | GPS | 15 | +0.118 | ~0.675 | no |
 
 ### Model fit per arm (test AUC, so a non-transporting ranking is not just a worse model)
 

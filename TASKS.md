@@ -679,13 +679,25 @@ Open, in priority order:
       "nothing reaches p<0.05" sentence in the abstract and three body
       passages. All of it is now generated rather than asserted.
 
-- [ ] **Decide whether the couplings stay at n=15 on all three arms.**
-      Supersedes the primary-arm-only question below. The third seeds take
-      every coupling past the exact-enumeration ceiling: **0 of 6 now has an
-      exact null, where 4 did.** The body states this as a loss. The options
-      are unchanged (raise `_EXACT_MAX_N`, report per seed, or keep the
-      approximation and the label); what has changed is that it is no longer
-      one arm's problem.
+- [x] **Decide whether the couplings stay at n=15 on all three arms.**
+      Done 2026-12-17, and resolved rather than labelled. Reporting per seed
+      was the obvious move and is the wrong one: it drops n to 5, where only
+      a perfect |rho| = 1.000 is reachable, so it trades an approximation for
+      a test that cannot resolve anything. Raising `_EXACT_MAX_N` is not
+      available either (15! is 1.3e12). The couplings now fall back to a
+      **Monte Carlo permutation test** over 200,000 relabellings of the
+      observed ranks, seeded fixed for reproducibility, reported with its
+      Monte Carlo standard error (<=0.002 here). The t-approximation is used
+      nowhere in the crossed section any more. Validated against enumeration
+      at n<=10 across twelve random draws: largest discrepancy 0.58 MC
+      standard errors.
+
+      **It changed a judgement.** MUTAG/GPS reads p = 0.039, and the paper
+      had declined to call it significant *because the test was untrustworthy*.
+      That ground is gone -- the permutation test returns essentially the same
+      number. The body now declines it for the right reason instead: 6
+      couplings, no multiplicity correction, so one crossing 0.05 is close to
+      what the design produces by chance.
 - [ ] **Decide whether the primary arm's coupling should stay at n=15.** Three
       seeds take it past the n=10 exact-enumeration ceiling, so its p-values
       are now the t-approximation the rest of the section disavows. Options:

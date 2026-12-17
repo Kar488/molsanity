@@ -1445,22 +1445,42 @@ def macros():
                 # the thing the primary arm's paragraph leans on.
                 add_flag(_tag[0].upper() + _tag[1:] + "OppositeSign",
                          len(_signs) > 1)
-            # How many of the couplings, over every arm, still have an exact
-            # null. The paragraph that explains the loss of enumerability was
-            # written when it affected the primary arm alone; a third seed on
-            # the other arms takes them to the same n, so the sentence has to
-            # count rather than name one arm.
-            _cup_ex, _cup_tot = 0, 0
+            # How each coupling's p-value was obtained, over every arm. The
+            # paragraph explaining the loss of enumerability was written when
+            # it affected the primary arm alone; the third seeds took them
+            # all to n=15. None is enumerated now, and none is asymptotic
+            # either: the fallback is a Monte Carlo permutation test, so the
+            # prose quotes a resolution rather than a disclaimer.
+            from molsanity.benchmark.crossed import coupling_p_detail
+            _cup_ex, _cup_tot, _cup_mc = 0, 0, 0
+            _mc_se, _mc_B, _cup_n = [], set(), set()
             for _ad in [CROSSED_PRIMARY] + _crossed_replications():
                 _a5 = [a for a in _crossed(_ad) if a.attributor != "GraphMask"]
-                for _bb, (_r, _pv, _k, _ex) in \
-                        within_backbone_coupling(_a5).items():
+                for _bb, _det in coupling_p_detail(_a5).items():
                     _cup_tot += 1
-                    _cup_ex += bool(_ex)
+                    _cup_n.add(_det["n"])
+                    if _det["method"] == "enumerated":
+                        _cup_ex += 1
+                    else:
+                        _cup_mc += 1
+                        _mc_se.append(_det["mc_se"])
+                        _mc_B.add(_det["n_resamples"])
             if _cup_tot:
                 add("crossNCouplings", str(_cup_tot))
                 add("crossNCouplingsExact", str(_cup_ex))
+                add("crossNCouplingsMC", str(_cup_mc))
                 add_flag("HasAnyExactCoupling", _cup_ex > 0)
+                add_flag("HasMonteCarloCoupling", _cup_mc > 0)
+                if len(_cup_n) == 1:
+                    add("crossCouplingN", str(next(iter(_cup_n))))
+                if _mc_se:
+                    # Worst resolution over the Monte Carlo couplings, so the
+                    # sentence states the weakest one rather than an average
+                    # that flatters it.
+                    add("crossCouplingMCSeMax", num(max(_mc_se)))
+                if len(_mc_B) == 1:
+                    add("crossCouplingMCResamples",
+                        f"{next(iter(_mc_B)):,}".replace(",", "{,}"))
             # How far the affected attributor's recorded predictions actually
             # diverged. Measured per (dataset, backbone, split, seed) across
             # every crossed arm on disk, not asserted.
@@ -1674,6 +1694,24 @@ def macros():
                 # (and crosses the same approximate threshold) -- so reporting
                 # only the primary was the one-arm selective reporting this
                 # section claims to have stopped doing.
+                # How many of them cross 0.05, counted. The prose said "two of
+                # these recomputed coefficients cross p<0.05" and named the
+                # two; one of them had never crossed it and the other stopped
+                # when the third seeds moved it from 0.026 to 0.163. A
+                # sentence that names its own instances goes stale silently.
+                _rv_cross = sorted(
+                    (_armname(_nm), _bb, _v[1])
+                    for _nm, _a in _rv["arms"].items()
+                    for _bb, _v in _a["coupling_after"].items()
+                    if _v[1] is not None and _v[1] < 0.05)
+                _rv_tot = sum(len(_a["coupling_after"])
+                              for _a in _rv["arms"].values())
+                add("gmRevalNCupCrossing", str(len(_rv_cross)))
+                add("gmRevalNCup", str(_rv_tot))
+                add_flag("HasGmRevalCupCrossing", bool(_rv_cross))
+                if _rv_cross:
+                    add("gmRevalCupCrossingList", _andlist(
+                        [f"{a}/{b} at $p={pfmt(p)}$" for a, b, p in _rv_cross]))
                 for _nm, _a in sorted(_rv["arms"].items()):
                     _pre = ("gmRevalCup" if _nm == CROSSED_PRIMARY_ARM
                             else "gmRevalRepCup")

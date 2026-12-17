@@ -597,3 +597,101 @@ def test_two_disagreeing_reports_in_one_arm_raise(tmp_path):
     (tmp_path / "RESULTS_seed0.md").write_text(table.format("0.222"))
     with pytest.raises(ValueError, match="disagree"):
         predictive_quality(tmp_path)
+
+
+# --- The Monte Carlo permutation null used past the enumerable range -------
+#
+# The couplings sat at n=15 after the third seeds and fell back to scipy's
+# t-approximation -- the same approximation this work disavows for its n=5
+# transport coefficients. These pin the replacement.
+
+def test_the_montecarlo_null_agrees_with_enumeration_where_both_exist():
+    """At n <= 10 the two can be compared directly, so they must agree."""
+    import random
+    from molsanity.benchmark.crossed import (
+        exact_spearman_p_from_values, permutation_spearman_p_from_values)
+    rng = random.Random(11)
+    checked = 0
+    for _ in range(8):
+        n = rng.choice([5, 6, 7, 8])
+        xs = [rng.random() for _ in range(n)]
+        ys = [rng.random() for _ in range(n)]
+        ex = exact_spearman_p_from_values(xs, ys)
+        mc = permutation_spearman_p_from_values(xs, ys, n_resamples=40_000)
+        if ex is None or mc is None:
+            continue
+        checked += 1
+        p_mc, se = mc
+        assert abs(ex[0] - p_mc) < 5 * se + 0.005, (n, ex[0], p_mc, se)
+    assert checked >= 5, "too few comparable draws to be a real check"
+
+
+def test_it_is_deterministic():
+    """A seed that moved between runs would move a reported number."""
+    from molsanity.benchmark.crossed import permutation_spearman_p_from_values
+    xs = [3.0, 1.0, 4.0, 1.5, 5.0, 9.0, 2.0, 6.0]
+    ys = [2.0, 7.0, 1.0, 8.0, 2.5, 8.5, 0.5, 4.0]
+    a = permutation_spearman_p_from_values(xs, ys, n_resamples=20_000)
+    b = permutation_spearman_p_from_values(xs, ys, n_resamples=20_000)
+    assert a == b
+
+
+def test_it_never_returns_zero():
+    """A permutation test is not entitled to report probability zero."""
+    from molsanity.benchmark.crossed import permutation_spearman_p_from_values
+    xs = list(range(12))
+    ys = list(range(12))          # a perfect, unmissable correlation
+    p, se = permutation_spearman_p_from_values(xs, ys, n_resamples=5_000)
+    assert 0 < p <= 1
+    assert p == pytest.approx(1 / 5_001, rel=1e-6)
+
+
+def test_a_constant_ranking_has_no_test():
+    from molsanity.benchmark.crossed import permutation_spearman_p_from_values
+    assert permutation_spearman_p_from_values([1, 1, 1, 1], [1, 2, 3, 4]) is None
+
+
+def test_the_couplings_never_use_the_t_approximation(tmp_path):
+    """Past the enumerable range the p must be Monte Carlo, not asymptotic.
+
+    Checked by method rather than by value: the two agree closely at n=15,
+    so an equality check against scipy would pass under either.
+    """
+    from pathlib import Path
+    from scipy.stats import spearmanr
+    from molsanity.benchmark.crossed import (coupling_p_detail,
+                                             exact_spearman_p_from_values,
+                                             permutation_spearman_p_from_values,
+                                             crossed_arms_by_dataset,
+                                             within_backbone_coupling)
+    root = Path(__file__).resolve().parents[1] / "results" / "artifacts"
+    if not root.is_dir():
+        pytest.skip("no committed arms")
+    groups = crossed_arms_by_dataset(root)
+    seen = 0
+    for ds, arms in groups.items():
+        five = [a for a in arms if a.attributor != "GraphMask"]
+        det = coupling_p_detail(five)
+        for bb, (_r, p, n, ex) in within_backbone_coupling(five).items():
+            seen += 1
+            assert bb in det and det[bb]["n"] == n
+            sub = [a for a in five if a.backbone == bb
+                   and a.metrics.get("occ_spearman") is not None
+                   and a.metrics.get("gt_auroc") is not None]
+            xs = [a.metrics["occ_spearman"] for a in sub]
+            ys = [a.metrics["gt_auroc"] for a in sub]
+            if ex:
+                assert det[bb]["method"] == "enumerated"
+                assert p == exact_spearman_p_from_values(xs, ys)[0]
+            else:
+                assert det[bb]["method"] == "montecarlo", (ds, bb)
+                assert det[bb]["n_resamples"] >= 100_000
+                assert 0 < det[bb]["mc_se"] < 0.01
+                # The returned p must BE the permutation one. Checking only
+                # the method descriptor passed while the coupling itself
+                # went back to scipy: the two agree closely at n=15, so an
+                # approximate comparison would not have caught it either.
+                assert p == permutation_spearman_p_from_values(xs, ys)[0]
+                assert p != float(spearmanr(xs, ys).pvalue), (ds, bb)
+            assert 0 < p <= 1
+    assert seen, "no couplings found to check"

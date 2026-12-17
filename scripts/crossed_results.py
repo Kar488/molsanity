@@ -58,8 +58,10 @@ def build() -> str:
         "**Five attributors** throughout: GraphMask is excluded from every "
         "coefficient below because its committed cells on two of the three "
         "arms predate the frozen-predictor guard (see the revalidation "
-        "table). `p` is the exact permutation p-value where *n* allows "
-        "enumeration and the t-approximation otherwise, marked `~`.")
+        "table). `p` is a permutation p-value throughout: enumerated "
+        "over all rank permutations where *n* allows it, and Monte "
+        "Carlo over 200,000 relabellings otherwise, marked `~`. The "
+        "t-approximation is used nowhere.")
     out.append("")
 
     roots = list(discover_crossed_roots())
@@ -85,7 +87,7 @@ def build() -> str:
 
     out.append("### Within-backbone faithfulness-correctness coupling (five attributors)")
     out.append("")
-    out.append("| arm | dataset | backbone | n | rho | p | exact |")
+    out.append("| arm | dataset | backbone | n | rho | p | enumerated |")
     out.append("| --- | --- | --- | --- | --- | --- | --- |")
     for root in roots:
         arms = [a for a in load_arms(root) if a.attributor != "GraphMask"]

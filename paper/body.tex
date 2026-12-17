@@ -1800,21 +1800,30 @@ transport ones, and unlike the transport ones they are not
 resolution-limited: at $n=\crossCupFiveGINEN{}$ the smallest coefficient that
 can reach $p<0.05$ is $\crossCupFiveGINECritRho{}$, so a coupling that falls
 short falls short of a reachable threshold.\else{}At
-$n=\crossCupFiveGINEN{}$ these $p$ are \emph{not} exact: that is past the
-largest comparison this work enumerates, so they come from the
-$t$-approximation --- the same approximation \S\ref{sec:crossed} disavows for
-its transport coefficients, and for the same reason. The GPS coupling reads
-$p=\crossCupFiveGPSP{}$, which crosses $0.05$, and we do not call it
-significant: an approximation we have shown to be anticonservative on this
-design at $n=6$ is not evidence at $n=\crossCupFiveGPSN{}$ merely because the
-number it returns is small. Had the arms stayed at
-\crossNSeedsExact{} seeds this coefficient would have had an exact null; the
-third seed bought spread at the cost of enumerability, and it did so on every
-arm --- \crossNCouplingsExact{} of the \crossNCouplings{} couplings reported
-here now has one, where before the third seeds landed the two replication arms
-still did. We record that as a loss rather than describe it away: the seeds
-were added because two cannot estimate their own spread, and the price is that
-no coupling in the paper is certified against an exact null.\fi{} The \crossNSeeds{} seeds are pooled here, which this
+$n=\crossCouplingN{}$ these $p$ are not \emph{enumerated}: that is past the
+largest comparison this work can enumerate, and the third seeds took every
+arm there, so \crossNCouplingsExact{} of the \crossNCouplings{} couplings has
+an exact null where before them the two replication arms did. They are still
+permutation tests. The fallback is Monte Carlo over
+\crossCouplingMCResamples{} random relabellings of the observed ranks rather
+than the $t$-approximation \S\ref{sec:crossed} disavows for its transport
+coefficients; it assumes no distribution and carries the ties of the
+observed ranks into every resample, and what enumeration buys over it is
+resolution, which is $\pm\crossCouplingMCSeMax{}$ at worst here and is quoted
+rather than assumed small. Against enumeration at $n \leq 10$, where both can
+be computed, the two agree to well inside that.
+
+This changes a judgement the previous version of this paragraph made. The GPS
+coupling reads $p=\crossCupFiveGPSP{}$, and we had declined to call it
+significant on the ground that the number came from an approximation shown to
+be anticonservative on this design at $n=6$. That ground is gone: the
+permutation test is not that approximation, and it returns essentially the
+same number, so the caveat turns out not to have been load-bearing. What
+remains is a reason we should have given instead. There are
+\crossNCouplings{} couplings here and no multiplicity correction, so under
+the null one of them crossing $0.05$ is close to what the design is expected
+to produce, and we read this coefficient as the largest of six rather than as
+a finding.\fi{} The \crossNSeeds{} seeds are pooled here, which this
 section declines to do for the transport coefficient, and for a reason that
 does not apply there: a rank correlation across attributors is computed
 \emph{within} a seed and would be undefined if the seeds were merged, whereas
@@ -1835,12 +1844,22 @@ $\gmRevalRepCupGINERho{}$ on GINE and from
 $\gmRevalRepCupGPSRhoBefore{}$ to $\gmRevalRepCupGPSRho{}$ on GPS; the
 largest move of any of the four is \gmRevalCupMoveMax{}, on
 \gmRevalCupMoveArm{}/\gmRevalCupMoveBackbone{}, not on \crossDataset{}.\fi{}
-Two of these recomputed coefficients cross $p<0.05$ on the $t$-approximation
-($p=\gmRevalCupGPSP{}$ and $p=\gmRevalRepCupGINEP{}$) and we report neither as
-significant. At $n=\gmRevalCupGINEN{}$ we have no exact null to check them
-against, which is the whole reason this section quotes exact $p$ where it can;
-an approximation we decline to trust at $n=\crossFiveCritN{}$ is not one we
-will promote to a finding at twice that. They are reported because suppressing
+\ifHasGmRevalCupCrossing
+\gmRevalNCupCrossing{} of these \gmRevalNCup{} recomputed coefficients cross
+$p<0.05$ (\gmRevalCupCrossingList{}) and we report none as significant: at
+$n=\gmRevalCupGINEN{}$ there is no exact null to check them against, and with
+\gmRevalNCup{} coefficients and no multiplicity correction a crossing is
+close to what the design produces by chance.
+\else
+None of these \gmRevalNCup{} recomputed coefficients crosses $p<0.05$. An
+earlier version of this sentence said two did and named them; one never had,
+and the other stopped when the third seeds moved it to
+$p=\gmRevalRepCupGINEP{}$, which is the kind of staleness a sentence that
+names its own instances invites. The count is now computed.
+\fi
+At $n=\gmRevalCupGINEN{}$ these $p$ come from the same Monte Carlo
+permutation test as the couplings above, not from the $t$-approximation.
+They are reported because suppressing
 them would be the selection this paragraph is about.\fi
 
 \paragraph{The adversarial case, and what recomputing it showed}

@@ -105,3 +105,74 @@ def test_a_failed_cell_in_the_ledger_is_found(tmp_path):
 def test_no_ledger_is_not_a_failure(tmp_path):
     run = _run(tmp_path, ["D__GINE__IG__scaffold", "D__GPS__IG__scaffold"])
     assert ledger_failures(run) == []
+
+
+# --- Landing a run that covers only some of the arm's seeds -----------------
+#
+# ``land`` replaced each cell directory wholesale, so landing a seed-2-only run
+# onto a two-seed arm deleted seeds 0 and 1 and left a one-seed arm that every
+# downstream table read as complete. These pin the per-seed replacement.
+
+def _landed_arm(tmp_path, monkeypatch, name, cells, seeds):
+    """Build results/artifacts/<name> under a fake repo root and return it."""
+    import land_arm
+    repo = tmp_path / "repo"
+    monkeypatch.setattr(land_arm, "REPO", repo)
+    dest = repo / "results" / "artifacts" / name
+    for cell in cells:
+        for seed in seeds:
+            d = dest / cell / f"seed-{seed}"
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "records.json").write_text(json.dumps([{"seed": seed}]))
+    return dest
+
+
+def test_landing_one_seed_keeps_the_arms_other_seeds(tmp_path, monkeypatch):
+    from land_arm import land
+    cells = ["D__GINE__IG__scaffold", "D__GPS__IG__scaffold"]
+    dest = _landed_arm(tmp_path, monkeypatch, "arm", cells, (0, 1))
+    run = _run(tmp_path, cells, seeds=(2,),
+               cfg={**CFG, "seeds": [2]})
+
+    land(run, "arm", "run.yaml", dry=False)
+
+    for cell in cells:
+        have = sorted(p.name for p in (dest / cell).iterdir() if p.is_dir())
+        assert have == ["seed-0", "seed-1", "seed-2"], (cell, have)
+        # The pre-existing seeds keep their own records, not the new run's.
+        kept = json.loads((dest / cell / "seed-0" / "records.json").read_text())
+        assert kept == [{"seed": 0}]
+
+
+def test_a_covering_run_still_replaces_the_seeds_it_covers(tmp_path,
+                                                           monkeypatch):
+    from land_arm import land
+    cells = ["D__GINE__IG__scaffold"]
+    dest = _landed_arm(tmp_path, monkeypatch, "arm", cells, (0, 1))
+    run = _run(tmp_path, cells, seeds=(0, 1, 2),
+               cfg={**CFG, "seeds": [0, 1, 2]})
+
+    land(run, "arm", "run.yaml", dry=False)
+
+    recs = json.loads((dest / cells[0] / "seed-0" / "records.json").read_text())
+    assert recs == [{"graph_id": 0}], "the run's own seed-0 must win"
+
+
+def test_orphaned_seeds_are_reported(tmp_path, monkeypatch):
+    from land_arm import orphaned_seeds
+    cells = ["D__GINE__IG__scaffold", "D__GPS__IG__scaffold"]
+    _landed_arm(tmp_path, monkeypatch, "arm", cells, (0, 1))
+    run = _run(tmp_path, cells, seeds=(2,), cfg={**CFG, "seeds": [2]})
+
+    assert orphaned_seeds(run, "arm") == {
+        "D__GINE__IG__scaffold": ["seed-0", "seed-1"],
+        "D__GPS__IG__scaffold": ["seed-0", "seed-1"],
+    }
+
+
+def test_a_covering_run_orphans_nothing(tmp_path, monkeypatch):
+    from land_arm import orphaned_seeds
+    cells = ["D__GINE__IG__scaffold"]
+    _landed_arm(tmp_path, monkeypatch, "arm", cells, (0, 1))
+    run = _run(tmp_path, cells, seeds=(0, 1, 2), cfg={**CFG, "seeds": [0, 1, 2]})
+    assert orphaned_seeds(run, "arm") == {}

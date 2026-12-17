@@ -125,6 +125,35 @@ def ledger_failures(run: Path) -> list[str]:
     return out
 
 
+def orphaned_seeds(run: Path, name: str) -> dict[str, list[str]]:
+    """Seeds the landed arm holds that this run would delete.
+
+    ``land`` used to replace each cell directory wholesale, which is correct
+    for a run that covers the arm and silently destructive for one that does
+    not: landing a seed-2-only run onto a two-seed arm removed seeds 0 and 1
+    and left a one-seed arm that every downstream table read as complete. The
+    procedure note in TASKS.md worked around it by telling the next person to
+    copy the seed directories by hand. This reports it instead.
+    """
+    dest = REPO / "results" / "artifacts" / name
+    audit = run / "artifacts" / "audit"
+    out: dict[str, list[str]] = {}
+    if not dest.is_dir() or not audit.is_dir():
+        return out
+    for cell in _cells(audit):
+        target = dest / cell.name
+        if not target.is_dir():
+            continue
+        have = {p.name for p in cell.iterdir()
+                if p.is_dir() and p.name.startswith("seed-")}
+        there = {p.name for p in target.iterdir()
+                 if p.is_dir() and p.name.startswith("seed-")}
+        lost = sorted(there - have)
+        if lost:
+            out[cell.name] = lost
+    return out
+
+
 def land(run: Path, name: str, config_name: str, dry: bool) -> int:
     dest = REPO / "results" / "artifacts" / name
     audit = run / "artifacts" / "audit"
@@ -133,9 +162,17 @@ def land(run: Path, name: str, config_name: str, dry: bool) -> int:
         target = dest / cell.name
         print(f"  {'would copy' if dry else 'copy'} {cell.name}")
         if not dry:
-            if target.exists():
-                shutil.rmtree(target)
-            shutil.copytree(cell, target)
+            # Replace per seed directory, not per cell, so a run that covers
+            # only some of the arm's seeds adds to it instead of truncating it.
+            target.mkdir(parents=True, exist_ok=True)
+            for child in cell.iterdir():
+                sub = target / child.name
+                if child.is_dir():
+                    if sub.exists():
+                        shutil.rmtree(sub)
+                    shutil.copytree(child, sub)
+                else:
+                    shutil.copy2(child, sub)
         moved += 1
     for src, as_name in ((run / "RESULTS.md", "RESULTS.md"),
                          (run / "artifacts" / "RESULTS.md", "RESULTS.md"),
@@ -181,6 +218,16 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print("\n--force given: landing a PARTIAL arm. Say so in the commit "
               "message and in LIMITATIONS.md.")
+
+    kept = orphaned_seeds(run, args.name)
+    if kept:
+        seen = sorted({s for v in kept.values() for s in v})
+        print(f"NOTE: {len(kept)} cell(s) in the landed arm hold seed(s) "
+              f"{', '.join(seen)} that this run does not cover. They are "
+              f"kept, not replaced, so the arm will hold more seeds than "
+              f"{args.config} lists. Land that config alongside the existing "
+              f"one (as crossed/config_seed2.yaml does) rather than letting a "
+              f"single config misdescribe the directory.")
 
     print(f"Landing {run} -> results/artifacts/{args.name}")
     n = land(run, args.name, args.config, args.dry_run)

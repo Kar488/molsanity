@@ -1081,3 +1081,40 @@ def test_the_related_work_table_is_named_after_the_method():
         "'the audit'")
     assert "the audit sits" not in text, (
         "the pre-review wording is back in the related-work caption")
+
+
+def test_a_table_split_across_floats_keeps_one_number():
+    """Reviewer 2: combine the parts of a split table under one number.
+
+    A table whose rows do not fit on a page is emitted as several floats.
+    Without \\ContinuedFloat LaTeX numbers each one separately, so a reader
+    cross-referencing "Table 6" finds four unrelated tables. Every
+    continuation part must carry it; the first must not.
+    """
+    import re
+
+    root = Path(__file__).resolve().parents[1]
+    gen = root / "paper" / "generated"
+    if not gen.exists():
+        pytest.skip("paper tables not generated")
+
+    families: dict[str, list[Path]] = {}
+    for f in sorted(gen.glob("tab_*_[0-9].tex")):
+        families.setdefault(f.stem.rsplit("_", 1)[0], []).append(f)
+    families = {k: v for k, v in families.items() if len(v) > 1}
+    if not families:
+        pytest.skip("no table is currently split across floats")
+
+    for stem, parts in families.items():
+        parts.sort(key=lambda p: int(p.stem.rsplit("_", 1)[1]))
+        first, rest = parts[0], parts[1:]
+        assert "\\ContinuedFloat" not in first.read_text(), (
+            f"{first.name} is the first part of {stem} and must not be "
+            f"continued from anything")
+        for p in rest:
+            assert "\\ContinuedFloat" in p.read_text(), (
+                f"{p.name} would be numbered as a table of its own; the "
+                f"parts of {stem} are one table")
+        # And exactly one of them defines the number everything refers to.
+        labels = [len(re.findall(r"\\label\{", p.read_text())) for p in parts]
+        assert labels[0] == 1, f"{first.name} carries no label to refer to"

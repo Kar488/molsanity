@@ -3825,7 +3825,7 @@ def tab_sensitivity():
     g = _sens_grid()
     surv = contradicts_universal_null(g)
     L = ["\\begin{table}[t]", "\\centering",
-         "\\caption{\\textbf{The dissociation is a property of the "
+         "\\caption{\\textbf{The disconnect is a property of the "
          "faithfulness metric, not of faithfulness.} Pooled Spearman "
          "correlation between each faithfulness metric and ground-truth "
          "localisation, over the same $n$ cells of the same "
@@ -4140,10 +4140,20 @@ def tab_molecular():
             "highest occlusion $\\rho$ per dataset (emphasis only).}")
     for pi, part in enumerate(parts):
         sub = [r for r in rows if r["dataset"] in part]
-        suffix = "" if len(parts) == 1 else f", {pi + 1} of {len(parts)}"
-        L = ["\\begin{sidewaystable*}[p]", "\\centering",
+        suffix = "" if len(parts) == 1 else f", part {pi + 1} of {len(parts)}"
+        # A continued part repeats the number, not the whole caption.
+        cap = (head + suffix + tail if pi == 0 else
+               head + suffix + ".} Columns and conventions as in the first "
+               "part of this table.}")
+        L = ["\\begin{sidewaystable*}[p]"]
+        # One table split over several floats because the rows do not fit on a
+        # page; \ContinuedFloat keeps them under a single table number. See
+        # tab_tier1 for the same treatment and the reason.
+        if pi:
+            L.append("\\ContinuedFloat")
+        L += ["\\centering",
              "\\captionsetup{width=\\rotmaxw}",
-             "\\caption{" + head + suffix + tail,
+             "\\caption{" + cap,
              "\\label{tab:molecular" + ("" if pi == 0 else chr(97 + pi)) + "}",
              "\\renewcommand{\\arraystretch}{1.15}",
              # Constrain BOTH dimensions. A rotated float has at most

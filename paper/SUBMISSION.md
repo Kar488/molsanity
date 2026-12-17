@@ -32,7 +32,7 @@ form. The whole file has been rebuilt rather than patched.
 
 | | ChemRxiv (preprint, live) | JCIM (journal, target) |
 | --- | --- | --- |
-| Main file | `paper/main.pdf` — the built two-column PDF | see *Manuscript file* below — **[not established]** whether a PDF is accepted at initial submission |
+| Main file | `paper/main.pdf` — the built two-column PDF | PDF accepted at initial submission — **[established by the author's own JCIM submission]**, see *Manuscript file* below |
 | Cover letter | not required | **required [verified]**: "A cover letter must accompany every manuscript submission." |
 | Collection | — (ChemRxiv has categories, not collections) | **none** — there is no "AI and XAI in Drug Discovery" collection at JCIM; that was the *J. Cheminformatics* collection and has been removed from this file |
 | Preprint disclosure | n/a | **required in the cover letter [verified]** — see *Cover letter* |
@@ -81,8 +81,20 @@ layout, so the published length is not predictable from it.
 
 ## Manuscript file
 
-**[not established]** — the guidelines page does not state which file formats
-are accepted at initial submission. What it does state **[verified]**:
+**A PDF is accepted at initial submission [established by the author's own
+JCIM submission, 2026-12-17].** The M-JEPA manuscript (J. Chem. Inf. Model.,
+[10.1021/acs.jcim.6c00828](https://doi.org/10.1021/acs.jcim.6c00828)) was
+submitted to this journal as **PDF only** and went through to publication.
+Same journal, same corresponding author, recent. This is author recollection
+of a completed submission rather than a citation of the guidelines page, and
+it is recorded that way deliberately — but it is first-hand evidence about the
+form we are about to use, which the guidelines page does not give at all.
+
+So the decision below is **(a) upload `paper/main.pdf`**. The source archive
+stays built and verified as a fallback if the form asks for it.
+
+The guidelines page itself does not state which file formats are accepted at
+initial submission. What it does state **[verified]**:
 
 - Fast Format applies: "Figures, charts, tables, schemes, and equations should
   be embedded in the text at the point of relevance." The current two-column
@@ -93,11 +105,12 @@ are accepted at initial submission. What it does state **[verified]**:
 - The page links to an "Acceptable Software" page, a "File Designations" page,
   a document-templates page, and says "Information for manuscripts generated
   from TeX/LaTeX is also available." **None of those four pages was fetched**,
-  so whether an ACS LaTeX class (`achemso` or similar) is required, and
-  whether a single PDF is acceptable for review, are both open.
+  so whether an ACS LaTeX class (`achemso` or similar) is *required* is still
+  open. Whether a single PDF is *acceptable* is answered above: it was for
+  M-JEPA.
 
-**Action before upload:** open the TeX/LaTeX page linked from the guidelines
-and decide between (a) uploading `paper/main.pdf`, (b) uploading
+**Action before upload:** upload `paper/main.pdf`. The fallbacks, if the form
+refuses it, are (b) uploading
 `submission/molsanity_latex_sources.zip`, or (c) rebuilding under the ACS
 class. `make -C paper submission-files` builds the source archive; it compiles
 the staged archive under every TeX engine installed on the build machine,
@@ -623,8 +636,10 @@ point **[not established]** — start at the first and follow where it sends you
 
 Ordered by what blocks the upload.
 
-1. **Manuscript file format.** Read the TeX/LaTeX and File Designations pages
-   linked from the guidelines, then pick PDF, source archive, or ACS class.
+1. ~~**Manuscript file format.**~~ **Resolved 2026-12-17.** Upload
+   `paper/main.pdf`. JCIM accepted a PDF at initial submission for M-JEPA from
+   the same corresponding author, which is first-hand evidence the guidelines
+   page does not provide. Source archive stays built as a fallback.
 2. **Licence.** Read the Journal Publishing Agreement on the form. Do not
    assume CC BY.
 3. **Abstract length.** Decide between the full abstract and the four-sentence
@@ -662,8 +677,8 @@ The manuscript was submitted to the Journal of Cheminformatics and rejected on
 that nothing from it is reused by accident:
 
 - The journal's form took an **editable** manuscript file and did not accept a
-  PDF. JCIM's requirement is **[not established]** above and must not be
-  assumed to be the same.
+  PDF. JCIM is **not** the same: it took a PDF for M-JEPA (see *Manuscript
+  file*), so nothing about the editable-file requirement carries over.
 - Supplementary material was "Additional files 1–4" under BMC's 20 MB per-file
   limit, declared in an "Additional files" list after the acknowledgements.
   ACS calls this Supporting Information and wants it before the

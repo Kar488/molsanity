@@ -672,11 +672,21 @@ Open, in priority order:
       (Input x Gradient, in-distribution). Not a model-quality artefact —
       test R^2 0.621-0.815 and occlusion faithfulness positive in all 20
       cells. See §sec:direction, Table tab:direction, Figure fig:direction.
-- [ ] **Extend the direction arm beyond one backbone and one label.** The
-      arm is GINE-only on a synthetic-but-additive label. A second backbone
-      would separate "attributors cannot recover sign" from "this backbone's
-      gradients do not carry it"; a measured signed property would remove the
-      additivity crutch. Both are what a reviewer will ask for first.
+- [~] **Extend the direction arm beyond one backbone and one label.** The
+      backbone half is done and in the paper. `crippen_gps` runs the same 5
+      attributors x {scaffold, random} x 2 seeds on a GPS graph transformer,
+      reported in its own macros (`dirGps*`, 27 uses in `body.tex`) and never
+      pooled with the GINE cells, since the two arms share the molecules and
+      the split. It separates the two readings the way a reviewer would ask:
+      GPS fails *harder*, not less, at comparable $R^2$, so the sign failure is
+      not a GINE artefact. The cell-by-cell pairing is reported too, so "it
+      fails harder" cannot be read as "every cell is worse" — about a third of
+      the gradient-family cells improve.
+
+      What is left is the label: both arms use Crippen logP, which is
+      synthetic-but-additive by construction (per-atom contributions sum to the
+      label to <1e-6). A *measured* signed property would remove the
+      additivity crutch, and nothing in the repo supplies one.
 - [ ] **Fill the factorial on the 5 GT arms.** 256 cells makes attributor and
       backbone separable at the sweep level rather than only in the small
       crossed design.

@@ -590,10 +590,26 @@ Open, in priority order:
       Both finished, 0 failed, and both are landed: `crippen_gps` (20
       cell-runs) at `results/artifacts/crippen_gps` and `crossed_mm` (24
       cell-runs) at `results/artifacts/crossed_mm`.
-- [ ] **Commit the CrippenLogP checkpoints, or their hashes, to the repo.**
-      They live only under a volatile scratch path. The recount artifact now
-      records a sha256 for each of the 8 it loaded, which is enough to verify a
-      re-derivation but not to perform one from a fresh clone.
+- [x] **Commit the CrippenLogP checkpoints, or their hashes, to the repo.**
+      Done. All 16 weights behind the signed-oracle arm — 8 from `crippen`
+      (GINE) and 8 from `crippen_gps` (GPS), final plus `_early` — are now under
+      `results/artifacts/checkpoints/CrippenLogP/`. Each was verified against
+      the sha256 its arm's `sign_recount.json` recorded before being copied in:
+      16 of 16 match, 0 mismatch, 0 missing. `CrippenLogP` was the only one of
+      the 20 datasets absent from the committed checkpoint tree, so
+      §sec:direction could not be re-derived from a fresh clone; it can now.
+
+      Two stale counts surfaced while closing this and are fixed:
+      `MANIFEST.{json,md}` listed **35** checkpoints while **438** were
+      committed, because it had been generated inside a single run directory
+      and copied in rather than regenerated over the committed tree. The 35 old
+      rows survive byte-identically in the regenerated manifest; 403 were
+      missing from it. Both READMEs quoted the stale figure (22 and 35 models,
+      68 `.pt` files, 7.7 MB) against a tree that now holds 839 `.pt` files and
+      410 MB. `tests/test_paper_checks.py` now checks the manifest row count
+      against the tree, the README counts against the manifest, and that every
+      manifest path resolves — paper/README.md promises reviewers the last of
+      those and nothing was testing it.
 - [x] **Revalidate GraphMask's committed cells against the frozen predictor.**
       Done, and it changed a claim. All 8 GraphMask cells on `crossed` (MUTAG)
       and `crossed_hard` (MolMotifHard) were recomputed under the guard — same

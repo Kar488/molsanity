@@ -837,3 +837,70 @@ def test_the_live_abstract_states_the_significance_claim_once():
         pytest.skip("paper macros not generated")
     text = _abstract_mod().render()
     assert text.count("exact permutation") == 1, text
+
+
+def test_the_readmes_checkpoint_counts_match_the_committed_tree():
+    """Both READMEs quote hand-typed checkpoint counts; keep them honest.
+
+    These numbers went stale once already. ``MANIFEST.json`` itself listed 35
+    checkpoints while 438 were committed, because the manifest had been
+    generated inside a single run directory and copied in rather than
+    regenerated over the committed tree, and the two READMEs quoted the stale
+    figure (22 and 35 models, 68 ``.pt`` files, 7.7 MB) long after the tree had
+    grown to 839 files and 410 MB. Nothing in the build reads these counts, so
+    only a test keeps them true.
+    """
+    import json
+    import re
+
+    root = Path(__file__).resolve().parents[1]
+    ckpts = root / "results" / "artifacts" / "checkpoints"
+    if not ckpts.is_dir():
+        pytest.skip("no committed checkpoints in this tree")
+
+    pts = list(ckpts.rglob("*.pt"))
+    final = [p for p in pts if not p.stem.endswith("_early")]
+    n_all, n_final, n_early = len(pts), len(final), len(pts) - len(final)
+    megabytes = round(sum(p.stat().st_size for p in pts) / 1024 ** 2)
+
+    manifest = json.loads(
+        (ckpts / "MANIFEST.json").read_text().replace("NaN", "null"))
+    assert len(manifest) == n_final, (
+        f"MANIFEST.json lists {len(manifest)} checkpoints but {n_final} final "
+        "checkpoints are committed. Re-run "
+        "`python -m molsanity.models.checkpoint_manifest` from results/.")
+    n_datasets = len({r["dataset"] for r in manifest})
+
+    top = (root / "README.md").read_text()
+    assert re.search(rf"\b{n_final} models\b", top), (
+        f"README.md does not say '{n_final} models'; the committed tree holds "
+        f"that many final checkpoints")
+    assert re.search(rf"\b{n_datasets} datasets\b", top), (
+        f"README.md does not say '{n_datasets} datasets'")
+    assert re.search(rf"\b{n_all} `\.pt` files\b", top), (
+        f"README.md does not say '{n_all} `.pt` files'")
+
+    paper = (root / "paper" / "README.md").read_text()
+    assert re.search(rf"\b{n_all} `\.pt` files\b", paper), (
+        f"paper/README.md does not say '{n_all} `.pt` files'")
+    assert re.search(rf"\b{n_final} final\b", paper), (
+        f"paper/README.md does not say '{n_final} final'")
+    assert re.search(rf"\b{n_early} `_early` intermediates\b", paper), (
+        f"paper/README.md does not say '{n_early} `_early` intermediates'")
+    assert re.search(rf"\b{megabytes} MB total\b", paper), (
+        f"paper/README.md does not say '{megabytes} MB total'")
+
+
+def test_every_manifest_path_resolves_to_a_committed_checkpoint():
+    """paper/README.md promises this to reviewers; hold it to the promise."""
+    import json
+
+    root = Path(__file__).resolve().parents[1]
+    results = root / "results"
+    manifest = results / "artifacts" / "checkpoints" / "MANIFEST.json"
+    if not manifest.is_file():
+        pytest.skip("no committed checkpoint manifest in this tree")
+    rows = json.loads(manifest.read_text().replace("NaN", "null"))
+    missing = [r["path"] for r in rows if not (results / r["path"]).is_file()]
+    assert not missing, (
+        f"{len(missing)} manifest paths do not resolve, e.g. {missing[:3]}")

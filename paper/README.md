@@ -73,8 +73,8 @@ only the split changes) possible.
 
 ## Releasing the artifacts (checkpoints + DOI)
 
-The trained weights are already tracked in the repository: 68 `.pt` files
-(35 final + 33 `_early` intermediates, 7.7 MB total) under
+The trained weights are already tracked in the repository: 839 `.pt` files
+(438 final + 401 `_early` intermediates, 410 MB total) under
 `artifacts/checkpoints/`, indexed by
 `results/artifacts/checkpoints/MANIFEST.{json,md}`. Every path in that manifest
 resolves to a committed file, and the metrics stored inside each checkpoint

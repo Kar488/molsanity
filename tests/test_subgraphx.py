@@ -2,10 +2,16 @@
 
 SubgraphX is the one perturbation-family attributor in the sweep that searches
 connected subgraphs rather than learning a soft mask, so without it every
-perturbation-family conclusion rests on GNNExplainer alone. It needs DIG and
-its compiled torch_sparse/torch_scatter extensions; where those are missing the
-whole module is skipped rather than failing the suite, which mirrors how the
-audit treats the cell.
+perturbation-family conclusion rests on GNNExplainer alone. It needs DIG on the
+path -- a source checkout is enough -- and where that is missing the whole
+module is skipped rather than failing the suite, which mirrors how the audit
+treats the cell.
+
+What it does NOT need is DIG's compiled torch_sparse/torch_scatter extensions,
+which have no wheel at the pinned torch version and are the reason SubgraphX
+gets reported as unavailable. The adapter imports dig.xgraph.method.subgraphx
+directly, past the package initialiser that would pull them in. The manuscript
+says so, so the last test here pins it.
 
 The substantive test uses a synthetic graph whose motif is known exactly, so a
 wrapper that returned an empty or arbitrary subgraph would fail rather than
@@ -132,3 +138,45 @@ def test_the_seed_follows_the_molecule_not_the_call_order():
     attr.attribute(b)                      # a different molecule in between
     after = attr.attribute(a).node_attr.copy()
     np.testing.assert_array_equal(alone, after)
+
+
+def test_the_adapter_does_not_pull_in_the_compiled_extensions():
+    """The manuscript's claim that no compiled extension is needed.
+
+    DIG's ``xgraph.method`` package initialiser imports torch_sparse, which
+    has no wheel at the pinned torch version; our adapter installs a stub
+    carrying the real package's ``__path__`` and resolves the submodule
+    against it instead, so the initialiser never runs. If that stops working
+    the attributor becomes unavailable wherever the extensions are missing --
+    which is most places -- and the paragraph in the negative-results section
+    is wrong.
+
+    Asserting the extensions are absent would be a test of the machine, so
+    what is checked is that the adapter does not *cause* them to be imported.
+    """
+    import subprocess
+    import sys
+    import textwrap
+
+    probe = textwrap.dedent("""
+        import sys
+        for m in list(sys.modules):
+            assert not m.startswith(("torch_sparse", "torch_scatter")), m
+        from molsanity.attributors.subgraphx import _import_subgraphx
+        cls = _import_subgraphx()
+        assert cls.__name__ == "SubgraphX", cls
+        pulled = sorted({m.split(".")[0] for m in sys.modules
+                         if m.startswith(("torch_sparse", "torch_scatter"))})
+        print("PULLED:" + ",".join(pulled))
+    """)
+    r = subprocess.run([sys.executable, "-c", probe],
+                       capture_output=True, text=True)
+    if r.returncode and "No module named 'dig'" in r.stderr:
+        pytest.skip("DIG (dive-into-graphs) not installed")
+    assert r.returncode == 0, r.stderr[-2000:]
+    line = [x for x in r.stdout.splitlines() if x.startswith("PULLED:")]
+    assert line, r.stdout
+    assert line[0] == "PULLED:", (
+        f"importing SubgraphX pulled in {line[0][7:]}; the adapter is going "
+        f"through DIG's package initialiser again, so the attributor now "
+        f"needs a compiled extension that has no wheel")

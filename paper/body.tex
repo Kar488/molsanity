@@ -2742,15 +2742,19 @@ the condition. Once the SMILES are carried and the partitions are real, the
 only justification for holding the arms out is gone, and holding them out
 anyway would be selecting arms on their result.
 
-\paragraph{Two dependencies with no prebuilt wheel} SubgraphX (via DIG) and
-ShapeGGen (via GraphXAI) need the compiled
-\texttt{torch\_\-sparse}/\texttt{torch\_\-scatter} extensions, which have no
-wheel at the pinned torch version but build from source; both are integrated
-here, SubgraphX as a full attributor column on every ground-truth arm and
-ShapeGGen as its own cells. The build steps are in the repository, and we
-mention the point only because a missing wheel is easily read as a hard block:
-a search-family attributor or a benchmark dropped on that ground is a coverage
-gap no reader of the resulting table can see.
+\paragraph{Two dependencies that look harder to obtain than they are}
+SubgraphX (via DIG) and ShapeGGen (via GraphXAI) are both commonly reported as
+blocked, because installing either as a package pulls in the compiled
+\texttt{torch\_\-sparse}/\texttt{torch\_\-scatter} extensions, for which no
+wheel exists at the pinned torch version. Neither block is real. A source
+checkout of each is sufficient: GraphXAI's published wheel simply omits its
+subpackages, and our SubgraphX adapter imports DIG's submodule directly rather
+than through the package initialiser that would require the extensions, so it
+runs with neither extension installed. Both are integrated here, SubgraphX as
+a full attributor column on every ground-truth arm and ShapeGGen as its own
+cells. We make the point because a search-family attributor or a benchmark
+dropped on an apparent install block is a coverage gap no reader of the
+resulting table can see.
 
 Two limitations survive that fix rather than being resolved by it. SubgraphX is
 two to three orders of magnitude more expensive per molecule than the gradient

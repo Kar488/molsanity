@@ -1138,10 +1138,13 @@ same split on a graph transformer. A ranking that transported would lie along
 the dashed diagonal. All \crossFiveNSeeds{} seeds are plotted, and they do not
 agree: the cloud slopes downward at \crossFiveNInverting{} of them and upward
 at the rest. Lines mark chance localisation on each axis. This is the arm on
-which the ranking inverts at most seeds, and the seed that does not is drawn
-here rather than
-omitted\ifHasCrossedReplication{}; the same design on \crossRepDataset{}
-preserves the ranking at both of its seeds, and the panel is not
+which the ranking inverts most often, and the seeds that disagree with the
+inversion are drawn here rather than
+omitted\ifHasCrossedReplication{}; the same design preserves the ranking at
+every one of \crossRepDataset{}'s \crossRepFiveNSeeds{} seeds
+(\crossRepFiveRhoList{}) and at all but \crossThirdFiveNInverting{} of
+\crossThirdDataset{}'s \crossThirdFiveNSeeds{} (\crossThirdFiveRhoList{}), so
+the panel is not
 evidence that a ranking always inverts, nor that the architecture caused the
 difference\fi. The GraphMask points at
 \ifHasCrossGmNativeSeed{}seeds \crossGmPreGuardSeeds{} predate\else{}every
@@ -1688,12 +1691,12 @@ GraphMask and \reproNDiffGm{} within it; the shared schema is therefore
 \emph{not} stable under the code change, and the third seed's coefficient
 cannot be compared with the first two at all.\fi{}
 \ifReproClean So the \crossSchemaNAdded{} added fields are additive: the code
-that wrote the third seed computes every shared quantity the way the code that
+that wrote the later seeds computes every shared quantity the way the code that
 wrote the first two did. That removes the measurement half of the confound and
 leaves the seed. We have not restated the earlier claim on the strength of it
---- three seeds that split on sign are three seeds that split on sign --- but
-the reason for the split is now the seed rather than an unmeasured difference
-in the audit.\fi{}
+--- \crossFiveNSeeds{} seeds that split on sign are \crossFiveNSeeds{} seeds
+that split on sign --- but the reason for the split is now the seed rather than
+an unmeasured difference in the audit.\fi{}
 \ifHasReproRev Separately, the same run's \reproRevNCells{} GraphMask cells
 match the revalidation overlay of \S\ref{sec:graphmask} on
 \ifReproRevClean all \reproRevNFields{} shared fields and all
@@ -1815,7 +1818,7 @@ $\crossRepFiveTiedMax{}$ of the $\crossRepFiveTiedOf{}$ attributors the
 coefficient is computed over are not separated by two standard errors of their
 difference, spanning $\crossRepFiveTiedSpread{}$ in all, so ``the same
 attributor is best'' is a tie-break inside a cluster that the measurement
-cannot order --- and indeed the winner is not the same at the two seeds within
+cannot order --- and indeed the winner is not the same at every seed within
 that one backbone. On \crossDataset{} the corresponding figure is
 $\crossFiveTiedMax{}$ of $\crossFiveTiedOf{}$, so there the inversion is
 between attributors the measurement does separate. Third, the two backbones

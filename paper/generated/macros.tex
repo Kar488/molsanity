@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{7}
 \newcommand{\archiveArmsNotInTag}{\texttt{crippen}, \texttt{crippen\_gps}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro} and \texttt{gm\_revalidation}}
-\newcommand{\archiveNCommitsSinceTag}{89}
+\newcommand{\archiveNCommitsSinceTag}{90}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -978,27 +978,27 @@
 \newcommand{\metaBootCiLo}{\ensuremath{-0.490}}
 \newcommand{\metaBootCiHi}{0.425}
 \newcommand{\metaBootP}{0.686}
-\newcommand{\nSignedCells}{18}
+\newcommand{\nSignedCells}{24}
 \newcommand{\nSignedTableMethods}{3}
 \newcommand{\nSignedTableBackbones}{2}
-\newcommand{\nSignedTableSeeds}{3}
-\newcommand{\signedMedianDelta}{\ensuremath{-0.005}}
-\newcommand{\nSignedBetter}{8}
+\newcommand{\nSignedTableSeeds}{4}
+\newcommand{\signedMedianDelta}{0.011}
+\newcommand{\nSignedBetter}{13}
 \newcommand{\signedDeltaMin}{\ensuremath{-0.172}}
-\newcommand{\signedDeltaMax}{0.288}
-\newcommand{\signedMeanMag}{0.181}
-\newcommand{\signedMeanSigned}{0.195}
-\newcommand{\signedP}{0.831}
-\newcommand{\signedBiggestCell}{GINE/Input$\times$Grad}
-\newcommand{\signedBiggestMag}{0.046}
-\newcommand{\signedBiggestSigned}{0.334}
-\newcommand{\crossNCells}{36}
-\newcommand{\crossNSeeds}{3}
+\newcommand{\signedDeltaMax}{0.813}
+\newcommand{\signedMeanMag}{0.178}
+\newcommand{\signedMeanSigned}{0.276}
+\newcommand{\signedP}{0.158}
+\newcommand{\signedBiggestCell}{GINE/GuidedBP}
+\newcommand{\signedBiggestMag}{0.066}
+\newcommand{\signedBiggestSigned}{0.879}
+\newcommand{\crossNCells}{48}
+\newcommand{\crossNSeeds}{4}
 \newif\ifCrossSeedsUniform
 \CrossSeedsUniformtrue
-\newcommand{\crossNSeedsMin}{3}
-\newcommand{\crossNSeedsMax}{3}
-\newcommand{\crossSeedsPerArm}{3 on MUTAG, 3 on MolMotifHard and 3 on MolMotif}
+\newcommand{\crossNSeedsMin}{4}
+\newcommand{\crossNSeedsMax}{4}
+\newcommand{\crossSeedsPerArm}{4 on MUTAG, 4 on MolMotifHard and 4 on MolMotif}
 \newcommand{\crossNAttr}{6}
 \newcommand{\crossBackbones}{GINE and GPS}
 \newcommand{\crossASeed}{0}
@@ -1019,27 +1019,37 @@
 \newcommand{\crossCN}{6}
 \newcommand{\crossCBestA}{GNNExpl.}
 \newcommand{\crossCBestB}{GNNExpl.}
+\newcommand{\crossDSeed}{3}
+\newcommand{\crossDRho}{\ensuremath{+0.257}}
+\newcommand{\crossDP}{0.658}
+\newcommand{\crossDN}{6}
+\newcommand{\crossDBestA}{GNNExpl.}
+\newcommand{\crossDBestB}{GNNExpl.}
 \newcommand{\crossAucGINESzero}{0.943}
 \newcommand{\crossAucGINESone}{0.929}
 \newcommand{\crossAucGINEStwo}{0.947}
+\newcommand{\crossAucGINESthree}{0.941}
 \newcommand{\crossAucGPSSzero}{0.939}
 \newcommand{\crossAucGPSSone}{0.947}
 \newcommand{\crossAucGPSStwo}{0.937}
-\newcommand{\crossAucGINEList}{0.943, 0.929 and 0.947}
-\newcommand{\crossAucGPSList}{0.939, 0.947 and 0.937}
-\newcommand{\crossAucSpread}{0.018}
+\newcommand{\crossAucGPSSthree}{0.949}
+\newcommand{\crossAucGINEList}{0.943, 0.929, 0.947 and 0.941}
+\newcommand{\crossAucGPSList}{0.939, 0.947, 0.937 and 0.949}
+\newcommand{\crossAucSpread}{0.020}
 \newcommand{\crossGmOccSzero}{0.912}
 \newcommand{\crossGmGtSzero}{0.226}
 \newcommand{\crossGmOccSone}{0.672}
 \newcommand{\crossGmGtSone}{0.279}
 \newcommand{\crossGmOccStwo}{0.868}
 \newcommand{\crossGmGtStwo}{0.257}
+\newcommand{\crossGmOccSthree}{0.363}
+\newcommand{\crossGmGtSthree}{0.254}
 \newif\ifHasCrossGmNativeSeed
 \HasCrossGmNativeSeedtrue
 \newcommand{\crossGmNPreGuard}{2}
 \newcommand{\crossGmPreGuardSeeds}{0 and 1}
-\newcommand{\crossGmNNative}{1}
-\newcommand{\crossGmNativeSeeds}{2}
+\newcommand{\crossGmNNative}{2}
+\newcommand{\crossGmNativeSeeds}{2 and 3}
 \newcommand{\crossGmNativeOccRankGINE}{2}
 \newcommand{\crossGmNativeOccOfGINE}{6}
 \newcommand{\crossGmNativeOccRankGPS}{1}
@@ -1048,53 +1058,53 @@
 \newcommand{\crossIgGtGPS}{0.053}
 \newcommand{\crossDataset}{MUTAG}
 \newcommand{\crossNInverting}{2}
-\newcommand{\crossNSameBest}{1}
-\newcommand{\crossRhoList}{$\ensuremath{-0.429}$, $\ensuremath{-0.829}$ and $\ensuremath{+0.371}$}
-\newcommand{\crossPList}{$0.419$, $0.058$ and $0.497$}
-\newcommand{\crossNSeedsSix}{3}
+\newcommand{\crossNSameBest}{2}
+\newcommand{\crossRhoList}{$\ensuremath{-0.429}$, $\ensuremath{-0.829}$, $\ensuremath{+0.371}$ and $\ensuremath{+0.257}$}
+\newcommand{\crossPList}{$0.419$, $0.058$, $0.497$ and $0.658$}
+\newcommand{\crossNSeedsSix}{4}
 \newcommand{\crossNDiffBest}{2}
-\newcommand{\crossNTransport}{3}
+\newcommand{\crossNTransport}{4}
 \newcommand{\crossCritRho}{0.886}
 \newcommand{\crossCritN}{6}
-\newcommand{\crossCupGINERho}{\ensuremath{-0.191}}
-\newcommand{\crossCupGINEP}{0.446}
-\newcommand{\crossCupGINEN}{18}
+\newcommand{\crossCupGINERho}{\ensuremath{-0.106}}
+\newcommand{\crossCupGINEP}{0.618}
+\newcommand{\crossCupGINEN}{24}
 \newif\ifCrossCupGINEPExact
 \CrossCupGINEPExactfalse
-\newcommand{\crossCupGPSRho}{\ensuremath{-0.387}}
-\newcommand{\crossCupGPSP}{0.114}
-\newcommand{\crossCupGPSN}{18}
+\newcommand{\crossCupGPSRho}{\ensuremath{-0.257}}
+\newcommand{\crossCupGPSP}{0.222}
+\newcommand{\crossCupGPSN}{24}
 \newif\ifCrossCupGPSPExact
 \CrossCupGPSPExactfalse
-\newcommand{\crossCupFiveGINERho}{\ensuremath{-0.207}}
-\newcommand{\crossCupFiveGINEP}{0.459}
-\newcommand{\crossCupFiveGINEN}{15}
+\newcommand{\crossCupFiveGINERho}{\ensuremath{-0.137}}
+\newcommand{\crossCupFiveGINEP}{0.563}
+\newcommand{\crossCupFiveGINEN}{20}
 \newif\ifCrossCupFiveGINEPExact
 \CrossCupFiveGINEPExactfalse
 \newif\ifHasCrossCupFiveGINECrit
 \HasCrossCupFiveGINECritfalse
 \newcommand{\crossNSeedsExact}{2}
-\newcommand{\crossCupFiveGPSRho}{\ensuremath{-0.543}}
-\newcommand{\crossCupFiveGPSP}{0.039}
-\newcommand{\crossCupFiveGPSN}{15}
+\newcommand{\crossCupFiveGPSRho}{\ensuremath{-0.394}}
+\newcommand{\crossCupFiveGPSP}{0.087}
+\newcommand{\crossCupFiveGPSN}{20}
 \newif\ifCrossCupFiveGPSPExact
 \CrossCupFiveGPSPExactfalse
 \newif\ifHasCrossCupFiveGPSCrit
 \HasCrossCupFiveGPSCritfalse
-\newcommand{\crossRepCupFiveGINERho}{\ensuremath{+0.179}}
-\newcommand{\crossRepCupFiveGINEP}{0.523}
-\newcommand{\crossRepCupFiveGINEN}{15}
-\newcommand{\crossRepCupFiveGPSRho}{\ensuremath{+0.307}}
-\newcommand{\crossRepCupFiveGPSP}{0.265}
-\newcommand{\crossRepCupFiveGPSN}{15}
+\newcommand{\crossRepCupFiveGINERho}{\ensuremath{+0.214}}
+\newcommand{\crossRepCupFiveGINEP}{0.364}
+\newcommand{\crossRepCupFiveGINEN}{20}
+\newcommand{\crossRepCupFiveGPSRho}{\ensuremath{+0.304}}
+\newcommand{\crossRepCupFiveGPSP}{0.192}
+\newcommand{\crossRepCupFiveGPSN}{20}
 \newif\ifCrossRepCupFiveOppositeSign
 \CrossRepCupFiveOppositeSignfalse
-\newcommand{\crossThirdCupFiveGINERho}{\ensuremath{-0.100}}
-\newcommand{\crossThirdCupFiveGINEP}{0.723}
-\newcommand{\crossThirdCupFiveGINEN}{15}
-\newcommand{\crossThirdCupFiveGPSRho}{\ensuremath{+0.118}}
-\newcommand{\crossThirdCupFiveGPSP}{0.675}
-\newcommand{\crossThirdCupFiveGPSN}{15}
+\newcommand{\crossThirdCupFiveGINERho}{\ensuremath{-0.276}}
+\newcommand{\crossThirdCupFiveGINEP}{0.237}
+\newcommand{\crossThirdCupFiveGINEN}{20}
+\newcommand{\crossThirdCupFiveGPSRho}{\ensuremath{+0.392}}
+\newcommand{\crossThirdCupFiveGPSP}{0.089}
+\newcommand{\crossThirdCupFiveGPSN}{20}
 \newif\ifCrossThirdCupFiveOppositeSign
 \CrossThirdCupFiveOppositeSigntrue
 \newcommand{\crossNCouplings}{6}
@@ -1104,11 +1114,11 @@
 \HasAnyExactCouplingfalse
 \newif\ifHasMonteCarloCoupling
 \HasMonteCarloCouplingtrue
-\newcommand{\crossCouplingN}{15}
+\newcommand{\crossCouplingN}{20}
 \newcommand{\crossCouplingMCSeMax}{0.002}
 \newcommand{\crossCouplingMCResamples}{200{,}000}
 \newcommand{\crossGmDisagreeN}{6}
-\newcommand{\crossGmComparableN}{18}
+\newcommand{\crossGmComparableN}{24}
 \newcommand{\crossGmConsensusMax}{1}
 \newif\ifGmRevalDone
 \GmRevalDonetrue
@@ -1119,7 +1129,7 @@
 \newcommand{\gmRevalComparableN}{8}
 \newcommand{\gmRevalDisagreeBeforeArm}{6}
 \newcommand{\gmRevalDisagreeAfterArm}{0}
-\newcommand{\gmRevalComparableArmN}{12}
+\newcommand{\gmRevalComparableArmN}{16}
 \newif\ifGmRevalCoversAllDisagreements
 \GmRevalCoversAllDisagreementstrue
 \newcommand{\gmRevalNCells}{8}
@@ -1195,26 +1205,26 @@
 \newcommand{\gmRevalNCup}{4}
 \newif\ifHasGmRevalCupCrossing
 \HasGmRevalCupCrossingfalse
-\newcommand{\gmRevalCupGINERho}{\ensuremath{-0.156}}
-\newcommand{\gmRevalCupGINEP}{0.533}
-\newcommand{\gmRevalCupGINEN}{18}
-\newcommand{\gmRevalCupGPSRho}{\ensuremath{-0.428}}
-\newcommand{\gmRevalCupGPSP}{0.078}
-\newcommand{\gmRevalCupGPSN}{18}
-\newcommand{\gmRevalCupGINERhoBefore}{\ensuremath{-0.191}}
-\newcommand{\gmRevalCupGPSRhoBefore}{\ensuremath{-0.387}}
-\newcommand{\gmRevalRepCupGINERho}{\ensuremath{+0.344}}
-\newcommand{\gmRevalRepCupGINEP}{0.163}
-\newcommand{\gmRevalRepCupGINEN}{18}
-\newcommand{\gmRevalRepCupGPSRho}{\ensuremath{+0.381}}
-\newcommand{\gmRevalRepCupGPSP}{0.119}
-\newcommand{\gmRevalRepCupGPSN}{18}
-\newcommand{\gmRevalRepCupGINERhoBefore}{\ensuremath{+0.110}}
-\newcommand{\gmRevalRepCupGPSRhoBefore}{\ensuremath{+0.418}}
+\newcommand{\gmRevalCupGINERho}{\ensuremath{-0.111}}
+\newcommand{\gmRevalCupGINEP}{0.603}
+\newcommand{\gmRevalCupGINEN}{24}
+\newcommand{\gmRevalCupGPSRho}{\ensuremath{-0.253}}
+\newcommand{\gmRevalCupGPSP}{0.232}
+\newcommand{\gmRevalCupGPSN}{24}
+\newcommand{\gmRevalCupGINERhoBefore}{\ensuremath{-0.106}}
+\newcommand{\gmRevalCupGPSRhoBefore}{\ensuremath{-0.257}}
+\newcommand{\gmRevalRepCupGINERho}{\ensuremath{+0.395}}
+\newcommand{\gmRevalRepCupGINEP}{0.058}
+\newcommand{\gmRevalRepCupGINEN}{24}
+\newcommand{\gmRevalRepCupGPSRho}{\ensuremath{+0.324}}
+\newcommand{\gmRevalRepCupGPSP}{0.121}
+\newcommand{\gmRevalRepCupGPSN}{24}
+\newcommand{\gmRevalRepCupGINERhoBefore}{\ensuremath{+0.197}}
+\newcommand{\gmRevalRepCupGPSRhoBefore}{\ensuremath{+0.340}}
 \newif\ifHasGmRevalRepCoupling
 \HasGmRevalRepCouplingtrue
 \newcommand{\gmRevalRepCupArm}{MolMotifHard}
-\newcommand{\gmRevalCupMoveMax}{0.233}
+\newcommand{\gmRevalCupMoveMax}{0.197}
 \newcommand{\gmRevalCupMoveArm}{MolMotifHard}
 \newcommand{\gmRevalCupMoveBackbone}{GINE}
 \newcommand{\crossNArms}{3}
@@ -1222,7 +1232,7 @@
 \HasCrossedReplicationtrue
 \newcommand{\crossRepDataset}{MolMotifHard}
 \newcommand{\crossRepNames}{MolMotifHard and MolMotif}
-\newcommand{\crossRepNCells}{36}
+\newcommand{\crossRepNCells}{48}
 \newcommand{\crossRepNAttr}{6}
 \newcommand{\crossRepASeed}{0}
 \newcommand{\crossRepARho}{\ensuremath{+0.829}}
@@ -1242,26 +1252,34 @@
 \newcommand{\crossRepCN}{6}
 \newcommand{\crossRepCBestA}{IG}
 \newcommand{\crossRepCBestB}{Saliency}
+\newcommand{\crossRepDSeed}{3}
+\newcommand{\crossRepDRho}{\ensuremath{+0.429}}
+\newcommand{\crossRepDP}{0.419}
+\newcommand{\crossRepDN}{6}
+\newcommand{\crossRepDBestA}{IG}
+\newcommand{\crossRepDBestB}{Saliency}
 \newcommand{\crossRepNInverting}{0}
 \newcommand{\crossRepNSameBest}{2}
-\newcommand{\crossRepRhoList}{$\ensuremath{+0.829}$, $\ensuremath{+0.771}$ and $\ensuremath{+0.486}$}
-\newcommand{\crossRepPList}{$0.058$, $0.103$ and $0.356$}
+\newcommand{\crossRepRhoList}{$\ensuremath{+0.829}$, $\ensuremath{+0.771}$, $\ensuremath{+0.486}$ and $\ensuremath{+0.429}$}
+\newcommand{\crossRepPList}{$0.058$, $0.103$, $0.356$ and $0.419$}
 \newcommand{\crossRepAucGINESzero}{0.997}
 \newcommand{\crossRepAucGINESone}{0.990}
 \newcommand{\crossRepAucGINEStwo}{0.993}
+\newcommand{\crossRepAucGINESthree}{0.975}
 \newcommand{\crossRepAucGPSSzero}{0.918}
 \newcommand{\crossRepAucGPSSone}{0.953}
 \newcommand{\crossRepAucGPSStwo}{0.985}
-\newcommand{\crossRepAucGINELo}{0.990}
+\newcommand{\crossRepAucGPSSthree}{0.939}
+\newcommand{\crossRepAucGINELo}{0.975}
 \newcommand{\crossRepAucGINEHi}{0.997}
-\newcommand{\crossRepAucGINEList}{0.997, 0.990 and 0.993}
+\newcommand{\crossRepAucGINEList}{0.997, 0.990, 0.993 and 0.975}
 \newcommand{\crossRepAucGPSLo}{0.918}
 \newcommand{\crossRepAucGPSHi}{0.985}
-\newcommand{\crossRepAucGPSList}{0.918, 0.953 and 0.985}
-\newcommand{\crossRepNComparisons}{3}
-\newcommand{\crossAllNComparisons}{9}
+\newcommand{\crossRepAucGPSList}{0.918, 0.953, 0.985 and 0.939}
+\newcommand{\crossRepNComparisons}{4}
+\newcommand{\crossAllNComparisons}{12}
 \newcommand{\crossAllNInverting}{2}
-\newcommand{\crossAllNSameBest}{4}
+\newcommand{\crossAllNSameBest}{5}
 \newcommand{\crossFiveCritRho}{1.000}
 \newcommand{\crossFiveCritN}{5}
 \newcommand{\crossFiveARho}{\ensuremath{-0.400}}
@@ -1276,12 +1294,16 @@
 \newcommand{\crossFiveCP}{0.683}
 \newcommand{\crossFiveCN}{5}
 \newcommand{\crossFiveCSeed}{2}
+\newcommand{\crossFiveDRho}{\ensuremath{+0.100}}
+\newcommand{\crossFiveDP}{0.950}
+\newcommand{\crossFiveDN}{5}
+\newcommand{\crossFiveDSeed}{3}
 \newcommand{\crossFiveNInverting}{2}
-\newcommand{\crossFiveNSameBest}{1}
+\newcommand{\crossFiveNSameBest}{2}
 \newcommand{\crossFiveNDiffBest}{2}
-\newcommand{\crossFiveNSeeds}{3}
-\newcommand{\crossFiveRhoList}{$\ensuremath{-0.400}$, $\ensuremath{-0.900}$ and $\ensuremath{+0.300}$}
-\newcommand{\crossFivePList}{$0.517$, $0.083$ and $0.683$}
+\newcommand{\crossFiveNSeeds}{4}
+\newcommand{\crossFiveRhoList}{$\ensuremath{-0.400}$, $\ensuremath{-0.900}$, $\ensuremath{+0.300}$ and $\ensuremath{+0.100}$}
+\newcommand{\crossFivePList}{$0.517$, $0.083$, $0.683$ and $0.950$}
 \newcommand{\crossRepFiveARho}{\ensuremath{+0.900}}
 \newcommand{\crossRepFiveAP}{0.083}
 \newcommand{\crossRepFiveAN}{5}
@@ -1294,12 +1316,16 @@
 \newcommand{\crossRepFiveCP}{0.950}
 \newcommand{\crossRepFiveCN}{5}
 \newcommand{\crossRepFiveCSeed}{2}
+\newcommand{\crossRepFiveDRho}{\ensuremath{+0.100}}
+\newcommand{\crossRepFiveDP}{0.950}
+\newcommand{\crossRepFiveDN}{5}
+\newcommand{\crossRepFiveDSeed}{3}
 \newcommand{\crossRepFiveNInverting}{0}
 \newcommand{\crossRepFiveNSameBest}{2}
-\newcommand{\crossRepFiveNDiffBest}{1}
-\newcommand{\crossRepFiveNSeeds}{3}
-\newcommand{\crossRepFiveRhoList}{$\ensuremath{+0.900}$, $\ensuremath{+0.700}$ and $\ensuremath{+0.100}$}
-\newcommand{\crossRepFivePList}{$0.083$, $0.233$ and $0.950$}
+\newcommand{\crossRepFiveNDiffBest}{2}
+\newcommand{\crossRepFiveNSeeds}{4}
+\newcommand{\crossRepFiveRhoList}{$\ensuremath{+0.900}$, $\ensuremath{+0.700}$, $\ensuremath{+0.100}$ and $\ensuremath{+0.100}$}
+\newcommand{\crossRepFivePList}{$0.083$, $0.233$, $0.950$ and $0.950$}
 \newcommand{\crossThirdFiveARho}{\ensuremath{+0.600}}
 \newcommand{\crossThirdFiveAP}{0.350}
 \newcommand{\crossThirdFiveAN}{5}
@@ -1312,19 +1338,23 @@
 \newcommand{\crossThirdFiveCP}{0.017}
 \newcommand{\crossThirdFiveCN}{5}
 \newcommand{\crossThirdFiveCSeed}{2}
+\newcommand{\crossThirdFiveDRho}{\ensuremath{+0.600}}
+\newcommand{\crossThirdFiveDP}{0.350}
+\newcommand{\crossThirdFiveDN}{5}
+\newcommand{\crossThirdFiveDSeed}{3}
 \newcommand{\crossThirdFiveNInverting}{1}
 \newcommand{\crossThirdFiveNSameBest}{1}
-\newcommand{\crossThirdFiveNDiffBest}{2}
-\newcommand{\crossThirdFiveNSeeds}{3}
-\newcommand{\crossThirdFiveRhoList}{$\ensuremath{+0.600}$, $\ensuremath{-0.359}$ and $\ensuremath{+1.000}$}
-\newcommand{\crossThirdFivePList}{$0.350$, $0.633$ and $0.017$}
-\newcommand{\crossTieN}{9}
+\newcommand{\crossThirdFiveNDiffBest}{3}
+\newcommand{\crossThirdFiveNSeeds}{4}
+\newcommand{\crossThirdFiveRhoList}{$\ensuremath{+0.600}$, $\ensuremath{-0.359}$, $\ensuremath{+1.000}$ and $\ensuremath{+0.600}$}
+\newcommand{\crossThirdFivePList}{$0.350$, $0.633$, $0.017$ and $0.350$}
+\newcommand{\crossTieN}{12}
 \newcommand{\crossTieNTied}{1}
 \newcommand{\crossTieWorstDataset}{MolMotif}
 \newcommand{\crossTieWorstSeed}{1}
 \newcommand{\crossTieWorstPFree}{0.517}
 \newcommand{\crossTieWorstPAware}{0.633}
-\newcommand{\crossTieSixN}{9}
+\newcommand{\crossTieSixN}{12}
 \newcommand{\crossTieSixNTied}{1}
 \newcommand{\crossTieSixWorstDataset}{MolMotif}
 \newcommand{\crossTieSixWorstSeed}{1}
@@ -1344,7 +1374,7 @@
 \HasCrossCupTietrue
 \newcommand{\crossCupTieDataset}{MolMotif}
 \newcommand{\crossCupTieBackbone}{GINE}
-\newcommand{\crossCupTieNObs}{15}
+\newcommand{\crossCupTieNObs}{20}
 \newif\ifHasCrossCupTieCrit
 \HasCrossCupTieCritfalse
 \newcommand{\crossNArmsSchemaSplit}{1}
@@ -1352,7 +1382,7 @@
 \HasCrossSchemaSplittrue
 \newcommand{\crossSchemaArm}{MUTAG}
 \newcommand{\crossSchemaOldSeeds}{0 and 1}
-\newcommand{\crossSchemaNewSeeds}{2}
+\newcommand{\crossSchemaNewSeeds}{2 and 3}
 \newcommand{\crossSchemaNOld}{30}
 \newcommand{\crossSchemaNNew}{36}
 \newcommand{\crossSchemaNAdded}{6}
@@ -1382,30 +1412,32 @@
 \newif\ifHasCrossedThirdArm
 \HasCrossedThirdArmtrue
 \newcommand{\crossThirdDataset}{MolMotif}
-\newcommand{\crossThirdNCells}{36}
+\newcommand{\crossThirdNCells}{48}
 \newcommand{\crossThirdAucGINESzero}{1.000}
 \newcommand{\crossThirdAucGINESone}{1.000}
 \newcommand{\crossThirdAucGINEStwo}{1.000}
+\newcommand{\crossThirdAucGINESthree}{1.000}
 \newcommand{\crossThirdAucGPSSzero}{0.984}
 \newcommand{\crossThirdAucGPSSone}{0.992}
 \newcommand{\crossThirdAucGPSStwo}{0.983}
+\newcommand{\crossThirdAucGPSSthree}{0.983}
 \newcommand{\crossThirdTiedMax}{3}
 \newcommand{\crossThirdTiedOf}{5}
 \newcommand{\crossNArmsSignSplit}{2}
 \newcommand{\crossSignSplitArms}{MUTAG and MolMotif}
 \newif\ifHasCrossedSignSplit
 \HasCrossedSignSplittrue
-\newcommand{\crossAllFiveNComparisons}{9}
+\newcommand{\crossAllFiveNComparisons}{12}
 \newcommand{\crossAllFiveNInverting}{3}
-\newcommand{\crossAllFiveNSameBest}{4}
-\newcommand{\crossAllFiveNNeither}{2}
-\newcommand{\crossAllFiveNAgreeing}{6}
+\newcommand{\crossAllFiveNSameBest}{5}
+\newcommand{\crossAllFiveNNeither}{4}
+\newcommand{\crossAllFiveNAgreeing}{9}
 \newcommand{\crossAllFiveNPerfect}{1}
 \newif\ifHasCrossFivePerfect
 \HasCrossFivePerfecttrue
 \newcommand{\crossAllFiveRhoMin}{\ensuremath{-0.900}}
 \newcommand{\crossAllFiveRhoMax}{\ensuremath{+1.000}}
-\newcommand{\crossAllFiveRhoMedian}{\ensuremath{+0.300}}
+\newcommand{\crossAllFiveRhoMedian}{\ensuremath{+0.200}}
 \newcommand{\crossAllFiveNSignificant}{1}
 \newif\ifHasCrossFiveSignificant
 \HasCrossFiveSignificanttrue
@@ -1413,7 +1445,7 @@
 \newcommand{\crossFiveSigPList}{$0.017$}
 \newcommand{\crossFiveSigArms}{MolMotif}
 \newcommand{\crossFiveSigSeedList}{2}
-\newcommand{\crossAllSixNComparisons}{9}
+\newcommand{\crossAllSixNComparisons}{12}
 \newcommand{\crossAllSixNInverting}{2}
 \newcommand{\crossNArmsSignSplitSix}{1}
 \newif\ifCrossSixSignSplitMatchesFive
@@ -1425,19 +1457,19 @@
 \newcommand{\crossRepGtNAudited}{40}
 \newcommand{\crossRepTiedMax}{4}
 \newcommand{\crossRepTiedOf}{6}
-\newcommand{\crossRepTiedSpread}{0.016}
+\newcommand{\crossRepTiedSpread}{0.028}
 \newcommand{\crossRepTiedBackbone}{GINE}
-\newcommand{\crossTiedMax}{1}
+\newcommand{\crossTiedMax}{2}
 \newcommand{\crossTiedOf}{6}
-\newcommand{\crossTiedSpread}{0.000}
+\newcommand{\crossTiedSpread}{0.002}
 \newcommand{\crossTiedBackbone}{GINE}
 \newcommand{\crossRepFiveTiedMax}{4}
 \newcommand{\crossRepFiveTiedOf}{5}
-\newcommand{\crossRepFiveTiedSpread}{0.016}
+\newcommand{\crossRepFiveTiedSpread}{0.028}
 \newcommand{\crossRepFiveTiedBackbone}{GINE}
-\newcommand{\crossFiveTiedMax}{1}
+\newcommand{\crossFiveTiedMax}{2}
 \newcommand{\crossFiveTiedOf}{5}
-\newcommand{\crossFiveTiedSpread}{0.000}
+\newcommand{\crossFiveTiedSpread}{0.002}
 \newcommand{\crossFiveTiedBackbone}{GINE}
 \newif\ifHasDirectionArm
 \HasDirectionArmtrue

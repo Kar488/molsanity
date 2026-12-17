@@ -219,18 +219,43 @@ def reproduction_controls(run: Path, name: str) -> list[tuple[Path, dict]]:
     return out
 
 
-def land(run: Path, name: str, config_name: str, dry: bool) -> int:
+def land(run: Path, name: str, config_name: str, dry: bool,
+         only_seeds: list[int] | None = None,
+         config_as: str | None = None) -> int:
+    """Copy the run's cells into the arm, optionally one seed at a time.
+
+    ``only_seeds`` exists because a controlled landing re-runs an arm at
+    *all* of its seeds -- that is what makes the control a control -- but
+    usually wants to land only the new one. Copying the recomputed earlier
+    seeds too would quietly replace numbers the manuscript already reports,
+    which is a different decision from adding a replicate and should be made
+    deliberately rather than as a side effect. Omit it to copy every seed.
+
+    ``config_as`` names the config in the destination. A run that adds a seed
+    carries a config that lists every seed, so landing it under the existing
+    name would make one file describe a directory it no longer matches; land
+    it alongside instead, as ``config_seed2.yaml`` already is.
+    """
     dest = REPO / "results" / "artifacts" / name
     audit = run / "artifacts" / "audit"
+    wanted = (None if only_seeds is None
+              else {f"seed-{s}" for s in only_seeds})
     moved = 0
     for cell in _cells(audit):
         target = dest / cell.name
-        print(f"  {'would copy' if dry else 'copy'} {cell.name}")
+        children = [c for c in cell.iterdir()
+                    if wanted is None or not c.is_dir()
+                    or not c.name.startswith("seed-") or c.name in wanted]
+        if wanted is not None and not any(
+                c.is_dir() and c.name in wanted for c in children):
+            continue
+        print(f"  {'would copy' if dry else 'copy'} {cell.name}"
+              + ("" if wanted is None else f" ({', '.join(sorted(wanted))})"))
         if not dry:
             # Replace per seed directory, not per cell, so a run that covers
             # only some of the arm's seeds adds to it instead of truncating it.
             target.mkdir(parents=True, exist_ok=True)
-            for child in cell.iterdir():
+            for child in children:
                 sub = target / child.name
                 if child.is_dir():
                     if sub.exists():
@@ -239,9 +264,25 @@ def land(run: Path, name: str, config_name: str, dry: bool) -> int:
                 else:
                     shutil.copy2(child, sub)
         moved += 1
-    for src, as_name in ((run / "RESULTS.md", "RESULTS.md"),
-                         (run / "artifacts" / "RESULTS.md", "RESULTS.md"),
-                         (run / config_name, config_name)):
+    # The run's RESULTS.md is computed over the run's own cells, which on a
+    # per-seed landing include recomputed earlier seeds this landing leaves
+    # behind, so it must not replace the arm's own report. It still has to
+    # land, because the arm's test AUC per (backbone, seed) is parsed from
+    # these reports and a seed whose report never arrives has no AUC at all --
+    # silently. It goes in beside the others as RESULTS_seed<N>.md, the name
+    # predictive_quality() already reads, which is also why a landing of
+    # several seeds at once has no report name to use and keeps the default.
+    report_as = "RESULTS.md"
+    if wanted is not None:
+        if len(only_seeds or []) != 1:
+            raise SystemExit(
+                "a per-seed landing of more than one seed has no report name: "
+                "land them one seed at a time, or land the whole run")
+        report_as = f"RESULTS_seed{only_seeds[0]}.md"
+    extras = [(run / "RESULTS.md", report_as),
+              (run / "artifacts" / "RESULTS.md", report_as),
+              (run / config_name, config_as or config_name)]
+    for src, as_name in extras:
         if src.exists():
             print(f"  {'would copy' if dry else 'copy'} {as_name}")
             if not dry:
@@ -263,6 +304,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--uncontrolled", action="store_true",
                     help="land onto an arm that already holds seeds without a "
                          "reproduction control; prints that it did so")
+    ap.add_argument("--seeds", default=None,
+                    help="comma-separated seeds to copy, e.g. '3'. The run "
+                         "must still be complete at every seed its config "
+                         "lists -- that is what the reproduction control "
+                         "measures -- but only these are written into the "
+                         "arm. Default: all of them.")
+    ap.add_argument("--config-as", dest="config_as", default=None,
+                    help="name the run's config takes in the arm, e.g. "
+                         "config_seed3.yaml, so it does not overwrite a "
+                         "config that describes the seeds already there")
     args = ap.parse_args(argv)
 
     run = Path(args.run).resolve()
@@ -331,7 +382,19 @@ def main(argv: list[str] | None = None) -> int:
               f"single config misdescribe the directory.")
 
     print(f"Landing {run} -> results/artifacts/{args.name}")
-    n = land(run, args.name, args.config, args.dry_run)
+    only = None
+    if args.seeds is not None:
+        only = [int(s) for s in args.seeds.split(",") if s.strip() != ""]
+        have = {int(p.name.split("-")[1])
+                for cell in _cells(run / "artifacts" / "audit")
+                for p in cell.iterdir()
+                if p.is_dir() and p.name.startswith("seed-")}
+        absent = sorted(set(only) - have)
+        if absent:
+            print(f"REFUSING: --seeds names {absent}, which the run does not "
+                  f"hold; it has {sorted(have)}.")
+            return 4
+    n = land(run, args.name, args.config, args.dry_run, only, args.config_as)
     print(f"{n} cell(s).")
     if args.dry_run:
         print("Dry run; nothing written.")

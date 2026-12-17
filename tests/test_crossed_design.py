@@ -421,7 +421,9 @@ def test_the_schema_audit_sees_the_code_change_behind_the_third_seed():
     The third seed on the primary arm was described as "nothing changed but
     the seed". Its configuration differs only in the seed; its record schema
     does not. This pins the measurement so the next seed landed on an existing
-    arm cannot reintroduce the claim silently.
+    arm cannot reintroduce the claim silently. Seeds landed after it share the
+    newer schema, so the arm must read as exactly two schemas however many
+    seeds it grows to.
     """
     import pathlib
 
@@ -444,7 +446,14 @@ def test_the_schema_audit_sees_the_code_change_behind_the_third_seed():
     assert primary["removed"] == ["gt_topk_tied"]
     assert all(f.startswith("dir_") for f in primary["added"]
                if f != "gt_topk_n_tied")
-    assert primary["oldest"] == [0, 1] and primary["newest"] == [2]
+    # Every seed after the first two shares the newer schema. Pinning
+    # ``newest == [2]`` meant a fourth seed written by the same newer code
+    # failed this test for being new, which is the opposite of what it is for:
+    # what must not happen is a *third* schema appearing unannounced.
+    assert primary["oldest"] == [0, 1]
+    assert primary["newest"] == [s for s in primary["seeds"] if s >= 2], (
+        "a seed landed on the primary arm carries neither the older schema "
+        "nor the newer one; the manuscript describes two, not three")
 
 
 def test_a_uniform_arm_reads_as_uniform():

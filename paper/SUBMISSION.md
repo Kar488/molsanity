@@ -277,25 +277,25 @@ operator (-0.124) while Fidelity+ and GraphFramEx's characterisation score
 reach +0.450 and +0.375 (p=0.002 and 0.009), surviving every refit. Over the 5
 of 6 attributors free of an instrumentation fault we found in GraphMask (held
 out until revalidated), GINE and graph-transformer orderings correlate at
--0.400, -0.900 and +0.300 over 3 seeds on MUTAG, backbones within 0.018 test
-AUC, at +0.900, +0.700 and +0.100 on MolMotifHard, and at +0.600, -0.359 and
-+1.000 on MolMotif: agreeing in sign in 6 of 9 comparisons and inverting in 3
-(median +0.300), and flipping sign between seeds on 2 of 3 arms. So a ranking
-can change with backbone or seed - not that it generally reverses - and no
-single backbone or seed settles it. Nothing shows architecture caused it. By
-exact permutation 1 of 9 comparisons reaches p<0.05, and at n=5 only a perfect
-|rho|=1.000 can: this design certifies agreement only when total. A
-faithfulness-only ranking misses the ground-truth-best attributor in 26 of 30
-tests, no less often in distribution than under shift. All this scores where
-an attribution points, not its sign. Crippen logP, whose signed per-atom
-contributions sum exactly to the label, makes sign checkable: the edge over
-each molecule's constant-sign baseline is positive in 1 of 16 at R^2
-0.621-0.815, and 0 of 16 on a graph transformer at R^2 0.499-0.820. Magnitude
-survives; sign agreement rarely beats that baseline - weaker than showing none
-is recovered. Whether localisation predicts direction is unsettled: rho=0.012
-(p=0.966)% and 0.485 (p=0.057), 16 cells each. Limits: 186 of 1260 factorial
-cells; homogeneity power 0.12-0.34 on 5 arms; an unaudited arm's prediction
-interval -0.917-+0.924.
+-0.400, -0.900, +0.300 and +0.100 over 4 seeds on MUTAG, backbones within
+0.020 AUC, at +0.900, +0.700, +0.100 and +0.100 on MolMotifHard, and at
++0.600, -0.359, +1.000 and +0.600 on MolMotif: agreeing in sign in 9 of 12
+comparisons and inverting in 3 (median +0.200), and flipping sign between
+seeds on 2 of 3 arms. So a ranking can change with backbone or seed - not that
+it generally reverses - and no single backbone or seed settles it. Nothing
+shows architecture caused it. By exact permutation 1 of 12 comparisons reaches
+p<0.05, and at n=5 only a perfect |rho|=1.000 can: this design certifies
+agreement only when total. A faithfulness-only ranking misses the ground-
+truth-best attributor in 26 of 30 tests, no less often in distribution than
+under shift. All this scores where an attribution points, not its sign.
+Crippen logP, whose signed per-atom contributions sum exactly to the label,
+makes sign checkable: the edge over each molecule's constant-sign baseline is
+positive in 1 of 16 at R^2 0.621-0.815, and 0 of 16 on a graph transformer at
+R^2 0.499-0.820. Magnitude survives; sign agreement rarely beats that baseline
+- weaker than showing none is recovered. Whether localisation predicts
+direction is unsettled: rho=0.012 (p=0.966)% and 0.485 (p=0.057), 16 cells
+each. Limits: 186 of 1260 factorial cells; homogeneity power 0.12-0.34 on 5
+arms; an unaudited arm's prediction interval -0.917-+0.924.
 
 ## The abstract length is an open decision
 

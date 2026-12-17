@@ -305,3 +305,89 @@ def test_the_committed_third_seed_controls_are_recognised():
         block = _diff_block(json.loads(p.read_text()))
         assert block is not None, f"{p} carries no diff block"
         assert block.get("n_cells"), f"{p} reports no cells"
+
+
+def test_seeds_lands_only_the_named_seed(tmp_path, monkeypatch, capsys):
+    """A controlled landing re-runs every seed but usually lands only the new.
+
+    The control is only a control because the run recomputed the seeds that
+    already exist. Copying those recomputed cells in as well would replace
+    numbers the manuscript already reports, which is a separate decision from
+    adding a replicate.
+    """
+    from land_arm import main
+    cells = ["D__GINE__IG__scaffold", "D__GPS__IG__scaffold"]
+    dest = _landed_arm(tmp_path, monkeypatch, "arm", cells, (0, 1))
+    before = (dest / cells[0] / "seed-0" / "records.json").read_text()
+    run = _run(tmp_path, cells, seeds=(0, 1, 2),
+               cfg={**CFG, "seeds": [0, 1, 2]})
+    for cell in cells:
+        for seed in (0, 1, 2):
+            (run / "artifacts" / "audit" / cell / f"seed-{seed}"
+             / "records.json").write_text(json.dumps([{"graph_id": 99}]))
+    _control(run, {"n_cells": 4, "n_records": 80, "n_differing": 0})
+
+    code = main(["--from", str(run), "--name", "arm", "--config", "run.yaml",
+                 "--seeds", "2"])
+
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert (dest / cells[0] / "seed-2" / "records.json").exists(), out
+    assert (dest / cells[0] / "seed-0" / "records.json").read_text() == before, (
+        "the recomputed seed-0 overwrote the committed one")
+
+
+def test_seeds_refuses_a_seed_the_run_does_not_hold(tmp_path, monkeypatch,
+                                                    capsys):
+    from land_arm import main
+    cells = ["D__GINE__IG__scaffold", "D__GPS__IG__scaffold"]
+    dest = _landed_arm(tmp_path, monkeypatch, "arm", cells, (0, 1))
+    run = _run(tmp_path, cells, seeds=(0, 1), cfg={**CFG, "seeds": [0, 1]})
+    _control(run, {"n_cells": 4, "n_records": 80, "n_differing": 0})
+
+    code = main(["--from", str(run), "--name", "arm", "--config", "run.yaml",
+                 "--seeds", "7"])
+
+    out = capsys.readouterr().out
+    assert code == 4, out
+    assert "REFUSING" in out and "[7]" in out
+    assert not (dest / cells[0] / "seed-7").exists()
+
+
+def test_a_per_seed_landing_does_not_restate_the_arms_results(
+        tmp_path, monkeypatch, capsys):
+    """RESULTS.md describes the run's own cells, not the cells being landed."""
+    from land_arm import main
+    cells = ["D__GINE__IG__scaffold", "D__GPS__IG__scaffold"]
+    dest = _landed_arm(tmp_path, monkeypatch, "arm", cells, (0, 1))
+    (dest / "RESULTS.md").write_text("# the committed arm\n")
+    run = _run(tmp_path, cells, seeds=(0, 1, 2),
+               cfg={**CFG, "seeds": [0, 1, 2]})
+    (run / "RESULTS.md").write_text("# the run\n")
+    _control(run, {"n_cells": 4, "n_records": 80, "n_differing": 0})
+
+    code = main(["--from", str(run), "--name", "arm", "--config", "run.yaml",
+                 "--seeds", "2"])
+
+    assert code == 0, capsys.readouterr().out
+    assert (dest / "RESULTS.md").read_text() == "# the committed arm\n"
+
+
+def test_config_as_lands_the_config_beside_the_existing_one(
+        tmp_path, monkeypatch, capsys):
+    from land_arm import main
+    cells = ["D__GINE__IG__scaffold", "D__GPS__IG__scaffold"]
+    dest = _landed_arm(tmp_path, monkeypatch, "arm", cells, (0, 1))
+    (dest / "run.yaml").write_text(yaml.safe_dump(CFG))
+    run = _run(tmp_path, cells, seeds=(0, 1, 2),
+               cfg={**CFG, "seeds": [0, 1, 2]})
+    _control(run, {"n_cells": 4, "n_records": 80, "n_differing": 0})
+
+    code = main(["--from", str(run), "--name", "arm", "--config", "run.yaml",
+                 "--seeds", "2", "--config-as", "config_seed2.yaml"])
+
+    assert code == 0, capsys.readouterr().out
+    assert (dest / "config_seed2.yaml").exists()
+    assert yaml.safe_load((dest / "run.yaml").read_text())["seeds"] == [0, 1], (
+        "the landing overwrote the config that describes the seeds already "
+        "there")

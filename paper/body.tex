@@ -3195,6 +3195,37 @@ per-cell sample and the number of cells reduced instead, which makes the
 coverage limit explicit (\S\ref{sec:limits}) rather than hiding it inside a
 confidence interval.\fi{}
 
+\section{Data and Software Availability}
+\label{sec:availability}
+
+All code, configurations, trained checkpoints, per-combination results,
+per-molecule audit records and the run manifest (seed, library versions,
+hardware, and the per-combination outcome ledger) are available at
+\url{https://github.com/Kar488/molsanity}, released under the MIT licence.
+\ifHasArchiveTagMeasurement
+Tag \archiveTag{} archives the main sweep and is the tag the Zenodo deposit of
+the trained weights is keyed to\ifHasArchiveTagGap{}; it predates
+\archiveNArmsNotInTag{}, so it is not the state behind every number here
+(\S\ref{sec:repro})\fi.
+\else
+Tag \texttt{v1.0.0-jcheminf} archives the main sweep, from
+which a versioned archive including the trained weights is deposited to Zenodo.
+\fi
+The repository carries \texttt{CITATION.cff} and
+\texttt{.zenodo.json} so that archive is generated from the tagged release
+rather than assembled by hand. Continuous integration rebuilds every figure,
+table and quoted statistic in this manuscript from the committed results on
+each change, so a divergence between the two fails the build.
+
+Every figure and table in this paper is generated from those artifacts by
+\texttt{paper/figs/make\_\-figures.py} and
+\texttt{paper/figs/make\_\-tables.py}, which read the released results
+directly; no value in this manuscript is transcribed by hand. Re-running them
+after a new sweep updates every number, figure and table in place. Dataset
+licences and provenance are recorded in the repository's dataset manifest; the
+credential-gated resources referenced in Section~\nameref{sec:setup} are out of
+scope and were never accessed.
+
 \section{Supporting Information}
 \label{sec:si}
 
@@ -3240,36 +3271,34 @@ released code from the committed artifacts (\S\ref{sec:repro}). The authors
 designed the study, verified the analyses and take full responsibility for the
 content.
 
-\section{Data and code availability}
-\label{sec:availability}
+\section{Corresponding Authors}
+\label{sec:corresponding}
 
-All code, configurations, trained checkpoints, per-combination results,
-per-molecule audit records and the run manifest (seed, library versions,
-hardware, and the per-combination outcome ledger) are available at
-\url{https://github.com/Kar488/molsanity}, released under the MIT licence.
-\ifHasArchiveTagMeasurement
-Tag \archiveTag{} archives the main sweep and is the tag the Zenodo deposit of
-the trained weights is keyed to\ifHasArchiveTagGap{}; it predates
-\archiveNArmsNotInTag{}, so it is not the state behind every number here
-(\S\ref{sec:repro})\fi.
-\else
-Tag \texttt{v1.0.0-jcheminf} archives the main sweep, from
-which a versioned archive including the trained weights is deposited to Zenodo.
-\fi
-The repository carries \texttt{CITATION.cff} and
-\texttt{.zenodo.json} so that archive is generated from the tagged release
-rather than assembled by hand. Continuous integration rebuilds every figure,
-table and quoted statistic in this manuscript from the committed results on
-each change, so a divergence between the two fails the build.
+\noindent
+\textbf{Karthik Iyer} --- Department of Computer Science and Information
+Technology, La Trobe University, Melbourne, Victoria 3086, Australia;
+\url{https://orcid.org/0009-0004-0593-1602};
+email: \href{mailto:karthik.iyer@hotmail.com}{karthik.iyer@hotmail.com} /
+\href{mailto:22557016@students.latrobe.edu.au}{22557016@students.latrobe.edu.au}
 
-Every figure and table in this paper is generated from those artifacts by
-\texttt{paper/figs/make\_\-figures.py} and
-\texttt{paper/figs/make\_\-tables.py}, which read the released results
-directly; no value in this manuscript is transcribed by hand. Re-running them
-after a new sweep updates every number, figure and table in place. Dataset
-licences and provenance are recorded in the repository's dataset manifest; the
-credential-gated resources referenced in Section~\nameref{sec:setup} are out of
-scope and were never accessed.
+\noindent
+\textbf{Nasser Sabar} --- Department of Computer Science and Information
+Technology, La Trobe University, Melbourne, Victoria 3086, Australia;
+\url{https://orcid.org/0000-0002-0276-4704};
+email: \href{mailto:nsabar@ltu.edu.au}{nsabar@ltu.edu.au}
+
+\section{Author Contributions}
+
+K.I. conceived the study, designed and implemented the MolSanity framework and
+audit pipeline, ran the experiments, produced all figures and tables, and wrote
+the manuscript. N.S. supervised the work, advised on study design and
+interpretation, and critically reviewed and revised the manuscript. All authors
+read and approved the final manuscript.
+
+\section{Funding and Competing Interests}
+
+This research received no external funding and the authors declare no competing
+financial interests.
 
 \clearpage
 \begin{thebibliography}{99}

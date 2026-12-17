@@ -303,18 +303,39 @@ JCIM's general instruction is "An abstract of 3–4 sentences is required"
 **[verified]**, and the 75-word limit on the page belongs to Letters, not to
 Articles. The abstract above is ~350 words and well over four sentences.
 
-Whether that instruction is enforced for Articles is **[not established]** —
-nothing was checked against published JCIM Articles. Two options, and this is
-the author's call, not something to resolve silently:
+**What M-JEPA shows [established from the accepted manuscript, 2026-12-17].**
+The accepted-manuscript version of M-JEPA (same corresponding author, JCIM,
+DOI 10.1021/acs.jcim.6c00828) carries an abstract of **203 words in 5
+sentences**, plus a separate 36-word bolded **Scope.** paragraph — 239 words
+in all. So the "3–4 sentences" instruction was not enforced literally on an
+Article from this author, which removes option (2) below as a necessity. It
+does **not** license 350 words: what was accepted is roughly two-thirds of
+what we are proposing to submit.
 
-1. **Submit as is** and let the editor ask for a trim. Low effort, some risk of
-   a desk-stage request.
-2. **Write a four-sentence JCIM abstract** and keep the long one as the
+That reframes the decision. It is no longer "350 words or four sentences"; it
+is "trim toward the ~240 words that this journal demonstrably accepts". The
+Scope paragraph is also a device worth copying — it quarantines the
+"what this does not cover" sentence from the result sentences, which is
+exactly what our limits clause is doing inline and badly.
+
+Three options, and this is the author's call:
+
+1. **Submit as is** at ~350 words and let the editor ask for a trim. Low
+   effort, some risk of a desk-stage request; the evidence above says a long
+   abstract is survivable but not that *this* long one is.
+2. **Trim to ~240 words with a separate Scope paragraph**, matching the shape
+   JCIM accepted from this author. Recommended. The limits clause moves out of
+   the result sentences, which buys back most of the length.
+3. **Write a four-sentence JCIM abstract** and keep the long one as the
    preprint abstract. This costs the quantitative detail that makes the paper's
    claims checkable from the abstract alone, which is most of the point of
-   writing it that way.
+   writing it that way — and the M-JEPA evidence says it is not required.
 
-If (2), a starting draft — every number in it is in the manuscript:
+If (3), a starting draft — every number in it is in the manuscript. **This
+block is hand-typed and no test polices it**, which has already bitten once:
+it said "3 of 7 comparisons" and "no coefficient reaches p < 0.05", both of
+which the third seeds falsified. Re-check every number against the generated
+abstract above before pasting.
 
 > MolSanity audits feature attributions on molecular graph neural networks for
 > reliability rather than proposing another attribution method, scoring every
@@ -329,10 +350,11 @@ If (2), a starting draft — every number in it is in the manuscript:
 > three benchmarks, and over the five of six attributors untouched by a
 > predictor-instrumentation fault we found in GraphMask, the attributor
 > ranking inverts between a GINE and a
-> graph-transformer backbone in 3 of 7 comparisons and flips sign between seeds
+> graph-transformer backbone in 3 of 9 comparisons and flips sign between seeds
 > on 2 of 3 arms, so the ranking is not a property of the attributor alone,
 > although nothing here shows that the architecture caused the difference and
-> no coefficient reaches p < 0.05 by exact permutation. On an exactly additive
+> only 1 of 9 comparisons reaches p < 0.05 by exact permutation. On an exactly
+> additive
 > signed oracle the attributions recover magnitude but not direction, beating
 > each molecule's constant-sign baseline in 1 of 16 cells.
 
@@ -632,6 +654,68 @@ guidelines' Production section separately names the ACS Publishing Center,
 ID to log in". The page does not say which of the two is the current entry
 point **[not established]** — start at the first and follow where it sends you.
 
+## What JCIM accepted from this author — M-JEPA, checked 2026-12-17
+
+The author guidelines say what JCIM *asks* for. The accepted-manuscript
+version of M-JEPA (Iyer & Sabar, J. Chem. Inf. Model., DOI
+10.1021/acs.jcim.6c00828) says what JCIM *took*, from the same corresponding
+author, in the same year. Where the two disagree, the second is the stronger
+evidence, and it is the only evidence here that was not read off a guidelines
+page. Everything below is read from that PDF, not from memory.
+
+**Title.** 12 words, same as ours, at the "preferably 12 words or fewer"
+limit. No change needed.
+
+**Abstract.** 203 words in 5 sentences plus a 36-word bolded `Scope.`
+paragraph. See *The abstract length is an open decision* above.
+
+**Back matter, in the order the accepted manuscript has it:**
+
+| M-JEPA (accepted) | MolSanity (current) |
+| --- | --- |
+| Data and Software Availability | `Data and code availability`, **after** Acknowledgements |
+| Supporting Information — nonsentence items ending `( docx)` | Supporting Information, nonsentence items ending `(PDF)` / `(CSV)` ✅ |
+| **Corresponding Authors** — name, affiliation, ORCID, email, per author | **missing** — ORCID is on the title page only |
+| **Author Contributions** | **missing from the manuscript** (paste-ready text exists in this file, for the form) |
+| **Funding and Competing Interests** | **missing** |
+| — (no Acknowledgements section) | Acknowledgements, carrying the generative-AI disclosure |
+| References, ACS style | References, numeric/initials-first style |
+
+**What to change, in order of how likely a desk check is to catch it:**
+
+1. **Add a `Corresponding Authors` block** before the references, in M-JEPA's
+   shape: name — affiliation; ORCID URL; email, for each author. This is the
+   most visible structural difference.
+2. **Add `Author Contributions`.** The text is already written in this file
+   under *Author contributions (paste-ready)*; it belongs in the manuscript as
+   well as on the form, because that is where the accepted paper put it.
+3. **Add `Funding and Competing Interests`.** M-JEPA's single sentence covers
+   both: no external funding, no competing financial interests. Ours says
+   neither anywhere in the manuscript.
+4. **Rename `Data and code availability` to `Data and Software Availability`**
+   and move it **before** Supporting Information. That is ACS's own heading and
+   M-JEPA's own order.
+5. **Reference style.** M-JEPA's accepted references are ACS style — surname
+   first, authors semicolon-separated, journal, year, volume (issue), pages.
+   Ours are initials-first with italic venue. ACS typesets the version of
+   record itself, so this may not block an initial submission; it is the
+   cheapest item here to leave until a revision is requested.
+
+**Two things M-JEPA does *not* have, which our guidelines reading says are
+required — do not resolve these from this table alone:**
+
+- **No Acknowledgements section**, and therefore **no generative-AI
+  disclosure** anywhere in the accepted manuscript, although the guidelines
+  page says the disclosure belongs in Acknowledgments **[verified]**. Either it
+  is collected on the form, or M-JEPA did not provide one. Ours has one and
+  should keep it — the asymmetry is safe in that direction.
+- **No Data Availability statement in the ACS Research Data Policy sense**
+  beyond the prose section. Ours is drafted. Keep it.
+
+**Not evidence either way:** the TOC graphic. ACS collects it as a separate
+file, so its absence from the accepted-manuscript PDF says nothing about
+whether one was submitted.
+
 ## Open items before submitting
 
 Ordered by what blocks the upload.
@@ -642,8 +726,18 @@ Ordered by what blocks the upload.
    page does not provide. Source archive stays built as a fallback.
 2. **Licence.** Read the Journal Publishing Agreement on the form. Do not
    assume CC BY.
-3. **Abstract length.** Decide between the full abstract and the four-sentence
-   draft above.
+3. **Abstract length.** No longer a binary. JCIM accepted 203 words in 5
+   sentences plus a Scope paragraph from this author, so the "3–4 sentences"
+   instruction is not enforced literally — but ours is ~350 words, half as
+   long again as what was accepted. Decide between submitting as is and
+   trimming toward ~240 with a separate Scope paragraph. See *The abstract
+   length is an open decision*.
+3b. **Back matter structure.** The accepted M-JEPA manuscript carries
+   `Corresponding Authors`, `Author Contributions` and `Funding and Competing
+   Interests` sections that ours does not have at all, and puts availability
+   before Supporting Information under ACS's own heading. See *What JCIM
+   accepted from this author*. Mechanical, but it is the most visible
+   difference between our manuscript and one this journal has accepted.
 4. ~~**TOC graphic.** Establish whether an Article needs one, and to what
    spec.~~ **Resolved 2026-12-15.** The ACS specification document says a
    graphic must accompany every manuscript, with no article-type exception.

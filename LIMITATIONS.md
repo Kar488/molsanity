@@ -100,12 +100,20 @@ current alongside RESULTS.md.
   ground truth** (gt_auroc is "—"), so they extend the coherence/faithfulness/
   calibration battery to real ADMET-toxicity endpoints but not the GT-localisation
   axis — that axis stays anchored on SynthMotifs (exact) and the MUTAG proxy.
-- **SubgraphX (DIG): resolved, but postdates the committed run.** The earlier
-  entry here said no wheel exists for `torch_sparse`/`torch_scatter` at torch
-  2.13 and that source builds hang. That was wrong: they build from source
-  (slowly, ~15 min), DIG then installs and imports, and SubgraphX is now wrapped
-  in `attributors/subgraphx.py` with tests in which it recovers a planted
-  five-node motif exactly. It is enabled in `configs/full.yaml`. (The sentence
+- **SubgraphX (DIG): resolved, but postdates the committed run.** This entry
+  has been wrong twice. It first said no wheel exists for
+  `torch_sparse`/`torch_scatter` at torch 2.13 and that source builds hang; it
+  then said they build from source slowly and DIG installs on top. Neither is
+  what the integration needs. `attributors/subgraphx.py` installs a stub
+  carrying DIG's real `__path__` and imports `dig.xgraph.method.subgraphx`
+  against it, so the package initialiser that would pull in `torch_sparse`
+  never runs: **a source checkout of DIG on `PYTHONPATH` is sufficient, with
+  neither extension installed.** Verified 2026-12-17 in a container where both
+  are absent and `pip install torch_scatter` fails outright (its `setup.py`
+  uses setuptools' removed `install_layout`): all seven tests in
+  `tests/test_subgraphx.py` pass, including one that recovers a planted
+  five-node motif exactly, and `test_the_adapter_does_not_pull_in_the_compiled_extensions`
+  now pins the property. It is enabled in `configs/full.yaml`. (The sentence
   that stood here — "No SubgraphX row exists in the committed results, so every
   perturbation-family statement still rests on GNNExplainer alone" — was true
   when written and is now stale: the committed `RESULTS.md` carries 15
@@ -113,13 +121,16 @@ current alongside RESULTS.md.
   scheduled on the ground-truth arms only, so perturbation-family statements on
   the *other* arms do still rest on GNNExplainer alone, which is the part of
   the caveat that survives.)
-- **ShapeGGen (GraphXAI): installable, but a task-level mismatch.** It also was
+- **ShapeGGen (GraphXAI): integrated, with a task-level caveat.** It also was
   not blocked by `torch_sparse`. GraphXAI's `setup.py` packages only the
   top-level module, so a wheel install is broken; from a source checkout (plus
-  `ipdb`) `ShapeGGen` builds fine. It stays unintegrated for a real reason:
-  ShapeGGen is **node** classification on one large graph, while every MolSanity
-  axis is defined per molecule at the **graph** level. Integrating it means
-  extending the audit to node-level tasks, not fixing a dependency.
+  `ipdb`) `ShapeGGen` builds fine. The sentence that stood here — "it stays
+  unintegrated" — is stale: `RESULTS.md`/`BENCHMARK.md` carry ShapeGGen cells.
+  The caveat that survives is the task-level one: ShapeGGen is **node**
+  classification on one large graph, while every MolSanity axis is defined per
+  molecule at the **graph** level, so it enters as a graph-level task by
+  construction and its scaffold split is degenerate for the same reason the
+  other non-molecular arms' are.
 - **BA-2Motifs node labels: recovered, but postdates the committed run.** PyG's
   `BA2MotifDataset` exposes no per-node field, so the extractor read nothing and
   both cells landed in the no-GT block. The labels are recoverable from the

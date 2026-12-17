@@ -108,43 +108,55 @@ four are now rewritten from the regenerated macros and cross-checked against
 
 ### Still open
 
-- [ ] **ShapeGGen's scaffold cells now run rather than crash**, producing a
-      degenerate partition flagged as such. The ledger counts them; make sure no
-      table implies they contribute to the shift axis.
+- [x] **ShapeGGen's scaffold cells now run rather than crash**, producing a
+      degenerate partition flagged as such. **Verified 2026-12-17**: the body
+      states twice that SynthMotifs, BA-2Motifs and ShapeGGen take no part in
+      the shift contrast because a Bemis-Murcko scaffold is undefined for
+      non-molecules (sec:limits and the BA-2Motifs paragraph), and the pooled
+      analysis is scoped to the molecular arms by macro. No table implies
+      otherwise.
 - [ ] **Re-decide whether the flagship table should be single-seed.**
       `BENCHMARK_GT.md` reports seed 0. The per-seed check holds — occlusion
       rho is negative on 3/3 seeds under shift, +0.36 +/- 0.19 -> -0.66 +/- 0.09
       — and the abstract quotes that spread, but the table itself does not.
       Either add a seed column or state the single-seed scope in the caption.
 
-### Reproducibility statement
+### Reproducibility statement — WRITTEN, verified 2026-12-17
 
-- [ ] **Attribution runs on CPU.** The worker pool forks, and CUDA cannot
+All four are in `body.tex` under "Device policy", macro-driven where they
+quote a number. Left here as a record of what the section must keep saying.
+
+- [x] **Attribution runs on CPU.** The worker pool forks, and CUDA cannot
       survive fork, so the audit loop is CPU-only while training uses the GPU.
-- [ ] **GNNExplainer is device-sensitive at the third decimal.** IG, Saliency,
+- [x] **GNNExplainer is device-sensitive at the third decimal.** IG, Saliency,
       GuidedBackprop and InputXGradient were bit-identical GPU vs CPU;
       GNNExplainer moved 0.003-0.012 because it fits a mask with Adam over ~100
       steps. A reader reproducing on GPU will not match it beyond two decimals.
-- [ ] **Parallel equals serial.** Verified field-by-field over full records, so
+- [x] **Parallel equals serial.** Verified field-by-field over full records, so
       a reader may trade cores for time freely. Worth one sentence: it is the
       kind of claim reviewers assume is untested.
-- [ ] **SubgraphX seeding was a real defect, now fixed.** DIG draws from
+- [x] **SubgraphX seeding was a real defect, now fixed.** DIG draws from
       `np.random`, which `torch.manual_seed` never reset, so results depended on
       how many molecules preceded them. Seeding per molecule made it
       order-independent and resume-safe.
 
-### Compute paragraph (Experimental setup, not its own section)
+### Compute paragraph — WRITTEN, verified 2026-12-17
 
-- [ ] Reproduction cost: cell-runs, wall clock, hardware (A100, 12 vCPU),
+In `body.tex` under "Cost", every figure from a macro read out of the run log.
+It also distinguishes the measured resumed-run cost from the estimated cold
+cost and labels the estimate as one.
+
+- [x] Reproduction cost: cell-runs, wall clock, hardware,
       derivable from the log timestamps rather than hand-typed.
-- [ ] **The cost asymmetry is a finding, not filler.** SubgraphX measured at
+- [x] **The cost asymmetry is a finding, not filler.** SubgraphX measured at
       23.67 s per molecule on 12 workers (~79 min per 200-molecule cell) against
       0.01-0.07 s for the gradient family — two to three orders of magnitude.
       Compute cost is a hidden selection pressure on which attributors get
       benchmarked at all, and it biases the literature toward cheap ones. Our
       own first instinct was to cap SubgraphX's n, which would have introduced
       exactly the small-n weakness the field criticises.
-- [ ] Do **not** write a "future compute directions" roadmap. Anything genuinely
+- [x] Do **not** write a "future compute directions" roadmap. (Checked: there
+      is none.) Anything genuinely
       compute-limited belongs in Limitations, phrased as a limitation.
 
 ### Positioning

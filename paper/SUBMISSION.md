@@ -629,7 +629,13 @@ Ordered by what blocks the upload.
    assume CC BY.
 3. **Abstract length.** Decide between the full abstract and the four-sentence
    draft above.
-4. **TOC graphic.** Establish whether an Article needs one, and to what spec.
+4. ~~**TOC graphic.** Establish whether an Article needs one, and to what
+   spec.~~ **Resolved 2026-12-15.** The ACS specification document says a
+   graphic must accompany every manuscript, with no article-type exception.
+   One is built at the 3.25 × 1.75 in cap by `paper/figs/make_toc_graphic.py`
+   (`fig_toc_graphic.{pdf,eps,tif}`) and placed in `main.tex`. **Still needs
+   your sign-off** on the three statistics it displays and on the originality
+   declaration that accompanies it.
 5. **ChemRxiv DOI and version.** Confirm both; the cover letter's difference
    list depends on which version is posted.
 6. **Corresponding address.** Confirm the institutional address is still live.

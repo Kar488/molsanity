@@ -2912,7 +2912,21 @@ are the exception, and it is a consequence of the design rather than an
 oversight: the split is a function of the seed, so different seeds audit
 different molecules, and a \emph{paired} per-molecule test requires the same
 molecules on both sides. Those tests are therefore computed within a single
-seed's records. The point estimates they report are correspondingly noisier
+seed's records.
+\ifHasSeedlessAuditRecords
+We cannot say which seed, and that is worth stating plainly rather than
+leaving to the phrase ``a single seed''. The audit layout originally put no
+seed in the records path, so each seed of a cell overwrote the last and what
+survived was whichever ran final, unlabelled;
+\ifAllAuditRecordsSeedless all \nAuditRecordFilesSeedless{}\else
+\nAuditRecordFilesSeedless{} of \nAuditRecordFiles{}\fi{} committed
+per-molecule record files carry no seed, so the retained one was not chosen
+and is not recoverable without re-running the sweep. The layout is fixed and
+readers of both are in place, so a future run keeps every seed; these records
+predate that. It is the reason we report the across-seed spread beside the
+point estimate below rather than treating the audited value as the value.
+\fi
+The point estimates they report are correspondingly noisier
 than the matrix rows: on the MUTAG shift arm the ground-truth-best attributor
 scores $\mutShiftGtBestVal{}$ in the audited seed against an across-seed mean
 of $\mutShiftGtBestSeedMean{}\pm\mutShiftGtBestSeedSd{}$. The ordering is the

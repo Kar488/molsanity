@@ -430,6 +430,27 @@ def macros():
              if r["dataset"] in MOLECULAR_GT and r.get("gt_auroc") is not None]
     add("nPooledSeeds", min(seeds) if seeds else 1)
 
+    # Whether the committed per-molecule records say which seed wrote them.
+    # The old layout put no seed in the path, so each seed of a cell
+    # overwrote the last; the layout is fixed (molsanity/audit/paths.py) but
+    # the records these tests are computed from predate the fix and carry
+    # seed=None. The limitation paragraph said the selection tests are
+    # computed "within a single seed's records", which reads as though the
+    # seed were known. It is not recorded and cannot be recovered without a
+    # re-run, and that is a different and worse fact, so it is counted here
+    # rather than left to the wording.
+    try:
+        from molsanity.audit.paths import iter_record_files
+        _rf = list(iter_record_files(D.RES / "artifacts" / "audit"))
+    except Exception:                                      # noqa: BLE001
+        _rf = []
+    if _rf:
+        _flat = [r for r in _rf if r.seed is None]
+        add("nAuditRecordFiles", str(len(_rf)))
+        add("nAuditRecordFilesSeedless", str(len(_flat)))
+        add_flag("HasSeedlessAuditRecords", bool(_flat))
+        add_flag("AllAuditRecordsSeedless", len(_flat) == len(_rf))
+
     # The same pooled statistic restricted to the three arms this work reported
     # before Benzene and FluorideCarbonyl were loadable. Recomputed here, from
     # this run's artefacts, rather than quoted from the earlier preprint: the
@@ -3840,7 +3861,10 @@ def tab_selection():
          + str(len(ARMS) * 2 * 3) + " selection tests in this table. Because a "
          "paired per-molecule test needs the same molecules on both sides and "
          "the split is a function of the seed, this table is computed within a "
-         "single seed rather than across the three; the across-seed spread for "
+         "single seed rather than across the three. Which seed is not "
+         "recorded: the records predate a layout that puts the seed in their "
+         "path, so the retained seed was whichever ran last rather than one "
+         "chosen (\\S\\ref{sec:limits}). The across-seed spread for "
          "the same cells is supplementary material.}",
          "\\label{tab:selection}",
          "\\small",

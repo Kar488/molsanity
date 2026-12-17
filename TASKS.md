@@ -451,7 +451,14 @@ no seed, so each seed's run overwrites the previous one's
 `artifacts/audit/<cell_id>/records.json`. What survives on disk is whichever
 seed ran last, unlabelled.
 
-- [ ] Put the seed in the records path and keep all three.
+- [x] Put the seed in the records path and keep all three. **Done in code**
+      (`molsanity/audit/paths.py`): writers always pass a seed, readers accept
+      both layouts, and a flat file reports `seed=None` rather than a guess.
+      What is *not* fixed is the committed data: all 186 per-molecule record
+      files predate the change, so the seed behind the selection tests is
+      unrecoverable without re-running the sweep. The manuscript now says so
+      (sec:limits and the Table 5 caption) instead of writing "a single seed",
+      which read as though the seed were known.
 - The consequence today: the selection tests, which read per-molecule records,
   are single-seed. That is *methodologically* correct — the split is a function
   of the seed, so a paired per-molecule test must stay within one seed — but

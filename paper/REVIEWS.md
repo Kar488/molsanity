@@ -112,18 +112,18 @@ page asks for one. Ours keeps it.
 Reviewer 2's framing — "the manuscript reads as largely AI-generated and
 minimally edited" — is the comment with the widest blast radius, because every
 specific example he gives is a symptom of the same thing: text about the
-*codebase* that survived into text about the *science*. Four of his five
-examples are still there.
+*codebase* that survived into text about the *science*. All five examples are
+now addressed (2026-12-17).
 
 ### Unreviewed AI content
 
 | Example | Status |
 | --- | --- |
 | Abstract's last sentence, "committed artifacts" | **DONE** — removed 2026-12-17 |
-| Table 1 caption says "the audit" rather than the name; a `seed_variance.md` note in a row | **PARTLY** — the `seed_variance.md` reference is gone (no occurrence anywhere in `body.tex`); the caption still reads "Where **the audit** sits relative to existing evaluation frameworks" |
-| Table 2 (the run ledger) "shows only that the experiments ran successfully... should be removed" | **OPEN** — `tab:ledger` is still in the main text |
-| Section 5.8, a benchmark's node labels / two dependencies harder to install | **OPEN** — the paragraph "Two dependencies that are harder to install than to use" is still in the main text (~2659), as is the BA-2Motifs node-ordering recovery passage (~2552) |
-| Section 9 device policy, CPU-only because of `fork` | **OPEN** — still in the main text (~3153). Since the rejection this paragraph was *extended*, not moved to Supporting Information |
+| Table 1 caption says "the audit" rather than the name; a `seed_variance.md` note in a row | **DONE** — the `seed_variance.md` reference is gone and the caption reads "Where **MolSanity** sits relative to existing evaluation frameworks". Pinned by `test_the_related_work_table_is_named_after_the_method` |
+| Table 2 (the run ledger) "shows only that the experiments ran successfully... should be removed" | **DONE** — no longer typeset. Its counts are quoted from macros in the coverage paragraph; the ledger ships with the released artifacts. Declared unused with its reason in `test_every_generated_table_is_used_or_declared_unused` |
+| Section 5.8, a benchmark's node labels / two dependencies harder to install | **DONE** — the dependency paragraph is cut to the fact and why it is worth recording (the install narrative is gone, and was out of date: GraphXAI installs from a source checkout). The BA-2Motifs passage keeps the structural verification and the refuse-rather-than-guess guard and loses the loader internals |
+| Section 9 device policy, CPU-only because of `fork` | **DONE** — condensed to its reproducibility consequence (GNNExplainer matches to two decimals, not more); the `fork` rationale is gone |
 
 ### Structure
 
@@ -139,8 +139,8 @@ examples are still there.
 
 | Comment | Status |
 | --- | --- |
-| "a chemist reasons about a nitro group, not atom 14" is not necessarily true | **OPEN** — the sentence is unchanged (~426) |
-| Why should we care that an underfit checkpoint makes a different chemistry decision? | **OPEN** — the stability metric still has one justifying sentence that does not answer the objection (~499–508) |
+| "a chemist reasons about a nitro group, not atom 14" is not necessarily true | **DONE** — replaced with a paragraph conceding that chemists reason at several levels, reframing the claim as being about the unit a reported rationale is checkable against |
+| Why should we care that an underfit checkpoint makes a different chemistry decision? | **DONE** — a motivation paragraph now follows the Stability definition: it is a property of the explainer, never a judgement of the early model |
 | Replace Tier 2/3 datasets (MoleculeNet, SIDER, Tox21) with OpenADMET | **OPEN** — no occurrence of OpenADMET |
 | Why include datasets with no attribution ground truth? | **OPEN** — still present and still largely used only for the no-ground-truth axis |
 | Some datasets lack scaffolds to split on; try fingerprint clustering instead | **PARTLY** — the degenerate-split problem is disclosed and a guard refuses such arms, but no alternative splitting rule was added |
@@ -150,27 +150,27 @@ examples are still there.
 
 | Comment | Status |
 | --- | --- |
-| Figure 2 panels A and B are averaged over 3 seeds with no error bars | **OPEN** — `fig_lead` panels (a) and (b) are still unadorned scatters of cell means |
+| Figure 2 panels A and B are averaged over 3 seeds with no error bars | **DONE** — both panels draw ±1 across-seed sd on each axis. Pinned by `test_the_lead_figures_scatters_carry_the_across_seed_spread`, which checks the extents are the sds the data carry |
 | Figure 2 panel C is shown but not described | **DONE** — the caption now describes panel (c) at length and says why it sits beside (a) and (b) |
-| "Leave one arm out" is never described | **OPEN** — used 10 times, never defined. `\subsection{Estimation and inference}` does not mention it |
-| Figure 6 panel B has a large editorial comment inside the panel | **PARTLY** — the crossed-design figure was rebuilt after a separate defect (it was silently dropping the third seed); whether an in-panel annotation remains has not been checked against the rendered figure |
+| "Leave one arm out" is never described | **DONE** — `\paragraph{Leave-one-arm-out}` added to `\subsection{Estimation and inference}` |
+| Figure 6 panel B has a large editorial comment inside the panel | **DONE** — checked against the render: the legend carried per-seed pre-guard/under-guard text. The exclusion is now named once; which seeds predate the guard is said in the caption |
 
 ### Minor comments
 
 | Comment | Status |
 | --- | --- |
-| "indexed" → "attributed" in the introduction | **OPEN** — "indexed to" is still used (4 places) |
-| Add context before the medicinal-chemist example | **OPEN** |
-| Simpson's paradox trap needs a citation | **OPEN** — Simpson is named twice, cited nowhere |
-| "Frameworks and the explicit delta" paragraph: single-citation argument | **OPEN** |
-| Figure 1 caption: "cell" defined too late | **OPEN** |
-| Cite the original SSSR paper | **OPEN** — SSSR named twice, cited nowhere |
-| Include the Δm symbol where the selection gap is defined | **OPEN** |
-| The two-sided t-test should be one-sided | **OPEN** — `\subsection{Estimation and inference}` still specifies two-sided throughout |
-| "dissociate" is a poor word choice | **OPEN** — used twice |
-| Move the Section 5.4 misleading-attributions reference into the introduction | **OPEN** |
-| Combine Tables 6–9 under one number, breaking across pages | **PARTLY** — the ground-truth table is split on dataset boundaries into `tab:tier1` plus `tab:tier1part2–4`, so it breaks across pages but still carries four numbers |
-| Supporting Information S4 duplicates the main text | **OPEN** |
+| "indexed" → "attributed" in the introduction | **DONE** — no "indexed to" remains |
+| Add context before the medicinal-chemist example | **DONE** — the introduction now opens with why an attribution is reported at all, then gives the example |
+| Simpson's paradox trap needs a citation | **DONE** — `\bibitem{simpson1951}` added and cited |
+| "Frameworks and the explicit delta" paragraph: single-citation argument | **DONE** — the paragraph now says each line of work is named by the work we compare against rather than treated as the whole of its line, and points at Adebayo, Hooker and the Yuan survey for the wider field |
+| Figure 1 caption: "cell" defined too late | **DONE** — "cell" is defined at first use in the introduction as well as in the Figure 1 caption |
+| Cite the original SSSR paper | **DONE** — `\bibitem{figueras1996}` added and cited at the motif-cover definition |
+| Include the Δm symbol where the selection gap is defined | **DONE** — `\Delta_m`, the cell median of the per-molecule gap, is defined at Eq. (gapmed) and used where the gap is reported |
+| The two-sided t-test should be one-sided | **PARTLY** — `\paragraph{One- or two-sided}` added: it explains the conservative choice and tells the reader every p may be halved. The tests themselves remain two-sided |
+| "dissociate" is a poor word choice | **DONE** — replaced with "disconnect"/"come apart"/"are uncorrelated" in all five reader-visible places; only the internal figure label is unchanged |
+| Move the Section 5.4 misleading-attributions reference into the introduction | **DONE** — the Faber objection is stated and answered in summary in the introduction, guarded on `\ifHasFaberPartition` so it cannot claim a partition that was not evaluated |
+| Combine Tables 6–9 under one number, breaking across pages | **DONE** — `\ContinuedFloat` puts the four parts under one table number |
+| Supporting Information S4 duplicates the main text | **DONE** — S4 no longer repeats the manuscript's list of additional files; it gives only their columns, which the manuscript does not carry |
 
 ---
 
@@ -179,10 +179,30 @@ examples are still there.
 | | DONE | PARTLY | OPEN |
 | --- | --- | --- | --- |
 | Reviewer 1 (6) | 1 | 4 | 1 |
-| Reviewer 2 major (12) | 3 | 3 | 6 |
-| Reviewer 2 figures (4) | 1 | 1 | 2 |
-| Reviewer 2 minor (12) | 0 | 1 | 11 |
-| **Total (34)** | **5** | **9** | **20** |
+| Reviewer 2 major (12) | 8 | 2 | 2 |
+| Reviewer 2 figures (4) | 4 | 0 | 0 |
+| Reviewer 2 minor (12) | 11 | 1 | 0 |
+| **Total (34)** | **24** | **7** | **3** |
+
+Still open or partly done, and why:
+
+- **R1.5 / the per-seed selection re-run** — 26 of 30 selection tests rest on
+  one seed whose number is not recorded in the audit records. `configs/selection.yaml`
+  re-runs the five arms at seeds 0–2; it is queued behind the fourth seeds and
+  has not landed.
+- **R2: replace Tier 2/3 datasets with OpenADMET** — not done. This is a new
+  experimental programme, not an edit.
+- **R2: why include datasets with no attribution ground truth?** — the
+  manuscript says what they are for (the no-ground-truth axis and the
+  abstention analysis) but the reviewer's question is whether that is worth
+  the space.
+- **R2: fingerprint clustering as an alternative split** — the degenerate-split
+  problem is disclosed and guarded; no alternative splitting rule was added.
+- **R2: introduction restructure** — the forward references are fixed
+  ("cell" is defined at first use, the Faber objection is answered early, the
+  example has context), but the numbered contributions list with macro-driven
+  statistics is still in the introduction.
+- **R2: one-sided tests** — explained rather than changed.
 
 ## What this means for the resubmission
 

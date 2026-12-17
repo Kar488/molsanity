@@ -5,6 +5,30 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 > `RESULTS.md` holds only validated numbers. This file holds everything
 > unfinished. Update continuously.
 
+## AFTER MOLSANITY IS SUBMITTED — do this next
+
+- [ ] **Submit the Correction to the published M-JEPA paper.** Deliberately
+      deferred until MolSanity is out of the door, at the author's request
+      (2026-12-17). It is a *different* paper and a *different* repository, so
+      it will not surface on its own: M-JEPA, J. Chem. Inf. Model.,
+      [10.1021/acs.jcim.6c00828](https://doi.org/10.1021/acs.jcim.6c00828).
+
+      The draft is written and pushed —
+      `karthik-iyer-au/M-JEPA`, branch `claude/checkpoint-archive-proof`,
+      `reports/wandb_record/CORRECTION_DRAFT.md`.
+
+      In one line: Table 2's rows were taken from two different repeats of the
+      locked run while the abstract and all statistics came from a third, so
+      the table does not average to the abstract's numbers. Four changes —
+      replace Table 2, ROC-AUC improved assays `11/12` → `12/12` in three
+      places and in Table S13, and move the largest-gain sentence from
+      NR-PPAR-γ (+0.21, an artifact) to NR-AR-LBD (+0.19). The analysis itself
+      is sound: Table S13 and the abstract both recompute exactly. The
+      correction *strengthens* the central claim. No retraining is needed.
+
+      Still open when it was parked: whether to reformat the draft as an ACS
+      Correction submission.
+
 ## PAPER EDITS PENDING — the running list
 
 Everything found during the sweeps that changes what the manuscript may claim.

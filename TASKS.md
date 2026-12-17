@@ -614,9 +614,11 @@ Open, in priority order:
       arm is near
       ceiling on correctness (3 of 5 attributors on GINE within two standard
       errors), which is the likeliest reading of the flip.
-- [ ] **More seeds on the crossed design.** Three arms give answers that
-      disagree between arms and, on 2 of the 3 arms, between seeds, and cannot
-      say which is typical or what predicts the difference.
+- [ ] **More seeds on the crossed design.** All three arms are at three seeds
+      as of 2026-12-17. They still disagree between arms and, on 2 of the 3,
+      between seeds, and cannot say which is typical or what predicts the
+      difference. A fourth seed per arm is the next increment, and under the
+      rule below it must land with a control attached.
       FluorideCarbonyl was named here as the next one and is **blocked**:
       `pip install git+https://github.com/mims-harvard/GraphXAI.git` fails to
       build a wheel, the same GraphXAI packaging failure already recorded in
@@ -658,13 +660,32 @@ Open, in priority order:
       with the same best attributor on both backbones. The "negative at both
       seeds" wording is withdrawn throughout and every per-seed sentence is
       now generated from a list macro. Full detail in `LIMITATIONS.md`.
-- [ ] **A third seed on `crossed_hard` and `crossed_mm`.** The primary arm now
-      has three and the other two have two, so the arms are no longer
-      symmetric in seeds and the pooled comparison count (7) is lopsided. Each
-      is roughly one unattended run of `configs/crossed_hard.yaml` /
-      `crossed_mm.yaml` with `seed: 2`, landed the same way (copy the seed-2
-      cell directories plus that run's `RESULTS.md` as `RESULTS_seed2.md`).
-      Not blocking: every claim is reported per arm with its own seed count.
+- [x] **A third seed on `crossed_hard` and `crossed_mm`.** Done 2026-12-17.
+      All three arms now carry three seeds; the pooled count is 9. Both arms
+      were re-run at seeds 0, 1 and 2 *together* so the new seed arrived with
+      its own reproduction control, and only seed-2 was landed so the
+      pre-guard GraphMask cells the revalidation table reads stay intact.
+      Control: 0 differing field-molecules over 800 records on the 20
+      non-GraphMask cells of each arm; `crossed_hard`'s GraphMask cells match
+      the `gm_revalidation` overlay exactly, as the primary arm's did.
+      Artifacts: `reproduction_control_seed2.json` in each arm.
+
+      **It weakened the findings, as the primary arm's third seed did.**
+      MolMotifHard gives +0.100 (p=0.950) against +0.900 and +0.700, and is
+      the first seed where that arm's backbones disagree about the best
+      attributor, so "the replication gives the opposite answer" is withdrawn
+      for a difference in central tendency. MolMotif gives +1.000 (p=0.017),
+      the design's only comparison to clear 0.05 — which falsified the
+      "nothing reaches p<0.05" sentence in the abstract and three body
+      passages. All of it is now generated rather than asserted.
+
+- [ ] **Decide whether the couplings stay at n=15 on all three arms.**
+      Supersedes the primary-arm-only question below. The third seeds take
+      every coupling past the exact-enumeration ceiling: **0 of 6 now has an
+      exact null, where 4 did.** The body states this as a loss. The options
+      are unchanged (raise `_EXACT_MAX_N`, report per seed, or keep the
+      approximation and the label); what has changed is that it is no longer
+      one arm's problem.
 - [ ] **Decide whether the primary arm's coupling should stay at n=15.** Three
       seeds take it past the n=10 exact-enumeration ceiling, so its p-values
       are now the t-approximation the rest of the section disavows. Options:
@@ -746,8 +767,10 @@ Open, in priority order:
       reproducible from its configuration. The arm is excluded from every
       coefficient via a `REPRODUCTION_CONTROL` marker.
 - [ ] **Land future seeds on an existing arm with a reproduction diff
-      attached.** The procedure now exists (`reproduction_diff()`, the marker,
-      `tests/test_reproduction_control.py`); what is missing is making it a
-      precondition rather than a thing someone remembers. A fourth seed on any
-      arm should not be quotable until a control for an existing seed of that
-      arm is on disk and clean.
+      attached.** The procedure exists (`reproduction_diff()`, the marker,
+      `tests/test_reproduction_control.py`) and was followed by hand for the
+      2026-12-17 third seeds: run the arm at *all* its seeds, diff the old
+      ones, land only the new one. What is still missing is making it a
+      precondition rather than a thing someone remembers — nothing refuses an
+      uncontrolled seed. Worth a check in `land_arm.py`, which already
+      reports orphaned seeds and so already knows when a landing is partial.

@@ -72,23 +72,30 @@ def patched(monkeypatch):
     return C
 
 
-def _seed_labels(monkeypatch, out: Path) -> list[str]:
-    """Render the figure, returning every scatter label it drew."""
+def _scatter_calls(monkeypatch, out: Path) -> list[dict]:
+    """Render the figure, returning the kwargs of every scatter it drew."""
     import matplotlib.pyplot as plt
 
     import make_figures as F
 
-    labels: list[str] = []
+    calls: list[dict] = []
     real = plt.Axes.scatter
 
     def scatter(self, *a, **kw):
-        if kw.get("label"):
-            labels.append(kw["label"])
+        # The axes is kept so a test can tell panel (b)'s calls from panel
+        # (a)'s, which also draws open markers for a different reason.
+        calls.append(dict(kw, _ax=self))
         return real(self, *a, **kw)
 
     monkeypatch.setattr(plt.Axes, "scatter", scatter)
     F.fig_metric_sensitivity(out)
-    return labels
+    return calls
+
+
+def _seed_labels(monkeypatch, out: Path) -> list[str]:
+    """Render the figure, returning every scatter label it drew."""
+    return [kw["label"] for kw in _scatter_calls(monkeypatch, out)
+            if kw.get("label")]
 
 
 @pytest.mark.parametrize("seeds", [(0, 1), (0, 1, 2), (0, 1, 2, 3, 7)])
@@ -96,19 +103,31 @@ def test_every_seed_on_disk_reaches_the_panel(seeds, patched, monkeypatch,
                                               tmp_path):
     monkeypatch.setattr(patched, "load_arms",
                         lambda *a, **k: _arms(seeds))
-    labels = _seed_labels(monkeypatch, tmp_path / "f.pdf")
+    calls = _scatter_calls(monkeypatch, tmp_path / "f.pdf")
+    labels = [kw["label"] for kw in calls if kw.get("label")]
     for seed in seeds:
         assert any(f"seed {seed}" in lab and "GraphMask" not in lab
                    for lab in labels), (
             f"seed {seed} is on disk but was not drawn; the panel would "
             f"show {len(seeds) - 1} of {len(seeds)} replicates")
     # And the exclusion stays visible rather than silent: GraphMask's cells
-    # are drawn hollow, once per seed, not dropped.
-    for seed in seeds:
-        assert any(f"GraphMask" in lab and f"seed {seed}" in lab
-                   for lab in labels), (
-            f"GraphMask's seed-{seed} cells vanished instead of being "
-            f"marked excluded")
+    # are drawn hollow, once per seed, not dropped. The legend names the
+    # exclusion once rather than per seed -- Reviewer 2 objected to the
+    # editorial text it used to carry -- so the property is checked on the
+    # drawn markers, not on the labels.
+    panel_b = {kw["_ax"] for kw in calls
+               if str(kw.get("label", "")).startswith("seed ")}
+    assert len(panel_b) == 1, "could not identify panel (b) from the labels"
+    hollow = [kw for kw in calls
+              if kw.get("facecolors") == "none" and kw["_ax"] in panel_b]
+    assert len(hollow) == len(seeds), (
+        f"GraphMask drawn for {len(hollow)} of {len(seeds)} seeds; a seed's "
+        f"excluded cells vanished instead of being marked")
+    assert len({kw.get("marker") for kw in hollow}) == len(seeds), (
+        "GraphMask's hollow markers must stay one per seed, so a reader can "
+        "tell which excluded cells belong to which replicate")
+    assert sum(1 for kw in hollow if kw.get("label")) == 1, (
+        "the exclusion should be named once in the legend, not per seed")
 
 
 def test_more_seeds_than_markers_stops_the_build(patched, monkeypatch,

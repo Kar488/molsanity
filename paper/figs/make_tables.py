@@ -2889,10 +2889,10 @@ def tab_tier1():
     carried_note = (
         " Rows marked \\textsuperscript{c} are \\emph{carried}: they survive in "
         "the results matrix from an earlier reduced-budget run because the "
-        "corresponding cell failed in the latest one (Table~\\ref{tab:ledger}); "
-        "every other row was produced by the run in Table~\\ref{tab:ledger}."
+        "corresponding cell failed in the latest one; every other row was "
+        "produced by the run reported here."
         if n_carried else
-        " Every row was produced by the single run in Table~\\ref{tab:ledger}; "
+        " Every row was produced by the single run reported here; "
         "none are carried over from an earlier one.")
 
     head = ("\\textbf{Every committed cell in which attribution "
@@ -2920,11 +2920,17 @@ def tab_tier1():
     for pi, part in enumerate(parts):
         sub = [r for r in rows if r["dataset"] in part]
         cap = head if pi == 0 else (
-            f"\\textbf{{Ground-truth cells, continued ({pi + 1} of "
-            f"{len(parts)}).}} Columns and conventions as in "
-            "Table~\\ref{tab:tier1}.")
-        L = ["\\begin{table*}[t]", "\\centering",
-             "\\caption{" + cap + "}"]
+            f"\\textbf{{Ground-truth cells, continued (part {pi + 1} of "
+            f"{len(parts)}).}} Columns and conventions as in the first part of "
+            "this table.")
+        L = ["\\begin{table*}[t]"]
+        # The four parts are one table split over four floats because the row
+        # set does not fit on a page. \ContinuedFloat keeps them under a single
+        # table number, which is what a reader cross-referencing "Table 1"
+        # expects; without it they were numbered as four unrelated tables.
+        if pi:
+            L.append("\\ContinuedFloat")
+        L += ["\\centering", "\\caption{" + cap + "}"]
         if pi == 0:
             L.append("\\label{tab:tier1}")
         else:
@@ -4264,7 +4270,7 @@ def tab_related():
         return tex(c.replace("~", "$\\sim$"))
 
     L = ["\\begin{table*}[t]", "\\centering",
-         "\\caption{\\textbf{Where the audit sits relative to existing "
+         "\\caption{\\textbf{Where MolSanity sits relative to existing "
          "evaluation frameworks.} \\ding{51}~$=$ core capability, "
          "$\\sim$~$=$ partial or possible but not central, \\ding{55}~$=$ not a "
          "focus. The contribution is the combination, not any single row: "

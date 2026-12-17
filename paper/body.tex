@@ -1,5 +1,12 @@
 \section{Introduction}
 
+Graph neural networks now sit inside molecular property prediction pipelines,
+and the reason a prediction is reported alongside an atom-level attribution is
+that the attribution is what a chemist can act on: a number alone cannot be
+checked against chemistry, a highlighted substructure can. Whether it can be
+checked usefully is the question this paper is about, and it is easiest to see
+in the setting where the attribution is actually read.
+
 A medicinal chemist is shown a graph neural network's prediction that a
 candidate is hERG-active, together with a heat map over its atoms. The heat map
 concentrates on a piperidine nitrogen; the chemist finds that plausible, and the
@@ -13,11 +20,29 @@ setting drug discovery operates in. An attribution can be \emph{faithful}, in
 that the atoms it ranks highest really are the atoms whose removal moves the
 model's output most, and simultaneously \emph{wrong}, in that those atoms are
 not the substructure that determines the property. Across the \nGtCells{}
-cells in this study that carry a node-level ground truth,
+\emph{cells} in this study --- a cell being one (dataset, trained backbone,
+attributor, split) combination, the unit everything here is measured on
+(\S\ref{sec:selectiondef}) --- that carry a node-level ground truth,
 \nFaithfulButWrong{} are positively faithful to the model and yet
 \emph{anti}-aligned with the true motif (ground-truth AUROC below the chance
 value of $0.5$). A benchmark that scores only faithfulness rates all of them as
 fine.
+
+One objection has to be answered before any of that counts, and we answer it
+rather than defer it: Faber et al.~\cite{faber} argue that scoring an
+attribution against a labelled substructure is misleading whenever the trained
+model does not use that substructure, because a low ground-truth score is then
+a fact about the model and not about the explanation. We test the condition
+rather than assume it, occluding the labelled substructure on every molecule
+and keeping those whose prediction collapses.\ifHasFaberPartition{} The
+objection holds for most audited molecules --- \nFaberIgnores{} carry a
+rationale the model does not rely on, against \nFaberUses{} that it does ---
+and what survives it is still unambiguous: of the \nFaberUses{} molecules whose
+prediction demonstrably depends on the labelled substructure,
+\nFaberAntiDespiteUse{} receive an attribution anti-aligned with it
+(\S\ref{sec:rationale}).\else{} Where the two measurements do not coexist on
+the same molecule the partition cannot be evaluated, and we say so rather than
+claim it (\S\ref{sec:rationale}).\fi
 
 In practice the problem takes the form of a selection problem. With no ground
 truth available, which is the situation on every real molecular dataset in this
@@ -127,7 +152,7 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
   faithfulness-only benchmark cannot see --- is absent in both regimes rather
   than broken by one of them, and varies by arm from $\armShiftRhoMin{}$ to
   $+\armShiftRhoMax{}$ under shift.
-\item We show that the dissociation is a property of the faithfulness
+\item We show that this disconnect is a property of the faithfulness
   \emph{metric}, not of faithfulness. Recomputing one pooled statistic under
   $\nSensMetrics{}$ faithfulness metrics on the same $\sensFidShiftN{}$ cells,
   $\nSensSurvive{}$ of $\nSensRows{}$ metric--split combinations are both
@@ -212,7 +237,8 @@ RDKit~\cite{rdkit}) and audits them. Specifically:
   calibration-linkage hypothesis directly. It holds per cell
   (median $\rho=\medCalibRho{}$, $\nCalibSigPos{}$ cells significantly positive
   vs.\ $\nCalibSigNeg{}$ negative) but \emph{attenuates to
-  $\pooledCalibRho{}$} when cells are pooled, a Simpson's-paradox trap for
+  $\pooledCalibRho{}$} when cells are pooled, a Simpson's-paradox
+  trap~\cite{simpson1951} for
   anyone reporting a single aggregate number. We apply the same test to our own
   regime claim and report that it too is largely composition: the pooled drop
   in localisation on confident errors has a within-cell median of
@@ -272,9 +298,16 @@ needs measuring is the \emph{joint} behaviour of the two under distribution
 shift.
 
 \paragraph{Frameworks, and the explicit delta} Four lines of work are close
-enough that a citation is not a sufficient answer. Table~\ref{tab:related}
-scores all of them on the same capabilities; what follows states what each row
-of that table means.
+enough that a citation is not a sufficient answer. Each is named below by the
+work we compare against directly rather than as the whole of its line: the
+ground-truth tradition runs from the sanity checks of Adebayo et
+al.~\cite{sanitychecks} and the retraining benchmark of Hooker et
+al.~\cite{roar} through to molecular rationale benchmarks, and the
+graph-specific evaluation literature is surveyed by Yuan et
+al.~\cite{gnnsurvey}; our argument is with the protocols, not with any single
+paper, and we have tried to state in each case what the protocol does and does
+not let a reader conclude. Table~\ref{tab:related} scores all four on the same
+capabilities; what follows states what each row of that table means.
 
 \emph{Sanchez-Lengeling et al.}~\cite{sanchez2020} is the nearest
 neighbour and the earliest. It built the first systematic attribution benchmark
@@ -368,7 +401,7 @@ metric on the faithfulness side signals it.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_overview.pdf}
-\caption{\textbf{What the audit does, and the asymmetry it is built around.}
+\caption{\textbf{What MolSanity does, and the asymmetry it is built around.}
 The sweep produces one \emph{cell} --- a (dataset, backbone, attributor, split)
 combination --- as the unit of every claim in this paper. Each cell is scored
 on axes that ask whether the attribution describes the \emph{model}, which are
@@ -379,8 +412,7 @@ model-side panel also carries Fidelity$\pm$, sparsity and the GraphFramEx
 characterisation score, computed on the same molecules for comparability. An
 evaluation framework that reports only the first column rates a cell in the
 lower-right of Figure~\ref{fig:faithcorrect} --- faithful to the model,
-anti-aligned with the truth --- as fine. Counts are read from the
-results, not annotated by hand.}
+anti-aligned with the truth --- as fine.}
 \label{fig:overview}
 \end{figure*}
 
@@ -414,7 +446,8 @@ Because $a$ is non-negative by construction, a positive part $\max(a_v,0)$
 would be the identity on it, so the motif score below is written without one.
 
 RDKit decomposes $G$ into a motif cover
-$\mathcal{M}(G)=\{M_1,\dots,M_K\}$, $M_k\subseteq V$, from SSSR rings, the
+$\mathcal{M}(G)=\{M_1,\dots,M_K\}$, $M_k\subseteq V$, from SSSR
+rings~\cite{figueras1996}, the
 Bemis--Murcko scaffold~\cite{murcko} and BRICS-style fragments. The motif-level
 score is
 \begin{equation}
@@ -423,7 +456,12 @@ score is
   \label{eq:motifscore}
 \end{equation}
 Working at motif rather than atom granularity is what makes the audit
-chemically legible: a chemist reasons about a nitro group, not about atom 14.
+chemically legible. Chemists reason at several levels at once --- individual
+atoms among them, typically through structure--activity relationships in a
+local series --- so this is a claim about the unit a \emph{reported} rationale
+is easiest to check against, not about how chemists think. A claim about a
+nitro group can be matched against a known rationale; a claim about atom 14
+cannot, unless the rationale was annotated per atom.
 
 For $S\subseteq V$ let $G\!\setminus\!S$ denote $G$ with the features of $S$
 zeroed through the model's node-mask multiplier,
@@ -507,6 +545,20 @@ the corresponding motif scores~\eqref{eq:motifscore},
 An explanation that reorders motifs between two checkpoints of one run is a
 weak basis for a chemistry decision.
 
+This is not a claim that the earlier checkpoint's chemistry is as good as the
+later one's, and the metric does not judge the two models against each other.
+It asks something narrower: whether the attribution method reports the same
+structure when the thing it is explaining has moved slightly. A method whose
+output swings between two neighbouring states of one training run is reporting
+something that depends sharply on parameters the practitioner did not choose
+and cannot see --- the epoch a run happened to stop at. That is a property of
+the \emph{explainer}, not of either model, and it is the reason the final
+checkpoint's explanation cannot be read as a stable fact about the molecule.
+The right reading of a low score is \emph{this explanation is fragile}, never
+\emph{the early model was wrong}; we report it only in that direction, and
+only alongside the final checkpoint's own accuracy, so an underfit model is
+never scored as if it were the finished one.
+
 \paragraph{(v) Regime and calibration} Logits are temperature-scaled on the
 validation fold~\cite{calibration}; let $c(G)=\max_j p_j(G)$ be the calibrated
 confidence and $y(G)\in\{0,1\}$ the correctness of the prediction. With
@@ -558,7 +610,16 @@ per-molecule difference in correctness between the two choices,
   \qquad G\in\mathcal{G}_c ,
   \label{eq:gap}
 \end{equation}
-tested against $H_0:\operatorname{median}\delta_m=0$ with a two-sided Wilcoxon
+summarised over the cell by its median,
+\begin{equation}
+  \Delta_m \;=\; \operatorname{median}_{G\in\mathcal{G}_c} \delta_m(G),
+  \label{eq:gapmed}
+\end{equation}
+which is the quantity quoted as the \emph{median paired gap} throughout
+\S\ref{sec:selection}: $\Delta_m>0$ means the faithfulness-selected attributor
+is less correct than the ground-truth-selected one on the typical molecule, and
+$\Delta_m=0$ means the choice of selector costs nothing. It is tested against
+$H_0:\Delta_m=0$ with a two-sided Wilcoxon
 signed-rank test on the molecules both attributors audited. The
 \emph{selection-consistency coefficient} is the rank correlation between the
 two orderings over $\mathcal{A}$,
@@ -589,6 +650,28 @@ individual $p$-values as descriptive and report them unadjusted for
 multiplicity, leaning on replication across cells rather than on any single
 test. Where a statistic is undefined for a molecule it is dropped from that
 statistic's mean only, and the retained $n$ is reported alongside.
+
+\paragraph{Leave-one-arm-out} Pooled correlations in this paper are computed
+over cells drawn from a handful of ground-truth datasets, and cells from one
+dataset are not independent of each other. A pooled coefficient can therefore
+be carried by a single arm. Wherever one is reported we also refit it
+$\nArms{}$ times, each time omitting all cells of one dataset, and report how
+many of those refits remain significant at $p<0.05$ --- written
+$k/\nArms{}$ throughout --- together with any refit that changes the sign. This
+is a sensitivity check on which arm drives an estimate, not a correction for
+dependence between cells, and it cannot rescue an estimate that only one arm
+supports: it is designed to \emph{expose} that case.
+
+\paragraph{One- or two-sided} The paired tests comparing a faithfulness
+metric's chosen attributor against the ground-truth-best one are two-sided
+throughout. A one-sided test is defensible --- the ground-truth-best
+attributor is best by construction, so the alternative in which the chosen one
+beats it is empty --- and would roughly halve the reported $p$-values. We keep
+the two-sided version because it is the conservative choice and because the
+comparison is also read in the other direction in \S\ref{sec:cell}, where the
+question is how close the two are rather than which wins. Readers who prefer
+the one-sided test can halve every $p$ in Table~\ref{tab:selection}; no
+conclusion in this paper turns on the difference.
 
 \subsection{Implementation}
 
@@ -668,12 +751,11 @@ held-out test fold. Exact software versions, hardware, seed and the
 per-combination outcome ledger are recorded with the released artifacts
 (\nameref{sec:availability}).
 
-\input{generated/tab_ledger}
 \input{generated/tab_coverage}
 
 \paragraph{Coverage, and what it does not support} Every combination the sweep
-planned completed --- \nDone{} done, none failed, none skipped
-(Table~\ref{tab:ledger}) --- and earlier sweeps carried rows forward from a
+planned completed --- \nDone{} done, none failed, none skipped, as the released
+per-combination ledger records --- and earlier sweeps carried rows forward from a
 reduced-budget CPU run where a cell had failed, where this one carries
 \nCarried{}, so every number in this paper comes from the single run reported
 here. That is a statement about completion, not about design, and the two are
@@ -711,9 +793,10 @@ cells. \textbf{(a)} In distribution and \textbf{(b)} under a Bemis--Murcko
 scaffold split, occlusion faithfulness carries no dependable information about
 ground-truth localisation: $+\pooledIndRho{}$ ($p=\pooledIndP{}$) and
 $\pooledShiftRho{}$ ($p=\pooledShiftP{}$), neither distinguishable from zero.
-The horizontal line is chance localisation, the vertical line zero
-faithfulness. Note how much of each panel is populated at all --- cells sit at
-every combination of high and low on the two axes, which is the dissociation
+Bars are $\pm1$ across-seed standard deviation on each axis; a cell audited at
+a single seed carries none. The horizontal line is chance localisation, the
+vertical line zero faithfulness. Note how much of each panel is populated at all --- cells sit at
+every combination of high and low on the two axes, which is the disconnect
 itself. \textbf{(c)} What the pooled coefficient in (b) rests on. Filled
 markers would be significant at $p<0.05$; all $\nLooTotal{}$ leave-one-out
 fits are open, and dropping MUTAG reverses the sign to $+\looMutRho{}$. This is
@@ -854,7 +937,7 @@ each faithfulness metric and ground truth are given below each panel.}
 \label{fig:dissociation}
 \end{figure*}
 
-If faithfulness and correctness dissociate, then ranking attributors by a
+If faithfulness and correctness are uncorrelated, then ranking attributors by a
 faithfulness metric, which is what an evaluation framework must do when no
 ground truth is available, can select the wrong method. \nArms{} cell families
 let us test this cleanly: each is molecular, has a node-level ground truth, all
@@ -870,7 +953,8 @@ $\mutShiftNAttr{}$, and anti-aligned with the motif. Fidelity+ and the
 characterisation score both rank \mutShiftPickFidelityplus{} first, at
 $\mutShiftPickGtFidelityplus{}$, \mutShiftRankFidelityplus{}. On paired
 per-molecule GT AUROC over the $\mutShiftNPairedOccspearman{}$ shared molecules
-the median gap for the occlusion pick is $\mutShiftGapOccspearman{}$ with
+the median gap for the occlusion pick is
+$\Delta_{\rho_{\mathrm{occ}}}=\mutShiftGapOccspearman{}$ with
 $p\mutShiftPOccspearman{}$, and $q\mutShiftQOccspearman{}$ after controlling
 the false discovery rate over all $\nSelectionTests{}$ selection tests, so this
 contrast is not an artefact of testing many of them. The
@@ -1029,7 +1113,7 @@ $\nSelMatch{}$ is not above chance\fi{}, and we do not read these rows as a
 positive result for any metric.
 \fi
 
-\subsection{Which faithfulness metric? The dissociation is not a property of
+\subsection{Which faithfulness metric? The disconnect is not a property of
 faithfulness}
 \label{sec:sensitivity}
 
@@ -1069,7 +1153,7 @@ ones and are kept only to show which points the exclusion removes\else{} and
 are provisional\fi.\ifHasCrossGmNativeSeed{} Seed \crossGmNativeSeeds{} ran
 under the guard from the start and needed no recomputation; it is excluded
 from the coefficient for comparability with the others, not because it is
-affected, and the legend says which is which.\fi{} They are drawn hollow and
+affected.\fi{} They are drawn hollow and
 \emph{excluded} from the annotated $\rho_{\mathrm{rank}}$, which is over the
 $\crossFiveAN{}$ unaffected attributors, as everywhere else in this paper.}
 \label{fig:sensitivity}
@@ -1894,7 +1978,7 @@ GraphMask~\cite{schlichtkrull2021} is included deliberately. It is the one
 attributor here whose \emph{training objective} is faithfulness: it fits a
 per-layer differentiable gate that drops as many messages as possible subject
 to leaving the prediction intact, so unfaithfulness is its loss rather than
-something measured afterwards. If the dissociation this paper reports were an
+something measured afterwards. If the disconnect this paper reports were an
 artefact of attributors not trying to be faithful, GraphMask should escape it.
 
 Its cells, however, were computed before we found that PyTorch Geometric's
@@ -2018,7 +2102,7 @@ state the case conditionally rather than withdraw it or quietly drop it.
 We do not lean on this case either way: no other attributor here optimises
 faithfulness, so none of them can carry the argument in its strong form. The
 weaker and unconditional version --- that faithfulness and correctness
-dissociate --- is carried by the unaffected attributors, over which every
+come apart --- is carried by the unaffected attributors, over which every
 coefficient in this section is computed.
 
 \paragraph{What the superseded figures were} For completeness, including
@@ -2166,7 +2250,7 @@ quotes one number for ``the'' faithfulness--correctness relationship is
 quoting something this matrix does not support. This subsection shows the same
 instability along the other two axes of the cell, the backbone and the
 attributor, which is why we take the cell --- (dataset, backbone, attributor,
-split) --- to be the unit a reliability claim has to be indexed to.
+split) --- to be the unit a reliability claim has to be attributed to.
 
 \ifHasHeterogeneityScreen
 \paragraph{When is the relationship positive?} The natural follow-up is
@@ -2562,19 +2646,18 @@ Section~\nameref{sec:selection}, computed from the per-molecule records.
 
 We record what did not work alongside what did.
 
-\paragraph{A benchmark whose node labels are not where a loader looks for them}
-BA-2Motifs exists to carry exact node labels, but PyG's
-\texttt{BA2MotifDataset} exposes only node features, an edge index and a
-graph-level label: any extractor reading a per-node field finds nothing, and
-the arm silently lands in the no-ground-truth block despite being a
-ground-truth benchmark. The labels are recoverable from the released node
-ordering, in which the injected motif is appended after the
-Barab\'asi--Albert base. We recover them and verify the recovery structurally,
-requiring the induced subgraph on those nodes to be a house or a five-cycle
-before the mask is used, cross-checked against a generator producing the same
-construction with independent labels. The mask is refused rather than guessed
-when the check fails, so a loader that changes the ordering degrades to
-no-ground-truth rather than inventing one. BA-2Motifs accordingly carries
+\paragraph{A benchmark whose node labels have to be reconstructed}
+BA-2Motifs is built to carry exact node labels, but the distribution in common
+use ships only node features, an edge index and a graph-level label, so an arm
+that is a ground-truth benchmark lands in the no-ground-truth block unless the
+labels are reconstructed. They follow from the released node ordering, in which
+the injected motif is appended after the Barab\'asi--Albert base. We
+reconstruct them and then verify the reconstruction structurally, requiring the
+induced subgraph on those nodes to be a house or a five-cycle before the mask
+is used and cross-checking against a generator that reproduces the same
+construction with independent labels. Where that check fails the mask is
+refused rather than guessed, so a different ordering degrades the arm to
+no-ground-truth instead of inventing one. BA-2Motifs accordingly carries
 node-level ground truth throughout and appears in Table~\ref{tab:tier1} as a
 ground-truth arm. It is not molecular, so it takes no part in the shift
 contrast for the same reason SynthMotifs and ShapeGGen do not.
@@ -2656,16 +2739,15 @@ the condition. Once the SMILES are carried and the partitions are real, the
 only justification for holding the arms out is gone, and holding them out
 anyway would be selecting arms on their result.
 
-\paragraph{Two dependencies that are harder to install than to use} SubgraphX
-(via DIG) and ShapeGGen (via GraphXAI) both require the compiled
-\texttt{torch\_\-sparse}/\texttt{torch\_\-scatter} extensions, for which no
-wheel exists at the pinned torch version. Neither is genuinely unavailable:
-the extensions build from source, DIG then installs, and GraphXAI installs from
-a source checkout rather than from a release. Both are integrated here ---
-SubgraphX as a full attributor column on every ground-truth arm, ShapeGGen as
-its own cells. We note the build path because a missing wheel is easily read as
-a hard block, and a search-family attributor or a benchmark dropped on those
-grounds is a coverage gap that no reader of the resulting table can see.
+\paragraph{Two dependencies with no prebuilt wheel} SubgraphX (via DIG) and
+ShapeGGen (via GraphXAI) need the compiled
+\texttt{torch\_\-sparse}/\texttt{torch\_\-scatter} extensions, which have no
+wheel at the pinned torch version but build from source; both are integrated
+here, SubgraphX as a full attributor column on every ground-truth arm and
+ShapeGGen as its own cells. The build steps are in the repository, and we
+mention the point only because a missing wheel is easily read as a hard block:
+a search-family attributor or a benchmark dropped on that ground is a coverage
+gap no reader of the resulting table can see.
 
 Two limitations survive that fix rather than being resolved by it. SubgraphX is
 two to three orders of magnitude more expensive per molecule than the gradient
@@ -3077,7 +3159,7 @@ $\crossFiveAN{}$ attributors and
 comparisons\else{}neither comparison\fi{} reaches $p<0.05$ under an exact
 permutation test, so they are read as effect sizes and not as findings%
 \fi. A reliability claim therefore has
-to be indexed to the cell, and to the metric that measured it; a single
+to be attributed to the cell, and to the metric that measured it; a single
 headline number about an attributor is the wrong shape of statement rather than
 merely an imprecise one.
 For the \nNoGtCells{} molecular rows in the matrix, correctness cannot be
@@ -3150,16 +3232,14 @@ the same principle and, since the fix, on a digest of the realised train/val/tes
 partition rather than on the split's name, so a checkpoint cannot silently
 outlive the partition it was trained for.
 
-\paragraph{Device policy} Training uses the GPU; the attribution loop is
-CPU-only, because the worker pool forks and a CUDA context does not survive
-\texttt{fork}. This is a deliberate constraint, and it has a reproducibility
-consequence worth stating: we verified that Integrated Gradients, Saliency,
-Guided Backpropagation and Input×Gradient are bit-identical on GPU and CPU,
-whereas GNNExplainer moves by $0.003$--$0.012$ because it fits a mask with Adam
-over $\sim$100 steps. A reader reproducing on a GPU should expect to match
-GNNExplainer to two decimals, not more. We also verified that the parallel
-audit loop reproduces the serial one field-by-field over complete per-molecule
-records, so cores may be traded for wall time freely.
+\paragraph{Device policy} Training uses the GPU and the attribution loop runs on
+CPU workers, which has one reproducibility consequence worth stating: Integrated
+Gradients, Saliency, Guided Backpropagation and Input×Gradient are bit-identical
+on GPU and CPU, whereas GNNExplainer moves by $0.003$--$0.012$ because it fits a
+mask with Adam over $\sim$100 steps. A reader reproducing on a GPU should expect
+to match GNNExplainer to two decimals, not more. The parallel audit loop
+reproduces the serial one field-by-field over complete per-molecule records, so
+cores may be traded for wall time freely.
 
 One defect here was real and is worth recording. DIG's SubgraphX draws from
 \texttt{np.random}, which \texttt{torch.manual\_seed} never resets, so its
@@ -3450,6 +3530,14 @@ energies and hydrophobicity. \emph{Journal of Medicinal Chemistry},
 \bibitem{tudataset} C.~Morris, N.~M.~Kriege, F.~Bause, K.~Kersting, P.~Mutzel,
 and M.~Neumann. TUDataset: a collection of benchmark datasets for learning with
 graphs. \emph{ICML Workshop on Graph Representation Learning and Beyond}, 2020.
+
+\bibitem{figueras1996} J.~Figueras. Ring perception using breadth-first
+search. \emph{Journal of Chemical Information and Computer Sciences},
+36(5):986--991, 1996.
+
+\bibitem{simpson1951} E.~H.~Simpson. The interpretation of interaction in
+contingency tables. \emph{Journal of the Royal Statistical Society, Series B},
+13(2):238--241, 1951.
 
 \bibitem{murcko} G.~W.~Bemis and M.~A.~Murcko. The properties of known drugs.
 1. Molecular frameworks. \emph{Journal of Medicinal Chemistry},

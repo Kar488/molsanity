@@ -735,20 +735,10 @@ def fig_metric_sensitivity(out: Path):
         ts = {t.seed: t
               for t in transport([a for a in arms if a.attributor != SUSPECT],
                                  "gt_auroc")}
-        # Which seeds' suspect cells predate the frozen-predictor guard. Not
-        # all of them do: a seed added later ran under the guard from the
-        # start and is excluded only for comparability with the others, which
-        # is a different statement from "computed against a perturbed
-        # predictor". Labelling all of them the same way would say something
-        # false about the newest one.
-        try:
-            from molsanity.benchmark.crossed import revalidation
-            _pre = {sd for _n, _a in revalidation()["arms"].items()
-                    if _n == "crossed"
-                    for (_bb, sd), _c in _a["cells"].items()
-                    if _c["recomputed"]}
-        except Exception:                                   # noqa: BLE001
-            _pre = set()
+        # Which seeds' suspect cells predate the frozen-predictor guard is a
+        # prose distinction -- a seed added later ran under the guard and is
+        # excluded only for comparability -- so it is made in the caption,
+        # from \crossGmPreGuardSeeds, rather than inside the panel.
         # One marker per seed, and the list must cover every seed on disk.
         # It was a two-element tuple against `zip`, which silently truncated:
         # the moment a third seed landed -- the one that inverted the sign and
@@ -785,11 +775,14 @@ def fig_metric_sensitivity(out: Path):
                            label=f"seed {seed}"
                                  + (f"  $\\rho={t.rho:+.2f}$" if t else ""))
             if sxs:
+                # Reviewer 2 objected to the editorial text this legend used
+                # to carry. One hollow-marker entry now says the cells are
+                # excluded; which seeds predate the frozen-predictor guard is
+                # stated in the caption, where prose belongs.
                 ax.scatter(sxs, sys, s=30, marker=marker, facecolors="none",
                            edgecolors=col, lw=0.8, zorder=3,
-                           label=f"{SUSPECT}, excluded (seed {seed}"
-                                 + (", pre-guard)" if seed in _pre
-                                    else ", under guard)"))
+                           label=(f"{SUSPECT}, excluded"
+                                  if seed == _seeds[0] else None))
         if set(_plotted) != set(_seeds):
             raise SystemExit(
                 f"fig_metric_sensitivity: plotted seeds {sorted(_plotted)} "
@@ -994,7 +987,12 @@ def fig_lead(out: Path):
         g, o = r.get("gt_auroc"), r.get("occ_spearman")
         if g is None or o is None:
             continue
-        cells.setdefault((r["dataset"], r["backbone"], r["attributor"]), {})[r["split"]] = (g, o)
+        # Reviewer 2 asked for the seed spread to be visible: each point is a
+        # mean over r["n_seeds"] seeds, and msdata keeps the across-seed
+        # standard deviation of each field as "<field>_sd".
+        cells.setdefault((r["dataset"], r["backbone"], r["attributor"]), {})[r["split"]] = (
+            g, o, r.get("gt_auroc_sd") or 0.0, r.get("occ_spearman_sd") or 0.0,
+            int(r.get("n_seeds") or 1))
     paired = {k: v for k, v in cells.items() if {"random", "scaffold"} <= set(v)}
     if len(paired) < 8:
         print("  SKIP fig_lead (too few paired molecular cells)")
@@ -1012,6 +1010,15 @@ def fig_lead(out: Path):
             sub = [k for k in ks if k[0] == ds]
             if not sub:
                 continue
+            # Error bars first, under the markers: +/- 1 across-seed sd on both
+            # axes. Thin and in the arm's own colour so a dense panel stays
+            # readable; a cell audited at one seed has sd 0 and draws none.
+            ax.errorbar([paired[k][split][1] for k in sub],
+                        [paired[k][split][0] for k in sub],
+                        xerr=[paired[k][split][3] for k in sub],
+                        yerr=[paired[k][split][2] for k in sub],
+                        fmt="none", ecolor=ARM_COLOR[ds], elinewidth=0.6,
+                        capsize=0, alpha=0.55, zorder=2)
             h, = ax.plot([paired[k][split][1] for k in sub],
                          [paired[k][split][0] for k in sub],
                          ARM_MARKER[ds], ms=4.6, mfc=ARM_COLOR[ds], mec="white",

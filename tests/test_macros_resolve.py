@@ -29,6 +29,7 @@ BUILTIN = {
     "setlength", "newlength", "sim", "text", "textsf", "tfrac", "pi", "sigma",
     "mu", "lambda", "beta", "gamma", "epsilon", "varepsilon", "phi", "psi",
     "omega", "Omega", "addlinespace", "adjustbox", "captionsetup", "resizebox",
+    "ContinuedFloat",
     "ding", "itshape", "rotmaxh", "rotmaxw", "dimexpr", "paperheight",
     "paperwidth", "v", "o", "l", "i", "j", "t", "u", "c", "d", "b", "H", "r",
     "L", "O", "AA", "aa", "ss", "oe", "ae", "copyrightnotice",

@@ -1,0 +1,93 @@
+# Selection-consistency arm, re-run with the seed in the records path.
+#
+# Reviewer 1 asked for the headline selection-consistency result -- a
+# faithfulness-only ranking picks the ground-truth-best attributor in 4 of 30
+# tests -- to be reported separately for each seed rather than on one. It could
+# not be: every seed of a cell used to write to the same
+# artifacts/audit/<cell>/records.json, so only the last survived, with no seed
+# anywhere in the path. The committed records are one unknown seed's.
+#
+# molsanity/audit/paths.py now writes artifacts/audit/<cell>/seed-<N>/, so this
+# config reproduces exactly the cells the selection test reads, at three seeds,
+# with each seed's records kept. Everything but the cell list is copied from
+# configs/full.yaml so the per-seed numbers are comparable with the committed
+# single-seed ones rather than a different experiment.
+#
+# Cost: 70 cell-runs per seed. SubgraphX is 10 of those and about 55% of the
+# attribution time (median 22 min per cell-run against 2 for Integrated
+# Gradients), and its n is deliberately NOT capped -- buying speed by shrinking
+# the expensive attributor's sample is the small-n weakness this paper
+# criticises.
+seed: 0
+seeds: [0, 1, 2]
+
+budget:
+  epochs: 150
+  ig_steps: 50
+  pg_epochs: 30
+  max_eval_molecules: 200
+  attribution_workers: auto
+  sgx_max_nodes: 8
+  sgx_rollouts: 20
+
+split:
+  kind: scaffold
+  frac_train: 0.6
+  frac_val: 0.1
+
+model:
+  hidden_channels: 64
+  num_layers: 3
+  dropout: 0.5
+  pool: mean
+
+train:
+  lr: 0.001
+  weight_decay: 0.0005
+  batch_size: 64
+  class_weight: true
+
+extra_splits: [random]
+
+# The five arms ARMS in paper/figs/make_tables.py walks, on the one backbone
+# the selection test uses, with every attributor it scores.
+cells:
+  - {dataset: MUTAG, backbone: GINE, attributor: IntegratedGradients}
+  - {dataset: MUTAG, backbone: GINE, attributor: Saliency}
+  - {dataset: MUTAG, backbone: GINE, attributor: InputXGradient}
+  - {dataset: MUTAG, backbone: GINE, attributor: GuidedBackprop}
+  - {dataset: MUTAG, backbone: GINE, attributor: GNNExplainer}
+  - {dataset: MUTAG, backbone: GINE, attributor: PGExplainer}
+  - {dataset: MUTAG, backbone: GINE, attributor: SubgraphX}
+
+  - {dataset: MolMotif, backbone: GINE, attributor: IntegratedGradients}
+  - {dataset: MolMotif, backbone: GINE, attributor: Saliency}
+  - {dataset: MolMotif, backbone: GINE, attributor: InputXGradient}
+  - {dataset: MolMotif, backbone: GINE, attributor: GuidedBackprop}
+  - {dataset: MolMotif, backbone: GINE, attributor: GNNExplainer}
+  - {dataset: MolMotif, backbone: GINE, attributor: PGExplainer}
+  - {dataset: MolMotif, backbone: GINE, attributor: SubgraphX}
+
+  - {dataset: MolMotifHard, backbone: GINE, attributor: IntegratedGradients}
+  - {dataset: MolMotifHard, backbone: GINE, attributor: Saliency}
+  - {dataset: MolMotifHard, backbone: GINE, attributor: InputXGradient}
+  - {dataset: MolMotifHard, backbone: GINE, attributor: GuidedBackprop}
+  - {dataset: MolMotifHard, backbone: GINE, attributor: GNNExplainer}
+  - {dataset: MolMotifHard, backbone: GINE, attributor: PGExplainer}
+  - {dataset: MolMotifHard, backbone: GINE, attributor: SubgraphX}
+
+  - {dataset: Benzene, backbone: GINE, attributor: IntegratedGradients}
+  - {dataset: Benzene, backbone: GINE, attributor: Saliency}
+  - {dataset: Benzene, backbone: GINE, attributor: InputXGradient}
+  - {dataset: Benzene, backbone: GINE, attributor: GuidedBackprop}
+  - {dataset: Benzene, backbone: GINE, attributor: GNNExplainer}
+  - {dataset: Benzene, backbone: GINE, attributor: PGExplainer}
+  - {dataset: Benzene, backbone: GINE, attributor: SubgraphX}
+
+  - {dataset: FluorideCarbonyl, backbone: GINE, attributor: IntegratedGradients}
+  - {dataset: FluorideCarbonyl, backbone: GINE, attributor: Saliency}
+  - {dataset: FluorideCarbonyl, backbone: GINE, attributor: InputXGradient}
+  - {dataset: FluorideCarbonyl, backbone: GINE, attributor: GuidedBackprop}
+  - {dataset: FluorideCarbonyl, backbone: GINE, attributor: GNNExplainer}
+  - {dataset: FluorideCarbonyl, backbone: GINE, attributor: PGExplainer}
+  - {dataset: FluorideCarbonyl, backbone: GINE, attributor: SubgraphX}

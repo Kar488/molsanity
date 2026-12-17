@@ -361,10 +361,18 @@ def si_pdf(path: Path) -> None:
         # No forced page break between sections: two of the three are under a
         # page, and clearing after each left most of a sheet blank.
 
+    # Reviewer 2 observed that this section duplicated the manuscript's own
+    # Supporting Information list. The manuscript already says what each file
+    # contains, so what is left here is the one thing it does not carry: the
+    # column names, so the CSVs can be read without opening them first.
     n = len(sections) + 1
-    parts.append(rf"\section*{{S{n}\quad Machine-readable additional files}}")
+    parts.append(rf"\section*{{S{n}\quad Columns of the machine-readable files}}")
     parts.append(rf"\addcontentsline{{toc}}{{section}}"
-                 rf"{{S{n}\quad Machine-readable additional files}}")
+                 rf"{{S{n}\quad Columns of the machine-readable files}}")
+    parts.append(
+        r"The manuscript's Supporting Information list says what each of "
+        r"Additional files 2--4 contains; this section gives only their "
+        r"columns.")
     parts.append(r"\begin{itemize}\itemsep3pt")
     for num, ext, title, desc, src in FILES:
         if ext != "csv":
@@ -374,10 +382,8 @@ def si_pdf(path: Path) -> None:
             for c in header:
                 if c not in cols:
                     cols.append(c)
-        parts.append(rf"\item \textbf{{Additional file {num}}} "
-                     rf"(\texttt{{Additional\_file\_{num}.csv}}) --- "
-                     rf"{tex_escape(title)} {tex_escape(desc)}"
-                     rf" \emph{{Columns:}} \texttt{{section}}, "
+        parts.append(rf"\item \texttt{{Additional\_file\_{num}.csv}}: "
+                     rf"\texttt{{section}}, "
                      + ", ".join(rf"\texttt{{{tex_escape(c)}}}" for c in cols)
                      + ".")
     parts.append(r"\end{itemize}")

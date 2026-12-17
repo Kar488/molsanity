@@ -383,6 +383,12 @@ def test_every_generated_table_is_used_or_declared_unused():
         # The same data is shown as Figure 8 with the numbers quoted from
         # macros in the prose; the table would duplicate it.
         "tab_regime",
+        # The run ledger. Reviewer 2: it "shows only that the experiments ran
+        # successfully" and should not take a main-text table. The counts it
+        # carried are quoted from macros in the coverage paragraph and the
+        # ledger itself ships with the released artifacts, so the table is
+        # still generated but no longer typeset.
+        "tab_ledger",
     }
     included = set(re.findall(r"\\input\{generated/([a-z0-9_]+)\}",
                               (root / "body.tex").read_text()))
@@ -994,3 +1000,84 @@ def test_a_tied_leader_really_is_within_the_across_seed_spread():
                     f"against an across-seed sd of {sd}")
             checked += 1
     assert checked, "no blocks were comparable; the rule was never exercised"
+
+
+def test_the_lead_figures_scatters_carry_the_across_seed_spread():
+    """Reviewer 2: panels (a) and (b) average over seeds with no error bars.
+
+    Each point in those panels is a cell mean over several seeds, and the
+    spread between them is large enough to change how the panel reads, so the
+    bars are part of the claim rather than decoration. The property pinned
+    here is that both panels draw them and that their extents are the
+    across-seed standard deviations the data carry, not an arbitrary constant.
+    """
+    import sys
+
+    pytest.importorskip("matplotlib")
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "paper" / "figs"))
+    F = pytest.importorskip("make_figures")
+
+    import matplotlib.pyplot as plt
+
+    calls = []
+    real = plt.Axes.errorbar
+
+    def errorbar(self, *a, **kw):
+        calls.append((self, kw))
+        return real(self, *a, **kw)
+
+    monkey = pytest.MonkeyPatch()
+    try:
+        monkey.setattr(plt.Axes, "errorbar", errorbar)
+        out = root / "paper" / "figs" / "_errorbar_probe.pdf"
+        F.fig_lead(out)
+    finally:
+        monkey.undo()
+        for suffix in (".pdf", ".eps", ".png", ".svg"):
+            p = out.with_suffix(suffix)
+            if p.exists():
+                p.unlink()
+
+    if not calls:
+        pytest.skip("fig_lead skipped: too few paired molecular cells")
+    axes = {id(ax) for ax, _ in calls}
+    assert len(axes) == 2, (
+        f"error bars drawn on {len(axes)} panels; (a) and (b) both average "
+        f"over seeds and both need them")
+    drawn = [v for _ax, kw in calls
+             for key in ("xerr", "yerr") for v in kw[key]]
+    assert drawn, "errorbar was called with no extents"
+    assert any(v > 0 for v in drawn), (
+        "every error bar has zero length; the seed spread is not reaching "
+        "the figure")
+    assert all(v >= 0 for v in drawn), "an error bar has a negative extent"
+
+    # The extents must be the sds the data carry, not a fixed value.
+    import msdata as D
+    sds = {round(r[f"{f}_sd"], 10)
+           for r in F.CLS if r["dataset"] in D.MOLECULAR_GT
+           for f in ("gt_auroc", "occ_spearman")
+           if r.get(f"{f}_sd") is not None}
+    assert {round(v, 10) for v in drawn} <= sds | {0.0}, (
+        "an error bar extent is not an across-seed standard deviation of the "
+        "cell it belongs to")
+
+
+def test_the_related_work_table_is_named_after_the_method():
+    """Reviewer 2: the caption said "the audit" where it meant MolSanity."""
+    import re
+
+    root = Path(__file__).resolve().parents[1]
+    gen = root / "paper" / "generated" / "tab_related.tex"
+    if not gen.exists():
+        pytest.skip("paper tables not generated")
+    caption = re.search(r"\\caption\{(.*?)\}\s*\n\\label\{tab:related\}",
+                        gen.read_text(), re.S)
+    assert caption, "tab_related has no caption to check"
+    text = caption.group(1)
+    assert "MolSanity" in text, (
+        "the related-work caption must name the method, not call it "
+        "'the audit'")
+    assert "the audit sits" not in text, (
+        "the pre-review wording is back in the related-work caption")

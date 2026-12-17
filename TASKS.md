@@ -579,7 +579,7 @@ Open, in priority order:
       not removed: `compare_with_detector` reports `populations_match` and the
       figure generator asserts it before emitting a macro. Adding a second
       backbone to this arm needs the refactor first.
-- [ ] **Re-land `crossed_mm` and `crippen_gps` after the 2026-12-14 restart.**
+- [x] **Re-land `crossed_mm` and `crippen_gps` after the 2026-12-14 restart.**
       Both background arms stopped mid-flight around 12:42 when the container
       was restarted (`uptime` at 20:36 reported 22 minutes), not through CPU
       contention, and were relaunched at 20:28, serialised anyway so GraphMask
@@ -813,11 +813,21 @@ Open, in priority order:
       schema confound is bounded by measurement, and the overlay is
       reproducible from its configuration. The arm is excluded from every
       coefficient via a `REPRODUCTION_CONTROL` marker.
-- [ ] **Land future seeds on an existing arm with a reproduction diff
+- [x] **Land future seeds on an existing arm with a reproduction diff
       attached.** The procedure exists (`reproduction_diff()`, the marker,
       `tests/test_reproduction_control.py`) and was followed by hand for the
       2026-12-17 third seeds: run the arm at *all* its seeds, diff the old
-      ones, land only the new one. What is still missing is making it a
-      precondition rather than a thing someone remembers — nothing refuses an
-      uncontrolled seed. Worth a check in `land_arm.py`, which already
-      reports orphaned seeds and so already knows when a landing is partial.
+      ones, land only the new one. It is now a precondition rather than a thing
+      someone remembers. `land_arm.py` refuses (exit 3) to land onto an arm
+      that already holds seed directories unless it finds a
+      `reproduction_control*.json` carrying a real diff block — in the run,
+      where it belongs, since the diff has to be computed before the landing
+      overwrites what it compares against, or in the arm, where the third
+      seeds' controls were put. A control that *reports* differences still
+      counts: `crossed_hard` landed with 1,611 differing field-molecules, all
+      four GraphMask cells, deliberately, and refusing on nonzero would have
+      blocked the very landing the measurement existed to describe. A diff over
+      zero cells does not count, because it reads exactly like a perfect
+      reproduction. `--uncontrolled` overrides it and prints that it did,
+      separately from `--force`, since an uncontrolled landing and an
+      incomplete one are different things.

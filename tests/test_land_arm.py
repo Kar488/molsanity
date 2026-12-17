@@ -176,3 +176,132 @@ def test_a_covering_run_orphans_nothing(tmp_path, monkeypatch):
     _landed_arm(tmp_path, monkeypatch, "arm", cells, (0, 1))
     run = _run(tmp_path, cells, seeds=(0, 1, 2), cfg={**CFG, "seeds": [0, 1, 2]})
     assert orphaned_seeds(run, "arm") == {}
+
+
+# A new seed landed beside older ones is comparable with them only if the code
+# has not moved the numbers in between. The procedure for measuring that
+# existed and was followed by hand for the 2026-12-17 third seeds; nothing
+# refused a landing that skipped it. These pin the refusal.
+
+def _control(where: Path, diff: dict, name: str = "reproduction_control.json"):
+    where.mkdir(parents=True, exist_ok=True)
+    (where / name).write_text(json.dumps(
+        {"what": "control", "git_head": "deadbeef", "vs_committed": diff}))
+
+
+def test_landing_onto_an_arm_with_seeds_refuses_without_a_control(
+        tmp_path, monkeypatch, capsys):
+    from land_arm import main
+    cells = ["D__GINE__IG__scaffold", "D__GPS__IG__scaffold"]
+    _landed_arm(tmp_path, monkeypatch, "arm", cells, (0, 1))
+    run = _run(tmp_path, cells, seeds=(2,), cfg={**CFG, "seeds": [2]})
+
+    code = main(["--from", str(run), "--name", "arm", "--config", "run.yaml"])
+
+    assert code == 3
+    out = capsys.readouterr().out
+    assert "REFUSING" in out and "reproduction control" in out
+    # and nothing was written
+    assert not (tmp_path / "repo" / "results" / "artifacts" / "arm"
+                / cells[0] / "seed-2").exists()
+
+
+def test_a_control_in_the_run_lets_the_landing_through(tmp_path, monkeypatch,
+                                                       capsys):
+    from land_arm import main
+    cells = ["D__GINE__IG__scaffold", "D__GPS__IG__scaffold"]
+    dest = _landed_arm(tmp_path, monkeypatch, "arm", cells, (0, 1))
+    run = _run(tmp_path, cells, seeds=(2,), cfg={**CFG, "seeds": [2]})
+    _control(run, {"n_cells": 2, "n_records": 40, "n_differing": 0})
+
+    code = main(["--from", str(run), "--name", "arm", "--config", "run.yaml"])
+
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert "Reproduction control" in out
+    assert (dest / cells[0] / "seed-2" / "records.json").exists()
+
+
+def test_a_control_that_reports_differences_is_still_a_control(
+        tmp_path, monkeypatch, capsys):
+    """crossed_hard landed with 1,611 differing field-molecules, deliberately.
+
+    The check is that a measurement was made, not that it came out clean; a
+    refusal on nonzero would have blocked the GraphMask revalidation landing
+    that the measurement existed to describe.
+    """
+    from land_arm import main
+    cells = ["D__GINE__IG__scaffold", "D__GPS__IG__scaffold"]
+    _landed_arm(tmp_path, monkeypatch, "arm", cells, (0, 1))
+    run = _run(tmp_path, cells, seeds=(2,), cfg={**CFG, "seeds": [2]})
+    _control(run, {"n_cells": 24, "n_records": 960, "n_differing": 1611})
+
+    code = main(["--from", str(run), "--name", "arm", "--config", "run.yaml"])
+
+    assert code == 0
+    assert "1611 differing" in capsys.readouterr().out
+
+
+def test_a_control_landed_in_the_arm_also_counts(tmp_path, monkeypatch):
+    """Where the 2026-12-17 third seeds put theirs."""
+    from land_arm import main
+    cells = ["D__GINE__IG__scaffold", "D__GPS__IG__scaffold"]
+    dest = _landed_arm(tmp_path, monkeypatch, "arm", cells, (0, 1))
+    run = _run(tmp_path, cells, seeds=(2,), cfg={**CFG, "seeds": [2]})
+    _control(dest, {"n_cells": 2, "n_records": 40, "n_differing": 0},
+             name="reproduction_control_seed2.json")
+
+    assert main(["--from", str(run), "--name", "arm",
+                 "--config", "run.yaml"]) == 0
+
+
+def test_uncontrolled_overrides_it_and_says_so(tmp_path, monkeypatch, capsys):
+    from land_arm import main
+    cells = ["D__GINE__IG__scaffold", "D__GPS__IG__scaffold"]
+    _landed_arm(tmp_path, monkeypatch, "arm", cells, (0, 1))
+    run = _run(tmp_path, cells, seeds=(2,), cfg={**CFG, "seeds": [2]})
+
+    code = main(["--from", str(run), "--name", "arm", "--config", "run.yaml",
+                 "--uncontrolled"])
+
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "--uncontrolled given" in out and "LIMITATIONS.md" in out
+
+
+def test_a_first_landing_needs_no_control(tmp_path, monkeypatch):
+    """There is nothing for the new seeds to be comparable with yet."""
+    import land_arm
+    from land_arm import main
+    monkeypatch.setattr(land_arm, "REPO", tmp_path / "repo")
+    cells = ["D__GINE__IG__scaffold", "D__GPS__IG__scaffold"]
+    run = _run(tmp_path, cells)
+
+    assert main(["--from", str(run), "--name", "arm",
+                 "--config", "run.yaml"]) == 0
+
+
+def test_an_empty_control_does_not_count(tmp_path, monkeypatch):
+    """A diff over no cells reads as a perfect reproduction and is not one."""
+    from land_arm import main
+    cells = ["D__GINE__IG__scaffold", "D__GPS__IG__scaffold"]
+    _landed_arm(tmp_path, monkeypatch, "arm", cells, (0, 1))
+    run = _run(tmp_path, cells, seeds=(2,), cfg={**CFG, "seeds": [2]})
+    _control(run, {"n_cells": 0, "n_records": 0, "n_differing": 0})
+
+    assert main(["--from", str(run), "--name", "arm",
+                 "--config", "run.yaml"]) == 3
+
+
+def test_the_committed_third_seed_controls_are_recognised():
+    """The real artifacts, not a fixture, satisfy the check they describe."""
+    from land_arm import _diff_block
+    repo = Path(__file__).resolve().parents[1]
+    found = sorted((repo / "results" / "artifacts").glob(
+        "*/reproduction_control*.json"))
+    if not found:
+        pytest.skip("no committed reproduction controls in this tree")
+    for p in found:
+        block = _diff_block(json.loads(p.read_text()))
+        assert block is not None, f"{p} carries no diff block"
+        assert block.get("n_cells"), f"{p} reports no cells"

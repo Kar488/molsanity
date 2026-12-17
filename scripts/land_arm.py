@@ -14,9 +14,13 @@ Refuses to land unless:
 * every cell directory holds records for every seed the config lists;
 * nothing in the run's ledger is marked failed.
 
+and, when the destination arm already holds seeds, unless a reproduction
+control for the landing exists.
+
 ``--force`` overrides the completeness check for a deliberately partial
 landing, and says so on stdout; it does not override the ledger check, since
-a failed cell is a different thing from an unfinished one.
+a failed cell is a different thing from an unfinished one. ``--uncontrolled``
+overrides the reproduction-control check, separately, for the same reason.
 
 Usage::
 
@@ -154,6 +158,67 @@ def orphaned_seeds(run: Path, name: str) -> dict[str, list[str]]:
     return out
 
 
+CONTROL_GLOB = "reproduction_control*.json"
+
+
+def landed_seeds(name: str) -> list[str]:
+    """Seed directories the destination arm already holds, if it exists."""
+    dest = REPO / "results" / "artifacts" / name
+    if not dest.is_dir():
+        return []
+    return sorted({p.parent.name
+                   for p in dest.glob("*/seed-*/records.json")})
+
+
+def _diff_block(blob) -> dict | None:
+    """The field-by-field diff inside a reproduction-control artifact.
+
+    ``reproduction_diff`` returns the counts at the top level, but the
+    artifacts written around it wrap them under a key (``vs_committed``) beside
+    the git head and the date, so look one level down too rather than fixing
+    one spelling.
+    """
+    if not isinstance(blob, dict):
+        return None
+    if "n_differing" in blob and "n_cells" in blob:
+        return blob
+    for value in blob.values():
+        found = _diff_block(value)
+        if found is not None:
+            return found
+    return None
+
+
+def reproduction_controls(run: Path, name: str) -> list[tuple[Path, dict]]:
+    """Reproduction controls covering this landing, with their diff counts.
+
+    A new seed landed beside older ones is only comparable with them if the
+    code has not moved the numbers in between, and the only thing that measures
+    that is recomputing an old seed and diffing it (``reproduction_diff``). The
+    control is looked for in the run, where it belongs -- it has to be computed
+    before landing overwrites what it compares against -- and in the
+    destination, where the 2026-12-17 third seeds put theirs.
+
+    A control that reports differences is still a control: ``crossed_hard``
+    landed with 1,611 differing field-molecules, all four GraphMask cells,
+    deliberately. What must not happen is landing with no measurement at all.
+    """
+    dest = REPO / "results" / "artifacts" / name
+    out: list[tuple[Path, dict]] = []
+    for root in (run, dest):
+        if not root.is_dir():
+            continue
+        for p in sorted(root.glob(CONTROL_GLOB)):
+            try:
+                blob = json.loads(p.read_text())
+            except Exception:  # noqa: BLE001
+                continue
+            counts = _diff_block(blob)
+            if counts is not None and counts.get("n_cells"):
+                out.append((p, counts))
+    return out
+
+
 def land(run: Path, name: str, config_name: str, dry: bool) -> int:
     dest = REPO / "results" / "artifacts" / name
     audit = run / "artifacts" / "audit"
@@ -195,6 +260,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--force", action="store_true",
                     help="land despite missing cells (never despite a failed "
                          "cell); prints that it did so")
+    ap.add_argument("--uncontrolled", action="store_true",
+                    help="land onto an arm that already holds seeds without a "
+                         "reproduction control; prints that it did so")
     args = ap.parse_args(argv)
 
     run = Path(args.run).resolve()
@@ -218,6 +286,39 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print("\n--force given: landing a PARTIAL arm. Say so in the commit "
               "message and in LIMITATIONS.md.")
+
+    already = landed_seeds(args.name)
+    if already:
+        controls = reproduction_controls(run, args.name)
+        if controls:
+            for path, counts in controls:
+                try:
+                    where = path.relative_to(REPO)
+                except ValueError:
+                    where = path
+                print(f"Reproduction control: {where} -- "
+                      f"{counts['n_differing']} differing field-molecule(s) "
+                      f"over {counts.get('n_records', '?')} record(s) in "
+                      f"{counts['n_cells']} cell(s).")
+        elif args.uncontrolled:
+            print(f"--uncontrolled given: results/artifacts/{args.name} "
+                  f"already holds {', '.join(already)} and this landing has "
+                  f"no reproduction control, so the landed seeds cannot be "
+                  f"told apart from a code change. Say so in the commit "
+                  f"message and in LIMITATIONS.md.")
+        else:
+            print(f"REFUSING: results/artifacts/{args.name} already holds "
+                  f"{', '.join(already)}, and no reproduction control for "
+                  f"this landing was found in the run or the arm.")
+            print("  A seed landed beside older ones is comparable with them "
+                  "only if the code has not moved the numbers in between.")
+            print("  Re-run the arm at ALL of its seeds, diff the ones that "
+                  "already exist against the committed cells with")
+            print("  molsanity.benchmark.crossed.reproduction_diff, and write "
+                  f"the result to {run.name}/reproduction_control.json "
+                  "before landing.")
+            print("\nPass --uncontrolled to land without one.")
+            return 3
 
     kept = orphaned_seeds(run, args.name)
     if kept:

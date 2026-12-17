@@ -904,3 +904,93 @@ def test_every_manifest_path_resolves_to_a_committed_checkpoint():
     missing = [r["path"] for r in rows if not (results / r["path"]).is_file()]
     assert not missing, (
         f"{len(missing)} manifest paths do not resolve, e.g. {missing[:3]}")
+
+
+def test_the_flagship_tables_ties_are_marked_and_counted():
+    """Bold in Table 1 must not read as a ranking the seeds do not support.
+
+    Every value in the ground-truth table is a mean over the arm's seeds and
+    the table bolds a leader in every dataset x split block. On most blocks
+    that leader is ahead of its runner-up by less than the larger of their two
+    across-seed standard deviations, so bold alone reports an ordering that
+    Section 'Separating the attributor from the backbone' spends itself
+    arguing against. Those values carry a dagger, the caption quotes how many,
+    and both come from one call to ``tier1_rows`` -- this checks the generated
+    files actually agree with it.
+    """
+    import re
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    sys.path.insert(0, str(root / "paper" / "figs"))
+    gen = root / "paper" / "generated"
+    if not (gen / "macros.tex").is_file():
+        pytest.skip("tables have not been generated in this tree")
+    make_tables = pytest.importorskip("make_tables")
+
+    _, _, best, tied, counts = make_tables.tier1_rows()
+    macros = (gen / "macros.tex").read_text()
+
+    def macro(name):
+        m = re.search(r"\\newcommand\{\\" + name + r"\}\{([^}]*)\}", macros)
+        assert m, f"{name} is not generated"
+        return m.group(1)
+
+    for metric, short in (("gt_auroc", "Gt"), ("occ_spearman", "Occ")):
+        n_tied, n_blocks = counts[metric]
+        assert macro(f"tierOneNTied{short}") == str(n_tied)
+        assert macro(f"tierOneNBlocks{short}") == str(n_blocks)
+        assert n_tied <= n_blocks
+        # A tie is a subset of the bolded winners, never a value that is not
+        # bolded at all -- a dagger on an unbolded cell would mark nothing.
+        assert tied[metric] <= best[metric], \
+            f"{metric}: a tie was recorded on a value that is not bolded"
+
+    parts = sorted(gen.glob("tab_tier1*.tex"))
+    assert parts, "no tier-1 table was generated"
+    daggers = sum(len(re.findall(r"\\textsuperscript\{\\dag\}", p.read_text()))
+                  for p in parts)
+    in_caption = sum(
+        len(re.findall(r"\\textsuperscript\{\\dag\}",
+                       re.search(r"\\caption\{.*?\n\\label", p.read_text(),
+                                 re.S).group(0)))
+        for p in parts if re.search(r"\\caption\{.*?\n\\label",
+                                    p.read_text(), re.S))
+    expected = counts["gt_auroc"][0] + counts["occ_spearman"][0]
+    assert daggers - in_caption == expected, (
+        f"{daggers - in_caption} daggers in the table body against "
+        f"{expected} ties counted; the caption and the marks disagree")
+
+
+def test_a_tied_leader_really_is_within_the_across_seed_spread():
+    """The rule itself, checked against the data rather than against itself."""
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    sys.path.insert(0, str(root / "paper" / "figs"))
+    make_tables = pytest.importorskip("make_tables")
+
+    _, blocks, _, tied, _ = make_tables.tier1_rows()
+    checked = 0
+    for metric in ("gt_auroc", "occ_spearman"):
+        for v in blocks.values():
+            vv = sorted((r for r in v if r.get(metric) is not None),
+                        key=lambda r: r[metric], reverse=True)
+            if len(vv) < 2:
+                continue
+            winner, runner = vv[0], vv[1]
+            sd = max(winner.get(f"{metric}_sd") or 0.0,
+                     runner.get(f"{metric}_sd") or 0.0)
+            margin = winner[metric] - runner[metric]
+            if id(winner) in tied[metric]:
+                assert margin < sd, (
+                    f"{metric}: marked tied but leads by {margin} against "
+                    f"an across-seed sd of {sd}")
+            else:
+                assert margin >= sd, (
+                    f"{metric}: not marked tied but leads by {margin} "
+                    f"against an across-seed sd of {sd}")
+            checked += 1
+    assert checked, "no blocks were comparable; the rule was never exercised"

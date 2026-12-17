@@ -2767,10 +2767,72 @@ def macros():
         print(f"  paired-regime macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # --- how many of the flagship table's bolded winners are inside noise ---
+    # The caption quotes these, and the daggers in the table body come from
+    # the same call, so a change to the rule moves both or neither.
+    try:
+        _, _, _, _tied, _counts = tier1_rows()
+        for _metric, _short in (("gt_auroc", "Gt"), ("occ_spearman", "Occ")):
+            _n_tied, _n_blocks = _counts[_metric]
+            add(f"tierOneNTied{_short}", _n_tied)
+            add(f"tierOneNBlocks{_short}", _n_blocks)
+        add_flag("HasTierOneTies",
+                 any(c[0] for c in _counts.values()))
+    except Exception as exc:  # noqa: BLE001
+        print(f"  tier-1 tie macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
     write("macros.tex", "\n".join(m) + "\n")
 
 
 # ------------------------------------------------------------- tier-1 table
+def tier1_rows():
+    """The ground-truth rows, their blocks, the bolded winners and the ties.
+
+    Shared by ``macros`` and ``tab_tier1`` so the caption's counts and the
+    daggers in the body of the table cannot drift apart -- they are the same
+    computation, not two readings of it.
+
+    A "tie" is a bolded winner whose lead over the runner-up in its
+    dataset x split block is smaller than the larger of their two across-seed
+    standard deviations. Every value in the table is a mean over the arm's
+    seeds, and the table bolds a winner in every block, which is exactly the
+    reading Section~\\ref{sec:crossed} spends itself arguing against. Without
+    the spread beside it, bold reports a ranking the data does not support,
+    and one block is an exact tie broken arbitrarily by ``max``.
+    """
+    rows = [r for r in CLS if r["gt_auroc"] is not None]
+    rows.sort(key=lambda r: (r["dataset"], r["split"],
+                             r["backbone"], r["attributor"]))
+    blocks: dict[tuple, list] = {}
+    for r in rows:
+        blocks.setdefault((r["dataset"], r["split"]), []).append(r)
+    best = {"gt_auroc": set(), "occ_spearman": set()}
+    tied = {"gt_auroc": set(), "occ_spearman": set()}
+    counts: dict[str, tuple[int, int]] = {}
+    for metric in ("gt_auroc", "occ_spearman"):
+        n_tied = n_blocks = 0
+        for v in blocks.values():
+            if len(v) < 2:
+                continue
+            vv = [r for r in v if r.get(metric) is not None]
+            if not vv:
+                continue
+            vv.sort(key=lambda r: r[metric], reverse=True)
+            best[metric].add(id(vv[0]))
+            if len(vv) < 2:
+                continue
+            n_blocks += 1
+            winner, runner = vv[0], vv[1]
+            sd = max(winner.get(f"{metric}_sd") or 0.0,
+                     runner.get(f"{metric}_sd") or 0.0)
+            if winner[metric] - runner[metric] < sd:
+                tied[metric].add(id(vv[0]))
+                n_tied += 1
+        counts[metric] = (n_tied, n_blocks)
+    return rows, blocks, best, tied, counts
+
+
 def tab_tier1():
     """Every ground-truth cell, split across floats rather than shrunk to fit.
 
@@ -2785,16 +2847,9 @@ def tab_tier1():
     \\footnotesize, using the same approach as ``tab_molecular``. Width still
     fills the text block; height is never scaled.
     """
-    rows = [r for r in CLS if r["gt_auroc"] is not None]
-    rows.sort(key=lambda r: (r["dataset"], r["split"], r["backbone"], r["attributor"]))
-    blocks: dict[tuple, list] = {}
-    for r in rows:
-        blocks.setdefault((r["dataset"], r["split"]), []).append(r)
-    best_gt = {id(max(v, key=lambda r: r["gt_auroc"]))
-               for v in blocks.values() if len(v) > 1}
-    best_occ = {id(max(v, key=lambda r: (r["occ_spearman"] is not None,
-                                         r["occ_spearman"])))
-                for v in blocks.values() if len(v) > 1}
+    rows, blocks, best, tied, _ = tier1_rows()
+    best_gt, best_occ = best["gt_auroc"], best["occ_spearman"]
+    tied_gt, tied_occ = tied["gt_auroc"], tied["occ_spearman"]
 
     # Pack whole datasets into parts of at most MAX_ROWS; a dataset is never
     # split across floats, so no block of comparable rows is separated.
@@ -2829,9 +2884,19 @@ def tab_tier1():
             "$0.5$ the attribution is anti-aligned with the true motif. "
             "Occlusion $\\rho$ is the attribution--occlusion rank agreement "
             "(higher $=$ more faithful to the model)." + carried_note +
-            " Bold marks the best GT AUROC and the best occlusion $\\rho$ "
-            "within each dataset$\\times$split block (emphasis only; values "
-            "are unaltered).")
+            " Every value is a mean over the $\\nPooledSeeds{}$ seeds of its "
+            "cell; per-seed means, standard deviations, minima and maxima are "
+            "in Supporting Information file~3. Bold marks the best GT AUROC "
+            "and the best occlusion $\\rho$ within each "
+            "dataset$\\times$split block (emphasis only; values are "
+            "unaltered). A bold value carrying \\textsuperscript{\\dag} leads "
+            "the runner-up in its block by less than the larger of their two "
+            "across-seed standard deviations, so the ordering is inside the "
+            "seed-to-seed noise and should not be read as a ranking: this "
+            "holds for $\\tierOneNTiedGt{}$ of $\\tierOneNBlocksGt{}$ blocks "
+            "on GT AUROC and $\\tierOneNTiedOcc{}$ of "
+            "$\\tierOneNBlocksOcc{}$ on occlusion $\\rho$, which is the same "
+            "instability Section~\\ref{sec:crossed} measures directly.")
 
     for pi, part in enumerate(parts):
         sub = [r for r in rows if r["dataset"] in part]
@@ -2866,8 +2931,11 @@ def tab_tier1():
                 tex(r["dataset"]) + prov_mark(r), r["backbone"],
                 SHORT.get(r["attributor"], r["attributor"]), r["split"],
                 f"{int(r['n_mol'])}", n(r["acc"]), n(r["auc"]),
-                bold(n(r["gt_auroc"]), id(r) in best_gt), n(r["gt_auprc"]),
-                bold(n(r["occ_spearman"]), id(r) in best_occ),
+                bold(n(r["gt_auroc"]), id(r) in best_gt)
+                + ("\\textsuperscript{\\dag}" if id(r) in tied_gt else ""),
+                n(r["gt_auprc"]),
+                bold(n(r["occ_spearman"]), id(r) in best_occ)
+                + ("\\textsuperscript{\\dag}" if id(r) in tied_occ else ""),
                 n(r["fid+"]), n(r["fid-"]), n(b.get("stability")),
             ]) + " \\\\")
         L += ["\\bottomrule", "\\end{tabular}}", "\\end{table*}"]

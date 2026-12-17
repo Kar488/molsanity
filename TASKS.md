@@ -115,11 +115,32 @@ four are now rewritten from the regenerated macros and cross-checked against
       non-molecules (sec:limits and the BA-2Motifs paragraph), and the pooled
       analysis is scoped to the molecular arms by macro. No table implies
       otherwise.
-- [ ] **Re-decide whether the flagship table should be single-seed.**
-      `BENCHMARK_GT.md` reports seed 0. The per-seed check holds — occlusion
-      rho is negative on 3/3 seeds under shift, +0.36 +/- 0.19 -> -0.66 +/- 0.09
-      — and the abstract quotes that spread, but the table itself does not.
-      Either add a seed column or state the single-seed scope in the caption.
+- [x] **Re-decide whether the flagship table should be single-seed.**
+      The premise was stale: `tab:tier1` is **not** single-seed. All 142
+      ground-truth rows carry `n_seeds = 3` and an across-seed sd for every
+      metric; `BENCHMARK_GT.md` reporting seed 0 is a property of that
+      artifact, not of the table the paper prints.
+
+      The real defect was the other way round. The table bolds a leader in
+      every dataset x split block, and the spread was nowhere beside it — so
+      the flagship table read as a ranking of attributors while
+      §sec:crossed spends itself arguing that no such ranking is stable.
+      Measured: on **14 of 16** blocks on GT AUROC and **12 of 16** on
+      occlusion rho, the bolded leader is ahead of its runner-up by less than
+      the larger of their two across-seed standard deviations, and one block
+      is an exact tie broken arbitrarily by `max`. Those values now carry a
+      dagger; the caption states the seed count, points at Supporting
+      Information file 3 for the per-seed spread, and quotes both counts from
+      generated macros.
+
+      One prose claim went with it: §Results said GNNExplainer "the ground
+      truth ranks best" on the MUTAG scaffold block, a lead of 0.207 against
+      an across-seed sd of 0.231. Rewritten to say the lead is inside the
+      noise, and to rest the inversion on the group of three rather than on
+      that one ordering, which is what the data supports.
+
+      `tier1_rows()` computes the bolding and the ties once, so the caption's
+      counts and the daggers cannot drift apart. Two tests, mutation-checked.
 
 ### Reproducibility statement — WRITTEN, verified 2026-12-17
 

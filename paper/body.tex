@@ -770,6 +770,20 @@ $<0.5$) and \nFaithfulButWrong{} of those are simultaneously positively
 faithful to the model. That combination is the failure mode a faithfulness-only
 audit cannot see, because from the model's point of view nothing is wrong.
 
+\ifHasTierOneTies
+Every value in that table is a mean over the $\nPooledSeeds{}$ seeds of its
+cell, and the table bolds a leader in each dataset$\times$split block.
+$\tierOneNTiedGt{}$ of the $\tierOneNBlocksGt{}$ blocks on GT AUROC, and
+$\tierOneNTiedOcc{}$ of $\tierOneNBlocksOcc{}$ on occlusion $\rho$, have that
+leader ahead of its runner-up by less than the larger of their two across-seed
+standard deviations; those values carry a \textsuperscript{\dag}. We mark them
+because the alternative is a table that reads as a ranking of attributors
+while \S\ref{sec:crossed} argues at length that no such ranking is stable.
+The counts above --- anti-alignment, and faithful-but-wrong --- are statements
+about which side of chance a cell falls on, not about which attributor wins,
+and are unaffected.
+\fi
+
 The clearest molecular instance is the MUTAG scaffold block of
 Table~\ref{tab:tier1}, where dataset, backbone and split are fixed and only the
 attributor varies. Guided Backpropagation, Saliency and Input×Gradient are the
@@ -777,9 +791,14 @@ three \emph{most} faithful attributors on that cell
 ($\rho=\mutShiftGBPOcc{}$, $\mutShiftSalOcc{}$, $\mutShiftIxGOcc{}$) and the
 three \emph{worst} at recovering the nitro motif (GT AUROC
 $\mutShiftGBPGt{}$, $\mutShiftSalGt{}$, $\mutShiftIxGGt{}$). GNNExplainer,
-which the ground truth ranks best at $\mutShiftGNNEGt{}$, is less faithful
-($\mutShiftGNNEOcc{}$) than all three. On this cell the two axes are not merely
-uncorrelated; they are inverted.
+which the ground truth ranks top at $\mutShiftGNNEGt{}$ --- though by less
+than the across-seed spread, so its lead over the runner-up is inside the
+noise and carries a \textsuperscript{\dag} in Table~\ref{tab:tier1} --- is
+less faithful ($\mutShiftGNNEOcc{}$) than all three. The inversion does not
+rest on that one ordering: it is the gap between the \emph{group} of three
+most faithful attributors and the same three at the bottom of the ground-truth
+column. On this cell the two axes are not merely uncorrelated; they are
+inverted.
 
 \begin{figure*}[t]
 \centering

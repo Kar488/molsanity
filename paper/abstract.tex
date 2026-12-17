@@ -16,17 +16,24 @@ fault we found in GraphMask (held out until revalidated), GINE
 and graph-transformer
 orderings correlate at \crossFiveRhoList{} over \crossFiveNSeeds{} seeds on
 \crossDataset{}, backbones within $\crossAucSpread{}$ test AUC\ifHasCrossedReplication{}, at
-\crossRepFiveRhoList{} on \crossRepDataset{}, where
-GINE leads near ceiling ($\crossRepAucGINESone{}$--$\crossRepAucGINESzero{}$ vs.\
-$\crossRepAucGPSSzero{}$--$\crossRepAucGPSSone{}$)\ifHasCrossedThirdArm{}, and at \crossThirdFiveRhoList{}
+\crossRepFiveRhoList{} on \crossRepDataset{}
+(GINE $\crossRepAucGINELo{}$--$\crossRepAucGINEHi{}$ vs.\
+$\crossRepAucGPSLo{}$--$\crossRepAucGPSHi{}$)\ifHasCrossedThirdArm{}, and at \crossThirdFiveRhoList{}
 on \crossThirdDataset{}\fi\fi: inverting in $\crossAllFiveNInverting{}$ of
 $\crossAllFiveNComparisons{}$ comparisons and flipping sign between seeds on
-$\crossNArmsSignSplit{}$ of $\crossNArms{}$ arms. Descriptively: benchmarks and
-seeds within an arm disagree, so the ranking cannot be read off one backbone
-or one seed.
-Nothing shows architecture \emph{caused} it, and nothing reaches $p<0.05$ by
-exact permutation, where only $|\rho|=\crossFiveCritRho{}$ can at
-$n=\crossFiveCritN{}$. A faithfulness-only ranking misses the ground-truth-best attributor in
+$\crossNArmsSignSplit{}$ of $\crossNArms{}$ arms. Descriptively: the ranking
+cannot be read off one backbone or one seed.
+Nothing shows architecture \emph{caused} it.
+\ifHasCrossFiveSignificant
+By exact permutation $\crossAllFiveNSignificant{}$ of
+$\crossAllFiveNComparisons{}$ comparisons reaches $p<0.05$, and at
+$n=\crossFiveCritN{}$ only a perfect $|\rho|=\crossFiveCritRho{}$ can: this
+design certifies agreement only when total.
+\else
+Nothing reaches $p<0.05$ by exact permutation, where only
+$|\rho|=\crossFiveCritRho{}$ can at $n=\crossFiveCritN{}$.
+\fi
+A faithfulness-only ranking misses the ground-truth-best attributor in
 $\nSelMismatch{}$ of $\nSelectionTests{}$ tests, no less often in
 distribution than under shift.
 \ifHasDirectionArm

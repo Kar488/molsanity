@@ -62,6 +62,24 @@ SANS = ["TeX Gyre Heros", "Nimbus Sans", "Helvetica", "Arial",
         "Liberation Sans", "DejaVu Sans"]
 
 INK = "#1a1a1a"
+
+# matplotlib reads pdf.fonttype and ps.fonttype when a figure is *saved*, not
+# when it is drawn. These lived inside build()'s rc_context while every
+# savefig ran in main(), outside it, so the deliverable the ACS guideline
+# asks to have embedded or outlined shipped with Type 3 fonts in all three
+# formats. check_fonts.py caught it only once the graphic reached main.pdf,
+# and blamed the audit run, which does not produce this file. Shared here so
+# that drawing and saving cannot drift apart again.
+RC = {
+    "font.family": "sans-serif",
+    "font.sans-serif": SANS,
+    "font.size": 8.0,
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+    "savefig.bbox": None,       # the canvas IS the deliverable size
+    "savefig.pad_inches": 0.0,
+    "figure.dpi": 300,
+}
 MUTED = "#55606e"
 RULE = "#c7ccd4"
 #: Okabe-Ito, matching the manuscript's palette so the graphic is recognisably
@@ -134,16 +152,7 @@ def build() -> plt.Figure:
              "sign baseline on signed logP",
              "between two backbones"]
 
-    with mpl.rc_context({
-            "font.family": "sans-serif",
-            "font.sans-serif": SANS,
-            "font.size": 8.0,
-            "pdf.fonttype": 42,
-            "ps.fonttype": 42,
-            "savefig.bbox": None,       # the canvas IS the deliverable size
-            "savefig.pad_inches": 0.0,
-            "figure.dpi": 300,
-    }):
+    with mpl.rc_context(RC):
         fig = plt.figure(figsize=(MAX_W, MAX_H))
         fig.patch.set_facecolor("white")
         ax = fig.add_axes([0, 0, 1, 1])
@@ -183,6 +192,11 @@ def build() -> plt.Figure:
 
 def main(argv: list[str] | None = None) -> int:
     fig = build()
+    with mpl.rc_context(RC):
+        return _save(fig)
+
+
+def _save(fig) -> int:
     # EPS first: ACS wants fonts outlined or embedded. Type 42 embeds them,
     # which the guideline permits as the alternative to outlining.
     eps = OUT / "fig_toc_graphic.eps"

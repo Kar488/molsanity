@@ -36,6 +36,63 @@ def macro_table() -> dict[str, str]:
     return out
 
 
+def flag_table() -> dict[str, bool]:
+    """{flag: state} for every ``\\newif`` in the generated macro file.
+
+    A flag is declared ``\\newif\\ifHasThing`` and set by ``\\HasThingtrue``
+    or ``\\HasThingfalse``; the last assignment wins, as in LaTeX.
+    """
+    text = MACROS.read_text()
+    out = {n: False for n in re.findall(r"\\newif\\if(\w+)", text)}
+    for name, state in re.findall(r"\\(\w+?)(true|false)\b", text):
+        if name in out:
+            out[name] = (state == "true")
+    return out
+
+
+def _resolve_conditionals(s: str, flags: dict[str, bool]) -> str:
+    """Evaluate ``\\ifFlag ... \\else ... \\fi``, honouring nesting.
+
+    Without this every branch survived: the stripping pass below removes
+    ``\\ifX``, ``\\else`` and ``\\fi`` as unknown commands and keeps the text
+    on both sides. That was invisible while every conditional in the abstract
+    was true and had no ``\\else`` -- taking both branches is taking the true
+    one when there is no second branch -- and it means the pasted abstract
+    would have asserted a claim and its negation in consecutive sentences.
+    An unknown ``\\ifX`` is left alone rather than guessed at.
+    """
+    pat = re.compile(r"\\if(\w+)\b")
+    while True:
+        m = pat.search(s)
+        while m and m.group(1) not in flags:
+            m = pat.search(s, m.end())
+        if not m:
+            return s
+        depth, i = 1, m.end()
+        else_at = None
+        token = re.compile(r"\\(if\w+|else|fi)\b")
+        while depth and (t := token.search(s, i)):
+            word = t.group(1)
+            if word.startswith("if"):
+                depth += 1
+            elif word == "fi":
+                depth -= 1
+                if depth == 0:
+                    break
+            elif word == "else" and depth == 1:
+                else_at = t
+            i = t.end()
+        if not t or depth:
+            raise SystemExit(f"unbalanced \\if{m.group(1)} in abstract.tex")
+        if else_at is None:
+            taken = s[m.end():t.start()] if flags[m.group(1)] else ""
+        elif flags[m.group(1)]:
+            taken = s[m.end():else_at.start()]
+        else:
+            taken = s[else_at.end():t.start()]
+        s = s[:m.start()] + taken + s[t.end():]
+
+
 def _detex(s: str, macros: dict[str, str]) -> str:
     # Expand generated macros first, repeatedly: a macro value may itself be
     # \ensuremath{...}, which the LaTeX-stripping pass below has to see.
@@ -82,6 +139,9 @@ def _detex(s: str, macros: dict[str, str]) -> str:
 def render() -> str:
     body = ABSTRACT.read_text()
     body = body.replace(r"\textbf{Abstract.}", "")
+    # Branches first: a macro inside a branch that is not taken must never be
+    # expanded, and a stripped \else must never merge the two readings.
+    body = _resolve_conditionals(body, flag_table())
     text = _detex(body, macro_table())
     return "\n".join(textwrap.wrap(text, WIDTH))
 

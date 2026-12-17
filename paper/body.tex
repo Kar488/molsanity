@@ -1631,7 +1631,18 @@ is $\crossCupTieReachRho{}$, i.e. \crossCupTieDirection{}\fi{}.\fi{} The
 resolution limit is severe and worth
 stating before anything is read off these numbers: with $\crossFiveCritN{}$
 attributors \emph{only} a perfect $|\rho| = \crossFiveCritRho{}$ can reach
-$p<0.05$. Nothing this design produces can be certified, so what follows rests
+$p<0.05$.
+\ifHasCrossFiveSignificant
+Across the whole design $\crossAllFiveNSignificant{}$ of
+$\crossAllFiveNComparisons{}$ comparisons does so (\crossFiveSigArms{}, seed
+\crossFiveSigSeedList{}), which is not a result about that arm so much as a
+restatement of the limit: the only agreement this design can certify is a
+total one, and a coefficient that falls a single rank short of perfect is
+indistinguishable from none.
+\else
+Nothing this design produces can be certified.
+\fi
+So what follows rests
 on the sign and size of the coefficients and on the directly countable facts
 beside them. The countable facts are that the ordering inverts at
 \crossFiveNInverting{} of \crossFiveNSeeds{} seeds and that the best
@@ -1653,11 +1664,17 @@ are further apart.
 \paragraph{The replication, which does not reproduce it} Running the identical
 design on a second arm --- \crossRepDataset{}, different molecules and a
 different label, the same two backbones, the same attributors,
-$\crossRepNCells{}$ cells --- gives the opposite answer. Over the same
+$\crossRepNCells{}$ cells --- gives a different answer. Over the same
 $\crossFiveAN{}$ unaffected attributors the orderings correlate at
 \crossRepFiveRhoList{} over its \crossRepFiveNSeeds{} seeds ($p=$
 \crossRepFivePList{}), and the best attributor is the same on both backbones
-at \crossRepFiveNSameBest{} of \crossRepFiveNSeeds{}. Taking these two arms
+at \crossRepFiveNSameBest{} of \crossRepFiveNSeeds{}. An earlier version of
+this paragraph said \emph{opposite} and reported two seeds, both strongly
+positive; the third seed is $\crossRepFiveCRho{}$, which is not opposite to
+the primary arm so much as indistinguishable from no relationship, and it is
+also the seed on which this arm's two backbones first disagree about the best
+attributor. The contrast between the arms is in where the coefficients sit on
+average, not in a clean reversal. Taking these two arms
 together, the ordering inverts at \crossFiveNInverting{} of
 \crossFiveNSeeds{} \crossDataset{} seeds and at \crossRepFiveNInverting{} of
 \crossRepFiveNSeeds{} on \crossRepDataset{}.
@@ -1790,10 +1807,14 @@ its transport coefficients, and for the same reason. The GPS coupling reads
 $p=\crossCupFiveGPSP{}$, which crosses $0.05$, and we do not call it
 significant: an approximation we have shown to be anticonservative on this
 design at $n=6$ is not evidence at $n=\crossCupFiveGPSN{}$ merely because the
-number it returns is small. Had the primary arm stayed at
+number it returns is small. Had the arms stayed at
 \crossNSeedsExact{} seeds this coefficient would have had an exact null; the
-third seed bought spread at the cost of
-enumerability.\fi{} The \crossNSeeds{} seeds are pooled here, which this
+third seed bought spread at the cost of enumerability, and it did so on every
+arm --- \crossNCouplingsExact{} of the \crossNCouplings{} couplings reported
+here now has one, where before the third seeds landed the two replication arms
+still did. We record that as a loss rather than describe it away: the seeds
+were added because two cannot estimate their own spread, and the price is that
+no coupling in the paper is certified against an exact null.\fi{} The \crossNSeeds{} seeds are pooled here, which this
 section declines to do for the transport coefficient, and for a reason that
 does not apply there: a rank correlation across attributors is computed
 \emph{within} a seed and would be undefined if the seeds were merged, whereas
@@ -2009,10 +2030,19 @@ split and\ifCrossSeedsUniform{} $\crossNSeeds{}$ seeds per arm\else{}
 \crossSeedsPerArm{}\fi. $\crossNSeedsMin{}$ or $\crossNSeedsMax{}$ seeds
 cannot estimate their own spread, so the seeds are reported separately and no
 interval is placed on the transport coefficient; with $n=\crossFiveAN{}$ attributors a rank correlation
-is coarse, and \emph{none} of the $\crossAllFiveNComparisons{}$ comparisons
-clears $p<0.05$ under an exact permutation test --- at this $n$ only a perfect
-$|\rho| = \crossFiveCritRho{}$ can, so the design is incapable of certifying a
-transport coefficient and the comparisons are read as effect sizes. Nothing in
+is coarse, and
+\ifHasCrossFiveSignificant
+only $\crossAllFiveNSignificant{}$ of the $\crossAllFiveNComparisons{}$
+comparisons clears $p<0.05$ under an exact permutation test, at a perfect
+$\rho = \crossFiveSigRhoList{}$
+\else
+\emph{none} of the $\crossAllFiveNComparisons{}$ comparisons
+clears $p<0.05$ under an exact permutation test
+\fi
+--- at this $n$ only a perfect
+$|\rho| = \crossFiveCritRho{}$ can, so the design is incapable of certifying
+any transport coefficient short of a total one, and the comparisons are read
+as effect sizes. Nothing in
 it holds label, molecules, separability and predictive fit constant while
 architecture varies either, so an inversion is a description of the
 $\crossNArms{}$ arms and not an architectural cause. The design establishes
@@ -2677,9 +2707,18 @@ and\ifCrossSeedsUniform{} $\crossNSeeds{}$ seeds per arm\else{}
 \crossSeedsPerArm{}\fi. $\crossNSeedsMin{}$ or $\crossNSeedsMax{}$ seeds
 cannot estimate their own spread, so they are reported separately and no
 interval is placed on the transport coefficient; with $\crossFiveAN{}$ attributors the rank correlation is coarse,
-and \emph{none} of the
+and
+\ifHasCrossFiveSignificant
+only $\crossAllFiveNSignificant{}$ of the
 \ifHasCrossedReplication$\crossAllFiveNComparisons{}$\else two\fi{} comparisons
-reaches $p<0.05$ under an exact permutation test --- at this $n$ only a perfect
+reaches $p<0.05$ under an exact permutation test, at a perfect
+$\rho = \crossFiveSigRhoList{}$
+\else
+\emph{none} of the
+\ifHasCrossedReplication$\crossAllFiveNComparisons{}$\else two\fi{} comparisons
+reaches $p<0.05$ under an exact permutation test
+\fi
+--- at this $n$ only a perfect
 $|\rho| = \crossFiveCritRho{}$ can. Nor does the design isolate architecture:
 the arms differ in label, molecules, attributor separability and how closely
 each backbone fits, so what it shows is that the benchmarks disagree --- and, on

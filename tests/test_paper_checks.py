@@ -790,3 +790,50 @@ def test_a_figure_and_its_caption_name_the_same_dataset():
     assert M["bbDataset"] == mf.BB_DATASET, (
         f"caption says \\bbDataset = {M['bbDataset']}, panels plot "
         f"{mf.BB_DATASET}")
+
+
+# --- The pasted abstract must take ONE branch of a conditional --------------
+
+def _abstract_mod():
+    import importlib.util
+    root = Path(__file__).resolve().parents[1] / "paper"
+    spec = importlib.util.spec_from_file_location(
+        "_mksa", root / "make_submission_abstract.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_conditionals_take_one_branch_not_both():
+    """\\if/\\else/\\fi in abstract.tex must be evaluated, not stripped.
+
+    The de-TeX pass removes unknown commands and keeps the surrounding text,
+    so a stripped \\else kept BOTH readings and the pasted abstract asserted a
+    claim and its negation in consecutive sentences. It stayed invisible while
+    every conditional in the abstract was true and had no \\else.
+    """
+    m = _abstract_mod()
+    flags = {"Yes": True, "No": False}
+    assert m._resolve_conditionals(r"a \ifYes b \else c \fi d", flags) \
+        == "a  b  d"
+    assert m._resolve_conditionals(r"a \ifNo b \else c \fi d", flags) \
+        == "a  c  d"
+    # No \else: a false flag contributes nothing.
+    assert m._resolve_conditionals(r"a \ifNo b \fi d", flags) == "a  d"
+    assert m._resolve_conditionals(r"a \ifYes b \fi d", flags) == "a  b  d"
+    # Nested, and the inner \else must not be read as the outer one.
+    assert m._resolve_conditionals(
+        r"\ifYes A \ifNo B \else C \fi D \else E \fi", flags) == " A  C  D "
+    # A flag the macro file does not declare is left for the caller to strip,
+    # rather than guessed at in either direction.
+    out = m._resolve_conditionals(r"x \ifUnknown y \fi z", flags)
+    assert r"\ifUnknown" in out
+
+
+def test_the_live_abstract_states_the_significance_claim_once():
+    """Regression for the real instance: both branches shipped at once."""
+    root = Path(__file__).resolve().parents[1] / "paper"
+    if not (root / "generated" / "macros.tex").exists():
+        pytest.skip("paper macros not generated")
+    text = _abstract_mod().render()
+    assert text.count("exact permutation") == 1, text

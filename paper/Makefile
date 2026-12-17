@@ -12,12 +12,20 @@
 PY ?= python3
 XELATEX ?= xelatex
 
-.PHONY: all figures tables supplementary submission submission-files zip pdf fontcheck macrocheck clean
+.PHONY: all figures toc tables supplementary submission submission-files zip pdf fontcheck macrocheck clean
 
 all: pdf
 
 figures:
 	$(PY) figs/make_figures.py
+
+# The ACS Table of Contents graphic. Built here rather than by hand: it was
+# not a target at all, so `make pdf` embedded whatever copy happened to be on
+# disk, and the copy on disk had Type 3 fonts for a week without the build
+# saying so.
+toc:
+	$(PY) figs/make_toc_graphic.py
+	$(PY) figs/check_fonts.py figs/fig_toc_graphic.pdf
 
 tables:
 	$(PY) figs/make_tables.py
@@ -53,7 +61,7 @@ print('  molsanity_supplementary.zip: %d files, flat' % len(n))"
 # stale cross-references. Two passes were enough until the document grew past
 # a page boundary, which is exactly the kind of silent drift this build is
 # supposed to prevent.
-pdf: figures tables supplementary submission
+pdf: figures toc tables supplementary submission
 	$(XELATEX) -interaction=nonstopmode main.tex
 	$(XELATEX) -interaction=nonstopmode main.tex
 	$(XELATEX) -interaction=nonstopmode main.tex

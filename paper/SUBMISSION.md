@@ -279,12 +279,12 @@ every refit. Rankings also need not agree between backbones. Over the 5 of 6
 attributors free of an instrumentation fault we found in GraphMask (held out
 until revalidated), GINE and graph-transformer orderings correlate at -0.400,
 -0.900 and +0.300 over 3 seeds on MUTAG, backbones within 0.018 test AUC, at
-+0.900 and +0.700 on MolMotifHard, where GINE leads near ceiling (0.990-0.997
-vs. 0.918-0.953), and at +0.600 and -0.359 on MolMotif: inverting in 3 of 7
-comparisons and flipping sign between seeds on 2 of 3 arms. Descriptively:
-benchmarks and seeds within an arm disagree, so the ranking cannot be read off
-one backbone or one seed. Nothing shows architecture caused it, and nothing
-reaches p<0.05 by exact permutation, where only |rho|=1.000 can at n=5. A
++0.900, +0.700 and +0.100 on MolMotifHard (GINE 0.990-0.997 vs. 0.918-0.985),
+and at +0.600, -0.359 and +1.000 on MolMotif: inverting in 3 of 9 comparisons
+and flipping sign between seeds on 2 of 3 arms. Descriptively: the ranking
+cannot be read off one backbone or one seed. Nothing shows architecture caused
+it. By exact permutation 1 of 9 comparisons reaches p<0.05, and at n=5 only a
+perfect |rho|=1.000 can: this design certifies agreement only when total. A
 faithfulness-only ranking misses the ground-truth-best attributor in 26 of 30
 tests, no less often in distribution than under shift. All this scores where
 an attribution points, not its sign: a mask cannot express one. Crippen logP,

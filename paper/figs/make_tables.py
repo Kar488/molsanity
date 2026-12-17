@@ -1445,6 +1445,22 @@ def macros():
                 # the thing the primary arm's paragraph leans on.
                 add_flag(_tag[0].upper() + _tag[1:] + "OppositeSign",
                          len(_signs) > 1)
+            # How many of the couplings, over every arm, still have an exact
+            # null. The paragraph that explains the loss of enumerability was
+            # written when it affected the primary arm alone; a third seed on
+            # the other arms takes them to the same n, so the sentence has to
+            # count rather than name one arm.
+            _cup_ex, _cup_tot = 0, 0
+            for _ad in [CROSSED_PRIMARY] + _crossed_replications():
+                _a5 = [a for a in _crossed(_ad) if a.attributor != "GraphMask"]
+                for _bb, (_r, _pv, _k, _ex) in \
+                        within_backbone_coupling(_a5).items():
+                    _cup_tot += 1
+                    _cup_ex += bool(_ex)
+            if _cup_tot:
+                add("crossNCouplings", str(_cup_tot))
+                add("crossNCouplingsExact", str(_cup_ex))
+                add_flag("HasAnyExactCoupling", _cup_ex > 0)
             # How far the affected attributor's recorded predictions actually
             # diverged. Measured per (dataset, backbone, split, seed) across
             # every crossed arm on disk, not asserted.
@@ -1714,10 +1730,22 @@ def macros():
             # that its two backbones are NOT as comparable as the primary
             # arm's. "A graph transformer of similar accuracy" is true of the
             # primary arm and was reading as if it covered both.
-            for (bb, sd), auc in sorted(
-                    predictive_quality(_crossed_root(reps[0])).items()):
+            _rpq = predictive_quality(_crossed_root(reps[0]))
+            for (bb, sd), auc in sorted(_rpq.items()):
                 if sd in words:
                     add(f"crossRepAuc{bb}{words[sd]}", num(auc))
+            # Min and max over whatever seeds exist, for the same reason the
+            # coefficients are listed rather than named: the abstract wrote
+            # this range as "Szero--Sone", which kept typesetting after a
+            # third seed landed and quietly reported two thirds of the arm.
+            # On this arm that was not cosmetic -- seed 2 moved the GPS fit
+            # from 0.953 to 0.985 and the range it was omitted from was the
+            # evidence for "GINE leads near ceiling".
+            for bb in sorted({b for b, _ in _rpq}):
+                _v = [v for (b, _s), v in sorted(_rpq.items()) if b == bb]
+                add(f"crossRepAuc{bb}Lo", num(min(_v)))
+                add(f"crossRepAuc{bb}Hi", num(max(_v)))
+                add(f"crossRepAuc{bb}List", _andlist([num(x) for x in _v]))
             # Counts of comparisons, not of successes: a name like
             # "NTransport" reads as "number that transported" and is
             # the kind of thing prose then asserts by accident.
@@ -2030,6 +2058,32 @@ def macros():
                 add("crossAllFiveNNeither",
                     str(sum(1 for t in _all5
                             if not t.inverts and not t.same_best)))
+                # How many comparisons actually reach p<0.05, counted rather
+                # than asserted. The abstract and three places in the body
+                # said "nothing reaches p<0.05" as fixed prose, which was
+                # true of seven comparisons and stopped being true the moment
+                # a ninth landed at a perfect rho. A claim about the whole
+                # design has to be generated from the whole design. Rebuilt
+                # per arm rather than read off _all5, which carries no
+                # dataset, so the prose can name where it happened.
+                _sig5 = []
+                for _d in [CROSSED_PRIMARY] + reps:
+                    for _t in transport([a for a in _crossed(_d)
+                                         if a.attributor != "GraphMask"],
+                                        "gt_auroc"):
+                        if _t.p is not None and _t.p < 0.05:
+                            _sig5.append((_d, _t))
+                add("crossAllFiveNSignificant", str(len(_sig5)))
+                add_flag("HasCrossFiveSignificant", bool(_sig5))
+                if _sig5:
+                    add("crossFiveSigRhoList",
+                        _andlist([f"${snum(t.rho)}$" for _, t in _sig5]))
+                    add("crossFiveSigPList",
+                        _andlist([f"${pfmt(t.p)}$" for _, t in _sig5]))
+                    add("crossFiveSigArms",
+                        _andlist(sorted({tex(d) for d, _ in _sig5})))
+                    add("crossFiveSigSeedList",
+                        _andlist([str(t.seed) for _, t in _sig5]))
             # The same two counts in the six-attributor reading, so the
             # sentence that compares the two readings can say how the arms
             # actually divide rather than assert "the same qualitative

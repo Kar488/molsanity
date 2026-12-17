@@ -1,0 +1,49 @@
+{
+  "what": "Reproduction control for the third seed. Seeds 0 and 1 of this arm were re-run under today's code from the same configuration, and diffed field-by-field, molecule by molecule, against the committed cells. Without this, a new seed's disagreement with the old ones cannot be told apart from a code change between them.",
+  "git_head": "312b9089c6dc7e392596bad7e8754db788418a1c",
+  "python": "3.13.18",
+  "date": "2026-12-17",
+  "vs_committed": {
+    "n_cells": 24,
+    "n_records": 960,
+    "n_shared_fields": 36,
+    "n_differing": 1611,
+    "fields": {
+      "atom_gini": 44,
+      "characterization": 138,
+      "confidence": 160,
+      "correct": 44,
+      "fidelity_minus": 160,
+      "fidelity_plus": 160,
+      "fidelity_ratio": 160,
+      "gt_auprc": 33,
+      "gt_auroc": 32,
+      "gt_topk": 18,
+      "gt_topk_n_tied": 7,
+      "motif_top1_share": 33,
+      "occ_spearman": 104,
+      "occ_spearman_imputed": 97,
+      "occ_top1_agreement": 37,
+      "pred": 44,
+      "rationale_delta_gt": 80,
+      "rationale_reliance": 80,
+      "regime": 46,
+      "salient_cc_frac": 22,
+      "sparsity": 7,
+      "stability": 17,
+      "target": 44,
+      "top20_mass": 44
+    },
+    "non_graphmask_cells": 20,
+    "non_graphmask_differing": 0,
+    "graphmask_cells": 4,
+    "graphmask_differing": 1611
+  },
+  "vs_gm_revalidation_overlay": {
+    "n_cells": 4,
+    "n_records": 160,
+    "n_shared_fields": 36,
+    "n_differing": 0,
+    "note": "The committed GraphMask cells predate the frozen-predictor guard; the overlay is the guarded recomputation. Today's code runs under the guard, so the overlay is the right comparand for those cells."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "what": "Reproduction control for the third seed. Seeds 0 and 1 of this arm were re-run under today's code from the same configuration, and diffed field-by-field, molecule by molecule, against the committed cells. Without this, a new seed's disagreement with the old ones cannot be told apart from a code change between them.",
+  "git_head": "312b9089c6dc7e392596bad7e8754db788418a1c",
+  "python": "3.13.18",
+  "date": "2026-12-17",
+  "vs_committed": {
+    "n_cells": 24,
+    "n_records": 960,
+    "n_shared_fields": 36,
+    "n_differing": 0,
+    "fields": {},
+    "non_graphmask_cells": 20,
+    "non_graphmask_differing": 0,
+    "graphmask_cells": 4,
+    "graphmask_differing": 0
+  }
+}

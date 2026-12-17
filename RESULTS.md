@@ -117,8 +117,10 @@ Recomputed from `results/artifacts/crossed*/` by `scripts/crossed_results.py`, n
 | `crossed` | MUTAG | 2 | 5 | +0.300 | 0.683 | yes | no | GNNExplainer | GNNExplainer |
 | `crossed_hard` | MolMotifHard | 0 | 5 | +0.900 | 0.083 | yes | no | IntegratedGradients | IntegratedGradients |
 | `crossed_hard` | MolMotifHard | 1 | 5 | +0.700 | 0.233 | yes | no | Saliency | Saliency |
+| `crossed_hard` | MolMotifHard | 2 | 5 | +0.100 | 0.950 | yes | no | IntegratedGradients | Saliency |
 | `crossed_mm` | MolMotif | 0 | 5 | +0.600 | 0.350 | yes | no | Saliency | InputXGradient |
 | `crossed_mm` | MolMotif | 1 | 5 | -0.359 | 0.633 | yes | yes | Saliency | GNNExplainer |
+| `crossed_mm` | MolMotif | 2 | 5 | +1.000 | 0.017 | yes | no | GuidedBackprop | GuidedBackprop |
 
 ### Within-backbone faithfulness-correctness coupling (five attributors)
 
@@ -126,10 +128,10 @@ Recomputed from `results/artifacts/crossed*/` by `scripts/crossed_results.py`, n
 | --- | --- | --- | --- | --- | --- | --- |
 | `crossed` | MUTAG | GINE | 15 | -0.207 | ~0.459 | no |
 | `crossed` | MUTAG | GPS | 15 | -0.543 | ~0.037 | no |
-| `crossed_hard` | MolMotifHard | GINE | 10 | +0.370 | 0.296 | yes |
-| `crossed_hard` | MolMotifHard | GPS | 10 | +0.127 | 0.733 | yes |
-| `crossed_mm` | MolMotif | GINE | 10 | -0.073 | 0.845 | yes |
-| `crossed_mm` | MolMotif | GPS | 10 | +0.430 | 0.218 | yes |
+| `crossed_hard` | MolMotifHard | GINE | 15 | +0.179 | ~0.524 | no |
+| `crossed_hard` | MolMotifHard | GPS | 15 | +0.307 | ~0.265 | no |
+| `crossed_mm` | MolMotif | GINE | 15 | -0.100 | ~0.723 | no |
+| `crossed_mm` | MolMotif | GPS | 15 | +0.118 | ~0.676 | no |
 
 ### Model fit per arm (test AUC, so a non-transporting ranking is not just a worse model)
 
@@ -143,12 +145,16 @@ Recomputed from `results/artifacts/crossed*/` by `scripts/crossed_results.py`, n
 | `crossed` | MUTAG | GPS | 2 | 0.937 |
 | `crossed_hard` | MolMotifHard | GINE | 0 | 0.997 |
 | `crossed_hard` | MolMotifHard | GINE | 1 | 0.990 |
+| `crossed_hard` | MolMotifHard | GINE | 2 | 0.993 |
 | `crossed_hard` | MolMotifHard | GPS | 0 | 0.918 |
 | `crossed_hard` | MolMotifHard | GPS | 1 | 0.953 |
+| `crossed_hard` | MolMotifHard | GPS | 2 | 0.985 |
 | `crossed_mm` | MolMotif | GINE | 0 | 1.000 |
 | `crossed_mm` | MolMotif | GINE | 1 | 1.000 |
+| `crossed_mm` | MolMotif | GINE | 2 | 1.000 |
 | `crossed_mm` | MolMotif | GPS | 0 | 0.984 |
 | `crossed_mm` | MolMotif | GPS | 1 | 0.992 |
+| `crossed_mm` | MolMotif | GPS | 2 | 0.983 |
 
 ### Audit-schema provenance per arm
 
@@ -157,8 +163,8 @@ Records carry no schema version, so the generation of the audit code that wrote 
 | arm | fields per seed | uniform | added | renamed |
 | --- | --- | --- | --- | --- |
 | `crossed` | 0:30, 1:30, 2:36 | **split** | dir_chance, dir_n_scored, dir_sign_agreement, dir_signed_spearman, dir_weighted_chance, dir_weighted_sign_agreement, gt_topk_n_tied | gt_topk_tied |
-| `crossed_hard` | 0:36, 1:36 | yes | — | — |
-| `crossed_mm` | 0:36, 1:36 | yes | — | — |
+| `crossed_hard` | 0:36, 1:36, 2:36 | yes | — | — |
+| `crossed_mm` | 0:36, 1:36, 2:36 | yes | — | — |
 
 ### The reproduction control
 
@@ -183,9 +189,11 @@ An exact permutation test enumerated over tie-free rankings is the wrong null as
 | MUTAG | transport, seed 2 | both | 5 | no | 1.0000 | 1.0000 | 1.0000 |
 | MolMotifHard | transport, seed 0 | both | 5 | no | 1.0000 | 1.0000 | 1.0000 |
 | MolMotifHard | transport, seed 1 | both | 5 | no | 1.0000 | 1.0000 | 1.0000 |
+| MolMotifHard | transport, seed 2 | both | 5 | no | 1.0000 | 1.0000 | 1.0000 |
 | MolMotif | transport, seed 0 | both | 5 | no | 1.0000 | 1.0000 | 1.0000 |
 | MolMotif | transport, seed 1 | both | 5 | yes | 0.9747 | 1.0000 | 0.9747 |
-| MolMotif | coupling | GINE | 10 | yes | 0.6444 | 0.6485 | 0.9970 |
+| MolMotif | transport, seed 2 | both | 5 | no | 1.0000 | 1.0000 | 1.0000 |
+| MolMotif | coupling | GINE | 15 | yes | — | — | — |
 
 ### GraphMask prediction-consensus defect, and its repair
 
@@ -194,13 +202,13 @@ Within one (dataset, backbone, split, seed) the checkpoint and the molecules are
 | arm | dataset | disagree | comparable |
 | --- | --- | --- | --- |
 | `crossed` | MUTAG | 2 | 6 |
-| `crossed_hard` | MolMotifHard | 4 | 4 |
-| `crossed_mm` | MolMotif | 0 | 4 |
-| **pooled** | — | **6** | **14** |
+| `crossed_hard` | MolMotifHard | 4 | 6 |
+| `crossed_mm` | MolMotif | 0 | 6 |
+| **pooled** | — | **6** | **18** |
 
 ### Revalidation of GraphMask against the frozen predictor
 
-Prediction disagreement over the arms the revalidation covers: **6 of 10 before, 0 of 10 after**. `rank` is GraphMask's position among the six attributors by cell-mean `occ_spearman`, best first. A cell marked `recomputed: no` was never replaced by an overlay -- it was run under the guard already -- and is listed so the unchanged rows are visible rather than implied.
+Prediction disagreement over the arms the revalidation covers: **6 of 12 before, 0 of 12 after**. `rank` is GraphMask's position among the six attributors by cell-mean `occ_spearman`, best first. A cell marked `recomputed: no` was never replaced by an overlay -- it was run under the guard already -- and is listed so the unchanged rows are visible rather than implied.
 
 | arm | backbone | seed | recomputed | occ rho before | after | rank before | after | gt_auroc before | after |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -212,7 +220,9 @@ Prediction disagreement over the arms the revalidation covers: **6 of 10 before,
 | `crossed` | GPS | 2 | no | +0.767 | +0.767 | 1 | 1 | +0.195 | +0.195 |
 | `crossed_hard` | GINE | 0 | yes | +0.460 | -0.327 | 1 | 5 | +0.512 | +0.515 |
 | `crossed_hard` | GINE | 1 | yes | -0.102 | -0.144 | 5 | 6 | +0.490 | +0.529 |
+| `crossed_hard` | GINE | 2 | no | +0.100 | +0.100 | 5 | 5 | +0.555 | +0.555 |
 | `crossed_hard` | GPS | 0 | yes | -0.145 | +0.109 | 6 | 1 | +0.474 | +0.472 |
 | `crossed_hard` | GPS | 1 | yes | +0.155 | +0.158 | 6 | 5 | +0.495 | +0.517 |
+| `crossed_hard` | GPS | 2 | no | -0.252 | -0.252 | 5 | 5 | +0.514 | +0.514 |
 
 <!-- END CROSSED RESULTS -->

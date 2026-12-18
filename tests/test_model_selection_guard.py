@@ -276,7 +276,11 @@ def test_the_papers_selection_test_refuses_a_below_chance_predictor(monkeypatch)
             for g in range(8)]
     monkeypatch.setattr(D, "attributor_cells",
                         lambda ds, bb, sp: {"IG": recs, "PGEx": recs})
-    monkeypatch.setattr(D, "predictive_auc", lambda ds, bb, sp: 0.240)
+    # Patched at the per-seed seam, not at predictive_auc: the floor must be
+    # fed the seeds, and a test that stubs the pooled scalar would pass even
+    # if the pooling bug came back.
+    monkeypatch.setattr(D, "predictive_auc_by_seed",
+                        lambda ds, bb, sp: {0.0: 0.240, 1.0: 0.900, 2.0: 0.900})
 
     sel = D.selection_test("MUTAG", "GINE", "scaffold")
     assert sel is not None, (
@@ -292,7 +296,8 @@ def test_the_papers_selection_test_keeps_a_working_predictor(monkeypatch):
             for g in range(8)]
     monkeypatch.setattr(D, "attributor_cells",
                         lambda ds, bb, sp: {"IG": recs, "PGEx": recs})
-    monkeypatch.setattr(D, "predictive_auc", lambda ds, bb, sp: 0.808)
+    monkeypatch.setattr(D, "predictive_auc_by_seed",
+                        lambda ds, bb, sp: {0.0: 0.808, 1.0: 0.912, 2.0: 0.874})
 
     sel = D.selection_test("MUTAG", "GINE", "scaffold")
     assert not sel.get("excluded"), "a working predictor was excluded"
@@ -362,3 +367,131 @@ def test_the_log_names_the_monitor_it_selected_on():
         "the classification summary hard-codes the monitor's name again")
     assert '"Training done: best val_acc=' not in src, (
         "the classification summary labels the monitor val_acc unconditionally")
+
+
+# --------------------------------------------------------------------------
+# The floor must be applied per seed, never to an across-seed mean
+# --------------------------------------------------------------------------
+
+def test_pooling_must_not_hide_an_anti_predictive_seed():
+    """0.24, 0.90, 0.90 pool to 0.68 and clear a 0.50 floor.
+
+    This is the whole failure mode: the floor was added to catch one
+    anti-predictive checkpoint, and averaging over seeds before applying it
+    makes that checkpoint invisible by construction. A row that collapsed
+    several seeds therefore has to carry the worst of them.
+    """
+    import statistics as st
+
+    per_seed = [0.24, 0.90, 0.90]
+    assert st.mean(per_seed) > PREDICTIVE_AUC_FLOOR, (
+        "the premise of this test is gone: the pooled mean no longer clears "
+        "the floor, so pooling would not hide anything")
+
+    rows = [{"dataset": "D", "backbone": "GINE", "split": "scaffold",
+             "attributor": a, "n_seeds": 3, "auc": st.mean(per_seed),
+             "auc_min": min(per_seed), "occ_spearman": 0.2, "gt_auroc": 0.5}
+            for a in ("IG", "Saliency")]
+    deg = degenerate_cells(rows)
+    assert len(deg) == 1, (
+        f"a cell with a {min(per_seed)} seed survived a {PREDICTIVE_AUC_FLOOR} "
+        f"floor because its three seeds were averaged first: {deg}")
+    assert deg[0].auc == min(per_seed)
+
+
+def test_a_pooled_row_without_the_worst_seed_is_refused_not_guessed():
+    """Silently falling back to the mean is the bug, so it must raise."""
+    rows = [{"dataset": "D", "backbone": "GINE", "split": "scaffold",
+             "attributor": "IG", "n_seeds": 3, "auc": 0.68}]
+    with pytest.raises(ValueError, match="auc_min"):
+        degenerate_cells(rows)
+
+
+def test_a_single_seed_row_needs_no_minimum():
+    """The guard must not demand auc_min of rows that never pooled."""
+    rows = [{"dataset": "D", "backbone": "GINE", "split": "scaffold",
+             "attributor": a, "n_seeds": 1, "auc": 0.24}
+            for a in ("IG", "Saliency")]
+    assert len(degenerate_cells(rows)) == 1
+
+
+def test_the_collapsing_loader_keeps_the_worst_seed():
+    """``_collapse_seeds`` is what made the floor a no-op; pin the repair."""
+    D = _msdata()
+    recs = [{"dataset": "D", "backbone": "GINE", "attributor": "IG",
+             "split": "scaffold", "seed": s, "auc": a, "gt_auroc": 0.5}
+            for s, a in ((0, 0.24), (1, 0.90), (2, 0.90))]
+    out = D._collapse_seeds(recs)
+    assert len(out) == 1
+    assert out[0]["auc_min"] == 0.24, (
+        "the worst seed did not survive the collapse, so a floor applied "
+        "downstream sees only the 0.68 mean")
+    assert round(out[0]["auc"], 3) == 0.68
+
+
+def test_predictive_auc_reads_per_seed_not_the_pooled_row(monkeypatch):
+    """The committed read must come from the uncollapsed rows.
+
+    Guards the specific regression: ``min`` over ``load_results()`` looks like
+    a per-seed minimum and is not one, because every attributor of a cell
+    shares the predictor and the rows are already averaged.
+    """
+    D = _msdata()
+    monkeypatch.setattr(
+        D, "load_results_per_seed",
+        lambda: (({"dataset": "D", "backbone": "GINE", "split": "scaffold",
+                   "attributor": "IG", "seed": 0.0, "auc": 0.24},
+                  {"dataset": "D", "backbone": "GINE", "split": "scaffold",
+                   "attributor": "Saliency", "seed": 0.0, "auc": 0.24},
+                  {"dataset": "D", "backbone": "GINE", "split": "scaffold",
+                   "attributor": "IG", "seed": 1.0, "auc": 0.90},
+                  {"dataset": "D", "backbone": "GINE", "split": "scaffold",
+                   "attributor": "IG", "seed": 2.0, "auc": 0.90}), ()))
+    by_seed = D.predictive_auc_by_seed("D", "GINE", "scaffold")
+    assert by_seed == {0.0: 0.24, 1.0: 0.90, 2.0: 0.90}
+    assert D.predictive_auc("D", "GINE", "scaffold") == 0.24
+
+
+def test_the_committed_corpus_has_a_cell_pooling_would_have_hidden():
+    """Not a hypothetical: ShapeGGen/GINE is such a cell in this repository.
+
+    Both splits have a seed below chance and a pooled mean above it, so before
+    the repair the floor excluded nothing anywhere in the corpus. If this stops
+    holding the corpus has changed and the LIMITATIONS entry needs rechecking.
+    """
+    D = _msdata()
+    hidden = []
+    cls, _ = D.load_results_per_seed()
+    keys = {(r["dataset"], r["backbone"], r["split"]) for r in cls}
+    for ds, bb, sp in sorted(keys):
+        by_seed = D.predictive_auc_by_seed(ds, bb, sp)
+        if not by_seed:
+            continue
+        pooled = sum(by_seed.values()) / len(by_seed)
+        if min(by_seed.values()) <= 0.5 < pooled:
+            hidden.append((ds, bb, sp, round(min(by_seed.values()), 3),
+                           round(pooled, 3)))
+    assert hidden, (
+        "no cell in the corpus is hidden by pooling any more; the repair is "
+        "then untestable against real data and this test should be revisited")
+    assert all(h[0] == "ShapeGGen" for h in hidden), hidden
+
+
+def test_no_arm_in_the_manuscript_is_hidden_by_pooling():
+    """The claim that the repair moves no published number, checked.
+
+    Every reported arm must be above the floor at *every* seed, not merely on
+    average -- otherwise the selection count rests on a cell the screen would
+    now remove.
+    """
+    D = _msdata()
+    arms = [("MUTAG", "GINE"), ("MolMotifHard", "GINE"), ("MolMotif", "GINE"),
+            ("Benzene", "GINE"), ("FluorideCarbonyl", "GINE")]
+    bad = []
+    for ds, bb in arms:
+        for sp in ("random", "scaffold"):
+            by_seed = D.predictive_auc_by_seed(ds, bb, sp)
+            for seed, auc in sorted(by_seed.items()):
+                if auc <= PREDICTIVE_AUC_FLOOR:
+                    bad.append((ds, bb, sp, seed, auc))
+    assert bad == [], f"a published arm has a seed at or below chance: {bad}"

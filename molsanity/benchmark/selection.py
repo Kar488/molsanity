@@ -248,6 +248,16 @@ def degenerate_cells(rows: Iterable[dict], arms: Iterable[str] | None = None,
 
     Rows carrying no ``auc`` at all -- the regression arms -- are not
     degenerate, they are simply not binary classifiers, and are left alone.
+
+    **The floor is applied per seed, never to a seed-averaged AUC.** Callers
+    pass the across-seed rows (``msdata.load_results``), on which ``auc`` is a
+    mean: a cell that was anti-predictive at one seed and healthy at two pools
+    to a healthy number, so a floor on the mean cannot see the checkpoint it
+    exists to catch -- 0.24, 0.90 and 0.90 pool to 0.68 and pass. Those rows
+    therefore carry ``auc_min``, the worst seed, and that is what is tested
+    here. A multi-seed row arriving without ``auc_min`` is a loader that has
+    pooled behind this function's back, and raises rather than being quietly
+    tested on the mean.
     """
     arms = set(arms) if arms is not None else None
     cells: dict[tuple, list[dict]] = {}
@@ -258,8 +268,24 @@ def degenerate_cells(rows: Iterable[dict], arms: Iterable[str] | None = None,
 
     out = []
     for (ds, bb, sp), group in sorted(cells.items()):
-        aucs = [float(r["auc"]) for r in group
-                if r.get("auc") is not None and float(r["auc"]) == float(r["auc"])]
+        aucs = []
+        for r in group:
+            # Prefer the worst seed over the row's across-seed mean. A row that
+            # says it collapsed several seeds but kept no minimum cannot be
+            # judged, and guessing from the mean is the bug this replaced.
+            if r.get("auc_min") is not None and float(r["auc_min"]) == float(r["auc_min"]):
+                aucs.append(float(r["auc_min"]))
+                continue
+            if r.get("auc") is None or float(r["auc"]) != float(r["auc"]):
+                continue
+            if int(r.get("n_seeds", 1) or 1) > 1:
+                raise ValueError(
+                    f"{ds}/{bb}/{sp}: row collapses {r['n_seeds']} seeds but "
+                    "carries no auc_min, so the predictive-quality floor would "
+                    "be applied to an across-seed mean -- which cannot see a "
+                    "single anti-predictive checkpoint. Pass rows from a "
+                    "loader that keeps the worst seed.")
+            aucs.append(float(r["auc"]))
         if not aucs:
             continue
         auc = min(aucs)

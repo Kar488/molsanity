@@ -206,6 +206,58 @@ def load_results() -> tuple[tuple[dict, ...], tuple[dict, ...]]:
     return out[0], out[1]
 
 
+@lru_cache(maxsize=1)
+def load_results_per_seed() -> tuple[tuple[dict, ...], tuple[dict, ...]]:
+    """(classification rows, regression rows) from results/RESULTS.md, *not*
+    collapsed over seeds.
+
+    ``load_results`` averages every numeric field across seeds, which is right
+    for the tables -- the manuscript reports one row per cell -- and wrong for
+    any quality gate. A predictor that is anti-predictive at one seed and
+    healthy at two pools to a healthy mean, so a floor applied downstream of
+    the collapse cannot see the seed it exists to catch. Anything asking
+    "was this particular checkpoint fit to be audited?" must read from here.
+    """
+    txt = (RES / "RESULTS.md").read_text()
+    cls = reg = None
+    for header, rows in _md_tables(txt):
+        hs = set(header)
+        if {"dataset", "backbone", "attributor", "gt_auroc"} <= hs:
+            cls = (header, rows)
+        elif {"dataset", "backbone", "attributor", "rmse"} <= hs:
+            reg = (header, rows)
+    if cls is None or reg is None:
+        raise KeyError("results/RESULTS.md: expected classification + regression matrices")
+    out = []
+    for pack in (cls, reg):
+        recs = _to_recs(*pack)
+        for r in recs:
+            r["regime"] = regime_of(r["dataset"])
+        out.append(tuple(recs))
+    return out[0], out[1]
+
+
+def predictive_auc_by_seed(dataset: str, backbone: str,
+                           split: str) -> dict[float | None, float]:
+    """Per-seed test AUC for one cell family: ``{seed: auc}``.
+
+    Every attributor of a cell family shares the predictor, so all of a seed's
+    rows carry the same AUC; the value is taken from whichever rows that seed
+    has. Seeds with no finite AUC (the regression arms) are absent.
+    """
+    cls, _ = load_results_per_seed()
+    by_seed: dict[float | None, float] = {}
+    for r in cls:
+        if (r.get("dataset") != dataset or r.get("backbone") != backbone
+                or r.get("split") != split):
+            continue
+        auc = r.get("auc")
+        if not isinstance(auc, (int, float)) or math.isnan(float(auc)):
+            continue
+        by_seed.setdefault(r.get("seed"), float(auc))
+    return by_seed
+
+
 _NON_NUMERIC = {"dataset", "backbone", "attributor", "split", "task", "seed",
                 "regime", "provenance"}
 
@@ -250,6 +302,15 @@ def _collapse_seeds(recs: list[dict]) -> list[dict]:
                     continue
                 base[field] = st.mean(vals)
                 base[f"{field}_sd"] = st.stdev(vals) if len(vals) > 1 else 0.0
+                if field == "auc":
+                    # The worst seed survives the collapse, because the
+                    # predictive-quality floor is applied to these rows by
+                    # ``benchmark.selection`` and a mean cannot answer the
+                    # question it asks. Kept for ``auc`` alone rather than
+                    # every field: a row gaining a _min/_max for all 14 metrics
+                    # is a different object, and the tables iterate these keys.
+                    base["auc_min"] = min(vals)
+                    base["auc_max"] = max(vals)
         collapsed.append(base)
     return collapsed
 
@@ -418,21 +479,26 @@ FAITH_METRICS = ["occ_spearman", "fidelity_plus", "characterization"]
 
 
 def predictive_auc(dataset: str, backbone: str, split: str) -> float:
-    """The audited model's own test AUC for one cell family, or NaN.
+    """The *worst seed's* test AUC for one cell family, or NaN.
 
-    Read from the committed ``RESULTS.md`` classification matrix, where every
-    attributor of a cell family shares the predictor and therefore the AUC.
-    The minimum over those rows is taken so that a single degenerate seed is
-    not averaged out of view by its healthy siblings -- the across-seed mean
-    is exactly what would hide the case this exists to catch.
+    The worst seed and not the mean, because the floor's whole purpose is to
+    catch a single checkpoint that came out anti-predictive, and an across-seed
+    mean is precisely what hides one: 0.24, 0.90 and 0.90 pool to 0.68 and sail
+    over a 0.50 floor.
+
+    This read used to be ``min`` over ``load_results()``. That looked like the
+    right guard and was not one. ``load_results`` runs ``_collapse_seeds``, so
+    by the time the rows arrived here each cell was already one seed-averaged
+    row per attributor, and every attributor of a cell shares the predictor --
+    so the ``min`` ranged over identical numbers and returned the pooled mean.
+    The docstring claimed the protection; the call to the collapsing loader,
+    one line down, removed it. Checked against the committed corpus: of 74
+    classification cell families, none had a pooled AUC at or below 0.50 while
+    two (ShapeGGen/GINE on both splits) had a seed at 0.455 and 0.448. The
+    floor was excluding nothing at all.
     """
-    cls, _ = load_results()
-    aucs = [r["auc"] for r in cls
-            if r.get("dataset") == dataset and r.get("backbone") == backbone
-            and r.get("split") == split
-            and isinstance(r.get("auc"), (int, float))
-            and not math.isnan(r["auc"])]
-    return min(aucs) if aucs else float("nan")
+    by_seed = predictive_auc_by_seed(dataset, backbone, split)
+    return min(by_seed.values()) if by_seed else float("nan")
 
 
 def selection_test(dataset: str, backbone: str, split: str,
@@ -461,12 +527,21 @@ def selection_test(dataset: str, backbone: str, split: str,
              if not math.isnan(cell_mean(r, "gt_auroc"))}
     if len(cells) < 2:
         return None
+    by_seed = predictive_auc_by_seed(dataset, backbone, split)
+    predictor = {"auc_by_seed": by_seed,
+                 "auc_worst_seed": min(by_seed.values()) if by_seed else float("nan"),
+                 "n_seeds": len(by_seed)}
     if auc_floor is not None:
-        auc = predictive_auc(dataset, backbone, split)
+        auc = predictor["auc_worst_seed"]
         if not math.isnan(auc) and auc <= auc_floor:
+            # The per-seed values travel with the exclusion so a caption can
+            # say *which* checkpoint failed, rather than quoting one scalar
+            # that a reader cannot trace back to a seed.
             return {"dataset": dataset, "backbone": backbone, "split": split,
                     "excluded": {"reason": "predictor at or below chance",
-                                 "test_auc": auc, "floor": auc_floor},
+                                 "test_auc": auc, "floor": auc_floor,
+                                 "auc_by_seed": by_seed},
+                    "predictor": predictor,
                     "attributors": sorted(cells), "selections": [],
                     "per_attributor": {}, "rank_correlation": {}}
     attrs = sorted(cells)
@@ -501,7 +576,8 @@ def selection_test(dataset: str, backbone: str, split: str,
         selections.append(row)
     return {"dataset": dataset, "backbone": backbone, "split": split,
             "attributors": attrs, "gt_best": gt_best, "per_attributor": per_attr,
-            "selections": selections, "rank_correlation": rank_corr}
+            "selections": selections, "rank_correlation": rank_corr,
+            "predictor": predictor}
 
 
 def regime_table(records, fields=("gt_auroc", "occ_spearman", "stability")) -> dict:

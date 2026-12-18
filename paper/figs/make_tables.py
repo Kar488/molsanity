@@ -3977,6 +3977,20 @@ def tab_selection():
     # controlled over the whole family (each cell x split x ranking metric),
     # which is the set a reader draws conclusions from.
     blocks, excluded = [], []
+    # The same table computed with the floor switched off, so the caption can
+    # report the count both ways. A filter introduced after seeing the data has
+    # to show what it removed: reporting only the filtered count asks a reader
+    # to take on trust that the removal was not what produced the number.
+    unfiltered_tests = 0
+    worst_auc = []
+    for ds, bb, _arm in ARMS:
+        for sp in ("random", "scaffold"):
+            raw = D.selection_test(ds, bb, sp, auc_floor=None)
+            if raw is not None:
+                unfiltered_tests += len(raw["selections"])
+                by_seed = raw.get("predictor", {}).get("auc_by_seed") or {}
+                if by_seed:
+                    worst_auc.append((min(by_seed.values()), ds, bb, sp))
     for ds, bb, _arm in ARMS:
         for sp, label in (("random", "in-distribution"), ("scaffold", "scaffold shift")):
             sel = D.selection_test(ds, bb, sp)
@@ -3997,17 +4011,41 @@ def tab_selection():
     n_tests = sum(len(sel["selections"]) for _, _, _, _, sel in blocks)
     L[2] = L[2].replace(str(len(ARMS) * 2 * 3) + " selection tests",
                         str(n_tests) + " selection tests")
+    assert L[2].endswith("}"), "caption no longer ends where this appends"
     if excluded:
-        assert L[2].endswith("}"), "caption no longer ends where this appends"
-        names = ", ".join(
-            f"{ds}/{bb} ({sp}, test AUC {info['test_auc']:.3f})"
+        names_ex = ", ".join(
+            f"{ds}/{bb} ({sp}, worst-seed test AUC {info['test_auc']:.3f})"
             for ds, bb, sp, info in excluded)
         L[2] = L[2][:-1] + (
-            " Excluded from the table and from the count above: " + names
+            " Excluded from the table and from the count above: " + names_ex
             + ". A predictor at or below chance does not rank, so ranking "
             "attributors by how well they explain it measures the inversion "
             "rather than the attributors; the exclusion is named here rather "
             "than left to shrink the denominator unannounced.}")
+
+    # State the filter and its effect whether or not it fired. A screen that
+    # removes nothing still has to be declared, because a reader cannot
+    # otherwise tell a screen that found nothing from one that was never
+    # applied -- and this one was added after the data were seen.
+    if worst_auc:
+        lo, lds, lbb, lsp = min(worst_auc)
+        if excluded:
+            effect = (f"Without that screen the table would hold "
+                      f"{unfiltered_tests} tests instead of {n_tests}.")
+        else:
+            effect = (f"It removes nothing here: the same {unfiltered_tests} "
+                      "tests stand with the screen applied or lifted.")
+        L[2] = L[2][:-1] + (
+            " \\emph{Post hoc screen.} Cells whose predictor does not rank "
+            "above chance are not asked this question, the floor being test "
+            "AUC $>$ 0.50 for the \\emph{worst} seed rather than the "
+            "across-seed mean, since a mean conceals a single anti-predictive "
+            "checkpoint. This screen was added after the runs, in response to "
+            "one such checkpoint found elsewhere in the matrix, and is "
+            "reported as a post hoc screen rather than a pre-registered "
+            "criterion. " + effect + " The weakest predictor among the cells "
+            f"below is {tex(lds)}/{lbb} on the {lsp} split at worst-seed test "
+            f"AUC {lo:.3f}.}}")
 
     qs = D.benjamini_hochberg([x["paired_gt_pvalue"]
                                for _, _, _, _, sel in blocks

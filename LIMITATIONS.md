@@ -1115,13 +1115,21 @@ the headline be reported seed by seed rather than pooled).
   re-run and is audited, as it should be.
 - **Honest note on a guard that flatters.** Applied to the wider
   `results/RESULTS.md` corpus rather than the paper's five arms, the floor
-  excludes two ShapeGGen cells (AUC 0.448 and 0.455) and both were already
-  mismatches, so the match ratio improves from 36/48 to 36/46 on occlusion
-  rho and 34/48 to 34/46 on Fidelity+. Those cells are outside the arms the
-  manuscript reports, so no published figure moves; the effect is recorded
-  here because a guard whose consequence is to remove disagreements needs its
-  justification to stand independently of that consequence, and a reader
-  should be able to check that it does.
+  excludes two ShapeGGen cells (worst-seed AUC 0.448 and 0.455) and both were
+  already mismatches, so `selection_cost` improves from 4/16 to 4/14 on
+  occlusion rho and 1/16 to 1/14 on Fidelity+. Those cells are outside the
+  arms the manuscript reports, so no published figure moves; the effect is
+  recorded here because a guard whose consequence is to remove disagreements
+  needs its justification to stand independently of that consequence, and a
+  reader should be able to check that it does.
+  **Correction (2026-12-18).** This bullet first gave those ratios as 36/48 →
+  36/46 and 34/48 → 34/46. Those numbers do not reproduce: `selection_cost`
+  returns 16 cells for this corpus, not 48, and at the time the bullet was
+  written the floor was excluding nothing at all (see the pooling entry
+  below), so no denominator could have moved. The ratios above are recomputed
+  from the repaired code and are what the repository now yields; the earlier
+  pair should not be relied on and was a reporting error on my part, not a
+  change in the data.
 - **What is still not fixed.** The underlying fragility is a 19-molecule
   validation split, and a guard is a backstop, not a cure. Switching this cell
   to AUC selection is not the cure either, because it was already on it: AUC
@@ -1136,3 +1144,57 @@ the headline be reported seed by seed rather than pooled).
   split. Either changes model selection for the whole matrix, so it is a
   deliberate decision rather than a repair, and it is recorded in `TASKS.md`
   instead of being made quietly here.
+
+### The predictive-quality floor was applied to a seed-averaged AUC 2026-12-18
+
+Raised by the author against the build above: the floor was computed after
+seeds were pooled, so 0.24, 0.90 and 0.90 become 0.68 and pass — "even though
+the check was added to catch exactly that 0.24 run". Confirmed, and worse than
+a single mis-ordered step.
+
+- **The code claimed the protection in the line above the one that removed
+  it.** `predictive_auc` took `min` over `load_results()` with a docstring
+  saying the minimum was there "so that a single degenerate seed is not
+  averaged out of view". But `load_results` runs `_collapse_seeds`, so the
+  rows arriving were already one across-seed mean per attributor, and every
+  attributor of a cell shares its predictor — the `min` ranged over identical
+  numbers and returned the mean. `benchmark.selection.degenerate_cells` had
+  the same shape, and its own docstring said so outright: "`rows` are the
+  per-cell across-seed rows".
+- **The floor had therefore never excluded anything.** Of 74 committed
+  classification cell families, 0 have a pooled AUC at or below 0.50, while 2
+  — ShapeGGen/GINE on both splits — have a seed at 0.455 and 0.448. Every
+  statement made about the floor's effect before this date described an
+  intention, not a behaviour.
+- **A latent crash was hidden by the same no-op.** The exclusion branch of
+  `make_tables.tab_selection` rebound `names`, the dict mapping metric keys to
+  their printed labels, to a string. Any real exclusion would have raised
+  `TypeError` on the next row. Because the floor never fired, the branch never
+  ran and the bug never surfaced. It is fixed; the general point is that a
+  guard which cannot fire is also a guard whose own code is untested.
+- **The repair.** `msdata.load_results_per_seed` reads the matrix uncollapsed;
+  `predictive_auc_by_seed` returns `{seed: auc}`; `predictive_auc` returns the
+  worst seed. `_collapse_seeds` keeps `auc_min` and `auc_max` so the pooled
+  rows carry their worst seed, and `degenerate_cells` tests that — raising,
+  rather than falling back to the mean, if a multi-seed row arrives without
+  it. The floor is now per seed on both paths.
+- **No published number moves, verified rather than assumed.** Regenerating
+  `macros.tex` changes exactly one macro, `archiveNCommitsSinceTag`, which
+  counts commits. `nSelectionTests` stays 30, `nSelMismatch` 26 and
+  `nSelMatch` 4. Across the ten reported arms the worst *per-seed* test AUC is
+  0.618 (MUTAG/GINE, scaffold, seed 0) against a 0.50 floor, so no reported
+  cell is near it. On the wider corpus the floor now does bite: the two
+  ShapeGGen cells are excluded, as recorded above.
+- **The screen is post hoc and is labelled as such.** It was added after the
+  runs, in response to a checkpoint found elsewhere in the matrix, and
+  `tab_selection`'s caption now says so in those words, states the floor is on
+  the worst seed rather than the mean, reports the count with the screen
+  lifted as well as applied, and names the weakest predictor among the cells
+  it keeps. The caption declares the screen even when it removes nothing,
+  because a reader cannot otherwise distinguish a screen that found nothing
+  from one that was never applied.
+- **What this does not fix.** The committed per-molecule records are still one
+  unknown seed's, so the selection test remains a within-seed test whose seed
+  is not recorded, now checked against a per-seed AUC floor. The per-seed
+  re-run in flight is what closes that gap; until it lands, the floor is
+  stricter than the records it screens.

@@ -1049,3 +1049,62 @@ pipeline, which is why none of the existing checks could see them.
   which runs the readers from the repository root, from `paper/`, and from a
   temporary directory and requires the same answer. The failure mode of a
   relative default is silence, so it cannot be left to a reviewer to notice.
+
+## A validation split small enough to break model selection 2026-12-18
+
+Found while re-running the selection arm per seed (Reviewer 1's request that
+the headline be reported seed by seed rather than pooled).
+
+- **One trained model in the re-run was anti-predictive and was audited
+  anyway.** `MUTAG/GINE/scaffold` at seed 2 trained to
+  `best val_acc=0.955 @epoch 1 | test_acc=0.226 test_auc=0.240`. An AUC of
+  0.240 is not a weak model, it is an inverted one: it ranks *worse* than
+  coin-flipping. All seven attributors were then audited against it, and the
+  ground-truth AUROCs they produced spanned 0.014 (Saliency) to 0.994
+  (PGExplainer). PGExplainer "winning" that cell is an artefact of the
+  inversion, not a finding about PGExplainer.
+- **The cause is the validation split, not the optimiser.** MUTAG's scaffold
+  split is `train 116 / val 19 / test 53`. With 19 validation molecules,
+  accuracy is quantised to steps of 1/19, so 18/19 = 0.947 is reachable on the
+  first pass from random initialisation. Model selection requires *strict*
+  improvement to move, so an epoch-1 fluke that is never strictly beaten is
+  kept for the whole 150-epoch budget. The other ten trainings in the same run
+  selected epochs 15, 16, 18, 19, 19, 35, 57, 69, 74 and 85 — the pathology is
+  rare, not systematic, but nothing was stopping it.
+- **Two guards, because either alone leaves a hole.** `MODEL_SELECTION_VERSION`
+  = 2 excludes a warmup prefix from selection (5% of the budget, floor 2, so
+  epoch 1 is never selectable at any budget); warmup epochs are still *trained*
+  and still recorded, so the guard provably cannot move a run whose best epoch
+  already sits past the warmup — which is every healthy cell observed. The
+  second guard refuses a cell at or below chance at the point the selection
+  claim is computed, and names it in the table caption rather than letting it
+  shrink the denominator unannounced.
+- **The floor is on AUC, deliberately not on accuracy.** Accuracy below 0.5 is
+  common here and usually benign — a miscalibrated 0.5 threshold on an
+  imbalanced set, with the ranking intact. Seven committed cells are of that
+  kind; `BA-2Motifs/GINE/scaffold` seed 0 sits at accuracy 0.390 with AUC
+  0.953. An accuracy floor would have discarded all seven for a defect none of
+  them has.
+- **No committed number changes.** All ten cells the selection table is built
+  from have test AUC between 0.808 and 1.000, so the guard excludes nothing and
+  the published count of 30 selection tests stands. Verified by regenerating
+  `macros.tex`: no selection macro moved. The guard is forward-looking — it
+  protects the per-seed numbers now being recomputed, and would have caught the
+  seed-2 cell above.
+- **Honest note on a guard that flatters.** Applied to the wider
+  `results/RESULTS.md` corpus rather than the paper's five arms, the floor
+  excludes two ShapeGGen cells (AUC 0.448 and 0.455) and both were already
+  mismatches, so the match ratio improves from 36/48 to 36/46 on occlusion
+  rho and 34/48 to 34/46 on Fidelity+. Those cells are outside the arms the
+  manuscript reports, so no published figure moves; the effect is recorded
+  here because a guard whose consequence is to remove disagreements needs its
+  justification to stand independently of that consequence, and a reader
+  should be able to check that it does.
+- **What is still not fixed.** The underlying fragility is a 19-molecule
+  validation split, and a guard is a backstop, not a cure. Selecting on a
+  quantised accuracy over 19 molecules remains noisy even past the warmup.
+  The cleaner fix is to select on a continuous monitor (validation loss, or
+  AUC as the imbalanced branch already does via `select_by_auc`) for every
+  cell rather than only for weighted ones. That changes model selection for
+  the whole matrix, so it is a deliberate decision rather than a repair, and
+  it is recorded in `TASKS.md` instead of being made quietly here.

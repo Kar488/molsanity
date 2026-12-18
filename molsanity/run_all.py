@@ -21,7 +21,8 @@ import yaml
 from .audit import paths as audit_paths
 from .pipeline import RunLedger, stage
 from .reporting import results_row, update_progress_md, update_results_md
-from .utils import RunManifest, get_logger, hash_config, set_global_seed, setup_logging
+from .utils import (MODEL_SELECTION_VERSION, RunManifest, get_logger, hash_config,
+                    set_global_seed, setup_logging)
 
 
 def _timestamp() -> str:
@@ -184,7 +185,13 @@ def stage_config(cell: dict, split_kind: str, cfg: dict, seed: int) -> dict:
     eff = effective_budget(cfg.get("budget"), cell["attributor"])
     out = {"cell": cell, "split": split_kind, "budget": hashable_budget(eff),
            "model": cfg["model"], "train": cfg["train"], "seed": seed,
-           "audit_schema": AUDIT_SCHEMA_VERSION}
+           "audit_schema": AUDIT_SCHEMA_VERSION,
+           # The model-selection rule decides *which* trained model a cell
+           # audits. Without it here, a resume reuses cells whose attributions
+           # were computed against a model the current rule would not have
+           # kept -- the audit_schema problem one level down, in the predictor
+           # rather than the statistics.
+           "model_selection": MODEL_SELECTION_VERSION}
     # The partition's *shape*, not just its name. "split" above is the kind
     # ("scaffold"/"random"), so without this a run at frac_train 0.8 reuses
     # every cell computed at 0.6 -- which is exactly the sensitivity analysis

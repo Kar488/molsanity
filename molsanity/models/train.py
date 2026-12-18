@@ -16,11 +16,24 @@ import torch.nn.functional as F
 from torch_geometric.loader import DataLoader
 
 from ..data.splits import split_digest
-from ..utils import get_device, get_logger, hash_config
+from ..utils import MODEL_SELECTION_VERSION, get_device, get_logger, hash_config
 from .backbones import build_backbone
 from .calibration import TemperatureScaler, expected_calibration_error, softmax_np
 
 log = get_logger()
+
+
+def default_min_select_epoch(epochs: int) -> int:
+    """First epoch model selection may choose, for a budget of ``epochs``.
+
+    A fixed constant tuned until the one bad cell went away would be the guard
+    fitting the observation. This is a fraction of the budget instead -- a 5%
+    warmup -- so it scales with how long training runs, with a floor of 2 so
+    that epoch 1 is never selectable at any budget. Epoch 1 is one pass over
+    the training set from random initialisation; a validation optimum there is
+    initialisation noise, not learning.
+    """
+    return max(2, int(epochs) // 20)
 
 
 @dataclass
@@ -47,6 +60,13 @@ class TrainResult:
     y_std: float = 1.0
     early_ckpt_path: str | None = None
     history: list = field(default_factory=list)
+    #: First epoch model selection was allowed to choose (see
+    #: ``default_min_select_epoch``). Recorded so a checkpoint says which rule
+    #: produced it rather than leaving it to be inferred from the version.
+    min_select_epoch: int = 1
+    #: The epoch whose weights were kept. Previously only logged, so a
+    #: degenerate selection left no trace in the artifact.
+    best_epoch: int = 0
 
 
 def _subset(dataset, idx):
@@ -96,10 +116,18 @@ def _regression_metrics(pred: torch.Tensor, y: torch.Tensor) -> dict:
 
 
 def _train_epochs(model, opt, train_loader, val_loader, epochs, split, device,
-                  loss_fn, eval_fn, better, save_intermediate_epoch, early_ckpt_path):
+                  loss_fn, eval_fn, better, save_intermediate_epoch, early_ckpt_path,
+                  min_select_epoch=1):
     """Shared training loop. ``loss_fn(out, batch)`` returns the batch loss;
     ``eval_fn()`` returns (monitor_scalar, history_dict); ``better(a, b)`` is the
-    model-selection comparison. Identical control flow for both tasks."""
+    model-selection comparison. Identical control flow for both tasks.
+
+    ``min_select_epoch`` is the first epoch whose weights may be kept. Epochs
+    before it are still trained and still recorded in ``history`` -- the warmup
+    is excluded from *selection*, not from training, so the optimiser state and
+    the loss curve are unchanged and the guard cannot alter a run whose best
+    epoch already sits past the warmup.
+    """
     best_monitor, best_state, best_epoch = None, None, 0
     history = []
     for epoch in range(1, epochs + 1):
@@ -117,7 +145,8 @@ def _train_epochs(model, opt, train_loader, val_loader, epochs, split, device,
 
         monitor, hist = eval_fn()
         history.append({"epoch": epoch, "train_loss": train_loss, **hist})
-        if best_monitor is None or better(monitor, best_monitor):
+        if epoch >= min_select_epoch and (best_monitor is None
+                                          or better(monitor, best_monitor)):
             best_monitor, best_epoch = monitor, epoch
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
         if save_intermediate_epoch is not None and epoch == save_intermediate_epoch:
@@ -161,7 +190,10 @@ def train_model(
     # exactly what would have happened after the 2026-08-03 scaffold-split fix.
     cfg_hash = hash_config(
         {"model": model_cfg, "train": train_cfg, "split": split.kind,
-         "partition": split_digest(split), "seed": seed, "backbone": backbone}
+         "partition": split_digest(split), "seed": seed, "backbone": backbone,
+         # Which epoch's weights a run keeps is part of what the checkpoint
+         # *is*, so a change to that rule must not serve the old file.
+         "model_selection": MODEL_SELECTION_VERSION}
     )
     ckpt_path = ckpt_dir / f"{backbone.lower()}_{cfg_hash}.pt"
     early_ckpt_path = ckpt_dir / f"{backbone.lower()}_{cfg_hash}_early.pt"
@@ -243,9 +275,18 @@ def train_model(
 
         better = lambda a, b: a > b  # higher is better
 
+    # Clamped to the budget so that at least one epoch is always selectable:
+    # a short run (``epochs`` below the warmup) must still keep a model rather
+    # than fall through with nothing chosen.
+    min_select_epoch = min(
+        int(train_cfg.get("min_select_epoch") or default_min_select_epoch(epochs)),
+        max(1, epochs),
+    )
+
     best_state, best_monitor, best_epoch, history = _train_epochs(
         model, opt, train_loader, val_loader, epochs, split, device,
         loss_fn, eval_fn, better, save_intermediate_epoch, early_ckpt_path,
+        min_select_epoch=min_select_epoch,
     )
 
     if best_state is not None:
@@ -257,6 +298,7 @@ def train_model(
         task=task, backbone=backbone,
         early_ckpt_path=str(early_ckpt_path) if early_ckpt_path.exists() else None,
         history=history, y_mean=y_mean, y_std=y_std,
+        min_select_epoch=min_select_epoch, best_epoch=best_epoch,
     )
 
     if is_reg:

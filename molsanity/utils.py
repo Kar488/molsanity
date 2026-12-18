@@ -69,6 +69,32 @@ def hash_config(obj: Any) -> str:
     return hash_bytes(payload)[:16]
 
 
+# Bump whenever the *model-selection rule* changes -- which epoch's weights a
+# training run keeps. It enters both the checkpoint hash
+# (``models.train.train_model``) and every cell's ``.done`` marker
+# (``run_all.stage_config``), for the same reason the split partition enters
+# the first: serving a checkpoint chosen under a superseded rule is the same
+# class of error as serving one trained on a stale partition.
+#
+# It lives here, beside ``hash_config``, rather than in ``models.train``
+# because ``stage_config`` must stay importable without torch -- the Colab
+# preflight calls it, and a lazy import there would pull torch_geometric into
+# a path that deliberately avoids it.
+#
+#   1: the original rule -- keep the epoch with the best validation monitor,
+#   first epoch wins ties.
+#   2 (2026-12-18): model selection ignores a warmup prefix. With a small
+#   validation split the monitor is coarsely quantised -- MUTAG's scaffold
+#   split leaves 19 validation molecules, so accuracy moves in steps of 1/19
+#   and 18/19 = 0.947 is reachable at epoch 1. Because the comparison requires
+#   *strict* improvement, an epoch-1 fluke that is never strictly beaten was
+#   kept for the whole 150-epoch budget. That produced
+#   MUTAG/GINE/scaffold/seed 2 at test AUC 0.240 -- an anti-predictive model
+#   whose attributions were then audited against ground truth as though it
+#   were a working one. See ``models.train.default_min_select_epoch``.
+MODEL_SELECTION_VERSION = 2
+
+
 # --------------------------------------------------------------------------- #
 # Logging
 # --------------------------------------------------------------------------- #

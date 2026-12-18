@@ -208,20 +208,110 @@ class Cost(NamedTuple):
         return self.picked == self.best
 
 
+#: Test AUC below which a cell's predictor is not treated as a working model,
+#: and its attributions are therefore not evidence about attribution quality.
+#:
+#: The floor is on AUC and deliberately NOT on accuracy. Accuracy below 0.5 is
+#: common here and usually benign: it means the 0.5 decision threshold is
+#: miscalibrated on an imbalanced set, while the model still ranks correctly.
+#: Seven committed cells are of exactly that kind -- BA-2Motifs/GINE/scaffold
+#: seed 0 sits at accuracy 0.390 with AUC 0.953 -- and an accuracy floor would
+#: discard all seven for a defect none of them has. AUC is threshold-free, so
+#: it separates "ranks well, thresholded badly" from "does not rank".
+#:
+#: 0.5 is chance for a binary ranking, so a cell at or below it carries no
+#: information to attribute. This is a floor on being informative at all, not
+#: a quality bar: cells between 0.5 and good are kept, because the paper's
+#: regime-stratification argument is precisely about where in that range
+#: attributions stop being trustworthy.
+PREDICTIVE_AUC_FLOOR = 0.5
+
+
+class Degenerate(NamedTuple):
+    """A cell excluded because its predictor does not rank above chance."""
+
+    arm: str
+    backbone: str
+    split: str
+    auc: float
+    n_attributors: int
+
+
+def degenerate_cells(rows: Iterable[dict], arms: Iterable[str] | None = None,
+                     auc_floor: float = PREDICTIVE_AUC_FLOOR) -> list[Degenerate]:
+    """Cells whose predictor is at or below chance, so selection skips them.
+
+    Reported rather than silently dropped. A selection count computed over a
+    quietly reduced denominator is the failure this guard exists to prevent,
+    so the exclusions are a returned result that the caller must account for,
+    not a side effect.
+
+    Rows carrying no ``auc`` at all -- the regression arms -- are not
+    degenerate, they are simply not binary classifiers, and are left alone.
+    """
+    arms = set(arms) if arms is not None else None
+    cells: dict[tuple, list[dict]] = {}
+    for r in list(rows):
+        if arms is not None and r.get("dataset") not in arms:
+            continue
+        cells.setdefault((r["dataset"], r["backbone"], r["split"]), []).append(r)
+
+    out = []
+    for (ds, bb, sp), group in sorted(cells.items()):
+        aucs = [float(r["auc"]) for r in group
+                if r.get("auc") is not None and float(r["auc"]) == float(r["auc"])]
+        if not aucs:
+            continue
+        auc = min(aucs)
+        if auc <= auc_floor:
+            out.append(Degenerate(ds, bb, sp, auc, len(group)))
+    return out
+
+
+def format_degenerate(rows: Iterable[Degenerate]) -> str:
+    lines = ["| arm | backbone | split | test AUC | attributors excluded |",
+             "| --- | --- | --- | ---: | ---: |"]
+    for d in sorted(rows, key=lambda x: x.auc):
+        lines.append(f"| {d.arm} | {d.backbone} | {d.split} | {d.auc:.3f} | "
+                     f"{d.n_attributors} |")
+    return "\n".join(lines)
+
+
 def selection_cost(rows: Iterable[dict], metric_field: str,
-                   arms: Iterable[str] | None = None) -> list[Cost]:
+                   arms: Iterable[str] | None = None,
+                   auc_floor: float = PREDICTIVE_AUC_FLOOR) -> list[Cost]:
     """Per (arm, backbone, split): what choosing on ``metric_field`` costs.
 
     ``rows`` are the per-cell across-seed rows. The pick is the attributor the
     metric ranks first; the cost is the ground-truth localisation of the best
     attributor minus that of the pick, which is zero when they agree.
+
+    Cells whose predictor does not rank above chance are excluded -- see
+    ``PREDICTIVE_AUC_FLOOR``. Ranking attributors by how well they explain a
+    model that is wrong is not a selection test; an anti-predictive model
+    inverts the quantity the ground-truth score measures, so the attributor it
+    crowns is an artefact of the inversion. ``degenerate_cells`` reports what
+    was removed. Pass ``auc_floor=None`` to disable the guard, which is for
+    reproducing a pre-guard number, not for ordinary use.
     """
     arms = set(arms) if arms is not None else None
+    # Materialised once: ``rows`` may be a generator, and it is traversed
+    # twice below -- the guard pass and the grouping pass. Leaving it lazy
+    # made the second pass see an exhausted iterator, i.e. no cells and an
+    # empty cost table, which is the silent-empty-result failure mode this
+    # module is otherwise careful about.
+    rows = list(rows)
+    skip = set()
+    if auc_floor is not None:
+        skip = {(d.arm, d.backbone, d.split)
+                for d in degenerate_cells(rows, arms, auc_floor)}
     cells: dict[tuple, list[dict]] = {}
     for r in rows:
         if arms is not None and r.get("dataset") not in arms:
             continue
         if r.get("gt_auroc") is None or r.get(metric_field) is None:
+            continue
+        if (r["dataset"], r["backbone"], r["split"]) in skip:
             continue
         cells.setdefault((r["dataset"], r["backbone"], r["split"]), []).append(r)
 

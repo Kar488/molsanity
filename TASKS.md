@@ -862,3 +862,22 @@ Open, in priority order:
       reproduction. `--uncontrolled` overrides it and prints that it did,
       separately from `--force`, since an uncontrolled landing and an
       incomplete one are different things.
+
+## Model selection on small validation splits (opened 2026-12-18)
+
+- [ ] **Decide whether model selection should use a continuous monitor for
+      every cell, not only weighted ones.** `models/train.py` already selects
+      by AUC when `train.class_weight` is set (`select_by_auc`), and by
+      validation *accuracy* otherwise. Accuracy over MUTAG's 19-molecule
+      validation split is quantised to steps of 1/19, which is what let an
+      epoch-1 fluke be kept for a whole 150-epoch budget
+      (see `LIMITATIONS.md`, "A validation split small enough to break model
+      selection"). The warmup guard shipped as `MODEL_SELECTION_VERSION = 2`
+      is a backstop against the pathological case; it does not make a
+      19-point accuracy a good selection signal.
+
+      Not done unilaterally because it would change model selection for the
+      entire matrix and therefore every trained checkpoint and every number
+      downstream of one — a methodological decision, not a repair. If taken,
+      it needs its own `MODEL_SELECTION_VERSION` bump, a full re-run, and a
+      reproduction control against the committed numbers.

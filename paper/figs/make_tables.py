@@ -3976,12 +3976,39 @@ def tab_selection():
     # Collect every selection test first so the false discovery rate is
     # controlled over the whole family (each cell x split x ranking metric),
     # which is the set a reader draws conclusions from.
-    blocks = []
+    blocks, excluded = [], []
     for ds, bb, _arm in ARMS:
         for sp, label in (("random", "in-distribution"), ("scaffold", "scaffold shift")):
             sel = D.selection_test(ds, bb, sp)
-            if sel is not None:
-                blocks.append((ds, bb, sp, label, sel))
+            if sel is None:
+                continue
+            # A cell whose predictor does not rank above chance is reported,
+            # not dropped: a count whose denominator quietly shrank is the
+            # failure the guard exists to prevent.
+            if sel.get("excluded"):
+                excluded.append((ds, bb, sp, sel["excluded"]))
+                continue
+            blocks.append((ds, bb, sp, label, sel))
+
+    # The caption was written before the exclusions were known, and asserted a
+    # test count of len(ARMS) x 2 splits x 3 metrics. Any exclusion makes that
+    # literal wrong, and a caption that overstates its own denominator is the
+    # same error as a silently shrunken one. Both are corrected from the data.
+    n_tests = sum(len(sel["selections"]) for _, _, _, _, sel in blocks)
+    L[2] = L[2].replace(str(len(ARMS) * 2 * 3) + " selection tests",
+                        str(n_tests) + " selection tests")
+    if excluded:
+        assert L[2].endswith("}"), "caption no longer ends where this appends"
+        names = ", ".join(
+            f"{ds}/{bb} ({sp}, test AUC {info['test_auc']:.3f})"
+            for ds, bb, sp, info in excluded)
+        L[2] = L[2][:-1] + (
+            " Excluded from the table and from the count above: " + names
+            + ". A predictor at or below chance does not rank, so ranking "
+            "attributors by how well they explain it measures the inversion "
+            "rather than the attributors; the exclusion is named here rather "
+            "than left to shrink the denominator unannounced.}")
+
     qs = D.benjamini_hochberg([x["paired_gt_pvalue"]
                                for _, _, _, _, sel in blocks
                                for x in sel["selections"]])

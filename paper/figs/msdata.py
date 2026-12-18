@@ -417,16 +417,58 @@ def bootstrap_ci(records, field, n_boot: int = 2000, seed: int = 0):
 FAITH_METRICS = ["occ_spearman", "fidelity_plus", "characterization"]
 
 
-def selection_test(dataset: str, backbone: str, split: str) -> dict | None:
+def predictive_auc(dataset: str, backbone: str, split: str) -> float:
+    """The audited model's own test AUC for one cell family, or NaN.
+
+    Read from the committed ``RESULTS.md`` classification matrix, where every
+    attributor of a cell family shares the predictor and therefore the AUC.
+    The minimum over those rows is taken so that a single degenerate seed is
+    not averaged out of view by its healthy siblings -- the across-seed mean
+    is exactly what would hide the case this exists to catch.
+    """
+    cls, _ = load_results()
+    aucs = [r["auc"] for r in cls
+            if r.get("dataset") == dataset and r.get("backbone") == backbone
+            and r.get("split") == split
+            and isinstance(r.get("auc"), (int, float))
+            and not math.isnan(r["auc"])]
+    return min(aucs) if aucs else float("nan")
+
+
+def selection_test(dataset: str, backbone: str, split: str,
+                   auc_floor: float = 0.5) -> dict | None:
     """Would ranking attributors by a faithfulness metric pick the attributor
     the ground truth ranks best?  Recomputed here from the committed
     per-molecule records, because results/BENCHMARK_GT.md is empty for this run
-    (its two target cells produced no records — see results/PROGRESS.md)."""
+    (its two target cells produced no records — see results/PROGRESS.md).
+
+    A cell whose predictor does not rank above chance is not asked the
+    question. Ranking attributors by how well they explain a model that is
+    wrong is not a selection test: an anti-predictive model inverts the very
+    quantity ``gt_auroc`` measures, so the attributor it crowns is an artefact
+    of the inversion rather than a finding about attributors. Observed in the
+    selection re-run: MUTAG/GINE/scaffold seed 2 trained to test AUC 0.240,
+    and PGExplainer then "won" that cell at GT AUROC 0.994 while Saliency
+    scored 0.014 on the same molecules.
+
+    Such a cell is returned with ``excluded`` set rather than as ``None``, so
+    that it is reported rather than quietly shrinking the denominator of a
+    count. ``auc_floor=None`` disables the check, which is for reproducing a
+    pre-guard number and not for ordinary use.
+    """
     cells = attributor_cells(dataset, backbone, split)
     cells = {a: r for a, r in cells.items()
              if not math.isnan(cell_mean(r, "gt_auroc"))}
     if len(cells) < 2:
         return None
+    if auc_floor is not None:
+        auc = predictive_auc(dataset, backbone, split)
+        if not math.isnan(auc) and auc <= auc_floor:
+            return {"dataset": dataset, "backbone": backbone, "split": split,
+                    "excluded": {"reason": "predictor at or below chance",
+                                 "test_auc": auc, "floor": auc_floor},
+                    "attributors": sorted(cells), "selections": [],
+                    "per_attributor": {}, "rank_correlation": {}}
     attrs = sorted(cells)
     gt = {a: cell_mean(cells[a], "gt_auroc") for a in attrs}
     gt_best = max(attrs, key=lambda a: gt[a])

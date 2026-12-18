@@ -325,8 +325,17 @@ def train_model(
         res = TrainResult(val_acc=val_acc, val_auc=val_auc, test_acc=test_acc,
                           test_auc=test_auc, temperature=temperature,
                           val_ece=val_ece, test_ece=test_ece, **common)
-        log.info("Training done: best val_acc=%.3f @epoch %d | test_acc=%.3f "
-                 "test_auc=%.3f T=%.3f", best_monitor, best_epoch, test_acc, test_auc, temperature)
+        # Name the monitor rather than always calling it "val_acc": with
+        # ``class_weight`` on, ``select_by_auc`` makes the selected quantity
+        # validation AUC, and labelling an AUC as an accuracy sent one
+        # post-mortem of a degenerate cell down the wrong arithmetic (see
+        # ``utils.MODEL_SELECTION_VERSION``). val_acc is logged alongside so
+        # the weaker-looking branch is still readable from the log alone.
+        monitor_name = "val_auc" if select_by_auc else "val_acc"
+        log.info("Training done: best %s=%.3f @epoch %d | val_acc=%.3f "
+                 "val_auc=%.3f test_acc=%.3f test_auc=%.3f T=%.3f",
+                 monitor_name, best_monitor, best_epoch, val_acc, val_auc,
+                 test_acc, test_auc, temperature)
 
     payload = {"state_dict": model.state_dict(), **res.__dict__}
     torch.save(payload, ckpt_path)

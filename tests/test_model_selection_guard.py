@@ -6,13 +6,17 @@ hole.
 **Minimum-epoch guard** (``models.train``). Model selection keeps the epoch
 with the best validation monitor and requires *strict* improvement to move.
 With a small validation split the monitor is coarsely quantised: MUTAG's
-scaffold split leaves 19 validation molecules, so accuracy moves in steps of
-1/19 and 18/19 = 0.947 is reachable on the first pass over the training set.
-An epoch-1 fluke is then never strictly beaten and is kept for the whole
-150-epoch budget. Observed: MUTAG/GINE/scaffold seed 2 trained to
-``best val_acc=0.955 @epoch 1 | test_acc=0.226 test_auc=0.240`` -- a model
-scoring *below* chance, whose attributions were then audited against ground
-truth as though it worked.
+scaffold split leaves 19 validation molecules, 11 positive and 8 negative, and
+with ``class_weight`` on the monitor is validation AUC, quantised to steps of
+1/88 over the 11*8 ranking pairs -- so 84/88 = 0.955 is reachable on the first
+pass over the training set. An epoch-1 fluke is then never strictly beaten and
+is kept for the whole 150-epoch budget. Observed: MUTAG/GINE/scaffold seed 2
+trained to ``best val_acc=0.955 @epoch 1 | test_acc=0.226 test_auc=0.240`` -- a
+model scoring *below* chance, whose attributions were then audited against
+ground truth as though it worked. (That ``val_acc`` label was the log's, and
+was wrong: 0.955 is not on the accuracy grid for 19 molecules. The mislabel is
+what made an accuracy reading of the number plausible, so
+``test_the_log_names_the_monitor_it_selected_on`` below pins the fix.)
 
 **Predictive-quality floor** (``benchmark.selection``). The floor is on AUC and
 not on accuracy, and that distinction is the point: accuracy below 0.5 is
@@ -310,3 +314,51 @@ def test_every_arm_the_manuscript_reports_is_above_the_floor():
             if auc == auc and auc <= 0.5:
                 low.append((ds, bb, sp, auc))
     assert low == [], f"an arm the manuscript reports is at or below chance: {low}"
+
+
+# --------------------------------------------------------------------------
+# The monitor the guard protects, and the label the log gives it
+# --------------------------------------------------------------------------
+
+def test_the_degenerate_cells_monitor_value_can_only_have_been_an_auc():
+    """Pins the arithmetic the post-mortem rests on.
+
+    MUTAG's scaffold split leaves 19 validation molecules, 11 positive and 8
+    negative. The observed epoch-1 monitor was 0.955. That value is not on the
+    accuracy grid for 19 molecules but is exactly 84/88 on the AUC grid, which
+    is how the mislabelled log line was caught. If either grid is restated
+    wrongly again, this fails.
+    """
+    n_val, n_pos, n_neg = 19, 11, 8
+    assert n_pos + n_neg == n_val
+
+    acc_grid = {round(k / n_val, 3) for k in range(n_val + 1)}
+    assert 0.955 not in acc_grid, (
+        "0.955 is on the accuracy grid for 19 molecules, so the post-mortem's "
+        "reason for reading the monitor as an AUC does not hold")
+    assert round(18 / 19, 3) == 0.947  # the figure the first write-up quoted
+
+    pairs = n_pos * n_neg
+    assert pairs == 88
+    assert round(84 / pairs, 3) == 0.955
+
+
+def test_the_log_names_the_monitor_it_selected_on():
+    """The classification summary must not call an AUC an accuracy.
+
+    ``select_by_auc`` switches the selected quantity to validation AUC whenever
+    ``train.class_weight`` is set, which is every imbalanced config in the
+    matrix. The log line used to label it ``val_acc`` regardless; that is what
+    sent the first post-mortem of the degenerate cell to the wrong grid.
+    """
+    import inspect
+
+    from molsanity.models import train as T
+
+    src = inspect.getsource(T.train_model)
+    assert 'monitor_name = "val_auc" if select_by_auc else "val_acc"' in src, (
+        "the monitor's label is no longer derived from select_by_auc")
+    assert '"Training done: best %s=%.3f' in src, (
+        "the classification summary hard-codes the monitor's name again")
+    assert '"Training done: best val_acc=' not in src, (
+        "the classification summary labels the monitor val_acc unconditionally")

@@ -1057,16 +1057,29 @@ the headline be reported seed by seed rather than pooled).
 
 - **One trained model in the re-run was anti-predictive and was audited
   anyway.** `MUTAG/GINE/scaffold` at seed 2 trained to
-  `best val_acc=0.955 @epoch 1 | test_acc=0.226 test_auc=0.240`. An AUC of
+  `best val_acc=0.955 @epoch 1 | test_acc=0.226 test_auc=0.240` (quoted as the
+  log emitted it; that `val_acc` label is wrong — see the next bullet). An AUC of
   0.240 is not a weak model, it is an inverted one: it ranks *worse* than
   coin-flipping. All seven attributors were then audited against it, and the
   ground-truth AUROCs they produced spanned 0.014 (Saliency) to 0.994
   (PGExplainer). PGExplainer "winning" that cell is an artefact of the
   inversion, not a finding about PGExplainer.
 - **The cause is the validation split, not the optimiser.** MUTAG's scaffold
-  split is `train 116 / val 19 / test 53`. With 19 validation molecules,
-  accuracy is quantised to steps of 1/19, so 18/19 = 0.947 is reachable on the
-  first pass from random initialisation. Model selection requires *strict*
+  split is `train 116 / val 19 / test 53`, and those 19 validation molecules
+  are 11 positive and 8 negative. Because `train.class_weight` is on for this
+  config, `select_by_auc` makes the monitor validation *AUC*, not accuracy, so
+  it is quantised to steps of 1/88 over the 11 × 8 = 88 ranking pairs, and
+  84/88 = 0.955 is reachable on the first pass from random initialisation.
+  (An earlier version of this entry blamed accuracy quantised in steps of
+  1/19 and quoted 18/19 = 0.947 as the epoch-1 value. That was the wrong
+  monitor. The tell was in the log all along: the accuracy grid over 19
+  molecules is 0.842, 0.895, 0.947, 1.000, and the logged value was 0.955,
+  which is not on it — it is 84/88 on the AUC grid. The log line mislabelled
+  the monitor as `val_acc` whatever it was selecting on, which is what made
+  the wrong reading easy; `models/train.py` now names it. The mechanism — a
+  ceiling value hit at epoch 1 on a tiny split and never strictly beaten —
+  is unchanged. The arithmetic was not.)
+  Model selection requires *strict*
   improvement to move, so an epoch-1 fluke that is never strictly beaten is
   kept for the whole 150-epoch budget. The other ten trainings in the same run
   selected epochs 15, 16, 18, 19, 19, 35, 57, 69, 74 and 85 — the pathology is
@@ -1091,6 +1104,15 @@ the headline be reported seed by seed rather than pooled).
   `macros.tex`: no selection macro moved. The guard is forward-looking — it
   protects the per-seed numbers now being recomputed, and would have caught the
   seed-2 cell above.
+- **Confirmed on the re-run, not assumed.** The guarded re-run's own cell
+  artifacts record `min_select_epoch = 7` for every MUTAG cell, and
+  `MUTAG/GINE/*/scaffold/seed2` now reports `best_epoch = 122`,
+  `test_acc = 0.585`, `test_auc = 0.752`, against 0.226 / 0.240 before. Of the
+  twelve trainings completed at the time of writing, the selected epochs are
+  10, 10, 14, 17, 19, 25, 32, 79, 86, 89, 122 and 126 — none inside the warmup,
+  and the lowest test AUC is 0.752, so the chance floor excludes nothing. The
+  degenerate selection is gone; the AUC 0.752 cell is the weakest arm in the
+  re-run and is audited, as it should be.
 - **Honest note on a guard that flatters.** Applied to the wider
   `results/RESULTS.md` corpus rather than the paper's five arms, the floor
   excludes two ShapeGGen cells (AUC 0.448 and 0.455) and both were already
@@ -1101,10 +1123,16 @@ the headline be reported seed by seed rather than pooled).
   justification to stand independently of that consequence, and a reader
   should be able to check that it does.
 - **What is still not fixed.** The underlying fragility is a 19-molecule
-  validation split, and a guard is a backstop, not a cure. Selecting on a
-  quantised accuracy over 19 molecules remains noisy even past the warmup.
-  The cleaner fix is to select on a continuous monitor (validation loss, or
-  AUC as the imbalanced branch already does via `select_by_auc`) for every
-  cell rather than only for weighted ones. That changes model selection for
-  the whole matrix, so it is a deliberate decision rather than a repair, and
-  it is recorded in `TASKS.md` instead of being made quietly here.
+  validation split, and a guard is a backstop, not a cure. Switching this cell
+  to AUC selection is not the cure either, because it was already on it: AUC
+  over 88 pairs is finer-grained than accuracy over 19 molecules but still
+  saturates, and 0.955 was reached at epoch 1 *and* at epoch 122. Under the
+  guard the cell selects epoch 122 and tests at AUC 0.752 instead of 0.240 —
+  but the monitor assigned both models the same score, so the guard replaced a
+  bad model with a good one by taking the later of two the monitor cannot tell
+  apart. That is a backstop working, not a selection rule that knows what it
+  is doing. The cleaner fix is a monitor that does not saturate on 19
+  molecules: validation loss, or cross-validated selection within the training
+  split. Either changes model selection for the whole matrix, so it is a
+  deliberate decision rather than a repair, and it is recorded in `TASKS.md`
+  instead of being made quietly here.

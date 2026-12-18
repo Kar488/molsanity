@@ -85,13 +85,20 @@ def hash_config(obj: Any) -> str:
 #   first epoch wins ties.
 #   2 (2026-12-18): model selection ignores a warmup prefix. With a small
 #   validation split the monitor is coarsely quantised -- MUTAG's scaffold
-#   split leaves 19 validation molecules, so accuracy moves in steps of 1/19
-#   and 18/19 = 0.947 is reachable at epoch 1. Because the comparison requires
+#   split leaves 19 validation molecules, 11 positive and 8 negative, and
+#   because ``class_weight`` is on the monitor is validation AUC, which moves
+#   in steps of 1/88 over those 11*8 ranking pairs. 84/88 = 0.955 is reachable
+#   at epoch 1 from random initialisation. Because the comparison requires
 #   *strict* improvement, an epoch-1 fluke that is never strictly beaten was
 #   kept for the whole 150-epoch budget. That produced
 #   MUTAG/GINE/scaffold/seed 2 at test AUC 0.240 -- an anti-predictive model
 #   whose attributions were then audited against ground truth as though it
-#   were a working one. See ``models.train.default_min_select_epoch``.
+#   were a working one. Under the guard the same cell selects epoch 122 --
+#   the same monitor value, 0.955, reached again much later -- and tests at
+#   AUC 0.752. The guard did not find a *better* model by the monitor; it
+#   found a different one the monitor cannot distinguish, which is the
+#   residual weakness recorded in LIMITATIONS.md.
+#   See ``models.train.default_min_select_epoch``.
 MODEL_SELECTION_VERSION = 2
 
 

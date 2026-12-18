@@ -350,16 +350,21 @@ abstract above before pasting.
 > three benchmarks, and over the five of six attributors untouched by a
 > predictor-instrumentation fault we found in GraphMask, the attributor
 > ranking inverts between a GINE and a
-> graph-transformer backbone in 3 of 9 comparisons and flips sign between seeds
+> graph-transformer backbone in 3 of 12 comparisons and flips sign between seeds
 > on 2 of 3 arms, so the ranking is not a property of the attributor alone,
 > although nothing here shows that the architecture caused the difference and
-> only 1 of 9 comparisons reaches p < 0.05 by exact permutation. On an exactly
-> additive
-> signed oracle the attributions recover magnitude but not direction, beating
-> each molecule's constant-sign baseline in 1 of 16 cells.
+> only 1 of 12 comparisons reaches p < 0.05 by exact permutation. For Crippen
+> logP, attribution signs beat a per-molecule constant-sign baseline in 1 of 16
+> GINE comparisons and 0 of 16 graph-transformer comparisons.
 
-That is four sentences. Count it again before pasting; the test suite does not
-police this block.
+That is four sentences. `tests/test_portal_abstract_block.py` now polices this
+block: every count in it is checked against the generated macro that produced
+its counterpart in the manuscript, the sentence count is asserted, and the
+two wordings that were wrong before — calling the Crippen comparison a signed
+"oracle", and saying attributions "recover magnitude but not direction" — are
+refused by name. The exact additive oracle validates the *scoring code*; the
+1-of-16 figure is the learned GINE model measured against Crippen's atom
+contributions, which is a weaker and different claim.
 
 ## Cover letter *(JCIM)* — paste-ready
 

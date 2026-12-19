@@ -479,7 +479,14 @@ it is in flight.
       `configs/selection_bb_attentivefp.yaml` after this pass finishes runs
       exactly those 30 and takes a cache hit on the other 150. Note that
       `run_bb.sh` exits once the log says "Run complete", so the relaunch is
-      manual rather than automatic.
+      manual rather than automatic. Armed as task `b8hti0pe1`,
+      `bash /tmp/claude-0/s/406924990131/scratchpad/rerun_attentivefp_pg.sh`:
+      it waits for the current pass to end on its own (it never kills it),
+      re-invokes the config directly rather than through `run_bb.sh`, and
+      reports the PGExplainer record count and any remaining error logs so a
+      silent failure cannot read as success. Once the 30 land, AttentiveFP
+      carries six arms like the other backbones and the five configs'
+      correction notes can be closed out.
 
 - [x] **Do NOT bother caching the per-cell dataset reload.** Measured and
       dropped, 2026-12-19. An earlier version of this entry called it "the

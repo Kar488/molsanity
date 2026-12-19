@@ -837,12 +837,26 @@ def test_conditionals_take_one_branch_not_both():
 
 
 def test_the_live_abstract_states_the_significance_claim_once():
-    """Regression for the real instance: both branches shipped at once."""
+    """Regression for the real instance: both branches shipped at once.
+
+    Retargeted 2026-12-19. The abstract was rewritten around the answer-key
+    argument and no longer makes the exact-permutation claim this test was
+    built on, but the failure mode it guards -- a conditional whose branches
+    both reach the page -- applies verbatim to the conditional that replaced
+    it. The abstract hedges the gating result exactly when
+    ``GateStabilitySignificant`` is false, so the hedge must appear once in
+    that case and not at all in the other.
+    """
     root = Path(__file__).resolve().parents[1] / "paper"
     if not (root / "generated" / "macros.tex").exists():
         pytest.skip("paper macros not generated")
     text = _abstract_mod().render()
-    assert text.count("exact permutation") == 1, text
+    hedge = "a direction this design cannot yet power"
+    macros = (root / "generated" / "macros.tex").read_text()
+    significant = "\\GateStabilitySignificanttrue" in macros
+    assert text.count(hedge) == (0 if significant else 1), text
+    # Whichever branch ran, the p-value itself is always stated.
+    assert "p=" in text.replace(" ", ""), text
 
 
 def test_the_readmes_checkpoint_counts_match_the_committed_tree():

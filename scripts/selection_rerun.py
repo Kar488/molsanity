@@ -62,6 +62,50 @@ import msdata as D  # noqa: E402
 #: artefact of the inversion rather than a finding about attributors.
 AUC_FLOOR = 0.5
 
+#: The validity gate, taken from ``scripts/validity_gate.py`` so the two cannot
+#: drift. A molecule is kept when removing the answer-key atoms moves the
+#: prediction more than removing everything else does -- that is, when the
+#: model demonstrably reads the substructure the key points at.
+RELIANCE_THRESHOLD = 0.5
+
+#: Minimum kept molecules before a gated cell mean is reported, also from
+#: ``validity_gate``. Below this a "mean" is one or two molecules.
+MIN_VALID = 5
+
+
+def gated_molecules(records_by_attr: dict[str, list[dict]]) -> set | None:
+    """The molecules of one (cell, seed) whose answer key the model reads.
+
+    ``rationale_reliance`` is a property of the (model, molecule) pair and not
+    of the attributor, so every arm of a (cell, seed) must agree about it --
+    verified over the committed root in ``tests/test_selection_rerun.py``, not
+    assumed. The surviving set is therefore computed **once per (cell, seed)**
+    and applied to every arm, which is what keeps the gated comparison
+    comparable in the sense ``molsanity/audit/consensus_gate.py`` checks. Were
+    each arm filtered on its own records, an arm that happened to audit a
+    different molecule would silently produce a different denominator, which is
+    exactly the defect the consensus gate exists to catch.
+
+    Returns ``None`` when no arm carries the field at all.
+    """
+    keep: set = set()
+    seen_field = False
+    for recs in records_by_attr.values():
+        for r in recs:
+            v = r.get("rationale_reliance")
+            if v is None or (isinstance(v, float) and math.isnan(v)):
+                # A negative-class molecule has an EMPTY answer key, so
+                # ``rationale_use`` returns NaN: there is no substructure whose
+                # removal could be measured. Such a molecule is not evidence
+                # that the model ignores the key; it is a molecule the question
+                # cannot be asked of, and it is dropped rather than counted
+                # either way.
+                continue
+            seen_field = True
+            if v > RELIANCE_THRESHOLD:
+                keep.add(r["graph_id"])
+    return keep if seen_field else None
+
 
 def read_per_seed_auc(root: Path) -> dict[tuple, float]:
     """``{(dataset, backbone, split, seed): test_auc}`` from the root's
@@ -112,13 +156,41 @@ def load_seeded_records(root: Path) -> dict[tuple, list[dict]]:
 
 def seed_selection_test(records_by_attr: dict[str, list[dict]],
                         test_auc: float | None,
-                        auc_floor: float | None = AUC_FLOOR) -> dict | None:
+                        auc_floor: float | None = AUC_FLOOR,
+                        gated: bool = False) -> dict | None:
     """One seed's selection test, from that seed's records alone.
 
     Mirrors ``msdata.selection_test`` metric for metric; the only differences
     are that nothing is averaged across seeds and the chance guard reads this
     seed's own test AUC rather than the family's worst.
+
+    With ``gated``, the test is run only on the molecules whose answer key the
+    model demonstrably reads (see ``gated_molecules``). A cell left with fewer
+    than ``MIN_VALID`` such molecules is returned with ``excluded`` set rather
+    than averaged over two or three, so a gate that empties a cell is reported
+    as emptying it instead of quietly shrinking the denominator.
     """
+    n_before = {a: len(r) for a, r in records_by_attr.items()}
+    gate_kept = None
+    if gated:
+        keep = gated_molecules(records_by_attr)
+        if keep is None:
+            return {"excluded": {"reason": "no reliance field on any arm"},
+                    "test_auc": test_auc, "attributors": sorted(records_by_attr),
+                    "selections": [], "rank_correlation": {}, "gated": True}
+        records_by_attr = {a: [r for r in recs if r["graph_id"] in keep]
+                           for a, recs in records_by_attr.items()}
+        gate_kept = len(keep)
+        thin = {a: len(r) for a, r in records_by_attr.items() if len(r) < MIN_VALID}
+        if thin:
+            return {"excluded": {"reason": "gate leaves fewer than "
+                                           f"{MIN_VALID} molecules",
+                                 "n_kept": gate_kept, "thin_arms": thin,
+                                 "n_before": n_before},
+                    "test_auc": test_auc, "attributors": sorted(records_by_attr),
+                    "selections": [], "rank_correlation": {}, "gated": True,
+                    "n_gated": gate_kept}
+
     cells = {a: r for a, r in records_by_attr.items()
              if not math.isnan(D.cell_mean(r, "gt_auroc"))}
     if len(cells) < 2:
@@ -156,10 +228,12 @@ def seed_selection_test(records_by_attr: dict[str, list[dict]],
                        paired_gt_pvalue=w["p"], n_paired=w["n"])
         selections.append(row)
     return {"test_auc": test_auc, "attributors": attrs, "gt_best": gt_best,
-            "selections": selections, "rank_correlation": rank_corr}
+            "selections": selections, "rank_correlation": rank_corr,
+            "gated": gated, "n_gated": gate_kept,
+            "n_molecules": {a: len(r) for a, r in cells.items()}}
 
 
-def per_seed_report(root: Path = SELECTION) -> dict:
+def per_seed_report(root: Path = SELECTION, gated: bool = False) -> dict:
     """Every (dataset, backbone, split, seed) family of the re-run root."""
     recs = load_seeded_records(root)
     aucs = read_per_seed_auc(root)
@@ -170,7 +244,7 @@ def per_seed_report(root: Path = SELECTION) -> dict:
 
     out = {}
     for key in sorted(families):
-        res = seed_selection_test(families[key], aucs.get(key))
+        res = seed_selection_test(families[key], aucs.get(key), gated=gated)
         if res is not None:
             out[key] = res
     return out
@@ -272,6 +346,109 @@ def summary(report: dict, rows: list[dict], alpha: float = 0.05) -> dict:
     }
 
 
+def emptied_survival(root: Path = SELECTION) -> dict[str, float]:
+    """``{"dataset/backbone/split": fraction of molecules passing the gate}``
+    for the cells the gate leaves too thin to rank.
+
+    Reported so that a cell the gate destroys is named with the number that
+    destroyed it, rather than appearing only as a reduced denominator.
+    """
+    recs = load_seeded_records(root)
+    fam: dict[tuple, dict[str, list[dict]]] = defaultdict(dict)
+    for (ds, bb, at, sp, seed), rows in recs.items():
+        fam[(ds, bb, sp, seed)][at] = rows
+
+    pooled: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    for (ds, bb, sp, _seed), arms in fam.items():
+        one = next(iter(arms.values()))
+        for r in one:
+            v = r.get("rationale_reliance")
+            if v is None or (isinstance(v, float) and math.isnan(v)):
+                continue
+            cell = pooled[f"{ds}/{bb}/{sp}"]
+            cell[1] += 1
+            if v > RELIANCE_THRESHOLD:
+                cell[0] += 1
+
+    emptied = set(gating_comparison(root)["emptied_by_gate"])
+    return {k: c[0] / c[1] for k, c in pooled.items() if k in emptied and c[1]}
+
+
+def gating_comparison(root: Path = SELECTION, alpha: float = 0.05) -> dict:
+    """Does the validity gate make the ground-truth ranking reproducible?
+
+    The question beat 4 of the paper rests on. Reported as a **paired**
+    comparison over the families testable under *both* conditions, which is the
+    protection that matters: an unpaired improvement could come entirely from
+    the gate emptying the hard families, and this gate does empty some
+    (MolMotif keeps 2.9% of its molecules). Families the gate reduces to fewer
+    than two tested seeds cannot disagree, so they are excluded from the test
+    and counted in ``emptied`` instead of being scored as agreement.
+
+    The threshold is ``RELIANCE_THRESHOLD``, the package's own published rule.
+    It is not tuned here, and must not be: "filter until the answer looks good"
+    is the failure this paper accuses the field of.
+    """
+    ungated = {(r["dataset"], r["backbone"], r["split"]): r
+               for r in agreement(per_seed_report(root, gated=False))}
+    gated = {(r["dataset"], r["backbone"], r["split"]): r
+             for r in agreement(per_seed_report(root, gated=True))}
+
+    paired = [k for k in sorted(ungated)
+              if k in gated and gated[k]["n_tested"] > 1
+              and ungated[k]["n_tested"] > 1]
+    emptied = [k for k in sorted(ungated)
+               if ungated[k]["n_tested"] > 1
+               and (k not in gated or gated[k]["n_tested"] < 2)]
+
+    moved = {"improved": [], "worsened": [], "stable_both": [], "unstable_both": []}
+    for k in paired:
+        a = len(ungated[k]["gt_best"]) == 1
+        b = len(gated[k]["gt_best"]) == 1
+        moved[("improved" if b and not a else "worsened" if a and not b
+               else "stable_both" if a else "unstable_both")].append(k)
+
+    imp, dow = len(moved["improved"]), len(moved["worsened"])
+    n = imp + dow
+    p = (min(1.0, 2 * sum(math.comb(n, i) for i in range(max(imp, dow), n + 1))
+             / 2 ** n) if n else 1.0)
+    return {
+        "n_paired": len(paired),
+        "n_stable_ungated": sum(1 for k in paired
+                                if len(ungated[k]["gt_best"]) == 1),
+        "n_stable_gated": sum(1 for k in paired
+                              if len(gated[k]["gt_best"]) == 1),
+        "n_improved": imp, "n_worsened": dow,
+        "n_stable_both": len(moved["stable_both"]),
+        "n_unstable_both": len(moved["unstable_both"]),
+        "mcnemar_p": p, "significant": p < alpha,
+        "families": {k: ["/".join(x) for x in v] for k, v in moved.items()},
+        "emptied_by_gate": ["/".join(k) for k in emptied],
+        "reliance_threshold": RELIANCE_THRESHOLD,
+    }
+
+
+def format_comparison(cmp: dict) -> str:
+    out = ["does the validity gate make the ground-truth ranking reproducible?",
+           f"  paired over the {cmp['n_paired']} families testable under both "
+           f"conditions (reliance > {cmp['reliance_threshold']})",
+           f"  families whose gt_best is the same at every seed: "
+           f"{cmp['n_stable_ungated']} ungated -> {cmp['n_stable_gated']} gated",
+           f"  {cmp['n_improved']} improved, {cmp['n_worsened']} worsened, "
+           f"{cmp['n_stable_both']} already stable, "
+           f"{cmp['n_unstable_both']} unstable either way",
+           f"  exact McNemar p = {cmp['mcnemar_p']:.3f}"
+           + ("" if cmp["significant"]
+              else "  <-- NOT SIGNIFICANT: a direction, not yet a claim")]
+    for kind in ("improved", "worsened", "unstable_both"):
+        if cmp["families"][kind]:
+            out.append(f"    {kind}: " + ", ".join(cmp["families"][kind]))
+    if cmp["emptied_by_gate"]:
+        out.append("  emptied by the gate (reported, not dropped silently): "
+                   + ", ".join(cmp["emptied_by_gate"]))
+    return "\n".join(out)
+
+
 def format_report(report: dict, rows: list[dict]) -> str:
     out = [f"selection test, once per checkpoint, over {SELECTION.name}/",
            f"  {len(report)} (dataset, backbone, split, seed) families"]
@@ -332,6 +509,8 @@ def format_report(report: dict, rows: list[dict]) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("root", nargs="?", default=str(SELECTION))
+    ap.add_argument("--gated", action="store_true",
+                    help="score only molecules whose answer key the model reads")
     ap.add_argument("--json", action="store_true",
                     help="emit the full per-seed record instead of the report")
     ap.add_argument("--out", help="write the report to this file as well")
@@ -342,15 +521,19 @@ def main(argv=None) -> int:
         print(f"no such records root: {root}")
         return 2
 
-    report = per_seed_report(root)
+    report = per_seed_report(root, gated=args.gated)
     rows = agreement(report)
     if args.json:
         print(json.dumps({"families": {"/".join(map(str, k)): v
                                        for k, v in report.items()},
-                          "agreement": rows}, indent=2, default=str))
+                          "agreement": rows,
+                          "gating_comparison": gating_comparison(root)},
+                         indent=2, default=str))
         return 0
 
     text = format_report(report, rows)
+    cmp = gating_comparison(root)
+    text += "\n\n" + format_comparison(cmp)
     print(text)
     if args.out:
         Path(args.out).write_text(

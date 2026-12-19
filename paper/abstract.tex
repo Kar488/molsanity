@@ -1,56 +1,29 @@
 \small
 \textbf{Abstract.}
-Feature attributions justify molecular GNN predictions but are rarely audited for \emph{reliability}: existing frameworks ask whether an
-explanation is faithful to the model, not whether it recovers the
-chemistry. \textbf{MolSanity} audits attributions rather than proposing one, scoring
-every (dataset × backbone × attributor × split) cell on six axes including coherence,
-faithfulness, ground-truth localisation, stability and calibration.
-Whether faithfulness tracks correctness depends on \emph{which metric is
-asked}: across $\nSensMetrics{}$ metrics on $\sensFidShiftN{}$ ground-truth
-cells, nothing survives leave-one-arm-out under our occlusion operator
-($\sensOccShiftRho{}$) while Fidelity$+$ and GraphFramEx's
-characterisation score reach $+\sensFidShiftRho{}$ and $+\sensCharShiftRho{}$
-($p=\sensFidShiftP{}$ and $\sensCharShiftP{}$), surviving every refit. Over the
-$\crossFiveAN{}$ of $\crossAN{}$ attributors free of an instrumentation
-fault we found in GraphMask (held out until revalidated), GINE
-and graph-transformer
-orderings correlate at \crossFiveRhoList{} over \crossFiveNSeeds{} seeds on
-\crossDataset{}, backbones within $\crossAucSpread{}$ AUC\ifHasCrossedReplication{}, at
-\crossRepFiveRhoList{} on \crossRepDataset{}\ifHasCrossedThirdArm{}, and at \crossThirdFiveRhoList{}
-on \crossThirdDataset{}\fi\fi: agreeing in sign in
-$\crossAllFiveNAgreeing{}$ of $\crossAllFiveNComparisons{}$ comparisons and
-inverting in $\crossAllFiveNInverting{}$ (median
-$\crossAllFiveRhoMedian{}$), and flipping sign between seeds on
-$\crossNArmsSignSplit{}$ of $\crossNArms{}$ arms. So a ranking \emph{can} change with
-backbone or seed --- not that it generally reverses --- and no single
-backbone or seed settles it.
-Nothing shows architecture \emph{caused} it.
-\ifHasCrossFiveSignificant
-By exact permutation $\crossAllFiveNSignificant{}$ of
-$\crossAllFiveNComparisons{}$ comparisons reaches $p<0.05$, and at
-$n=\crossFiveCritN{}$ only a perfect $|\rho|=\crossFiveCritRho{}$ can: this
-design certifies agreement only when total.
-\else
-Nothing reaches $p<0.05$ by exact permutation, where only
-$|\rho|=\crossFiveCritRho{}$ can at $n=\crossFiveCritN{}$.
-\fi
-A faithfulness-only ranking misses the ground-truth-best attributor in
-$\nSelMismatch{}$ of $\nSelectionTests{}$ tests, no less often in
-distribution than under shift.
-\ifHasDirectionArm
-All this scores where an attribution points, not its sign. Crippen logP, whose signed per-atom contributions sum
-exactly to the label, makes sign checkable: the edge over each molecule's
-constant-sign baseline is positive in $\dirNAboveChance{}$ of $\dirNEdges{}$
-at $R^2$
-$\dirRsqMin{}$--$\dirRsqMax{}$\ifHasDirectionSecondBackbone{}, and
-$\dirGpsNAboveChance{}$ of $\dirGpsNEdges{}$ on a graph transformer at $R^2$
-$\dirGpsRsqMin{}$--$\dirGpsRsqMax{}$\fi. Magnitude survives; sign agreement rarely beats that baseline --- weaker
-than showing none is recovered.
-Whether localisation predicts direction is unsettled:
-$\rho=\dirLocPooledRho{}$ ($p=\dirLocPooledP{}$)%
-\ifHasDirectionSecondBackbone{} and $\dirGpsLocPooledRho{}$
-($p=\dirGpsLocPooledP{}$)\fi, $\dirLocPooledN{}$ cells each.
-\fi
-Limits: $\covAudited{}$ of $\covProduct{}$ factorial cells; homogeneity power
-$\metaQPowerModest{}$--$\metaQPowerObserved{}$ on $\nArmsHomog{}$ arms; an
-unaudited arm's prediction interval $\metaPredLo{}$--$+\metaPredHi{}$.
+Feature attributions for molecular GNNs are judged against benchmark
+\emph{answer keys}: per-atom labels asserting which substructure ought to
+matter. We show that this scoring is unreliable, and that the fault lies in the
+answer key rather than in the faithfulness metrics it is usually blamed on.
+Whether a key is right is an empirical question about a trained model, so we ask
+it directly: does removing the key's atoms move the prediction more than removing
+everything else?  Across \nGateDatasets{} benchmarks the key describes the model
+for only $\pctGateValid{}\%$ of \nGateMolecules{} molecules
+(\gateWorstDataset{}: $\pctGateWorstDataset{}\%$), and on balanced binary tasks
+roughly half admit no measurement at all, a negative molecule's key being empty. Validity is then a property of the (model, benchmark)
+\emph{pair}, not of the benchmark: over the \nGateBackboneMolecules{} molecules all
+\nGateBackbones{} backbones share it spans
+$\pctGateCellMin{}$--$\pctGateCellMax{}\%$, \nGateBackboneLeaders{} backbones
+each lead some benchmark, and per-benchmark orderings are mutually uncorrelated
+($\rho=\gateBackboneRankRho{}$). It is not even a property of the trained
+architecture: re-training one backbone at \nRunSeeds{} seeds and asking the
+selection question per checkpoint, \nSeedAgree{} of \nSeedFamilies{} cells
+repeat their verdict and only \nSeedGtBestStable{} agree on which attributor
+the ground truth ranks best. Restricting to molecules whose key the model
+demonstrably reads raises that to \nGateStableAfter{} of \nGatePaired{}
+(\nGateImproved{} improved, \nGateWorsened{} worsened;
+$p=\pGateStability{}$\ifGateStabilitySignificant\else, a direction this design
+cannot yet power\fi). A single-number validity claim for a benchmark is
+underspecified --- this paper's own included.
+Limits: $\covAudited{}$ of $\covProduct{}$ factorial cells; the gate empties
+\nGateEmptied{} cells rather than ranking them, and does not reconcile
+faithfulness with correctness once the target is fixed.

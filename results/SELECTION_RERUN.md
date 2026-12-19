@@ -27,4 +27,14 @@ selection test, once per checkpoint, over selection/
   2 of 10 agree even on which attributor the ground truth ranks best, so for the rest
     the thing the selection test is trying to recover is itself a property of the checkpoint.
   families whose pick is the same at every seed, by metric: occ_spearman 2, fidelity_plus 1, characterization 2 (of 10)
+
+does the validity gate make the ground-truth ranking reproducible?
+  paired over the 8 families testable under both conditions (reliance > 0.5)
+  families whose gt_best is the same at every seed: 2 ungated -> 6 gated
+  5 improved, 1 worsened, 1 already stable, 1 unstable either way
+  exact McNemar p = 0.219  <-- NOT SIGNIFICANT: a direction, not yet a claim
+    improved: Benzene/GINE/random, MUTAG/GINE/random, MUTAG/GINE/scaffold, MolMotifHard/GINE/random, MolMotifHard/GINE/scaffold
+    worsened: FluorideCarbonyl/GINE/scaffold
+    unstable_both: Benzene/GINE/scaffold
+  emptied by the gate (reported, not dropped silently): MolMotif/GINE/random, MolMotif/GINE/scaffold
 ```

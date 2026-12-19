@@ -265,37 +265,28 @@ file that they match was unfounded. Read the agreement on the form.
 
 ## Abstract (plain text)
 
-Feature attributions justify molecular GNN predictions but are rarely audited
-for reliability: existing frameworks ask whether an explanation is faithful to
-the model, not whether it recovers the chemistry. MolSanity audits
-attributions rather than proposing one, scoring every (dataset × backbone ×
-attributor × split) cell on six axes including coherence, faithfulness,
-ground-truth localisation, stability and calibration. Whether faithfulness
-tracks correctness depends on which metric is asked: across 4 metrics on 47
-ground-truth cells, nothing survives leave-one-arm-out under our occlusion
-operator (-0.124) while Fidelity+ and GraphFramEx's characterisation score
-reach +0.450 and +0.375 (p=0.002 and 0.009), surviving every refit. Over the 5
-of 6 attributors free of an instrumentation fault we found in GraphMask (held
-out until revalidated), GINE and graph-transformer orderings correlate at
--0.400, -0.900, +0.300 and +0.100 over 4 seeds on MUTAG, backbones within
-0.020 AUC, at +0.900, +0.700, +0.100 and +0.100 on MolMotifHard, and at
-+0.600, -0.359, +1.000 and +0.600 on MolMotif: agreeing in sign in 9 of 12
-comparisons and inverting in 3 (median +0.200), and flipping sign between
-seeds on 2 of 3 arms. So a ranking can change with backbone or seed - not that
-it generally reverses - and no single backbone or seed settles it. Nothing
-shows architecture caused it. By exact permutation 1 of 12 comparisons reaches
-p<0.05, and at n=5 only a perfect |rho|=1.000 can: this design certifies
-agreement only when total. A faithfulness-only ranking misses the ground-
-truth-best attributor in 26 of 30 tests, no less often in distribution than
-under shift. All this scores where an attribution points, not its sign.
-Crippen logP, whose signed per-atom contributions sum exactly to the label,
-makes sign checkable: the edge over each molecule's constant-sign baseline is
-positive in 1 of 16 at R^2 0.621-0.815, and 0 of 16 on a graph transformer at
-R^2 0.499-0.820. Magnitude survives; sign agreement rarely beats that baseline
-- weaker than showing none is recovered. Whether localisation predicts
-direction is unsettled: rho=0.012 (p=0.966)% and 0.485 (p=0.057), 16 cells
-each. Limits: 186 of 1260 factorial cells; homogeneity power 0.12-0.34 on 5
-arms; an unaudited arm's prediction interval -0.917-+0.924.
+Feature attributions for molecular GNNs are judged against benchmark answer
+keys: per-atom labels asserting which substructure ought to matter. We show
+that this scoring is unreliable, and that the fault lies in the answer key
+rather than in the faithfulness metrics it is usually blamed on. Whether a key
+is right is an empirical question about a trained model, so we ask it
+directly: does removing the key's atoms move the prediction more than removing
+everything else? Across 6 benchmarks the key describes the model for only
+53.7% of 5,031 molecules (MUTAG: 8.6%), and on balanced binary tasks roughly
+half admit no measurement at all, a negative molecule's key being empty.
+Validity is then a property of the (model, benchmark) pair, not of the
+benchmark: over the 903 molecules all 5 backbones share it spans 0.0-99.0%, 3
+backbones each lead some benchmark, and per-benchmark orderings are mutually
+uncorrelated (rho=-0.017). It is not even a property of the trained
+architecture: re-training one backbone at 3 seeds and asking the selection
+question per checkpoint, 0 of 10 cells repeat their verdict and only 2 agree
+on which attributor the ground truth ranks best. Restricting to molecules
+whose key the model demonstrably reads raises that to 6 of 8 (5 improved, 1
+worsened; p=0.219, a direction this design cannot yet power). A single-number
+validity claim for a benchmark is underspecified - this paper's own included.
+Limits: 186 of 1260 factorial cells; the gate empties 2 cells rather than
+ranking them, and does not reconcile faithfulness with correctness once the
+target is fixed.
 
 ## The abstract length is an open decision
 

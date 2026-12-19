@@ -377,6 +377,64 @@ Found while checking the gate's own premises, 2026-12-19:
       moves: `msdata` reads `results/artifacts/audit` only, and this root is
       separate on purpose.
 
+## The restructure, decided 2026-12-19
+
+The author chose the four-beat arc below and authorised the compute to support
+it. Beats 1-3 are measured; **beat 4 is the open one**, and the run that closes
+it is in flight.
+
+1. **The scoring used to judge attributions is flawed --- but not because the
+   faithfulness metric is invalid. Because the answer key is poor.** This is the
+   thesis, and it is the inversion the paper now leads with.
+2. **To establish that, train a model and ask whether it reads the key.** The
+   rationale-use test (`molsanity/audit/rationale.py`, `reliance > 0.5`) is the
+   instrument. 53.7% of 5,031 molecules survive; MUTAG 8.6%. Half of every
+   balanced binary dataset has no computable key at all, because a
+   negative-class molecule's key is empty.
+3. **Train several models and each gives a different answer; they fail the
+   reliability checks.** Two scales, both measured: across *architectures*
+   validity runs 0%-99% with per-benchmark rankings uncorrelated (mean pairwise
+   Spearman rho = -0.017); across *seeds of one architecture* the selection
+   verdict never repeats (0 of 10 families agree, only 2 of 10 agree on which
+   attributor the ground truth ranks best).
+4. **So gate to the molecules whose key the model demonstrably reads, and the
+   answer becomes reproducible.** Measured on the GINE re-run, paired over the
+   same 8 families: ground-truth stability 2/8 -> 6/8, 5 families improved and
+   1 worsened. **Exact McNemar p = 0.219 --- the direction is strong and the
+   power is absent**, because families are (dataset x backbone x split) and one
+   backbone caps the design at 10.
+
+- [~] **Close beat 4: extend the gating test across backbones.** `configs/
+      selection_backbones.yaml`, launched 2026-12-19 (task `blpnalhp0`,
+      `bash /tmp/claude-0/s/406924990131/scratchpad/run_backbones.sh`). GCN,
+      GAT, MPNN and AttentiveFP x 5 datasets x 2 splits x 3 seeds x 6
+      attributors = 120 cells, 720 cell-runs, taking the design from 10
+      families to 50. **SubgraphX deliberately omitted**: measured over the
+      GINE re-run it was 14.12 of 15.44 hours (91.4%), and the finding is
+      identical without it --- restricting the GINE analysis to the same six
+      attributors gives the same 2/8 -> 6/8 and the same p = 0.219. That makes
+      the attributor set identical across all five backbones.
+      **Corrected ETA.** The "~5 hours instead of ~62" first written here was
+      wrong: it scaled the GINE run's *attribution* time, and the GINE run had
+      already trained its models. This run needs 120 fresh 150-epoch trainings
+      (one per dataset x backbone x split x seed), and training, not
+      attribution, now dominates. Observed rate over the first 38 cells is
+      about 1.1 cells/min, so the realistic figure is **10-12 hours**, i.e.
+      roughly six 2-hour chunks, relaunched the way the GINE run was. Land with `scripts/land_arm.py
+      --name selection_backbones`; the comparability gate must pass first.
+      **Do not report beat 4 as a result until this lands** --- p = 0.219 is
+      not a claim.
+- [ ] **Guard against the gate flattering itself.** The gate must be justified
+      independently of the fact that it improves stability, because "filter
+      until the answer looks good" is the exact failure this paper accuses
+      others of. Three protections, to be stated in the paper and not just
+      here: the threshold is the package's own published `reliance > 0.5` and
+      was not tuned; the comparison is **paired** over the same families, so an
+      improvement cannot come from dropping hard families; and the families the
+      gate empties (MolMotif, where only 2.9% of molecules pass) are reported
+      as emptied rather than dropped silently. If the backbone run comes back
+      null, that is the result and it gets reported as one.
+
 - [ ] **Decide what the paper says about per-seed instability.** *New, and it
       outranks the lead question below because it bears on it.* Asking the
       selection test once per checkpoint instead of once per cell:

@@ -2899,6 +2899,159 @@ def macros():
         print(f"  consensus census macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # The per-checkpoint selection result and the validity gate's effect on it.
+    # Generated rather than typed because the backbone extension
+    # (configs/selection_backbones.yaml) will move every one of these numbers,
+    # and a hand-entered p-value that silently went stale is the defect this
+    # paper is about. ``selection_rerun`` lives in scripts/, which is not a
+    # package, so it is loaded by path.
+    try:
+        import importlib.util as _ilu
+
+        _repo = Path(__file__).resolve().parents[2]
+        _spec = _ilu.spec_from_file_location(
+            "_selrerun", _repo / "scripts" / "selection_rerun.py")
+        _sr = _ilu.module_from_spec(_spec)
+        _spec.loader.exec_module(_sr)
+
+        _rep = _sr.per_seed_report()
+        _agr = _sr.agreement(_rep)
+        _s = _sr.summary(_rep, _agr)
+        add("nSeedFamilies", str(_s["n_multiseed_families"]))
+        add("nSeedAgree", str(_s["n_agree"]))
+        add("nSeedGtBestStable", str(_s["n_gt_best_stable"]))
+        add("nSeedSelections", str(_s["n_selections"]))
+        add("nSeedMismatch", str(_s["n_mismatch"]))
+        add("nSeedSignificant", str(_s["n_significant"]))
+        add("nSeedZeroGap", str(_s["n_significant_zero_gap"]))
+        add("nSeedCostly", str(_s["n_costly"]))
+
+        _c = _sr.gating_comparison()
+        add("nGatePaired", str(_c["n_paired"]))
+        add("nGateStableBefore", str(_c["n_stable_ungated"]))
+        add("nGateStableAfter", str(_c["n_stable_gated"]))
+        add("nGateImproved", str(_c["n_improved"]))
+        add("nGateWorsened", str(_c["n_worsened"]))
+        add("nGateEmptied", str(len(_c["emptied_by_gate"])))
+        # The magnitude floor the "costly" count uses, and the survival rate of
+        # the worst cell the gate empties. Both are statistics the prose quotes,
+        # so neither may be typed as a literal (tests/test_paper_checks.py).
+        add("gateGapFloor", f"{_sr.GAP_FLOOR:.2f}")
+        _emp = _sr.emptied_survival()
+        if _emp:
+            _wk = min(_emp, key=lambda k: _emp[k])
+            add("gateEmptiedWorstDataset", _wk.split("/")[0])
+            add("pctGateEmptiedWorst", f"{100 * _emp[_wk]:.1f}")
+        add("pGateStability", f"{_c['mcnemar_p']:.3f}")
+        # A boolean the prose branches on, so the paper cannot claim a
+        # significance the test did not give -- and so the passage rewrites
+        # itself when the backbone extension lands rather than needing an edit.
+        add_flag("GateStabilitySignificant", _c["significant"])
+    except Exception as exc:  # noqa: BLE001
+        print(f"  per-seed selection macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
+    # Beat 2 of the argument: whether a benchmark's answer key is valid is a
+    # property of the (model, benchmark) PAIR. These numbers lived only in
+    # results/RESULTS.md, so the manuscript could not state the finding it now
+    # leads with. Generated here from the same script that writes that report.
+    try:
+        import importlib.util as _ilu2
+
+        _repo2 = Path(__file__).resolve().parents[2]
+        _sp2 = _ilu2.spec_from_file_location(
+            "_valgate", _repo2 / "scripts" / "validity_gate.py")
+        _vg = _ilu2.module_from_spec(_sp2)
+        _sp2.loader.exec_module(_vg)
+
+        _cells = _vg.load_cells(_repo2 / "results" / "artifacts" / "audit")
+        _resp = _vg.occlusion_response(_cells)
+        # Datasets the occlusion operator cannot move contribute the same
+        # near-zero reliance to every backbone, so they are excluded from the
+        # per-backbone comparison -- including them would compress exactly the
+        # differences that comparison exists to show.
+        _inert = {d for d, v in _resp.items() if v < _vg.INERT_RESPONSE}
+        (_pd, _pb, _arms, _groups, _common, _disputed) = _vg.survival(
+            _cells, exclude_from_backbone=_inert)
+
+        def _rate(row):
+            _t = row["valid"] + row["invalid"]
+            return row["valid"] / _t if _t else None
+
+        # The inert datasets are excluded from the dataset totals as well as
+        # the per-backbone ones. A near-zero numerator over a near-zero
+        # denominator is not evidence that a benchmark is invalid, and
+        # results/RESULTS.md excludes them from every total for that reason.
+        _pdv = {d: r for d, r in _pd.items() if d not in _inert}
+        _ds_rates = {d: _rate(r) for d, r in _pdv.items()
+                     if _rate(r) is not None}
+        _tot = sum(r["valid"] + r["invalid"] for r in _pdv.values())
+        _val = sum(r["valid"] for r in _pdv.values())
+        add("nGateDatasets", str(len(_ds_rates)))
+        add("nGateMolecules", f"{_tot:,}")
+        add("nGateValid", f"{_val:,}")
+        add("pctGateValid", f"{100 * _val / _tot:.1f}")
+        _worst = min(_ds_rates, key=_ds_rates.get)
+        add("gateWorstDataset", _worst)
+        add("pctGateWorstDataset", f"{100 * _ds_rates[_worst]:.1f}")
+        add("nGateInertExcluded", str(len(_inert)))
+
+        _bb_rates = {b: _rate(r) for b, r in _pb.items() if _rate(r) is not None}
+        _bb_n = max((r["valid"] + r["invalid"] for r in _pb.values()), default=0)
+        add("nGateBackbones", str(len(_bb_rates)))
+        add("nGateBackboneMolecules", f"{_bb_n:,}")
+        add("pctGateBackboneMax", f"{100 * max(_bb_rates.values()):.1f}")
+        add("pctGateBackboneMin", f"{100 * min(_bb_rates.values()):.1f}")
+        add("gateBackboneMax", max(_bb_rates, key=_bb_rates.get))
+        add("gateBackboneMin", min(_bb_rates, key=_bb_rates.get))
+
+        # The point that the pooled ordering is an aggregation artefact: within
+        # each benchmark it does not hold, and the per-benchmark orderings of
+        # architectures are mutually uncorrelated.
+        _bbs = sorted(_bb_rates)
+        # Each entry is [valid, total]; turn it into a rate, skipping cells
+        # the gate left empty so a 0/0 is not read as a 0% survival.
+        _raw = _vg.backbone_by_dataset(_cells, sorted(_common), _bbs)
+        _tab = {d: {b: (c[0] / c[1]) for b, c in row.items() if c[1]}
+                for d, row in _raw.items()}
+        _vals = [v for row in _tab.values() for v in row.values()]
+        add("pctGateCellMax", f"{100 * max(_vals):.1f}")
+        add("pctGateCellMin", f"{100 * min(_vals):.1f}")
+        # Computed exactly as scripts/validity_gate.py writes it to
+        # results/VALIDITY_GATE.md -- over the rank ORDERINGS, not the raw
+        # rates. The two differ in how ties are handled (-0.017 against -0.066
+        # on this corpus), and the manuscript must not disagree with the report
+        # it cites, so the published code path is reproduced rather than
+        # reimplemented.
+        _orders = {d: sorted([b for b in _bbs if b in row], key=lambda b: -row[b])
+                   for d, row in _tab.items()}
+        _rhos, _dss = [], sorted(_orders)
+        for _i, _d1 in enumerate(_dss):
+            for _d2 in _dss[_i + 1:]:
+                _r1 = {b: k for k, b in enumerate(_orders[_d1])}
+                _r2 = {b: k for k, b in enumerate(_orders[_d2])}
+                _shared = [b for b in _r1 if b in _r2]
+                if len(_shared) >= 3:
+                    _r = _vg._spearman([_r1[b] for b in _shared],
+                                       [_r2[b] for b in _shared])
+                    if _r == _r:
+                        _rhos.append(_r)
+        add("nGateBackboneLeaders",
+            str(len({o[0] for o in _orders.values() if o})))
+        if _rhos:
+            add("nGateDatasetPairs", str(len(_rhos)))
+            add("gateBackboneRankRho", f"{sum(_rhos) / len(_rhos):+.3f}")
+        _n, _oa, _ob, _pmc = _vg.mcnemar_backbones(
+            _cells, sorted(_common),
+            max(_bb_rates, key=_bb_rates.get), min(_bb_rates, key=_bb_rates.get))
+        add("nGateMcnemarPairs", f"{_n:,}")
+        add("nGateMcnemarOnlyMax", f"{_oa:,}")
+        add("nGateMcnemarOnlyMin", f"{_ob:,}")
+        add("pGateMcnemar", f"{_pmc:.3g}" if _pmc > 0 else "<1e-300")
+    except Exception as exc:  # noqa: BLE001
+        print(f"  validity-by-model macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
     write("macros.tex", "\n".join(m) + "\n")
 
 

@@ -269,8 +269,10 @@ def test_every_family_of_the_rerun_has_three_seeds():
 
 @pytest.mark.skipif(not REPORT.exists(), reason="report not generated")
 def test_the_committed_report_is_what_the_code_produces():
+    from selection_rerun import format_comparison, gating_comparison
     rep = per_seed_report(SELECTION)
     text = format_report(rep, agreement(rep))
+    text += "\n\n" + format_comparison(gating_comparison(SELECTION))
     expected = ("# The selection test, asked once per checkpoint\n\n```\n"
                 + text + "\n```\n")
     assert REPORT.read_text() == expected, (
@@ -295,3 +297,69 @@ def test_json_output_lists_every_family(capsys):
 def test_the_gap_floor_is_documented_where_it_is_used():
     assert 0 < GAP_FLOOR < 1
     assert "GAP_FLOOR" in Path(selection_rerun.__file__).read_text()
+
+
+def test_the_gating_comparison_is_paired_and_reports_what_it_empties():
+    """Beat 4 of the paper. Three properties, each a way it could mislead:
+    the comparison must be PAIRED (an unpaired gain could come entirely from
+    the gate discarding hard cells), the emptied cells must be named rather
+    than dropped, and the threshold must be the package's published one rather
+    than anything tuned here."""
+    from selection_rerun import RELIANCE_THRESHOLD, gating_comparison
+    c = gating_comparison(SELECTION)
+    assert c["reliance_threshold"] == RELIANCE_THRESHOLD == 0.5
+    assert c["n_paired"] == 8
+    assert (c["n_stable_ungated"], c["n_stable_gated"]) == (2, 6)
+    assert (c["n_improved"], c["n_worsened"]) == (5, 1)
+    # Improvement and worsening must account for every change; the rest are
+    # cells that were already stable or are unstable either way.
+    assert (c["n_improved"] + c["n_worsened"] + c["n_stable_both"]
+            + c["n_unstable_both"]) == c["n_paired"]
+    assert c["emptied_by_gate"] == ["MolMotif/GINE/random",
+                                    "MolMotif/GINE/scaffold"]
+    # Underpowered on this design, and the report must say so rather than
+    # presenting a direction as a result.
+    assert c["mcnemar_p"] == pytest.approx(0.219, abs=5e-4)
+    assert c["significant"] is False
+
+
+def test_an_emptied_cell_is_named_with_the_number_that_emptied_it():
+    from selection_rerun import emptied_survival
+    surv = emptied_survival(SELECTION)
+    assert set(surv) == {"MolMotif/GINE/random", "MolMotif/GINE/scaffold"}
+    # The scaffold cell retains no molecule at all whose key the model reads,
+    # which is a benchmark cell with no usable ground truth rather than a
+    # casualty of the gate.
+    assert surv["MolMotif/GINE/scaffold"] == 0.0
+    assert 0 < surv["MolMotif/GINE/random"] < 0.2
+
+
+def test_gating_keeps_the_molecule_set_identical_across_arms():
+    """The gate must not reintroduce the defect consensus_gate exists to catch.
+    Reliance is a property of (model, molecule), so every arm of a (cell, seed)
+    must agree about it -- checked here rather than assumed, because the gated
+    comparison would silently acquire per-arm denominators if it did not hold."""
+    import math as _m
+    from selection_rerun import load_seeded_records
+    recs = load_seeded_records(SELECTION)
+    fam: dict = {}
+    for (ds, bb, at, sp, seed), rows in recs.items():
+        fam.setdefault((ds, bb, sp, seed), {})[at] = {
+            r["graph_id"]: r.get("rationale_reliance") for r in rows}
+    compared = 0
+    for arms in fam.values():
+        names = sorted(arms)
+        base = arms[names[0]]
+        for a in names[1:]:
+            for g, v in arms[a].items():
+                if g not in base:
+                    continue
+                compared += 1
+                b = base[g]
+                if v is None or b is None:
+                    assert v is b
+                elif _m.isnan(v) or _m.isnan(b):
+                    assert _m.isnan(v) and _m.isnan(b)
+                else:
+                    assert abs(v - b) < 1e-9
+    assert compared > 30_000

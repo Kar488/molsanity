@@ -810,12 +810,51 @@ same time.}
 \end{figure*}
 
 Figure~\ref{fig:lead} states the paper's central result and, beside it, how far
-that result generalises. The rest of this section is the evidence behind those
-three panels: the selection test that turns the correlation into a concrete
-wrong recommendation (\S\ref{sec:selection}), what a practitioner can do
-instead when no ground truth exists (\S\ref{sec:abstention}), the regimes in
-which attributions fail, and the arms and axes on which the audit found
-nothing, which we report at the same length as the ones where it did.
+that result generalises.
+
+The argument of this section runs in four steps, and it is worth stating the
+shape before the evidence, because the conclusion is an inversion of the one we
+set out to reach. The scoring used to judge molecular attributions is
+unreliable --- but the fault is not that the faithfulness metrics are invalid.
+It is that they are scored against a poor answer key.
+
+\emph{First}, the key is often wrong. A benchmark's per-atom rationale asserts
+which substructure ought to matter; whether it does is an empirical question
+about a trained model, and we answer it by training one and measuring whether
+removing the key's atoms moves the prediction more than removing everything else
+does (\S\ref{sec:rationale}). On the benchmarks where the instrument works the
+key describes the model for about half of all molecules, and for MUTAG a small
+minority of them. On a balanced binary task roughly half the molecules admit no
+such measurement at all, because a negative-class molecule's key is empty ---
+there is no substructure whose removal could be scored.
+
+\emph{Second}, whether the key is valid is a property of the (model, benchmark)
+pair rather than of the benchmark. Trained on the same molecules, different
+architectures read the same key for between none and almost all of them, and
+the per-benchmark orderings of architectures are mutually uncorrelated
+(\S\ref{sec:validitypair}). A single-number validity claim for a benchmark is therefore
+underspecified --- this paper's own included.
+
+\emph{Third}, it is not even a property of the trained architecture. Re-training
+one backbone at three seeds and asking the selection question once per
+checkpoint, the attributor the ground truth ranks best changes between seeds in
+most cells, and no cell returns the same verdict three times
+(\S\ref{sec:perseed}). The quantity the test is trying to recover does not hold
+still.
+
+\emph{Fourth}, restricting the comparison to the molecules whose key the model
+demonstrably reads makes that quantity hold still again
+(\S\ref{sec:gatestability}), which is the evidence that the key and not the
+metric is what was broken. It does \emph{not} make the faithfulness metrics
+agree with the ground truth once the target is fixed; that disconnect survives,
+and it is the result Figure~\ref{fig:lead} reports.
+
+The rest of this section is the evidence behind those steps, together with the
+selection test that turns the correlation into a concrete wrong recommendation
+(\S\ref{sec:selection}), what a practitioner can do when no ground truth exists
+(\S\ref{sec:abstention}), the regimes in which attributions fail, and the arms
+and axes on which the audit found nothing, which we report at the same length as
+the ones where it did.
 Supplementary notes and the summary tables behind these sections are
 the Supporting Information
 (\texttt{Additional\_file\_1.pdf}); the complete per-cell audit matrix every
@@ -2444,6 +2483,132 @@ The Faber partition requires a rationale-reliance measurement and a
 ground-truth score on the same molecule. No audited molecule carries both, so
 the partition cannot be evaluated and we make no claim about it.
 \fi
+
+\subsection{Whether the key is valid is a property of the (model, benchmark)
+pair}
+\label{sec:validitypair}
+
+The previous subsection measures, for one trained model, how much of a benchmark
+carries a key that model reads. Pooled over the \nGateDatasets{} benchmarks on
+which the occlusion operator moves the prediction at all --- the
+\nGateInertExcluded{} inert ones are excluded, because a near-zero numerator
+over a near-zero denominator is not evidence either way --- \nGateValid{} of
+\nGateMolecules{} molecules pass, or $\pctGateValid{}\%$. The worst benchmark is
+\gateWorstDataset{}, at $\pctGateWorstDataset{}\%$.
+
+That single number conceals the finding. Restricting to the
+\nGateBackboneMolecules{} molecules every backbone was run on, so that the
+comparison is like-for-like rather than a reflection of uneven coverage, pooled
+survival runs from $\pctGateBackboneMin{}\%$ on \gateBackboneMin{} to
+$\pctGateBackboneMax{}\%$ on \gateBackboneMax{}. The comparison is paired, so
+the extremes can be tested directly: \gateBackboneMax{} and \gateBackboneMin{}
+disagree about \nGateMcnemarPairs{} molecules in total, with
+\nGateMcnemarOnlyMax{} used by \gateBackboneMax{} alone against
+\nGateMcnemarOnlyMin{} by \gateBackboneMin{} alone, exact McNemar
+$p=\pGateMcnemar{}$.
+
+\textbf{That pooled ordering is an aggregation artefact, and we do not report it
+as an architecture effect.} Within each benchmark it does not hold.
+\nGateBackboneLeaders{} different backbones each lead at least one benchmark,
+the per-benchmark orderings of architectures are mutually uncorrelated (mean
+pairwise Spearman $\rho=\gateBackboneRankRho{}$ over \nGateDatasetPairs{}
+dataset pairs), and individual (model, benchmark) cells run the whole range
+from $\pctGateCellMin{}\%$ to $\pctGateCellMax{}\%$. The same architecture
+reads a benchmark's key for almost every molecule on one benchmark and almost
+none on another, and which architecture that is changes with the benchmark.
+
+With \nGateDatasets{} benchmarks and \nGateBackbones{} backbones there is no
+power to model the interaction, and we decline to supply a mechanism for it: a
+backbone that relies on the key for none of one benchmark and most of a closely
+related one has no obvious architectural explanation, and inventing one would be
+storytelling. What the design does support is a statement about the
+\emph{pair}. Whether a benchmark's answer key is valid depends on which model
+was trained on it, cannot be read off the benchmark alone, and cannot be
+predicted from the architecture. A single-number validity claim for a benchmark
+is therefore underspecified --- including the $\pctGateValid{}\%$ that opens
+this subsection, which is why it is reported with the per-cell range beside it.
+
+\subsection{The answer the test is trying to recover is not stable}
+\label{sec:perseed}
+
+Every result so far reports one verdict per (dataset, backbone, split) cell,
+averaging across seeds. A practitioner never holds that average. They hold one
+trained model, and they want to know which attributor to trust for it. Asking
+the selection test once per \emph{checkpoint} rather than once per cell is
+therefore the question the method is actually used to answer, and the three-seed
+re-run makes it askable: every arm of a (cell, seed) audited the same molecules
+against the same frozen predictor, verified arm by arm (\S\ref{sec:cell}).
+
+The answer is negative, and it is negative about our own instrument as much as
+anyone's. Of the \nSeedFamilies{} cells with more than one testable seed,
+\nSeedAgree{} reach the same verdict at every seed --- not one cell answers the
+same way three times. The mismatch rate is high and mostly real:
+\nSeedMismatch{} of \nSeedSelections{} per-seed selections pick an attributor
+the ground truth does not rank best, and \nSeedSignificant{} of those survive
+Benjamini--Hochberg at $0.05$ on the paired ground-truth gap. We decline to
+quote that figure as the cost, because \nSeedZeroGap{} of the
+\nSeedSignificant{} have a median paired gap of exactly zero: the rank test
+rejects while the median molecule shows no difference at all. The defensible
+count is \nSeedCostly{} of \nSeedSelections{}, those both significant and at
+least $\gateGapFloor{}$ AUROC worse on the median shared molecule.
+
+What makes this more than seed noise is \emph{which} quantity moves. Only
+\nSeedGtBestStable{} of \nSeedFamilies{} cells agree on which attributor the
+\emph{ground truth} ranks best. For the rest, the thing the selection test is
+trying to recover is itself a property of the checkpoint rather than of the
+attributor, so ``the faithfulness metric picked the wrong attributor''
+presupposes a right answer that does not hold still. That is a different and
+worse problem than a noisy estimator of a fixed target, and it is not visible
+at one seed --- which is how almost every attributor comparison in this
+literature, including our own earlier tables, is run.
+
+\subsection{Gating to the molecules the model actually reads}
+\label{sec:gatestability}
+
+If the instability comes from the answer key rather than from the metric, then
+restricting the comparison to molecules whose key the model demonstrably reads
+should stabilise it. That is a prediction the same records can test, with the
+gate of \S\ref{sec:rationale} and its published threshold --- no new parameter,
+and deliberately not a tuned one.
+
+Three protections against the obvious objection, that one can always filter
+until the answer looks good. The threshold is the package's own
+$\mathrm{reliance}>0.5$, fixed before this question was asked. The comparison is
+\textbf{paired} over the \nGatePaired{} cells testable under both conditions, so
+an improvement cannot come from the gate quietly discarding the hard cells. And
+the cells the gate \emph{empties} are reported as emptied rather than dropped:
+on \nGateEmptied{} of them it leaves too few molecules to rank at all, both on
+\gateEmptiedWorstDataset{}, where the worse of the two retains
+$\pctGateEmptiedWorst{}\%$ of the molecules that carry a key at all. That cell
+is not a casualty of the gate so much as a benchmark cell with no usable answer
+key: under a scaffold split this model reads the labelled substructure for none
+of its molecules, and every attributor score previously reported on it was
+scored against a key the model does not use.
+
+Gated, the number of cells whose ground-truth ranking is the same at every seed
+rises from \nGateStableBefore{} to \nGateStableAfter{} of \nGatePaired{}:
+\nGateImproved{} cells improved and \nGateWorsened{} worsened.
+\ifGateStabilitySignificant
+By exact McNemar on the discordant cells, $p=\pGateStability{}$.
+\else
+By exact McNemar on the discordant
+cells, $p=\pGateStability{}$, so on this design the effect is a
+\emph{direction} and not yet a claim. Cells are
+(dataset $\times$ backbone $\times$ split), and one backbone caps the design at
+\nSeedFamilies{}; the extension across backbones that would power it is
+reported in \S\ref{sec:limits} as outstanding. We state the direction with its
+$p$-value rather than omitting it, because a reader deciding whether to gate
+their own benchmark is better served by an underpowered estimate that says so
+than by silence.
+\fi
+
+The mechanism this points at is the one the paper has argued throughout: the
+faithfulness metrics are not measuring nothing, they are being scored against a
+key that half the time does not describe the model under test. Fix the key and
+the target stops moving. What does not follow, and what the gate does not
+deliver, is agreement between the faithfulness metrics and the ground truth
+once the target is fixed --- that disagreement survives gating, and it is the
+disconnect of \S\ref{sec:fnotc}.
 
 \subsection{What to do when there is no ground truth}
 \label{sec:abstention}

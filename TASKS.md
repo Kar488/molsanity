@@ -462,7 +462,25 @@ it is in flight.
       process is now overlapped *across* the four processes instead. Neither
       the epoch budget nor the attribution work can be cut without changing
       results, and the box is already saturated at 397% of 400% CPU, so the
-      sweep is now compute-bound with no further headroom to recover. Land with `scripts/land_arm.py
+      sweep is now compute-bound with no further headroom to recover.
+      **One exception, and it is the tail.** MPNN trains 4-11x slower than the
+      other backbones (median 91 s against GAT 8 s, AttentiveFP 10 s, GCN 21 s)
+      and has 30 trainings to get through, so it is the critical path and will
+      be the last process on the box. While it shares four cores it runs one
+      attribution worker; alone it should run four.
+      `scratchpad/promote_mpnn.sh` (task `bbhoq0slk`) waits for the other three
+      to exit, edits MPNN's run-directory config from `attribution_workers: 1`
+      to `4`, and kills the python process so `run_bb.sh`'s existing loop
+      relaunches it. Three properties make the restart cheap rather than
+      wasteful, and each was checked: the worker count is execution-only so no
+      stage hash moves and every finished cell still hits cache; `run_all`
+      keeps a `.partial` per-molecule store keyed on the (cell, model)
+      identity and clears it only once `records.json` is written, so a kill
+      costs at most the molecule in flight; and `run_bb.sh` copies the config
+      into the run directory once and then loops, so editing that copy is
+      enough. The script re-counts records after the relaunch and prints a
+      warning if the count went *down*, which is the only way this could
+      silently destroy work. Land with `scripts/land_arm.py
       --name selection_backbones`; the comparability gate must pass first.
       **Do not report beat 4 as a result until this lands** --- p = 0.219 is
       not a claim.

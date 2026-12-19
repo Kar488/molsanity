@@ -91,7 +91,18 @@ to show. Restricted to the 4 dataset(s) every backbone was run on (`MUTAG`, `Mol
 
 The extremes are tested against each other directly. AttentiveFP and GAT were trained on the same 903 molecules, so the comparison is paired: an exact McNemar test over the 249 molecules they disagree about (245 used by AttentiveFP alone, 4 by GAT alone) gives **p = 3.51e-67**.
 
-Which rationales a model comes to rely on is therefore a property of the architecture, not only of the benchmark. The same labelled atoms are load-bearing for one model and not for another, which is a reason to report the validity of a benchmark per model rather than once.
+#### Does that pooled ordering hold within each benchmark?
+
+| dataset | AttentiveFP | GCN | GINE | MPNN | GAT |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MUTAG | 0.0% | 13.5% | 27.9% | 1.8% | 0.0% |
+| MolMotif | 98.4% | 41.4% | 36.1% | 0.0% | 97.9% |
+| MolMotifHard | 99.0% | 25.4% | 25.9% | 69.7% | 23.4% |
+| SynthMotifs | 47.0% | 96.0% | 78.2% | 55.5% | 25.0% |
+
+**It does not.** The best-performing backbone differs across benchmarks (AttentiveFP, GCN, GINE each lead at least one), and the per-benchmark rankings agree only weakly with each other (mean pairwise Spearman rho = -0.017 over 6 pairs). So the pooled table above is an aggregation artefact: AttentiveFP beats GAT overall, but not on every benchmark, and no architecture relies on rationales uniformly more than another.
+
+The defensible claim is therefore about the **pair**, not the architecture: whether a benchmark's answer key is valid depends on which model was trained on it, and cannot be read off the benchmark alone. That is enough to make a single-number validity claim for a benchmark underspecified, which is the point that matters, but it is weaker than an ordering of architectures and must not be written as one.
 
 ## Selection test, ranked by `occ_spearman`
 

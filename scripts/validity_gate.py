@@ -265,6 +265,37 @@ def mcnemar_backbones(cells, datasets, a: str, b: str):
     return len(pairs), only_a, only_b, min(1.0, 2 * tail / (2 ** n))
 
 
+def backbone_by_dataset(cells, datasets, backbones):
+    """Survival per (dataset, backbone), to test whether a pooled order holds.
+
+    A pooled ranking of architectures is only meaningful if the same ranking
+    appears within each dataset. Where it does not, the pooled number is an
+    aggregation artefact and the honest statement is that the model and the
+    benchmark interact.
+    """
+    seen, tab = set(), defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    for (dataset, backbone, _, split), d in cells.items():
+        if dataset not in datasets or backbone not in backbones:
+            continue
+        for r in d["valid"] + d["invalid"]:
+            gid = r.get("graph_id")
+            key = (dataset, backbone, split, gid)
+            if gid is None or key in seen:
+                continue
+            seen.add(key)
+            try:
+                rel = float(r.get("rationale_reliance"))
+            except (TypeError, ValueError):
+                continue
+            if rel != rel:
+                continue
+            cell = tab[dataset][backbone]
+            cell[1] += 1
+            if rel > RELIANCE_THRESHOLD:
+                cell[0] += 1
+    return tab
+
+
 def _spearman(xs, ys) -> float:
     """Spearman rho with average ranks for ties."""
     def ranks(v):
@@ -492,21 +523,67 @@ def main() -> int:
         if mc:
             n_pairs, only_best, only_worst, p = mc
             shown = f"{p:.2e}" if p < 1e-3 else f"{p:.3f}"
-            verdict = ("Which rationales a model comes to rely on is therefore a "
-                       "property of the architecture, not only of the benchmark. "
-                       "The same labelled atoms are load-bearing for one model and "
-                       "not for another, which is a reason to report the validity "
-                       "of a benchmark per model rather than once."
-                       if p < 0.05 else
-                       "The spread does not clear 0.05 on a paired test, so it is "
-                       "reported as measured and not as an architecture effect.")
             lines += [
                 f"The extremes are tested against each other directly. {best} and "
                 f"{worst} were trained on the same {n_pairs:,} molecules, so the "
                 "comparison is paired: an exact McNemar test over the "
                 f"{only_best + only_worst:,} molecules they disagree about "
                 f"({only_best:,} used by {best} alone, {only_worst:,} by {worst} "
-                f"alone) gives **p = {shown}**.", "", verdict, ""]
+                f"alone) gives **p = {shown}**.", ""]
+
+        # A pooled ranking only means something if it survives per dataset.
+        tab = backbone_by_dataset(cells, set(common), set(per_backbone))
+        if tab:
+            bbs = ranked_bb
+            lines += ["#### Does that pooled ordering hold within each benchmark?", "",
+                      "| dataset | " + " | ".join(bbs) + " |",
+                      "| --- | " + " | ".join("---:" for _ in bbs) + " |"]
+            orders = {}
+            for dataset in sorted(tab):
+                rates = {b: (tab[dataset][b][0] / tab[dataset][b][1]
+                             if tab[dataset][b][1] else float("nan"))
+                         for b in bbs}
+                orders[dataset] = sorted(
+                    [b for b in bbs if rates[b] == rates[b]],
+                    key=lambda b: -rates[b])
+                lines.append(f"| {dataset} | " + " | ".join(
+                    "—" if rates[b] != rates[b] else f"{rates[b]:.1%}"
+                    for b in bbs) + " |")
+
+            tops = {o[0] for o in orders.values() if o}
+            rhos = []
+            for i, d1 in enumerate(sorted(orders)):
+                for d2 in sorted(orders)[i + 1:]:
+                    r1 = {b: k for k, b in enumerate(orders[d1])}
+                    r2 = {b: k for k, b in enumerate(orders[d2])}
+                    shared_b = [b for b in r1 if b in r2]
+                    if len(shared_b) >= 3:
+                        rhos.append(_spearman([r1[b] for b in shared_b],
+                                              [r2[b] for b in shared_b]))
+            lines.append("")
+            if len(tops) > 1:
+                lines += [
+                    f"**It does not.** The best-performing backbone differs across "
+                    f"benchmarks ({', '.join(sorted(tops))} each lead at least one), "
+                    + (f"and the per-benchmark rankings agree only weakly with each "
+                       f"other (mean pairwise Spearman rho = {st.mean(rhos):.3f} over "
+                       f"{len(rhos)} pairs). " if rhos else "") +
+                    f"So the pooled table above is an aggregation artefact: "
+                    f"{best} beats {worst} overall, but not on every benchmark, and "
+                    "no architecture relies on rationales uniformly more than "
+                    "another.", "",
+                    "The defensible claim is therefore about the **pair**, not the "
+                    "architecture: whether a benchmark's answer key is valid depends "
+                    "on which model was trained on it, and cannot be read off the "
+                    "benchmark alone. That is enough to make a single-number "
+                    "validity claim for a benchmark underspecified, which is the "
+                    "point that matters, but it is weaker than an ordering of "
+                    "architectures and must not be written as one.", ""]
+            else:
+                lines += [f"**It does.** {sorted(tops)[0]} leads every benchmark "
+                          f"here, and the per-benchmark rankings agree (mean "
+                          f"pairwise Spearman rho = {st.mean(rhos):.3f}), so the "
+                          "pooled ordering is not an aggregation artefact.", ""]
 
     # --- 2. does gating change the selection result? ------------------------
     ungated = {(r["dataset"], r["backbone"], r["split"]): r

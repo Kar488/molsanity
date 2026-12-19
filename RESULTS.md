@@ -80,10 +80,10 @@ in a group:
 **MUTAG survives as a rankable benchmark, but on 48 molecules rather than 555.**
 MolMotifHard loses its random-split group. No other benchmark here loses a group.
 
-### Validity is a property of the architecture, not only of the benchmark
+### Validity depends on the model, and is not predictable from the architecture
 
 Over the **same 903 molecules** (the four datasets every backbone was run on,
-inert ones excluded), survival differs sharply by backbone:
+inert ones excluded), pooled survival differs sharply by backbone:
 
 | backbone | molecules | survival |
 | --- | ---: | ---: |
@@ -93,12 +93,32 @@ inert ones excluded), survival differs sharply by backbone:
 | MPNN | 903 | 40.3% |
 | GAT | 903 | 37.0% |
 
-The comparison is paired, so the extremes are tested directly. AttentiveFP and
-GAT disagree about 249 molecules — **245 used by AttentiveFP alone against 4 by
-GAT alone** — and an exact McNemar test gives **p = 3.5e-67**. The relation is
-very nearly nested: GAT relies on almost nothing AttentiveFP does not. The same
-labelled atoms are load-bearing for one architecture and inert for another,
-which is a reason to report a benchmark's validity per model rather than once.
+The comparison is paired, so the extremes are tested directly: AttentiveFP and
+GAT disagree about 249 molecules, 245 used by AttentiveFP alone against 4 by GAT
+alone, exact McNemar **p = 3.5e-67**.
+
+**That pooled ordering is an aggregation artefact and must not be reported as an
+architecture effect.** Within each benchmark it does not hold:
+
+| dataset | AttentiveFP | GCN | GINE | MPNN | GAT |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MUTAG | 0.0% | 13.5% | 27.9% | 1.8% | 0.0% |
+| MolMotif | 98.4% | 41.4% | 36.1% | 0.0% | 97.9% |
+| MolMotifHard | 99.0% | 25.4% | 25.9% | 69.7% | 23.4% |
+| SynthMotifs | 47.0% | 96.0% | 78.2% | 55.5% | 25.0% |
+
+Three different backbones lead at least one benchmark, and the per-benchmark
+rankings are essentially uncorrelated with each other (**mean pairwise Spearman
+rho = −0.017** over the 6 dataset pairs). AttentiveFP relies on the key for 99.0%
+of MolMotifHard and 0.0% of MUTAG; MPNN for 0.0% of MolMotif and 69.7% of
+MolMotifHard.
+
+What is supported is a statement about the **(model, benchmark) pair**: whether a
+benchmark's answer key is valid ranges from 0% to 99% depending on which model
+was trained on it, and cannot be read off the benchmark alone or predicted from
+the architecture. That makes a single-number validity claim for a benchmark
+underspecified — this project's own included — which is the point that matters.
+It is weaker than an ordering of architectures, and is not written as one.
 
 ### Does gating change which attributor you would pick?
 

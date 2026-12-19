@@ -282,6 +282,28 @@ def test_backbone_totals_cover_the_same_molecules(tmp_path):
     assert totals == {"GINE": 2, "GAT": 2}
 
 
+def test_backbone_by_dataset_keeps_datasets_separate(tmp_path):
+    """The per-dataset breakdown is what catches an aggregation artefact.
+
+    A pooled backbone ranking can invert within each dataset, so the counts
+    must stay separated rather than being summed.
+    """
+    _cell_full(tmp_path, "D1", "A", "IG", "random", _mc_rows([0.9, 0.9, 0.1]))
+    _cell_full(tmp_path, "D1", "B", "IG", "random", _mc_rows([0.1, 0.1, 0.1]))
+    _cell_full(tmp_path, "D2", "A", "IG", "random", _mc_rows([0.1, 0.1, 0.1]))
+    _cell_full(tmp_path, "D2", "B", "IG", "random", _mc_rows([0.9, 0.9, 0.9]))
+    tab = vg.backbone_by_dataset(vg.load_cells(tmp_path), {"D1", "D2"}, {"A", "B"})
+    assert tab["D1"]["A"] == [2, 3] and tab["D1"]["B"] == [0, 3]
+    assert tab["D2"]["A"] == [0, 3] and tab["D2"]["B"] == [3, 3]
+
+
+def test_backbone_by_dataset_deduplicates_across_arms(tmp_path):
+    for a in ("IG", "Saliency", "GNNExplainer"):
+        _cell_full(tmp_path, "D", "A", a, "random", _mc_rows([0.9, 0.1]))
+    tab = vg.backbone_by_dataset(vg.load_cells(tmp_path), {"D"}, {"A"})
+    assert tab["D"]["A"] == [1, 2]
+
+
 def test_selection_needs_four_arms_and_min_valid(tmp_path):
     # Three attributors is not a ranking: no row should be produced.
     for a in ("IntegratedGradients", "Saliency", "GNNExplainer"):

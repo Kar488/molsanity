@@ -303,18 +303,21 @@ Measured and committed:
   MUTAG 8.6% — still rankable, but on 48 molecules rather than 555.
   MolMotifHard loses its random-split group; nothing else loses a group.
 - **Backbone, same 903 molecules**: AttentiveFP 63.7%, GCN 58.6%, GINE 51.5%,
-  MPNN 40.3%, GAT 37.0%. Exact McNemar on the extremes: 245 against 4
-  discordant, **p = 3.5e-67**, and very nearly nested.
+  MPNN 40.3%, GAT 37.0%; exact McNemar on the extremes 245 against 4,
+  p = 3.5e-67. **But that pooled order is an aggregation artefact**: within
+  each benchmark three different backbones lead, and the per-benchmark
+  rankings are uncorrelated (mean pairwise Spearman rho = -0.017). Survival
+  for a given (model, benchmark) pair runs 0% to 99%.
 - Gated selection cost 0.295 → 0.169 over 11 cells, p = 0.219. Suggestive only.
 
 - [ ] **Decide what leads the paper.** Three candidates, in descending order of
-      how well they are supported. (1) *Validity is per architecture*: p = 3.5e-67
-      on 903 paired molecules, the best-powered result in the project, and it
-      implies every published single-number benchmark validity claim is
-      underspecified. (2) *Survival rates*: a census, no inference needed, with
-      MUTAG at 8.6% the striking case. (3) *Gating fixes selection*: p = 0.219,
-      cannot be led with. Not a decision to take quietly — (1) is a different
-      paper from the one currently drafted.
+      how well they are supported. (1) *Benchmark validity is a property of the
+      (model, benchmark) pair, ranging 0%-99%, and is not predictable from the
+      architecture* — best-powered result here, and it implies every published
+      single-number benchmark validity claim is underspecified. (2) *Survival
+      rates*: a census, no inference needed, with MUTAG at 8.6% the striking
+      case. (3) *Gating fixes selection*: p = 0.219, cannot be led with. Not a
+      decision to take quietly — (1) is a different paper from the one drafted.
 - [ ] **Fix or bound the inert-operator problem.** `occ_spearman`,
       `occ_top1_agreement`, `fidelity_plus/minus` and `rationale_reliance` are
       all reported for BA-2Motifs and ShapeGGen in `RESULTS.md` and are
@@ -327,13 +330,13 @@ Measured and committed:
       coherence number in `RESULTS.md` are still ungated. Doing it properly
       means a `--gate-rationale` flag through `audit/run.py` and a re-run, which
       is GPU work, not a re-analysis.
-- [ ] **Explain the backbone ordering.** AttentiveFP and GCN rely on rationales
-      far more than GAT and MPNN do, with GINE between them. The result is
-      solid; the *mechanism* is not established, and the backbones differ in
-      capacity as well as in inductive bias. Attention over neighbours (GAT)
-      being near the bottom while attention over the whole molecule
-      (AttentiveFP) is at the top is worth a sentence of explanation, not a
-      speculation presented as one.
+- [ ] **Decide what to say about the interaction.** Rank correlation of ~0
+      across benchmarks means the variation is not an architecture main effect,
+      and with four datasets and five backbones there is no power to model the
+      interaction properly. State it as measured, or extend the sweep. Do not
+      reach for a mechanism: MPNN at 0.0% on MolMotif and 69.7% on MolMotifHard
+      has no obvious architectural explanation and inventing one would be
+      storytelling.
 - [ ] **Extend the gated selection test beyond GINE.** All 11 selection cells
       are GINE because only GINE has four or more attributor arms committed per
       group; the other backbones have two or three. This needs the sweep, not a

@@ -5,6 +5,46 @@
 > for caveats (notably: MUTAG ground truth is a chemically motivated
 > nitro-motif *proxy*, not annotator labels).
 
+## Benchmark validity: does the model use the answer key?
+
+Computed by `scripts/validity_gate.py` from the committed per-molecule records;
+full report in `results/VALIDITY_GATE.md`. A molecule **passes** when occluding
+its ground-truth atoms moves the prediction more than occluding everything else
+(`rationale_reliance > 0.5`, the rule in `molsanity/audit/rationale.py`). On a
+molecule that fails, a low attribution score is a fact about the model, not
+about the attribution — the Faber et al. (KDD 2021) objection.
+
+**48.2% of the 15,609 scored molecules pass** (68.2% under the weaker rule that
+the ground truth need only move the prediction in the right direction). Per
+dataset, pass rate under the package rule:
+
+| dataset | scored | pass rate |
+| --- | ---: | ---: |
+| FluorideCarbonyl | 1,278 | 96.9% |
+| SynthMotifs | 4,400 | 70.1% |
+| Benzene | 1,298 | 68.4% |
+| ShapeGGen | 700 | 47.0% |
+| MolMotif | 2,101 | 44.6% |
+| MolMotifHard | 2,211 | 36.2% |
+| MUTAG | 1,221 | 19.2% |
+| BA-2Motifs | 2,400 | 0.5% |
+
+On **BA-2Motifs the trained GINE model relies on the labelled motif in 12 of
+2,400 molecules**, so the benchmark cannot support a correctness claim about
+attributions for this model at all; the same is true of MolMotifHard under the
+random split, and all three of those cells drop out of the gated analysis for
+want of five surviving molecules per arm. MUTAG at 19.2% is a widely used
+ground-truth benchmark on which four molecules in five fail their own validity
+check.
+
+Re-running the selection test on passing molecules only (13 cells, GINE)
+lowers the mean selection cost from 0.270 to 0.158 and raises exactly-correct
+picks from 4/13 to 7/13, helping in 6 cells and hurting in 2. An exact paired
+sign-flip test over the 8 cells that moved gives **p = 0.164**: the direction is
+consistent but this does not clear 0.05, so the gate is a motivated procedure
+with a suggestive effect, not a demonstrated fix. Pooled mean ground-truth AUROC
+is 0.749 ungated and 0.781 gated.
+
 ## Classification audit matrix (dataset × backbone × attributor)
 
 | dataset | backbone | attributor | split | n_mol | acc | auc | gt_auroc | gt_auprc | motif_top1 | occ_spearman | occ_top1 | fid+ | fid- | sparsity | ece |

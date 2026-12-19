@@ -71,6 +71,18 @@ current alongside RESULTS.md.
   negative molecules were never scored at all, so it is stated rather than
   patched: a method could score well on every axis reported here and still
   hallucinate a rationale for every inactive molecule it sees.
+- **The headline audit numbers are computed ungated (measured 2026-12-19).**
+  `scripts/validity_gate.py` shows that only 48.2% of the 15,609 scored
+  molecules have a ground-truth rationale the trained model actually relies on
+  (`results/VALIDITY_GATE.md`). Every matrix number in `RESULTS.md` is averaged
+  over passing and failing molecules alike, which is the convention in the
+  literature this benchmarks against, and is what makes the comparison to prior
+  work apples-to-apples. It also means a cell's `gt_auroc` is partly a statement
+  about the model, not the attribution — and on BA-2Motifs (0.5% pass) it is
+  almost entirely so. Gating lowers the mean selection cost from 0.270 to 0.158
+  over 13 cells, but at p = 0.164 that is suggestive, not established; it is
+  reported as a procedure, not a result. Fixing this properly means gating every
+  axis and re-running the matrix, which is in `TASKS.md`, not done here.
 - **CPU-only development environment.** All defaults are CPU-tractable. The
   overnight full matrix assumes a single modern GPU; without one, use `--budget`
   to run a reduced-but-honest subset (clearly labelled in reports).

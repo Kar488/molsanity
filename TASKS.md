@@ -287,6 +287,36 @@ paragraphs in `body.tex`, which are written for the pre-fix state.
       both molecular and exactly labelled, so if the inversion replicates there
       it should lead, with MUTAG demoted to a supporting proxy result.
 
+## Validity gate — built 2026-12-19, follow-ups open
+
+Built: `scripts/validity_gate.py`, `tests/test_validity_gate.py` (15 tests),
+report at `results/VALIDITY_GATE.md`, summarised in `RESULTS.md`. It reuses the
+package rule (`rationale_reliance > 0.5`, `molsanity/audit/rationale.py`) rather
+than inventing a threshold, and a test fails if the two ever drift apart.
+
+Measured and committed: 48.2% of 15,609 scored molecules pass. BA-2Motifs 0.5%,
+MUTAG 19.2%. Gated selection cost 0.270 → 0.158 over 13 cells, p = 0.164.
+
+- [ ] **Decide whether the pass rate leads the paper.** It is a census, not an
+      inference, so it needs no significance argument, and "BA-2Motifs cannot
+      validate an attribution for this model at all" is a stronger and more
+      defensible claim than anything in the current selection story. It also
+      reframes the negative result as being about benchmarks rather than about
+      attributors, which is a different paper. Not a decision to take quietly.
+- [ ] **Gate every axis, not just selection, and re-run the matrix.** Right now
+      only the selection test has a gated variant; `gt_auroc` and every
+      coherence number in `RESULTS.md` are still ungated. Doing it properly
+      means a `--gate-rationale` flag through `audit/run.py` and a re-run, which
+      is GPU work, not a re-analysis.
+- [ ] **Check the gate across backbones.** Only GINE has seven attributor arms
+      in the committed records, so all 13 selection cells are GINE. The pass
+      rate is a per-model quantity by construction, and a reviewer will ask
+      whether GCN/GAT/MPNN/AttentiveFP relies on the same rationales.
+- [ ] **Explain BA-2Motifs at 0.5%.** It is synthetic and non-molecular, and a
+      0.5% pass rate is extreme enough that an artefact of the mask (its size
+      relative to the graph, or the house/cycle motif being recoverable from the
+      complement) has to be ruled out before the number is published.
+
 ## Decided, not to be revisited before submission
 
 - **Checkpoints stay as raw Git objects, not Git LFS** (decided 2026-12-19).

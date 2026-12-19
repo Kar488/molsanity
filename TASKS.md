@@ -420,7 +420,43 @@ it is in flight.
       (one per dataset x backbone x split x seed), and training, not
       attribution, now dominates. Observed rate over the first 38 cells is
       about 1.1 cells/min, so the realistic figure is **10-12 hours**, i.e.
-      roughly six 2-hour chunks, relaunched the way the GINE run was. Land with `scripts/land_arm.py
+      roughly six 2-hour chunks, relaunched the way the GINE run was.
+      **Parallelised 2026-12-19.** Split one backbone per process, four
+      processes on four cores: `configs/selection_bb_{gcn,gat,mpnn,
+      attentivefp}.yaml`, launched with `bash /tmp/claude-0/s/406924990131/
+      scratchpad/run_bb.sh <Backbone>` (tasks `beb95t7qg`, `bxphzj1ic`,
+      `bz063r3yy`, `b15il5q03`). Why it was worth doing, measured rather than
+      assumed: over the serial run's first 66 cells, attribution accounted for
+      only 14.7 of about 45 minutes. The other two thirds was training,
+      per-cell dataset reloading and figure writing --- serial work drawing
+      about 2 of 4 cores, while attribution's own workers were already
+      *oversubscribed* at 600%. Splitting by backbone overlaps one process's
+      serial phase with another's attribution; CPU now sits at 397% of 400%.
+      Two details that made it safe: `attribution_workers` is in
+      `EXECUTION_ONLY_KEYS`, so dropping it from `auto` to 1 does not change
+      any stage hash, and `stage_config()` hashes the cell rather than the cell
+      list, so a single-backbone config takes a cache hit on every cell the
+      four-backbone config finished --- GCN carried over all 67 of its
+      completed cells. Each process writes to its own `bb_<backbone>/`
+      directory; land them by copying the four `artifacts/audit` trees into one
+      root, then `scripts/land_arm.py --name selection_backbones`, which will
+      refuse unless the comparability gate passes over the merged root.
+
+- [ ] **Stop reloading and re-splitting the dataset once per cell.** Found
+      while parallelising, and it is the largest remaining waste in the sweep:
+      the log shows `Loaded MolMotif` and `Scaffold split: 592 scaffolds over
+      906 molecules` repeated about 31 times per backbone --- once per cell ---
+      at roughly 30 s each, so on the order of 15 minutes per backbone per
+      dataset spent recomputing a partition that is a pure function of
+      (dataset, split kind, fractions, seed, `SCAFFOLD_SPLIT_VERSION`). Every
+      attributor of a (dataset, backbone, split, seed) shares it, exactly as
+      they share the checkpoint, which is already cached. A disk cache keyed on
+      those fields would remove it. Not done now because it touches shared
+      loader code mid-run and the parallel split already overlaps the cost;
+      worth doing before any future sweep. It changes no result --- the
+      partition is deterministic --- so it needs no schema bump, but it should
+      be landed with a test that the cached and recomputed partitions are
+      identical. Land with `scripts/land_arm.py
       --name selection_backbones`; the comparability gate must pass first.
       **Do not report beat 4 as a result until this lands** --- p = 0.219 is
       not a claim.

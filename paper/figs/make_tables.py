@@ -2871,6 +2871,34 @@ def macros():
         print(f"  tier-1 tie macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # --- the comparability census over every records root -------------------
+    # The two defective arms above were found by looking; the obvious next
+    # question is how many were never looked at. These macros answer it over
+    # every root in results/artifacts, so the manuscript can state the
+    # denominator instead of leaving it to be guessed at. The GraphMask repair
+    # is published as an overlay, so each root is read twice -- as stored and
+    # as published -- and the published reading is the one the paper quotes.
+    try:
+        from molsanity.audit.consensus_gate import census
+
+        _A = Path(__file__).resolve().parents[2] / "results" / "artifacts"
+        _rows = census(_A)
+        _roots = len(_rows)
+        _arms = sum(s.n_arms for _n, s, _p in _rows)
+        _fams = sum(s.n_families for _n, s, _p in _rows)
+        _flag_stored = sum(len(s.flagged) for _n, s, _p in _rows)
+        _flag_pub = sum(len(p.flagged) for _n, _s, p in _rows)
+        _repaired = _flag_stored - _flag_pub
+        add("nConsensusRoots", str(_roots))
+        add("nConsensusArms", f"{_arms:,}")
+        add("nConsensusFamilies", str(_fams))
+        add("nConsensusFlagged", str(_flag_pub))
+        add("nConsensusFlaggedStored", str(_flag_stored))
+        add("nConsensusRepaired", str(_repaired))
+    except Exception as exc:  # noqa: BLE001
+        print(f"  consensus census macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
     write("macros.tex", "\n".join(m) + "\n")
 
 

@@ -115,10 +115,18 @@ current alongside RESULTS.md.
   molecule so one divergent arm cannot flip a verdict — but **the two cells'
   own numbers are still computed against the wrong predictor and are not
   comparable with their block**. They need re-running
-  (`TASKS.md`). The check that found it,
+  (`TASKS.md`); the selection re-run is producing clean records for both cells,
+  but swapping two cells of one table for records from a different sweep is a
+  decision, not a fix to apply quietly.
+  The check that found it,
   `molsanity.benchmark.crossed.prediction_consensus`, existed for the GraphMask
-  defect and had only ever been run with GraphMask as the suspect; it is now run
-  over every attributor in `tests/test_occlusion_inertness.py`.
+  defect and had only ever been run with GraphMask as the suspect. It is now a
+  gate (`molsanity/audit/consensus_gate.py`) that `run_all` applies to every
+  sweep, which is what should have been true the first time. Two caveats on the
+  gate itself: it needs **three** arms in a family to name an odd one out, so
+  the 66 two-arm families in the committed audit root are reported as
+  un-checkable rather than passed; and it detects a *disagreement*, so a defect
+  that moved every arm of a family in the same way would be invisible to it.
 - **CPU-only development environment.** All defaults are CPU-tractable. The
   overnight full matrix assumes a single modern GPU; without one, use `--budget`
   to run a reduced-but-honest subset (clearly labelled in reports).

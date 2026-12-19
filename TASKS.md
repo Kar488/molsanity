@@ -330,16 +330,34 @@ Found while checking the gate's own premises, 2026-12-19:
   different 200-molecule sample (55 shared) and, on the shared molecules, a
   different predictor (20 and 1 class differences). See `RESULTS.md`.
 
-- [ ] **Re-run the two non-comparable cells** under the frozen predictor and
+- [~] **Re-run the two non-comparable cells** under the frozen predictor and
       the shared sample: `Benzene__GINE__PGExplainer__random` and
       `FluorideCarbonyl__GINE__SubgraphX__random`. Until then their rows are
       marked in Table 1 and excluded from its bolded comparison, which is a
-      disclosure, not a fix. GPU work; queue behind the selection sweep.
-- [ ] **Point the consensus check at every arm in CI, not just the tier-1
-      records.** `tests/test_occlusion_inertness.py` now runs
-      `crossed.prediction_consensus` over every attributor as suspect, which is
-      how these two were found; it should run over any new records a sweep
-      lands, as a gate on the sweep rather than a test of the committed set.
+      disclosure, not a fix.
+      *No longer needs separate GPU work:* both cells are in the selection
+      re-run's cell list at three seeds, and the consensus gate passes over its
+      records, so the re-run is producing clean replacements. Benzene's is
+      already on disk; FluorideCarbonyl's three random seeds are the last cells
+      of the sweep. What remains is a decision rather than a computation —
+      whether Table 1 quotes the re-run's records for those two cells (clean,
+      but a different seed set from the rest of the table) or keeps the marked
+      rows and cites the re-run as the check. Do not mix: a table with two cells
+      from a different sweep and no note would be the same category of defect
+      this gate exists to catch.
+- [x] **Point the consensus check at every arm, not just the tier-1 records.**
+      Done 2026-12-19: `molsanity/audit/consensus_gate.py` checks both
+      preconditions of a block comparison — same molecules (in both directions,
+      so a *missing* molecule counts too) and same predictor — over any records
+      root, keyed by (dataset, backbone, split, seed). `run_all` runs it at the
+      end of every sweep and writes `CONSENSUS_GATE.md`; `make consensus-gate
+      ROOT=<root>` runs it against a root produced elsewhere and exits non-zero
+      on a failure. Over every committed root: 324 arms, 54 families, exactly
+      the 2 known arms flagged as published, and the 8 pre-repair GraphMask arms
+      cleared by the `gm_revalidation` overlay — the repair claim checked by a
+      third implementation. The in-flight selection re-run is clean at 206 arms.
+      Census and threshold headroom in `RESULTS.md`; 19 tests in
+      `tests/test_consensus_gate.py`.
 
 - [ ] **Decide what leads the paper.** Three candidates, in descending order of
       how well they are supported. (1) *Benchmark validity is a property of the

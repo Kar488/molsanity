@@ -1,4 +1,5 @@
-.PHONY: install install-graph test smoke all clean lint paper
+.PHONY: install install-graph test smoke all clean lint paper consensus-gate \
+	consensus-census
 
 PY ?= python
 
@@ -21,6 +22,22 @@ all:
 
 paper:
 	$(MAKE) -C paper
+
+# Are the attributor arms of each block comparable -- same molecules, same
+# model? `make all` runs this itself and logs the answer; this target is for
+# checking a records root that was produced elsewhere, before trusting any
+# within-block number computed from it. ROOT overrides the default.
+ROOT ?= artifacts/audit
+consensus-gate:
+	$(PY) -m molsanity.audit.consensus_gate $(ROOT) --strict
+
+# The same check over every committed records root, written to the report the
+# manuscript's macros are generated from. Not --strict: two arms are known to
+# fail and are disclosed, so this target regenerates the record of that rather
+# than refusing to.
+consensus-census:
+	$(PY) -m molsanity.audit.consensus_gate results/artifacts --census \
+		--out results/CONSENSUS_GATE.md
 
 lint:
 	ruff check molsanity tests || true

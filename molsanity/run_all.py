@@ -627,6 +627,34 @@ def main(argv=None):
     except Exception as exc:  # noqa: BLE001
         log.warning("Seed-variance report failed: %s", exc)
 
+    # Do this run's blocks actually compare the same thing? Every within-block
+    # comparison below -- the benchmark table's winner, the selection test, the
+    # Faber partition -- assumes the attributor arms of a cell family share
+    # their molecules and their model. Twice they have not, and both times the
+    # defect was found by hand, months late, because nothing checked. Checking
+    # is cheap and reads only the records, so it runs on every sweep. A failure
+    # does not abort: the records are still worth keeping, and which arm to
+    # re-run is a decision for whoever reads the log.
+    try:
+        from .audit.consensus_gate import consensus_gate, format_report
+        from .audit.paths import AUDIT_ROOT
+
+        cg = consensus_gate(AUDIT_ROOT)
+        Path("CONSENSUS_GATE.md").write_text(
+            "# Are the arms of each block comparable?\n\n```\n"
+            + format_report(cg) + "\n```\n")
+        if cg.passed:
+            log.info("Consensus gate: PASS (%d arms in %d families)",
+                     cg.n_arms, cg.n_families)
+        else:
+            for line in format_report(cg).splitlines():
+                log.warning("%s", line)
+            log.warning("Consensus gate: %d arm(s) are NOT comparable with "
+                        "their block; their within-block numbers below are "
+                        "not trustworthy", len(cg.flagged))
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Consensus gate failed: %s", exc)
+
     # When should an attribution not be trusted? Coverage-reliability curves
     # over the pooled per-molecule records, plus the partition that answers the
     # Faber objection directly.

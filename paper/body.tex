@@ -2409,6 +2409,20 @@ happen unless an arm was scored against a different predictor; the median over
 arms is used, so no single arm can flip a verdict, and those cells are listed
 for re-running in Table~\ref{tab:tier1}.
 
+That these are the only such arms is a measurement rather than an absence of
+evidence. Both preconditions of any within-block comparison --- that an arm
+scored the same molecules as its siblings, and that it agrees with them about
+the predicted class and confidence, neither of which can depend on the
+attributor --- are now checked over every records root behind this paper:
+\nConsensusArms{} attributor arms in \nConsensusFamilies{} families across
+\nConsensusRoots{} roots, of which \nConsensusFlagged{} fail. A further
+\nConsensusRepaired{} arms fail as stored and are cleared once the
+recomputation against the frozen predictor is applied (\S\ref{sec:graphmask}),
+which makes that repair a verified claim rather than an asserted one. The check
+needs three arms in a family to identify an odd one out, and it detects
+disagreement, so a defect that displaced every arm of a family alike would
+escape it; what it rules out is the failure mode we actually encountered twice.
+
 The number that settles it is what remains. Among the \nFaberUses{} molecules
 whose prediction demonstrably depends on the labelled substructure,
 \nFaberAntiDespiteUse{} of the \nFaberUsesRecords{} attributions measured on

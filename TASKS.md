@@ -287,6 +287,35 @@ paragraphs in `body.tex`, which are written for the pre-fix state.
       both molecular and exactly labelled, so if the inversion replicates there
       it should lead, with MUTAG demoted to a supporting proxy result.
 
+## Decided, not to be revisited before submission
+
+- **Checkpoints stay as raw Git objects, not Git LFS** (decided 2026-12-19).
+  This repository tracks **911 `.pt` files, about 420 MB**, committed directly
+  with no `.gitattributes` — 839 under `results/artifacts/`, 72 under
+  `artifacts/checkpoints/`, and `.git` is **471 MB** as a result. That is
+  deliberate: `.gitignore` re-includes `artifacts/checkpoints/**` so that
+  "where are the checkpoints?" is answered by the clone itself.
+
+  Converting to LFS would need `git lfs migrate import`, which **rewrites
+  history**: every existing clone breaks and the commit behind the
+  `v1.0.0-jcheminf` tag changes, which is the tag a Zenodo deposit points at.
+  That is not a trade worth making weeks before a JCIM submission, so it is not
+  being made. Revisit after acceptance, if at all.
+
+  For contrast, the M-JEPA repository took the opposite decision the same day
+  and archives through LFS (`tools/archive/storage.py:GitLfsBackend`), because
+  it starts from nothing and its full set is only ~250 MB. The two repositories
+  differ on purpose; this note exists so neither looks like an oversight.
+
+- **In-flight exposure while the selection re-run is going.** The run's output
+  lives in the session scratchpad, not the repo: currently 36 checkpoints
+  (6.7 MB) and ~23 MB of audit records, the expensive part being roughly ten
+  hours of SubgraphX. The scratchpad has survived every container restart so
+  far, but it does not survive the session being reclaimed. Land the records
+  into `results/artifacts/` as soon as the run completes; do **not** land them
+  partially, because `scripts/` globs `results/artifacts/audit/*/records` and a
+  half-populated directory would feed incomplete cells into generated tables.
+
 ## Known-good, do not regress
 
 - [x] CI has two jobs: the smoke pipeline on the **pinned** stack

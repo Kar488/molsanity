@@ -442,21 +442,27 @@ it is in flight.
       root, then `scripts/land_arm.py --name selection_backbones`, which will
       refuse unless the comparability gate passes over the merged root.
 
-- [ ] **Stop reloading and re-splitting the dataset once per cell.** Found
-      while parallelising, and it is the largest remaining waste in the sweep:
-      the log shows `Loaded MolMotif` and `Scaffold split: 592 scaffolds over
-      906 molecules` repeated about 31 times per backbone --- once per cell ---
-      at roughly 30 s each, so on the order of 15 minutes per backbone per
-      dataset spent recomputing a partition that is a pure function of
-      (dataset, split kind, fractions, seed, `SCAFFOLD_SPLIT_VERSION`). Every
-      attributor of a (dataset, backbone, split, seed) shares it, exactly as
-      they share the checkpoint, which is already cached. A disk cache keyed on
-      those fields would remove it. Not done now because it touches shared
-      loader code mid-run and the parallel split already overlaps the cost;
-      worth doing before any future sweep. It changes no result --- the
-      partition is deterministic --- so it needs no schema bump, but it should
-      be landed with a test that the cached and recomputed partitions are
-      identical. Land with `scripts/land_arm.py
+- [x] **Do NOT bother caching the per-cell dataset reload.** Measured and
+      dropped, 2026-12-19. An earlier version of this entry called it "the
+      largest remaining waste in the sweep", at roughly 30 s per cell and on
+      the order of 15 minutes per backbone per dataset. **That was wrong by
+      about two orders of magnitude, and the error was mine.** It came from
+      reading successive `Scaffold split:` log lines about 30 s apart and
+      attributing the gap to the split; the gap was the *training* that runs
+      between them. Timed directly from the interval between `Loaded <dataset>`
+      and the split line that follows it: the median load-plus-split is
+      **0.10 s on MUTAG and 0.25 s on MolMotif**, totalling 5.7 s over 45 cells
+      --- **0.3% of productive work**. There is nothing here to win, and the
+      cache would have added a correctness risk (a stale partition silently
+      reused) for no measurable gain.
+      For the record, the real composition per process under the parallel
+      split, from the same logs: **attribution 74%, training 26%, dataset
+      handling 0.3%**. Attribution's share rose because each process now runs
+      `attribution_workers: 1`, so what four workers used to overlap inside one
+      process is now overlapped *across* the four processes instead. Neither
+      the epoch budget nor the attribution work can be cut without changing
+      results, and the box is already saturated at 397% of 400% CPU, so the
+      sweep is now compute-bound with no further headroom to recover. Land with `scripts/land_arm.py
       --name selection_backbones`; the comparability gate must pass first.
       **Do not report beat 4 as a result until this lands** --- p = 0.219 is
       not a claim.

@@ -487,6 +487,16 @@ it is in flight.
       silent failure cannot read as success. Once the 30 land, AttentiveFP
       carries six arms like the other backbones and the five configs'
       correction notes can be closed out.
+      **Verified in production, 23:27.** The watcher was not needed in the
+      end: GAT and AttentiveFP both hit the 2-hour background limit and were
+      restarted, which re-invoked the config with the fixed module already on
+      disk, so the watcher was retired to avoid two processes writing one
+      directory. The restarted run logs "PGExplainer trained on 116 graphs
+      (30 epochs), final loss 0.7385" --- a line the unfixed code could never
+      reach, because it raised `IndexError` first --- and AttentiveFP now
+      carries PGExplainer records where it carried none. The error count is
+      unchanged at 18, all of them written before the fix, so the repair adds
+      no new failures.
 
 - [~] **Split MPNN by dataset: the backbone split, one level down.**
       2026-12-19, 23:10. MPNN was the critical path by about four hours --- 41

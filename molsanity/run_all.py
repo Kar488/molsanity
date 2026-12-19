@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import time
 import traceback
 from dataclasses import asdict
@@ -205,6 +206,29 @@ def stage_config(cell: dict, split_kind: str, cfg: dict, seed: int) -> dict:
     return out
 
 
+def _audit_cache_key(cell_id: str, seed: int, attributor_name: str,
+                     train_res) -> dict:
+    """Identity of the (cell, model) pair a partial audit belongs to.
+
+    A per-molecule record is a function of the molecule and of the checkpoint
+    that explained it, so a partial audit may only be resumed against the same
+    checkpoints it was started with. Both are named: ``ckpt_path`` is the model
+    under audit, and ``early_ckpt_path`` is the one the ``stability`` field is
+    measured against, so a record computed without an early checkpoint is not
+    reused once one exists. The checkpoint filenames already carry their own
+    config hash, which is what makes them worth keying on.
+    """
+    return {
+        "cell_id": cell_id,
+        "seed": int(seed),
+        "attributor": attributor_name,
+        "ckpt": Path(train_res.ckpt_path).name if train_res.ckpt_path else None,
+        "early_ckpt": (Path(train_res.early_ckpt_path).name
+                       if train_res.early_ckpt_path else None),
+        "schema": AUDIT_SCHEMA_VERSION,
+    }
+
+
 def run_cell(cell: dict, cfg: dict, split_kind: str, log, ts: str) -> dict:
     """Run one audit cell end to end. Returns a dict with agg + train + row."""
     import torch
@@ -369,7 +393,11 @@ def run_cell(cell: dict, cfg: dict, split_kind: str, log, ts: str) -> dict:
                 attributor=attributor, dataset=dataset, indices=eval_idx,
                 workers=n_workers, model=model, dataset_name=dataset_name,
                 temperature=temperature, task=task, occ_baseline=occ_cpu,
-                early_attr=early_attr)
+                early_attr=early_attr,
+                cache_dir=audit_paths.cell_seed_dir(
+                    cell_id, cfg["seed"]) / ".partial",
+                cache_key=_audit_cache_key(cell_id, cfg["seed"], attributor_name,
+                                           train_res))
             dt = time.time() - t_par
             log.info("[cell %s] %d molecules in %.1f min (%.2fs each, %d workers)",
                      cell_id, len(eval_idx), dt / 60,
@@ -415,6 +443,11 @@ def run_cell(cell: dict, cfg: dict, split_kind: str, log, ts: str) -> dict:
         json.dumps([asdict(r) for r in records], indent=2, default=str)
     )
     (rec_dir / "aggregate.json").write_text(json.dumps(agg, indent=2, default=str))
+    # The per-molecule cache exists only to survive an interrupted audit. Once
+    # records.json is on disk the cell is complete, and leaving the partials
+    # behind would put a second, half-readable copy of every record in the
+    # artifact tree.
+    shutil.rmtree(rec_dir / ".partial", ignore_errors=True)
 
     return {"agg": agg, "train": train_res.__dict__, "row": row, "fig": fig_info,
             "n_eval": len(eval_idx), "capped": bool(cap)}

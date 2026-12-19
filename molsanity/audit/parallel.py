@@ -34,7 +34,11 @@ over a CPU model -- no loss, since the GPU was not helping.
 """
 from __future__ import annotations
 
+import json
 import os
+import shutil
+from dataclasses import asdict
+from pathlib import Path
 
 from ..utils import get_logger
 
@@ -207,13 +211,91 @@ def _audit_one(index: int):
     return index, record, attribution
 
 
+def _cache_dir_is_for(cache_dir: Path, cache_key: dict) -> bool:
+    """Whether ``cache_dir`` holds records for exactly this cell and model.
+
+    A per-molecule record is a function of the molecule *and* the checkpoint
+    that explained it, so reusing one computed against a different checkpoint
+    would silently mix two models' records into one cell. The key names both
+    checkpoints and the attributor; anything else is treated as a foreign
+    cache and removed rather than read.
+    """
+    try:
+        return json.loads((cache_dir / "key.json").read_text()) == cache_key
+    except Exception:  # noqa: BLE001 - absent or unreadable is "not ours"
+        return False
+
+
+def _cache_read(cache_dir: Path | None, cache_key: dict, indices, skip) -> dict:
+    """Records a previous, interrupted run of this exact cell already computed.
+
+    ``skip`` is never read from the cache: the caller needs that molecule's
+    *attribution* object for its case-study figure, and only a live run
+    produces one. Recomputing a single molecule is cheap next to losing the
+    figure.
+    """
+    if cache_dir is None:
+        return {}
+    if not cache_dir.is_dir():
+        return {}
+    if not _cache_dir_is_for(cache_dir, cache_key):
+        shutil.rmtree(cache_dir, ignore_errors=True)
+        return {}
+    from .run import MoleculeAuditRecord
+
+    out: dict = {}
+    for i in indices:
+        if i == skip:
+            continue
+        try:
+            payload = json.loads((cache_dir / f"{i}.json").read_text())
+            out[i] = MoleculeAuditRecord(**payload)
+        except Exception:  # noqa: BLE001 - a torn or absent entry is recomputed
+            continue
+    return out
+
+
+def _cache_write(cache_dir: Path | None, index: int, record) -> None:
+    """Persist one finished molecule, atomically.
+
+    Written to a temporary name and renamed, so a process killed mid-write
+    leaves either the old entry or the new one and never a half-parsed record
+    that would be read back as a real result.
+    """
+    if cache_dir is None:
+        return
+    tmp = cache_dir / f".{index}.json.tmp"
+    try:
+        tmp.write_text(json.dumps(asdict(record), default=str))
+        tmp.replace(cache_dir / f"{index}.json")
+    except Exception:  # noqa: BLE001 - the cache is an optimisation only
+        log.debug("could not cache molecule %s", index, exc_info=True)
+
+
 def parallel_audit(*, attributor, dataset, indices, workers: int, model,
                    dataset_name: str, temperature, task: str, occ_baseline,
-                   early_attr=None):
+                   early_attr=None, cache_dir=None, cache_key=None):
     """Per-molecule records for ``indices``, in ``indices`` order.
 
     Returns ``(records, first_attribution)`` so the caller can still draw its
     case-study figure from the first molecule's attribution.
+
+    ``cache_dir`` makes a cell resumable at the molecule. Each finished
+    molecule is written out as it arrives, and a later call over the same
+    ``cache_key`` dispatches only the molecules that are missing. This is safe
+    for exactly the reason the parallelism above is safe, and the reason is
+    the module docstring's first property: every attributor seeds per molecule
+    (``seed + graph_id``), so a molecule's record does not depend on how many
+    molecules preceded it, on which worker took it, or on whether it was
+    computed in this process at all. Without that property resumption would
+    change numbers; with it, a resumed cell is byte-identical to an
+    uninterrupted one, which ``tests/test_parallel_audit_resume.py`` asserts
+    against real records rather than assuming.
+
+    A cell interrupted near its end used to cost the whole cell: the audit ran
+    for 37 minutes and wrote nothing, because records were only persisted once
+    every molecule was in. On the SubgraphX cells, which take about 45 minutes
+    each, that was the dominant cost of running under a wall-clock limit.
     """
     indices = list(indices)
     workers = resolve_workers(workers, len(indices))
@@ -227,15 +309,33 @@ def parallel_audit(*, attributor, dataset, indices, workers: int, model,
                  "dataset_name": dataset_name, "temperature": temperature,
                  "task": task, "occ_baseline": occ_baseline,
                  "early_attr": early_attr})
+    cache_dir = Path(cache_dir) if cache_dir is not None else None
+    cache_key = dict(cache_key or {})
+    cached = _cache_read(cache_dir, cache_key, indices, skip=indices[0])
+    todo = [i for i in indices if i not in cached]
+    if cache_dir is not None:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        (cache_dir / "key.json").write_text(json.dumps(cache_key, default=str))
+        if cached:
+            log.info("resuming: %d of %d molecules already recorded",
+                     len(cached), len(indices))
+
     try:
         ctx = mp.get_context("fork")
         with ctx.Pool(workers, initializer=_init_worker) as pool:
             done = {}
             for index, record, attribution in pool.imap_unordered(
-                    _audit_one, indices, chunksize=1):
+                    _audit_one, todo, chunksize=1):
                 done[index] = (record, attribution)
+                _cache_write(cache_dir, index, record)
     finally:
         _CTX.clear()
+
+    # A cached molecule is as finished as a freshly computed one; it carries no
+    # attribution object, which only ``indices[0]`` needs and never comes from
+    # the cache.
+    for i, record in cached.items():
+        done.setdefault(i, (record, None))
 
     missing = [i for i in indices if i not in done]
     if missing:

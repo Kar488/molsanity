@@ -51,3 +51,39 @@ directory.
 | `gm_revalidation` | MUTAG, MolMotifHard | 8 | 4 | 2 | — | arm |
 
 <!-- END ARM INDEX -->
+
+## 2026-12-19 — per-molecule resumption in the parallel audit
+
+The selection re-run executes under a two-hour wall-clock limit, and a
+SubgraphX cell takes 37–52 minutes on this machine's four cores. Records were
+persisted only once every molecule was in, so a cell killed near its end wrote
+nothing: one measured chunk spent 37 of its 120 minutes on a cell that was
+killed seconds from finishing and lost all of it.
+
+`parallel_audit` now takes a `cache_dir` and writes each molecule as it
+arrives, so an interrupted cell resumes at the molecule instead of restarting.
+It is safe for the reason the parallel path itself is safe — every attributor
+seeds per molecule (`seed + graph_id`), so a record does not depend on what
+preceded it or on which process computed it.
+
+**No number changes, and that is checked rather than asserted.** On a live
+MUTAG/GINE/IntegratedGradients cell, seeding a partial cache with 17 of 20
+molecules and re-running produced a `records.json` byte-identical to the
+uninterrupted run (sha256 `0f098ba7…09fc` both times), and the run log
+confirms it resumed rather than recomputing. The negative control is the
+sharper one: the same cache under a *different* checkpoint key, with every
+entry poisoned, is refused outright — no resumption, output still
+byte-identical, no poisoned value anywhere in it. A record is a function of
+the molecule and of the checkpoint that explained it, so the key names both
+checkpoints and the schema version, and a cache that does not match is deleted
+rather than read.
+
+Ten tests cover it (`tests/test_parallel_audit_resume.py`), including one that
+forges a cached value to prove the cache is actually *reused* — every other
+test would pass if resumption had silently become a no-op. Mutation-tested:
+accepting a foreign key, serving the first molecule from cache, never
+consulting the cache, and parsing a torn entry leniently are each caught; a
+docstring reword survives.
+
+Existing `.done` markers are unaffected: `attribution_workers` is already in
+`EXECUTION_ONLY_KEYS`, and the cache is not part of any stage config.

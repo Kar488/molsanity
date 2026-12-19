@@ -457,16 +457,29 @@ it is in flight.
       `selection_rerun.attributor_insensitivity` and printed in
       `results/SELECTION_RERUN.md` rather than asserted.
 
-- [ ] **Fix PGExplainer's node-embedding extraction for post-readout
-      backbones.** Deliberately *not* done mid-run: it is shared attributor
-      code under four live processes, and changing what PGExplainer computes
-      would make the completed GINE arm non-comparable unless GINE were re-run
-      too. The fix is to hand PGExplainer the output of the last
-      *pre-readout* `MessagePassing` module rather than the last
-      `MessagePassing` module, which for AttentiveFP is the GATE convolution
-      stack and not the graph-level readout. Doing it properly means re-running
-      both the AttentiveFP arm and the GINE arm so the two stay comparable, so
-      it is a decision about budget, not a bug fix to slip in.
+- [~] **Fix PGExplainer's node-embedding extraction for post-readout
+      backbones.** Done 2026-12-19 on the author's instruction; the remaining
+      step is computing the repaired cells. `PGExplainerAttributor` now passes
+      PyG's `PGExplainer` with `_get_embeddings` overridden to select the last
+      **per-node** message-passing output instead of the last output of any
+      kind. Nothing else is reimplemented: the mask MLP, the concrete
+      relaxation and the training loop are still PyG's.
+      **The expensive part turned out not to exist.** This entry previously
+      said the fix would strand the completed GINE arm and force a GINE re-run.
+      Measured instead of assumed: for GINE, GCN, GAT and MPNN the last
+      `MessagePassing` module is already per-node, so the fix selects *the same
+      tensor object* and end-to-end attributions are bit-identical (max
+      difference exactly 0 on all four). No published number moves, and the
+      only compute owed is the 30 AttentiveFP x PGExplainer cells.
+      **Why those 30 still have to run.** The AttentiveFP process imported the
+      unfixed module when it launched, and editing a file does not reach a
+      running interpreter, so every PGExplainer cell in the current pass fails
+      regardless. A failed cell writes no `.done` marker (verified: its
+      artifact directory is empty), so re-invoking
+      `configs/selection_bb_attentivefp.yaml` after this pass finishes runs
+      exactly those 30 and takes a cache hit on the other 150. Note that
+      `run_bb.sh` exits once the log says "Run complete", so the relaunch is
+      manual rather than automatic.
 
 - [x] **Do NOT bother caching the per-cell dataset reload.** Measured and
       dropped, 2026-12-19. An earlier version of this entry called it "the

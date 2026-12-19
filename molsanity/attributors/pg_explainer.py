@@ -18,6 +18,56 @@ from .base import Attribution, _ExplainerWrapper
 log = get_logger()
 
 
+def _node_embedding(embeddings, num_nodes: int):
+    """The last message-passing output that is per-NODE, not per-graph.
+
+    PyG's ``PGExplainer._get_embeddings`` returns ``get_embeddings(...)[-1]``:
+    the output of whichever ``MessagePassing`` module fired last. That is the
+    right tensor for a backbone whose message passing ends at the atoms, and
+    the wrong one for a backbone whose last ``MessagePassing`` module runs
+    *after* readout -- AttentiveFP's molecule-level GRU step is one such -- for
+    which the hook yields a single graph-level row. ``_get_inputs`` then does
+    ``embedding[edge_index[0]]`` and raises ``IndexError: index 1 is out of
+    bounds for dimension 0 with size 1``.
+
+    Selecting the last tensor with one row per node is a no-op wherever the
+    last module is already per-node (GINE, GCN, GAT, MPNN: it returns the very
+    same object PyG would have), so it repairs AttentiveFP without changing
+    what any other backbone computes. ``tests/test_pg_explainer_embedding.py``
+    asserts both halves of that claim.
+    """
+    per_node = [e for e in embeddings if e.dim() == 2 and e.size(0) == num_nodes]
+    if not per_node:
+        shapes = ", ".join(str(tuple(e.shape)) for e in embeddings)
+        raise RuntimeError(
+            f"PGExplainer needs a per-node embedding, but no MessagePassing "
+            f"module of this model emitted one for {num_nodes} nodes "
+            f"(got: {shapes or 'no MessagePassing layers at all'}).")
+    return per_node[-1]
+
+
+def _node_embedding_algorithm(epochs: int, lr: float):
+    """PyG's ``PGExplainer`` with only its embedding selection overridden.
+
+    Built inside a function so that importing this module does not pull in
+    PyG's explain stack, matching how the rest of the wrapper defers it. The
+    algorithm itself is still PyG's: nothing about the mask MLP, the concrete
+    relaxation or the training loop is reimplemented here.
+    """
+    from torch import Tensor
+    from torch_geometric.explain import PGExplainer
+
+    class _NodeEmbeddingPGExplainer(PGExplainer):
+        def _get_embeddings(self, model, x, edge_index, **kwargs):
+            if not isinstance(x, Tensor):     # heterogeneous: not our case
+                return super()._get_embeddings(model, x, edge_index, **kwargs)
+            from torch_geometric.utils import get_embeddings
+            return _node_embedding(
+                get_embeddings(model, x, edge_index, **kwargs), x.size(0))
+
+    return _NodeEmbeddingPGExplainer(epochs=epochs, lr=lr)
+
+
 class PGExplainerAttributor:
     method = "PGExplainer"
     attribution_seed = 10_000
@@ -62,11 +112,11 @@ class PGExplainerAttributor:
         return device
 
     def _build_explainer(self, lr):
-        from torch_geometric.explain import Explainer, PGExplainer
+        from torch_geometric.explain import Explainer
 
         return Explainer(
             model=self._wrapped,
-            algorithm=PGExplainer(epochs=self.epochs, lr=lr),
+            algorithm=_node_embedding_algorithm(self.epochs, lr),
             explanation_type="phenomenon",
             edge_mask_type="object",
             node_mask_type=None,

@@ -1377,9 +1377,20 @@ rather than worked around, because it falsifies a claim written into
   identical McNemar $p$ in all three cases
   (`results/SELECTION_RERUN.md`, `attributor_insensitivity`). The verdict is
   not a function of which attributors were affordable.
-- **What was deliberately not done.** The node-embedding extraction was *not*
-  patched mid-run. It is shared attributor code under four live processes, and
-  changing what PGExplainer computes would make the already-completed GINE arm
-  non-comparable unless GINE were re-run as well. Fixing it properly — reading
-  the last pre-readout `MessagePassing` output rather than the last one — is in
-  `TASKS.md`.
+- **Fixed, 2026-12-19, and the fix costs no re-run.** The wrapper now hands
+  PGExplainer the last *per-node* message-passing output rather than the last
+  one of any kind. The worry that made this look expensive — that changing what
+  PGExplainer computes would strand the already-completed GINE arm — turned out
+  not to apply, and the check is the point: for GINE, GCN, GAT and MPNN the
+  selected tensor is *the same object* PyG would have picked, because their
+  last `MessagePassing` module is already per-node. End-to-end attributions are
+  bit-identical on all four (max difference exactly 0), so no published number
+  moves and no GINE re-run is owed. AttentiveFP goes from `IndexError` to a
+  working mask. Both halves are pinned in
+  `tests/test_pg_explainer_embedding.py`; a test that checked only the repair
+  would let a silent change to GINE through.
+- **What the fix still costs.** The 30 AttentiveFP × PGExplainer cells have to
+  be computed, because the running process imported the unfixed module at
+  launch and editing the file does not reach it. A failed cell writes no
+  `.done` marker, so re-invoking the AttentiveFP config picks up exactly those
+  30 and takes a cache hit on everything else.

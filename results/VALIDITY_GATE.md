@@ -12,7 +12,31 @@ audited once per attributor, but its reliance does not depend on the
 attributor, so the raw appearances are deduplicated; otherwise every
 total would be inflated by the number of attributor arms.
 
+## Does the gate's instrument work on this benchmark at all?
+
+The gate removes atoms and watches the prediction move. Where nothing
+moves, the ratio it computes is two near-zero numbers divided by each
+other and carries no signal. Occlusion here zeroes node *features* and
+leaves the edge index intact, so a model classifying from topology alone
+is invisible to it. Total movement is recovered exactly from the records
+as `|rationale_delta_gt| / |rationale_reliance|`.
+
+| dataset | mean total movement | instrument |
+| --- | ---: | --- |
+| MolMotifHard | 1.0668 | works |
+| FluorideCarbonyl | 0.7423 | works |
+| MolMotif | 0.7110 | works |
+| Benzene | 0.6895 | works |
+| SynthMotifs | 0.6260 | works |
+| MUTAG | 0.3446 | works |
+| BA-2Motifs | 0.0337 | **INERT — pass rate below is not interpretable** |
+| ShapeGGen | 0.0105 | **INERT — pass rate below is not interpretable** |
+
+**2 benchmark(s) fail this precondition**: `BA-2Motifs`, `ShapeGGen`. Their mean movement is below 0.05, one to two orders of magnitude under the rest, so no survival number is claimed for them. This is a limit of the occlusion operator, not evidence that the benchmark is invalid; the two readings look identical in the table below and must not be conflated.
+
 ## How much of each benchmark survives the gate
+
+Rows marked (inert) are shown for completeness only -- see above.
 
 | dataset | molecules | survive | lost | survival | survival (weak) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -21,14 +45,14 @@ total would be inflated by the number of attributor arms.
 | SynthMotifs | 2,000 | 1,207 | 793 | **60.4%** | 82.2% |
 | MolMotif | 955 | 523 | 432 | **54.8%** | 67.3% |
 | MolMotifHard | 1,005 | 489 | 516 | **48.7%** | 77.3% |
-| ShapeGGen | 100 | 47 | 53 | **47.0%** | 60.0% |
+| ShapeGGen (inert) | 100 | 47 | 53 | **47.0%** | 60.0% |
 | MUTAG | 555 | 48 | 507 | **8.6%** | 47.4% |
-| BA-2Motifs | 400 | 2 | 398 | **0.5%** | 19.5% |
-| **all** | **5,531** | **2,749** | **2,782** | **49.7%** | **70.7%** |
+| BA-2Motifs (inert) | 400 | 2 | 398 | **0.5%** | 19.5% |
+| **all (instrument works)** | **5,031** | **2,700** | **2,331** | **53.7%** | **75.0%** |
 
 `weak` drops the line to `reliance > 0`: the ground truth need only move
 the prediction the right way, without having to beat the rest of the
-molecule. The two rules rank the benchmarks similarly but not identically (Spearman rho = 0.881 across 8 datasets), and the best and worst benchmarks are the same under both. Where a dataset sits in the middle of the table does depend on the cut, so only the extremes should be read as rank claims.
+molecule. The two rules rank the benchmarks similarly but not identically (Spearman rho = 0.714 across 6 datasets), and the best and worst benchmarks are the same under both. Where a dataset sits in the middle of the table does depend on the cut, so only the extremes should be read as rank claims.
 
 ### What survives as a usable benchmark
 
@@ -39,28 +63,35 @@ same backbone-and-split group. This is what is left to audit *with*:
 
 | dataset | arms kept | rankable groups, before | after |
 | --- | ---: | ---: | ---: |
-| BA-2Motifs | 0/12 | 2 | **0** |
+| BA-2Motifs (inert) | 0/12 | 2 | **0** |
 | Benzene | 14/14 | 2 | **2** |
 | FluorideCarbonyl | 14/14 | 2 | **2** |
 | MUTAG | 15/22 | 2 | **2** |
 | MolMotif | 19/22 | 2 | **2** |
 | MolMotifHard | 15/22 | 2 | **1** |
-| ShapeGGen | 14/14 | 2 | **2** |
+| ShapeGGen (inert) | 14/14 | 2 | **2** |
 | SynthMotifs | 21/22 | 2 | **2** |
 
 ### The same question asked per backbone
 
 Validity is a property of the trained model, so it is not constant across
 backbones. Coverage is uneven -- GINE carries most of the matrix -- so
-these are reported as measured, not as a balanced comparison.
+these are reported as measured, not as a balanced comparison. The inert
+benchmarks are excluded here: they contribute the same near-zero reliance
+to every backbone and would compress the differences this table exists
+to show. Restricted to the 4 dataset(s) every backbone was run on (`MUTAG`, `MolMotif`, `MolMotifHard`, `SynthMotifs`), so each row covers the same molecules.
 
 | backbone | molecules | survival |
 | --- | ---: | ---: |
 | AttentiveFP | 903 | **63.7%** |
 | GCN | 903 | **58.6%** |
-| GINE | 1,919 | **49.3%** |
+| GINE | 903 | **51.5%** |
 | MPNN | 903 | **40.3%** |
 | GAT | 903 | **37.0%** |
+
+The extremes are tested against each other directly. AttentiveFP and GAT were trained on the same 903 molecules, so the comparison is paired: an exact McNemar test over the 249 molecules they disagree about (245 used by AttentiveFP alone, 4 by GAT alone) gives **p = 3.51e-67**.
+
+Which rationales a model comes to rely on is therefore a property of the architecture, not only of the benchmark. The same labelled atoms are load-bearing for one model and not for another, which is a reason to report the validity of a benchmark per model rather than once.
 
 ## Selection test, ranked by `occ_spearman`
 
@@ -78,16 +109,14 @@ instead of the genuinely best attributor. Zero means it picked correctly.
 | MolMotif | GINE | random | 0.415 | 0.391 |
 | MolMotif | GINE | scaffold | 0.475 | 0.518 |
 | MolMotifHard | GINE | scaffold | 0.176 | 0.000 |
-| ShapeGGen | GINE | random | 0.040 | 0.000 |
-| ShapeGGen | GINE | scaffold | 0.225 | 0.195 |
 | SynthMotifs | GINE | random | 0.000 | 0.000 |
 | SynthMotifs | GINE | scaffold | 0.000 | 0.000 |
 
-- cells compared: **13**
-- mean cost: **0.270** over all molecules, **0.158** over valid molecules only
-- correct picks: **4/13** all, **7/13** valid-only
-- gating helps in **6** cells, hurts in **2**, unchanged in **5**
-- exact paired sign-flip test on the 8 cells that moved: **p = 0.164**
+- cells compared: **11**
+- mean cost: **0.295** over all molecules, **0.169** over valid molecules only
+- correct picks: **4/11** all, **6/11** valid-only
+- gating helps in **4** cells, hurts in **2**, unchanged in **5**
+- exact paired sign-flip test on the 6 cells that moved: **p = 0.219**
 
 **3 cell(s) cannot be audited at all once gated**, because fewer than 5 molecules survive in some attributor arm:
 
@@ -95,7 +124,7 @@ instead of the genuinely best attributor. Zero means it picked correctly.
 - BA-2Motifs / GINE / scaffold
 - MolMotifHard / GINE / random
 
-Gating reduces the mean cost and raises the correct-pick count, but with 13 cells the paired test does **not** clear 0.05 (p = 0.164). The direction is consistent -- it helps in 6 cells and hurts in 2 -- and the two largest moves are whole-cell reversals rather than small shifts, but on this evidence the gate is a well-motivated procedure with a suggestive effect, not a demonstrated fix. Reporting it as a fix would be overclaiming.
+Gating reduces the mean cost and raises the correct-pick count, but with 11 cells the paired test does **not** clear 0.05 (p = 0.219). The direction is consistent -- it helps in 4 cells and hurts in 2 -- and the two largest moves are whole-cell reversals rather than small shifts, but on this evidence the gate is a well-motivated procedure with a suggestive effect, not a demonstrated fix. Reporting it as a fix would be overclaiming.
 
 Mean ground-truth AUROC over all scored molecules is **0.749**, and **0.781** over the molecules that pass the gate. A shift in this pooled mean does not by itself change which attributor wins a cell; the selection table above is what measures that.
 

@@ -41,6 +41,7 @@ from __future__ import annotations
 import argparse
 import json
 import statistics as st
+from math import comb
 from collections import defaultdict
 from pathlib import Path
 
@@ -107,10 +108,18 @@ def load_cells(root: Path) -> dict[tuple, dict]:
     return cells
 
 
-def survival(cells):
+def survival(cells, exclude_from_backbone=()):
     """How much of each benchmark is left once the gate is applied.
 
-    Returns ``(per_dataset, per_backbone, arms, groups)``.
+    Returns ``(per_dataset, per_backbone, arms, groups, common)``, where
+    ``common`` names the datasets the per-backbone totals were restricted to.
+
+    ``exclude_from_backbone`` names datasets to leave out of the per-backbone
+    totals only. A dataset the occlusion operator cannot move contributes the
+    same near-zero reliance to every backbone, so including it compresses the
+    very differences that table exists to show. The per-backbone totals are
+    further restricted to the datasets *every* backbone was run on, so the
+    comparison is like-for-like rather than a reflection of uneven coverage.
 
     Reliance is a property of (molecule, model), not of the attributor, so a
     molecule appears once per attributor arm.  Counting those raw appearances
@@ -135,8 +144,19 @@ def survival(cells):
 
     per_dataset = defaultdict(lambda: {"valid": 0, "invalid": 0, "weak": 0})
     per_backbone = defaultdict(lambda: {"valid": 0, "invalid": 0, "weak": 0})
+    # Datasets every backbone was actually run on, so the per-backbone table
+    # compares the same molecules rather than different coverage.
+    by_backbone = defaultdict(set)
+    for dataset, backbone, _, _ in seen:
+        by_backbone[backbone].add(dataset)
+    common = set.intersection(*by_backbone.values()) if by_backbone else set()
+    common -= set(exclude_from_backbone)
+
     for (dataset, backbone, _, _), rel in seen.items():
-        for bucket in (per_dataset[dataset], per_backbone[backbone]):
+        buckets = [per_dataset[dataset]]
+        if dataset in common:
+            buckets.append(per_backbone[backbone])
+        for bucket in buckets:
             bucket["valid" if rel > RELIANCE_THRESHOLD else "invalid"] += 1
             if rel > RELIANCE_THRESHOLD_WEAK:
                 bucket["weak"] += 1
@@ -158,7 +178,91 @@ def survival(cells):
                 g["rankable_before"].add((backbone, split))
                 if sum(1 for d in members if len(d["valid"]) >= MIN_VALID) >= 4:
                     g["kept"].add((backbone, split))
-    return per_dataset, per_backbone, arms, groups
+    return per_dataset, per_backbone, arms, groups, sorted(common)
+
+
+#: A dataset whose mean total occlusion response falls below this is reported
+#: as inert rather than as a pass rate. The gate asks whether removing the
+#: ground truth moves the prediction *more* than removing everything else; when
+#: neither removal moves it at all, that ratio is two near-zero numbers divided
+#: by each other, and says nothing about the benchmark. Occlusion here zeroes
+#: node *features* and leaves the edge index intact (see
+#: molsanity/audit/occlusion.py), so a model that classifies from topology
+#: alone is invisible to it. Five points of predicted probability is the
+#: minimum movement for the ratio to carry signal.
+INERT_RESPONSE = 0.05
+
+
+def occlusion_response(cells):
+    """Mean total movement the occlusion operator produces, per dataset.
+
+    ``reliance = d_gt / (|d_gt| + |d_rest|)``, so the total movement
+    ``|d_gt| + |d_rest|`` is recoverable exactly from the two recorded fields
+    as ``|rationale_delta_gt| / |reliance|``. No approximation is involved.
+
+    This is a prerequisite check on the gate, not a result of it: where the
+    operator is inert the pass rate is uninterpretable and must not be read as
+    a statement about the benchmark.
+    """
+    per_dataset = defaultdict(list)
+    seen = set()
+    for (dataset, backbone, _, split), d in cells.items():
+        for r in d["valid"] + d["invalid"]:
+            gid = r.get("graph_id")
+            key = (dataset, backbone, split, gid)
+            if gid is None or key in seen:
+                continue
+            seen.add(key)
+            dgt, rel = r.get("rationale_delta_gt"), r.get("rationale_reliance")
+            try:
+                dgt, rel = abs(float(dgt)), abs(float(rel))
+            except (TypeError, ValueError):
+                continue
+            if dgt != dgt or rel != rel or rel == 0:
+                continue
+            per_dataset[dataset].append(dgt / rel)
+    return {k: st.mean(v) for k, v in per_dataset.items() if v}
+
+
+def mcnemar_backbones(cells, datasets, a: str, b: str):
+    """Exact paired test that two backbones differ in how often they use the key.
+
+    The same molecule is trained on under both backbones, so the comparison is
+    paired and an unpaired chi-square would be wrong. Counts the discordant
+    pairs and takes the exact two-sided binomial probability under p = 1/2.
+
+    Returns ``(n_pairs, only_a, only_b, p)`` or ``None`` if nothing is shared.
+    """
+    status = defaultdict(dict)
+    seen = set()
+    for (dataset, backbone, _, split), d in cells.items():
+        if dataset not in datasets or backbone not in (a, b):
+            continue
+        for r in d["valid"] + d["invalid"]:
+            gid = r.get("graph_id")
+            key = (dataset, backbone, split, gid)
+            if gid is None or key in seen:
+                continue
+            seen.add(key)
+            rel = r.get("rationale_reliance")
+            try:
+                rel = float(rel)
+            except (TypeError, ValueError):
+                continue
+            if rel == rel:
+                status[(dataset, split, gid)][backbone] = rel > RELIANCE_THRESHOLD
+
+    pairs = [v for v in status.values() if a in v and b in v]
+    if not pairs:
+        return None
+    only_a = sum(1 for v in pairs if v[a] and not v[b])
+    only_b = sum(1 for v in pairs if v[b] and not v[a])
+    n = only_a + only_b
+    if n == 0:
+        return len(pairs), 0, 0, 1.0
+    k = min(only_a, only_b)
+    tail = sum(comb(n, i) for i in range(k + 1))
+    return len(pairs), only_a, only_b, min(1.0, 2 * tail / (2 ** n))
 
 
 def _spearman(xs, ys) -> float:
@@ -286,7 +390,10 @@ def main() -> int:
     if not cells:
         raise SystemExit(f"no ground-truth cells with records under {args.root}")
 
-    per_dataset, per_backbone, arms, groups_kept = survival(cells)
+    response = occlusion_response(cells)
+    inert = {d for d, v in response.items() if v < INERT_RESPONSE}
+    per_dataset, per_backbone, arms, groups_kept, common = survival(
+        cells, exclude_from_backbone=inert)
 
     lines = ["# VALIDITY_GATE.md — how much of each benchmark has a key the model uses",
              "",
@@ -301,26 +408,52 @@ def main() -> int:
              "audited once per attributor, but its reliance does not depend on the",
              "attributor, so the raw appearances are deduplicated; otherwise every",
              "total would be inflated by the number of attributor arms.", "",
-             "## How much of each benchmark survives the gate", "",
-             "| dataset | molecules | survive | lost | survival | survival (weak) |",
-             "| --- | ---: | ---: | ---: | ---: | ---: |"]
+             "## Does the gate's instrument work on this benchmark at all?", "",
+             "The gate removes atoms and watches the prediction move. Where nothing",
+             "moves, the ratio it computes is two near-zero numbers divided by each",
+             "other and carries no signal. Occlusion here zeroes node *features* and",
+             "leaves the edge index intact, so a model classifying from topology alone",
+             "is invisible to it. Total movement is recovered exactly from the records",
+             "as `|rationale_delta_gt| / |rationale_reliance|`.", "",
+             "| dataset | mean total movement | instrument |",
+             "| --- | ---: | --- |"]
+    for dataset in sorted(response, key=lambda d: -response[d]):
+        v = response[dataset]
+        verdict = ("**INERT — pass rate below is not interpretable**"
+                   if dataset in inert else "works")
+        lines.append(f"| {dataset} | {v:.4f} | {verdict} |")
+    if inert:
+        lines += ["", f"**{len(inert)} benchmark(s) fail this precondition**: "
+                  + ", ".join(f"`{d}`" for d in sorted(inert)) +
+                  f". Their mean movement is below {INERT_RESPONSE}, one to two orders "
+                  "of magnitude under the rest, so no survival number is claimed for "
+                  "them. This is a limit of the occlusion operator, not evidence that "
+                  "the benchmark is invalid; the two readings look identical in the "
+                  "table below and must not be conflated.", ""]
+    lines += ["## How much of each benchmark survives the gate", "",
+              "Rows marked (inert) are shown for completeness only -- see above.", "",
+              "| dataset | molecules | survive | lost | survival | survival (weak) |",
+              "| --- | ---: | ---: | ---: | ---: | ---: |"]
     for dataset in sorted(per_dataset, key=lambda d: -per_dataset[d]["valid"]
                           / max(1, per_dataset[d]["valid"] + per_dataset[d]["invalid"])):
         c = per_dataset[dataset]
         total = c["valid"] + c["invalid"]
         rate = c["valid"] / total if total else float("nan")
         weak = c["weak"] / total if total else float("nan")
-        lines.append(f"| {dataset} | {total:,} | {c['valid']:,} | {c['invalid']:,} | "
-                     f"**{rate:.1%}** | {weak:.1%} |")
-    allv = sum(c["valid"] for c in per_dataset.values())
-    alln = sum(c["valid"] + c["invalid"] for c in per_dataset.values())
-    allw = sum(c["weak"] for c in per_dataset.values())
-    lines += [f"| **all** | **{alln:,}** | **{allv:,}** | **{alln - allv:,}** | "
+        tag = " (inert)" if dataset in inert else ""
+        lines.append(f"| {dataset}{tag} | {total:,} | {c['valid']:,} | "
+                     f"{c['invalid']:,} | **{rate:.1%}** | {weak:.1%} |")
+    live = {d: c for d, c in per_dataset.items() if d not in inert}
+    allv = sum(c["valid"] for c in live.values())
+    alln = sum(c["valid"] + c["invalid"] for c in live.values())
+    allw = sum(c["weak"] for c in live.values())
+    label = "all (instrument works)" if inert else "all"
+    lines += [f"| **{label}** | **{alln:,}** | **{allv:,}** | **{alln - allv:,}** | "
               f"**{allv / alln:.1%}** | **{allw / alln:.1%}** |", "",
               "`weak` drops the line to "
               f"`reliance > {RELIANCE_THRESHOLD_WEAK:g}`: the ground truth need only move",
               "the prediction the right way, without having to beat the rest of the",
-              "molecule. " + _threshold_agreement(per_dataset), "",
+              "molecule. " + _threshold_agreement(live), "",
               "### What survives as a usable benchmark", "",
               "Losing molecules is not the same as losing the benchmark. An attributor",
               f"arm stays usable while at least {MIN_VALID} of its molecules survive; a",
@@ -331,12 +464,18 @@ def main() -> int:
     for dataset in sorted(arms):
         a, g = arms[dataset], groups_kept[dataset]
         before = len(g["rankable_before"])
-        lines.append(f"| {dataset} | {a['kept']}/{a['total']} | {before} | "
+        tag = " (inert)" if dataset in inert else ""
+        lines.append(f"| {dataset}{tag} | {a['kept']}/{a['total']} | {before} | "
                      f"**{len(g['kept'])}** |")
     lines += ["", "### The same question asked per backbone", "",
               "Validity is a property of the trained model, so it is not constant across",
               "backbones. Coverage is uneven -- GINE carries most of the matrix -- so",
-              "these are reported as measured, not as a balanced comparison.", "",
+              "these are reported as measured, not as a balanced comparison. The inert",
+              "benchmarks are excluded here: they contribute the same near-zero reliance",
+              "to every backbone and would compress the differences this table exists",
+              "to show. Restricted to the " + str(len(common)) + " dataset(s) every "
+              "backbone was run on (" + ", ".join(f"`{d}`" for d in common) +
+              "), so each row covers the same molecules.", "",
               "| backbone | molecules | survival |", "| --- | ---: | ---: |"]
     for backbone in sorted(per_backbone, key=lambda b: -per_backbone[b]["valid"]
                            / max(1, per_backbone[b]["valid"] + per_backbone[b]["invalid"])):
@@ -345,12 +484,38 @@ def main() -> int:
         lines.append(f"| {backbone} | {total:,} | **{c['valid'] / total:.1%}** |")
     lines.append("")
 
+    ranked_bb = sorted(per_backbone, key=lambda b: -per_backbone[b]["valid"]
+                       / max(1, per_backbone[b]["valid"] + per_backbone[b]["invalid"]))
+    if len(ranked_bb) >= 2 and common:
+        best, worst = ranked_bb[0], ranked_bb[-1]
+        mc = mcnemar_backbones(cells, set(common), best, worst)
+        if mc:
+            n_pairs, only_best, only_worst, p = mc
+            shown = f"{p:.2e}" if p < 1e-3 else f"{p:.3f}"
+            verdict = ("Which rationales a model comes to rely on is therefore a "
+                       "property of the architecture, not only of the benchmark. "
+                       "The same labelled atoms are load-bearing for one model and "
+                       "not for another, which is a reason to report the validity "
+                       "of a benchmark per model rather than once."
+                       if p < 0.05 else
+                       "The spread does not clear 0.05 on a paired test, so it is "
+                       "reported as measured and not as an architecture effect.")
+            lines += [
+                f"The extremes are tested against each other directly. {best} and "
+                f"{worst} were trained on the same {n_pairs:,} molecules, so the "
+                "comparison is paired: an exact McNemar test over the "
+                f"{only_best + only_worst:,} molecules they disagree about "
+                f"({only_best:,} used by {best} alone, {only_worst:,} by {worst} "
+                f"alone) gives **p = {shown}**.", "", verdict, ""]
+
     # --- 2. does gating change the selection result? ------------------------
     ungated = {(r["dataset"], r["backbone"], r["split"]): r
                for r in selection_on(cells, args.metric, False)}
     gated = {(r["dataset"], r["backbone"], r["split"]): r
              for r in selection_on(cells, args.metric, True)}
-    shared = sorted(set(ungated) & set(gated))
+    # A dataset whose occlusion operator is inert cannot have its selection
+    # meaningfully gated either: the filter would be driven by noise.
+    shared = sorted(k for k in set(ungated) & set(gated) if k[0] not in inert)
 
     lines += [f"## Selection test, ranked by `{args.metric}`", "",
               "`cost` is the ground-truth AUROC given up by taking the metric's top pick",

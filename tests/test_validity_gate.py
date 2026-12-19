@@ -119,7 +119,7 @@ def test_survival_deduplicates_molecules_across_attributor_arms(tmp_path):
     rels = [0.9, 0.9, 0.1, 0.1, -0.2]
     for a in ("IntegratedGradients", "Saliency", "GNNExplainer", "PGExplainer"):
         _cell(tmp_path, "D", "GINE", a, "random", rels)
-    per_dataset, per_backbone, _, _ = vg.survival(vg.load_cells(tmp_path))
+    per_dataset, per_backbone, *_ = vg.survival(vg.load_cells(tmp_path))
     assert per_dataset["D"] == {"valid": 2, "invalid": 3, "weak": 4}
     assert per_backbone["GINE"] == {"valid": 2, "invalid": 3, "weak": 4}
 
@@ -130,7 +130,7 @@ def test_survival_counts_the_same_molecule_once_per_model(tmp_path):
     for bb in ("GINE", "GAT"):
         for sp in ("random", "scaffold"):
             _cell(tmp_path, "D", bb, "IntegratedGradients", sp, [0.9, 0.1])
-    per_dataset, per_backbone, _, _ = vg.survival(vg.load_cells(tmp_path))
+    per_dataset, per_backbone, *_ = vg.survival(vg.load_cells(tmp_path))
     assert per_dataset["D"]["valid"] == 4   # 2 backbones x 2 splits x 1 passing
     assert per_backbone["GAT"]["valid"] == 2
 
@@ -142,7 +142,7 @@ def test_survival_separates_thin_coverage_from_gate_damage(tmp_path):
         _cell(tmp_path, "D", "GINE", a, "random", [0.9] * 10)
     for a in ("A", "B", "C"):
         _cell(tmp_path, "D", "GAT", a, "random", [0.9] * 10)
-    _, _, arms, groups = vg.survival(vg.load_cells(tmp_path))
+    _, _, arms, groups, _ = vg.survival(vg.load_cells(tmp_path))
     assert arms["D"] == {"total": 7, "kept": 7}
     assert groups["D"]["rankable_before"] == {("GINE", "random")}
     assert groups["D"]["kept"] == {("GINE", "random")}
@@ -152,7 +152,7 @@ def test_survival_marks_a_group_the_gate_destroys(tmp_path):
     # Four arms before, but only two molecules survive in each: not rankable.
     for a in ("A", "B", "C", "D"):
         _cell(tmp_path, "D", "GINE", a, "random", [0.9, 0.9] + [0.1] * 8)
-    _, _, arms, groups = vg.survival(vg.load_cells(tmp_path))
+    _, _, arms, groups, _ = vg.survival(vg.load_cells(tmp_path))
     assert arms["D"]["kept"] == 0
     assert groups["D"]["rankable_before"] == {("GINE", "random")}
     assert groups["D"]["kept"] == set()
@@ -187,6 +187,99 @@ def test_threshold_agreement_reports_agreement_when_the_orders_match():
         "C": {"valid": 10, "invalid": 90, "weak": 20},
     }
     assert "identically" in vg._threshold_agreement(per_dataset)
+
+
+def _cell_full(tmp_path, dataset, backbone, attributor, split, rows):
+    d = tmp_path / f"{dataset}__{backbone}__{attributor}__{split}"
+    d.mkdir(parents=True)
+    (d / "records.json").write_text(json.dumps(rows))
+
+
+def test_occlusion_response_recovers_total_movement_exactly():
+    """|d_gt| + |d_rest| == |delta_gt| / |reliance|, by the definition of reliance.
+
+    Checked against values built from a known d_gt and d_rest rather than
+    against the formula restated, so a sign or inversion error is caught.
+    """
+    import tempfile
+    for d_gt, d_rest in ((0.4, 0.1), (-0.3, 0.2), (0.05, 0.45)):
+        total = abs(d_gt) + abs(d_rest)
+        rel = d_gt / total
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _cell_full(root, "D", "GINE", "IG", "random", [
+                {"graph_id": 0, "gt_auroc": 0.8,
+                 "rationale_delta_gt": d_gt, "rationale_reliance": rel}])
+            got = vg.occlusion_response(vg.load_cells(root))["D"]
+        assert got == pytest.approx(total)
+
+
+def test_occlusion_response_flags_an_inert_dataset(tmp_path):
+    # Movement of 0.02 total: the gate's ratio is noise over noise.
+    _cell_full(tmp_path, "Inert", "GINE", "IG", "random", [
+        {"graph_id": i, "gt_auroc": 0.8, "rationale_delta_gt": 0.008,
+         "rationale_reliance": 0.4} for i in range(10)])
+    _cell_full(tmp_path, "Live", "GINE", "IG", "random", [
+        {"graph_id": i, "gt_auroc": 0.8, "rationale_delta_gt": 0.4,
+         "rationale_reliance": 0.8} for i in range(10)])
+    resp = vg.occlusion_response(vg.load_cells(tmp_path))
+    assert resp["Inert"] < vg.INERT_RESPONSE <= resp["Live"]
+
+
+def test_occlusion_response_skips_zero_reliance_rather_than_dividing_by_it(tmp_path):
+    _cell_full(tmp_path, "D", "GINE", "IG", "random", [
+        {"graph_id": 0, "gt_auroc": 0.8, "rationale_delta_gt": 0.0,
+         "rationale_reliance": 0.0},
+        {"graph_id": 1, "gt_auroc": 0.8, "rationale_delta_gt": 0.4,
+         "rationale_reliance": 0.5}])
+    assert vg.occlusion_response(vg.load_cells(tmp_path))["D"] == pytest.approx(0.8)
+
+
+def _mc_rows(reliances):
+    return [{"graph_id": i, "gt_auroc": 0.8, "rationale_reliance": r}
+            for i, r in enumerate(reliances)]
+
+
+def test_mcnemar_counts_only_discordant_pairs(tmp_path):
+    # Molecules 0,1 pass under A only; 2 passes under B only; 3 passes under
+    # both and 4 under neither -- the concordant pairs must not count.
+    _cell_full(tmp_path, "D", "A", "IG", "random",
+               _mc_rows([0.9, 0.9, 0.1, 0.9, 0.1]))
+    _cell_full(tmp_path, "D", "B", "IG", "random",
+               _mc_rows([0.1, 0.1, 0.9, 0.9, 0.1]))
+    n, only_a, only_b, p = vg.mcnemar_backbones(vg.load_cells(tmp_path),
+                                                {"D"}, "A", "B")
+    assert (n, only_a, only_b) == (5, 2, 1)
+    assert p == pytest.approx(1.0)  # 2 vs 1 is not evidence of anything
+
+
+def test_mcnemar_is_significant_when_one_backbone_dominates(tmp_path):
+    _cell_full(tmp_path, "D", "A", "IG", "random", _mc_rows([0.9] * 20))
+    _cell_full(tmp_path, "D", "B", "IG", "random", _mc_rows([0.1] * 20))
+    n, only_a, only_b, p = vg.mcnemar_backbones(vg.load_cells(tmp_path),
+                                                {"D"}, "A", "B")
+    assert (only_a, only_b) == (20, 0)
+    assert p == pytest.approx(2 / 2 ** 20)
+
+
+def test_mcnemar_returns_none_without_shared_molecules(tmp_path):
+    _cell_full(tmp_path, "D", "A", "IG", "random", _mc_rows([0.9]))
+    assert vg.mcnemar_backbones(vg.load_cells(tmp_path), {"D"}, "A", "B") is None
+
+
+def test_backbone_totals_cover_the_same_molecules(tmp_path):
+    """The per-backbone table must not compare different coverage.
+
+    GINE here has an extra dataset; restricting to the shared one is what
+    makes the comparison like-for-like.
+    """
+    for bb in ("GINE", "GAT"):
+        _cell_full(tmp_path, "Shared", bb, "IG", "random", _mc_rows([0.9, 0.1]))
+    _cell_full(tmp_path, "GineOnly", "GINE", "IG", "random", _mc_rows([0.9] * 50))
+    _, per_backbone, _, _, common = vg.survival(vg.load_cells(tmp_path))
+    assert common == ["Shared"]
+    totals = {b: c["valid"] + c["invalid"] for b, c in per_backbone.items()}
+    assert totals == {"GINE": 2, "GAT": 2}
 
 
 def test_selection_needs_four_arms_and_min_valid(tmp_path):

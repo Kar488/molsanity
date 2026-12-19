@@ -71,18 +71,32 @@ current alongside RESULTS.md.
   negative molecules were never scored at all, so it is stated rather than
   patched: a method could score well on every axis reported here and still
   hallucinate a rationale for every inactive molecule it sees.
+- **The occlusion operator is inert on BA-2Motifs and ShapeGGen (found
+  2026-12-19).** Occlusion zeroes node *features* and leaves `edge_index`
+  intact, so it cannot remove topology. On BA-2Motifs, zeroing the features of
+  20 of a graph's 25 nodes moves the predicted probability by 0.020 while the
+  model classifies at 93.2% accuracy and is not saturated (confidence 0.697);
+  mean total movement is 0.034 against 0.34–1.07 on the six benchmarks where
+  the operator works, and ShapeGGen is lower still at 0.011. **Every
+  occlusion-derived number on those two datasets is therefore uninterpretable,
+  not merely noisy** — that includes `occ_spearman`, `occ_top1_agreement`,
+  `fidelity_plus/minus` and `rationale_reliance`, which are reported for them
+  in the matrix above without this caveat attached per row. The validity gate
+  excludes them explicitly; the rest of the audit does not. Fixing it properly
+  means an occlusion operator that can delete edges, which is a re-run.
 - **The headline audit numbers are computed ungated (measured 2026-12-19).**
-  `scripts/validity_gate.py` shows that only 49.7% of the 5,531 audited
-  (model, molecule) pairs have a ground-truth rationale the trained model
+  `scripts/validity_gate.py` shows that only 53.7% of the 5,031 audited
+  (model, molecule) pairs on the six benchmarks where the instrument works have
+  a ground-truth rationale the trained model
   actually relies on (`results/VALIDITY_GATE.md`). Every matrix number is averaged
   over passing and failing molecules alike, which is the convention in the
   literature this benchmarks against, and is what makes the comparison to prior
   work apples-to-apples. It also means a cell's `gt_auroc` is partly a statement
-  about the model, not the attribution — and on BA-2Motifs (0.5% pass) it is
-  almost entirely so. Gating lowers the mean selection cost from 0.270 to 0.158
-  over 13 cells, but at p = 0.164 that is suggestive, not established; it is
-  reported as a procedure, not a result. Fixing this properly means gating every
-  axis and re-running the matrix, which is in `TASKS.md`, not done here.
+  about the model, not the attribution — and on MUTAG, where 48 of 555 molecules
+  survive, it is mostly so. Gating lowers the mean selection cost from 0.295 to
+  0.169 over 11 cells, but at p = 0.219 that is suggestive, not established; it
+  is reported as a procedure, not a result. Fixing this properly means gating
+  every axis and re-running the matrix, which is in `TASKS.md`, not done here.
 - **CPU-only development environment.** All defaults are CPU-tractable. The
   overnight full matrix assumes a single modern GPU; without one, use `--budget`
   to run a reduced-but-honest subset (clearly labelled in reports).

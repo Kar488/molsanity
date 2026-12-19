@@ -289,45 +289,65 @@ paragraphs in `body.tex`, which are written for the pre-fix state.
 
 ## Validity gate — built 2026-12-19, follow-ups open
 
-Built: `scripts/validity_gate.py`, `tests/test_validity_gate.py` (24 tests),
+Built: `scripts/validity_gate.py`, `tests/test_validity_gate.py` (31 tests),
 report at `results/VALIDITY_GATE.md`, summarised in `RESULTS.md`. It reuses the
 package rule (`rationale_reliance > 0.5`, `molsanity/audit/rationale.py`) rather
 than inventing a threshold, and a test fails if the two ever drift apart.
 
-Measured and committed: 49.7% of 5,531 (model, molecule) pairs survive.
-BA-2Motifs 0.5% and the only benchmark the gate destroys outright (0/12 arms
-keep five molecules); MUTAG 8.6% but still rankable on 48 molecules.
-Survival by backbone on the same molecules: AttentiveFP 63.7% down to GAT 37.0%.
-Gated selection cost 0.270 → 0.158 over 13 cells, p = 0.164.
+Measured and committed:
 
-- [ ] **Decide whether the pass rate leads the paper.** It is a census, not an
-      inference, so it needs no significance argument, and "BA-2Motifs cannot
-      validate an attribution for this model at all" is a stronger and more
-      defensible claim than anything in the current selection story. It also
-      reframes the negative result as being about benchmarks rather than about
-      attributors, which is a different paper. Not a decision to take quietly.
+- The occlusion operator is **inert on BA-2Motifs and ShapeGGen** (mean total
+  movement 0.034 and 0.011, against 0.34–1.07 elsewhere). No survival claim is
+  made for them, and they are excluded from every total.
+- **53.7% of 5,031 (model, molecule) pairs survive** on the other six.
+  MUTAG 8.6% — still rankable, but on 48 molecules rather than 555.
+  MolMotifHard loses its random-split group; nothing else loses a group.
+- **Backbone, same 903 molecules**: AttentiveFP 63.7%, GCN 58.6%, GINE 51.5%,
+  MPNN 40.3%, GAT 37.0%. Exact McNemar on the extremes: 245 against 4
+  discordant, **p = 3.5e-67**, and very nearly nested.
+- Gated selection cost 0.295 → 0.169 over 11 cells, p = 0.219. Suggestive only.
+
+- [ ] **Decide what leads the paper.** Three candidates, in descending order of
+      how well they are supported. (1) *Validity is per architecture*: p = 3.5e-67
+      on 903 paired molecules, the best-powered result in the project, and it
+      implies every published single-number benchmark validity claim is
+      underspecified. (2) *Survival rates*: a census, no inference needed, with
+      MUTAG at 8.6% the striking case. (3) *Gating fixes selection*: p = 0.219,
+      cannot be led with. Not a decision to take quietly — (1) is a different
+      paper from the one currently drafted.
+- [ ] **Fix or bound the inert-operator problem.** `occ_spearman`,
+      `occ_top1_agreement`, `fidelity_plus/minus` and `rationale_reliance` are
+      all reported for BA-2Motifs and ShapeGGen in `RESULTS.md` and are
+      uninterpretable there for the same reason. Either mark those rows in the
+      matrix, or add an edge-deleting occlusion operator and re-run. A reviewer
+      who notices this before we do is the worst case; `LIMITATIONS.md` now
+      states it.
 - [ ] **Gate every axis, not just selection, and re-run the matrix.** Right now
       only the selection test has a gated variant; `gt_auroc` and every
       coherence number in `RESULTS.md` are still ungated. Doing it properly
       means a `--gate-rationale` flag through `audit/run.py` and a re-run, which
       is GPU work, not a re-analysis.
-- [x] **Check the gate across backbones.** Done, and it is a finding in its own
-      right: over the same 903 molecules, survival runs AttentiveFP 63.7%,
-      GCN 58.6%, GINE 49.3%, MPNN 40.3%, GAT 37.0%. Whether a benchmark is valid
-      depends on which architecture was trained on it, by a factor of 1.7.
-- [ ] **Decide how much weight the backbone spread can carry.** It is the
-      best-powered result here (same molecules, five architectures, no gating
-      choice involved), but no significance test has been run on it and the
-      backbones differ in capacity as well as in inductive bias, so "GAT ignores
-      rationales more than AttentiveFP does" is not yet established.
-- [ ] **Extend the gated selection test beyond GINE.** All 13 selection cells
+- [ ] **Explain the backbone ordering.** AttentiveFP and GCN rely on rationales
+      far more than GAT and MPNN do, with GINE between them. The result is
+      solid; the *mechanism* is not established, and the backbones differ in
+      capacity as well as in inductive bias. Attention over neighbours (GAT)
+      being near the bottom while attention over the whole molecule
+      (AttentiveFP) is at the top is worth a sentence of explanation, not a
+      speculation presented as one.
+- [ ] **Extend the gated selection test beyond GINE.** All 11 selection cells
       are GINE because only GINE has four or more attributor arms committed per
       group; the other backbones have two or three. This needs the sweep, not a
       re-analysis.
-- [ ] **Explain BA-2Motifs at 0.5%.** It is synthetic and non-molecular, and a
-      0.5% pass rate is extreme enough that an artefact of the mask (its size
-      relative to the graph, or the house/cycle motif being recoverable from the
-      complement) has to be ruled out before the number is published.
+
+- [x] **Check the gate across backbones.** Done — see above, and it became the
+      strongest result here.
+- [x] **Explain BA-2Motifs at 0.5%.** Done, and it was not what it looked like:
+      the model is accurate (93.2%) and unsaturated (0.697), but occlusion
+      cannot move it because occlusion removes node features and BA-2Motifs is
+      classified from topology. The 0.5% was an artefact of the instrument, not
+      a property of the benchmark. The earlier claim that "BA-2Motifs cannot
+      support a correctness claim about attributions" has been retracted from
+      `RESULTS.md`.
 
 ## Decided, not to be revisited before submission
 

@@ -60,6 +60,17 @@ current alongside RESULTS.md.
   accordingly, but a rationale that is one functional group is an easier
   localisation problem than the multi-centre rationales behind most real ADMET
   endpoints. They widen the evidence; they do not make it representative.
+- **Null explanations are never scored (found 2026-12-19).** Every audit axis
+  here scores a map against a rationale that exists. Nothing credits an
+  attributor for correctly flagging *nothing* on a negative molecule, where no
+  atom is more responsible than any other, and nothing penalises one for
+  inventing a rationale there. B-XAIC (Proszewska et al., NeurIPS 2026) scores
+  exactly that, by Tukey's 1.5xIQR outlier rule on the attribution values, and
+  reports it as the axis other molecular benchmarks omit. This one does too.
+  The omission is not fixable by re-reading the committed records, because the
+  negative molecules were never scored at all, so it is stated rather than
+  patched: a method could score well on every axis reported here and still
+  hallucinate a rationale for every inactive molecule it sees.
 - **CPU-only development environment.** All defaults are CPU-tractable. The
   overnight full matrix assumes a single modern GPU; without one, use `--budget`
   to run a reduced-but-honest subset (clearly labelled in reports).

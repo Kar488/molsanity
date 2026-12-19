@@ -21,7 +21,9 @@ confidence/correctness regime stratification, across backbones and datasets.
 
 ## 2. Related work and the gap  → `paper/RELATED_WORK.md`
 - GraphXAI, GraphFramEx (general GNN explanation evaluation); DIG (methods +
-  metrics); MolFaith (molecular attribution *faithfulness*).
+  metrics); MolFaith (molecular attribution *faithfulness*); B-XAIC
+  (atom- and bond-level ground truth on real molecules, structure-detection
+  tasks, and null-explanation scoring).
 - Gap MolSanity fills: distribution-shift reliability + calibration linkage +
   molecular-motif-native audit, **across backbones**, benchmarked head-to-head.
 - Table 1: related-work matrix (capabilities × frameworks).

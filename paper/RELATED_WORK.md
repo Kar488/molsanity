@@ -29,8 +29,39 @@ Legend: ✓ = core capability · ~ = partial / possible but not central · ✗ =
 | Coverage stated against the full factorial | ✗ | ✗ | ✗ | ✗ | ✓ (186/1260; the gaps are named) |
 | Prediction interval for an unaudited arm | ✗ | ✗ | ✗ | ✗ | ✓ (−0.917 to +0.924) |
 
+B-XAIC (Proszewska et al., NeurIPS 2026 Evaluations & Datasets Track) is
+treated in prose below rather than as a matrix column: its tasks are
+*structure-detection* labels (does this molecule contain boron, a halogen, an
+indole, a PAINS alert) rather than property prediction, so most rows above —
+scaffold shift, calibration linkage, occlusion-attribution coupling to
+correctness — have no counterpart in its design and a column of crosses would
+misrepresent it.
+
 ## The explicit delta
 
+- **vs B-XAIC** (Proszewska, Danel, Antoszek & Rymarczyk, NeurIPS 2026
+  Evaluations & Datasets Track; arXiv:2505.22252): the strongest *ground-truth*
+  benchmark on real molecules, and **stronger than MolSanity on that axis** —
+  50,000 ChEMBL-35 molecules over seven binary tasks (boron, phosphorus,
+  halogen, indole, PAINS, >4 rings, rings >6 atoms), each positive instance
+  carrying ground-truth labels for **both** the atoms and the bonds of the
+  detected pattern, and benchmarking a superset of our attributors (ours plus
+  PGMExplainer, FlowX, GraphSHAP-IQ, ShapleyValueSampling, EdgeSHAPer, DnX,
+  FastDnX) over GCN/GAT/GIN. It also scores **null explanations** on negative
+  instances — crediting a method for flagging nothing when nothing is there —
+  which MolSanity does not do and which is a real gap on our side. The delta is
+  what the ground truth is *for*: B-XAIC's label is the pattern the task asks
+  about, so a model that solves the task must use those atoms and the benchmark
+  measures whether the explainer recovers a known-correct computation.
+  MolSanity's question is the one a chemist faces instead — the model predicts a
+  *property*, the attribution is the only account of why, and nothing guarantees
+  the model used the chemically right atoms at all. Hence our axes with no
+  B-XAIC counterpart: whether faithfulness predicts correctness, whether a
+  ranking survives a scaffold shift or a change of backbone, whether the map
+  survives re-training, and whether the *sign* is recoverable. The two are
+  complementary, and a method should pass both; B-XAIC establishes that
+  explainers struggle even when the ground truth is a substructure the model
+  provably must use, which makes our weaker-grounded setting harder, not easier.
 - **vs MolFaith** (Hiltscher, Bianciotto & Grisoni 2026, ChemRxiv,
   doi:10.26434/chemrxiv.10001594/v1, platform at github.com/molML/MolFaith):
   the closest work on the faithfulness axis, and **larger than MolSanity on that
@@ -78,5 +109,7 @@ this regime dependence. MolSanity's ground-truth + shift view surfaces it. See
 > References: GraphXAI (Agarwal et al., Scientific Data 10:144, 2023);
 > GraphFramEx (Amara et al., LoG 2022); DIG (Liu et al., JMLR 22(240), 2021);
 > MolFaith (Hiltscher, Bianciotto & Grisoni, ChemRxiv 2026,
-> doi:10.26434/chemrxiv.10001594/v1); Sanchez-Lengeling et al. (NeurIPS 2020);
+> doi:10.26434/chemrxiv.10001594/v1); B-XAIC (Proszewska, Danel, Antoszek &
+> Rymarczyk, NeurIPS 2026 Evaluations & Datasets Track, arXiv:2505.22252,
+> doi:10.48550/arXiv.2505.22252); Sanchez-Lengeling et al. (NeurIPS 2020);
 > MUTAG (Debnath et al., J. Med. Chem. 34(2):786-797, 1991).

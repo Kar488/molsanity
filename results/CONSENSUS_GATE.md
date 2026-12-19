@@ -24,12 +24,23 @@ every records root, by the code the manuscript's macros read.
 
 8 further arm(s) are flagged as stored and cleared once the published recomputation against the frozen predictor is applied, which checks that repair rather than asserting it.
 
+## The families with fewer than three arms
+
+A family needs three arms before the odd one out can be named, and
+66 families here have fewer. They are not all the same case:
+
+- **62 hold a single arm.** One attributor on one backbone:
+  there is no within-block comparison to check, so nothing is at risk.
+- **4 hold two arms**, compared against each other directly.
+  2 record a predicted class or a confidence, and of those 0 disagree.
+  The remaining 2 are regression cells, which record neither, so
+  agreement about the model cannot be established for them either way.
+
 ## What this does not establish
 
-The check needs three arms in a family to name an odd one out, so a
-family with fewer is reported as un-checkable (66 here) rather
-than as passing. It detects a *disagreement* between siblings, so a
-defect that displaced every arm of a family in the same way would be
-invisible to it. And a shared molecule set and a shared predictor are
-preconditions of a comparison, not evidence that the comparison is
-informative.
+A two-arm disagreement is symmetric: it shows one of the two arms was
+scored wrongly without showing which. The check detects a
+*disagreement* between siblings, so a defect that displaced every arm
+of a family in the same way would be invisible to it. And a shared
+molecule set and a shared predictor are preconditions of a comparison,
+not evidence that the comparison is informative.

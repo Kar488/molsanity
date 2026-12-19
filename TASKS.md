@@ -356,8 +356,18 @@ Found while checking the gate's own premises, 2026-12-19:
       the 2 known arms flagged as published, and the 8 pre-repair GraphMask arms
       cleared by the `gm_revalidation` overlay — the repair claim checked by a
       third implementation. The in-flight selection re-run is clean at 206 arms.
-      Census and threshold headroom in `RESULTS.md`; 19 tests in
+      Census and threshold headroom in `RESULTS.md`; 27 tests in
       `tests/test_consensus_gate.py`.
+      `scripts/land_arm.py` now **refuses to land** a run with an uncomparable
+      arm (exit 3, `--uncomparable` to override, separate from `--force`), which
+      is the last point before every downstream table reads the records. A
+      two-arm family is compared pairwise and a disagreement there blocks the
+      landing too, even though the gate cannot say which of the two is wrong.
+      One hole closed while writing it: a regression cell records
+      `confidence: NaN`, which is not `None`, so NaN survived the null check and
+      two such arms were silently recorded as agreeing about a model neither
+      reported. NaN is now treated as absent on both code paths, and a `pred`
+      that never varies is not accepted as evidence of agreement.
 
 - [ ] **Decide what leads the paper.** Three candidates, in descending order of
       how well they are supported. (1) *Benchmark validity is a property of the

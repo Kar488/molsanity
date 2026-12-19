@@ -2419,9 +2419,11 @@ attributor --- are now checked over every records root behind this paper:
 \nConsensusRepaired{} arms fail as stored and are cleared once the
 recomputation against the frozen predictor is applied (\S\ref{sec:graphmask}),
 which makes that repair a verified claim rather than an asserted one. The check
-needs three arms in a family to identify an odd one out, and it detects
+needs three arms in a family to \emph{identify} an odd one out; a two-arm family
+is compared pairwise instead, which detects a disagreement without attributing
+it, and a one-arm family has no within-block comparison to check. It detects
 disagreement, so a defect that displaced every arm of a family alike would
-escape it; what it rules out is the failure mode we actually encountered twice.
+escape it. What it rules out is the failure mode we actually encountered twice.
 
 The number that settles it is what remains. Among the \nFaberUses{} molecules
 whose prediction demonstrably depends on the labelled substructure,

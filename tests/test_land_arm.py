@@ -391,3 +391,74 @@ def test_config_as_lands_the_config_beside_the_existing_one(
     assert yaml.safe_load((dest / "run.yaml").read_text())["seeds"] == [0, 1], (
         "the landing overwrote the config that describes the seeds already "
         "there")
+
+
+# --- comparability, checked on the way in --------------------------------
+
+def _family_run(tmp_path, odd_records=None):
+    """A run whose one family has four attributor arms on the same molecules."""
+    run = tmp_path / "run"
+    audit = run / "artifacts" / "audit"
+    arms = ["IG", "Saliency", "GuidedBackprop", "GNNExplainer"]
+    cfg = {"seeds": [0],
+           "split": {"kind": "scaffold"},
+           "cells": [{"dataset": "D", "backbone": "GINE", "attributor": a}
+                     for a in arms]}
+    clean = [{"graph_id": i, "pred": i % 2, "confidence": 0.8} for i in range(6)]
+    for a in arms:
+        d = audit / f"D__GINE__{a}__scaffold" / "seed-0"
+        d.mkdir(parents=True, exist_ok=True)
+        recs = (odd_records if (odd_records is not None and a == "GNNExplainer")
+                else clean)
+        (d / "records.json").write_text(json.dumps(recs))
+    (run / "run.yaml").write_text(yaml.safe_dump(cfg))
+    (run / "RESULTS.md").write_text("# results\n")
+    return run
+
+
+def test_a_comparable_run_is_not_flagged(tmp_path):
+    from land_arm import uncomparable_arms
+
+    assert uncomparable_arms(_family_run(tmp_path)) == []
+
+
+def test_an_arm_scored_against_a_different_predictor_blocks_the_landing(
+        tmp_path):
+    # The defect that reached committed tables twice: every metric still
+    # computes, so nothing but this check stands between it and every
+    # downstream table.
+    from land_arm import main, uncomparable_arms
+
+    run = _family_run(tmp_path, odd_records=[
+        {"graph_id": i, "pred": (i + 1) % 2, "confidence": 0.2}
+        for i in range(6)])
+    (found,) = uncomparable_arms(run)
+    assert "GNNExplainer" in found and "predicted classes differ" in found
+    assert main(["--from", str(run), "--name", "x", "--config", "run.yaml",
+                 "--dry-run"]) == 3
+
+
+def test_an_arm_on_a_different_molecule_sample_blocks_the_landing(tmp_path):
+    from land_arm import uncomparable_arms
+
+    run = _family_run(tmp_path, odd_records=[
+        {"graph_id": i, "pred": i % 2, "confidence": 0.8} for i in range(4, 10)])
+    (found,) = uncomparable_arms(run)
+    assert "molecules shared with its block" in found
+
+
+def test_the_override_is_separate_from_force(tmp_path, capsys):
+    # --force is for an unfinished run and --uncomparable for an incomparable
+    # one. One must not carry the other, or an override given for a known
+    # partial landing would silently admit a defect nobody looked at.
+    from land_arm import main
+
+    run = _family_run(tmp_path, odd_records=[
+        {"graph_id": i, "pred": (i + 1) % 2, "confidence": 0.2}
+        for i in range(6)])
+    assert main(["--from", str(run), "--name", "x", "--config", "run.yaml",
+                 "--force", "--dry-run"]) == 3
+    capsys.readouterr()
+    main(["--from", str(run), "--name", "x", "--config", "run.yaml",
+          "--uncomparable", "--dry-run"])
+    assert "--uncomparable given" in capsys.readouterr().out

@@ -12,7 +12,10 @@ Refuses to land unless:
 
 * the run's own ``RESULTS.md`` and config are present;
 * every cell directory holds records for every seed the config lists;
-* nothing in the run's ledger is marked failed.
+* nothing in the run's ledger is marked failed;
+* every arm agrees with its block's siblings about the molecules audited and
+  the model they were scored against (``audit.consensus_gate``), since neither
+  can depend on the attributor and a disagreement means one arm is wrong.
 
 and, when the destination arm already holds seeds, unless a reproduction
 control for the landing exists.
@@ -20,7 +23,9 @@ control for the landing exists.
 ``--force`` overrides the completeness check for a deliberately partial
 landing, and says so on stdout; it does not override the ledger check, since
 a failed cell is a different thing from an unfinished one. ``--uncontrolled``
-overrides the reproduction-control check, separately, for the same reason.
+and ``--uncomparable`` override the reproduction-control and comparability
+checks, each separately, for the same reason: these are distinct defects and
+one override must not silently carry the others.
 
 Usage::
 
@@ -107,6 +112,46 @@ def check(run: Path, config_name: str) -> tuple[bool, list[str]]:
             except Exception as exc:  # noqa: BLE001
                 problems.append(f"{cell.name}/seed-{seed}: unreadable ({exc})")
     return (not problems), problems
+
+
+def uncomparable_arms(run: Path) -> list[str]:
+    """Arms of this run that were not scored like their block's siblings.
+
+    Two arms reached committed tables having audited a different molecule
+    sample against a different predictor, and the tables were built, bolded and
+    written up before anyone noticed. Nothing on the way in checked, and the
+    check is cheap: within one (dataset, backbone, split, seed) the predicted
+    class and the confidence cannot depend on which attributor was used, so a
+    disagreement is a defect. Landing is the last point at which a sweep can be
+    stopped before every downstream table reads it.
+    """
+    try:
+        from molsanity.audit.consensus_gate import consensus_gate
+    except Exception:  # noqa: BLE001 - torch-free, but do not block on an import
+        return []
+    report = consensus_gate(run / "artifacts" / "audit")
+    out = []
+    for v in report.flagged:
+        seed = "flat" if v.seed is None else f"seed-{v.seed}"
+        why = []
+        if v.odd_sample:
+            why.append(f"{v.n_shared} of {v.n_molecules} molecules shared with "
+                       "its block")
+        if v.pred_differs:
+            why.append(f"{v.pred_differs}/{v.comparable} predicted classes differ")
+        if v.conf_differs:
+            why.append(f"{v.conf_differs}/{v.comparable} confidences differ "
+                       f"(max gap {v.max_conf_gap:.4g})")
+        out.append(f"{v.dataset}__{v.backbone}__{v.attributor}__{v.split} "
+                   f"{seed}: " + "; ".join(why))
+    for p in report.disagreeing_pairs:
+        seed = "flat" if p.seed is None else f"seed-{p.seed}"
+        out.append(f"{p.dataset}__{p.backbone}__{p.split} {seed}: "
+                   f"{p.arms[0]} and {p.arms[1]} disagree "
+                   f"({p.pred_differs}/{p.comparable} classes, "
+                   f"{p.conf_differs} confidences); with two arms the gate "
+                   "cannot say which is wrong")
+    return out
 
 
 def ledger_failures(run: Path) -> list[str]:
@@ -301,6 +346,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--force", action="store_true",
                     help="land despite missing cells (never despite a failed "
                          "cell); prints that it did so")
+    ap.add_argument("--uncomparable", action="store_true",
+                    help="land despite an arm that was scored on different "
+                         "molecules or against a different predictor from its "
+                         "block; prints that it did so")
     ap.add_argument("--uncontrolled", action="store_true",
                     help="land onto an arm that already holds seeds without a "
                          "reproduction control; prints that it did so")
@@ -319,12 +368,31 @@ def main(argv: list[str] | None = None) -> int:
     run = Path(args.run).resolve()
     ok, problems = check(run, args.config)
     failures = ledger_failures(run)
+    uncomparable = uncomparable_arms(run)
 
     if failures:
         print("REFUSING: the run's ledger marks these cells failed:")
         for f in failures:
             print(f"  {f}")
         return 2
+    if uncomparable and not args.uncomparable:
+        print("REFUSING: these arms were not scored like their block's "
+              "siblings, so their within-block numbers are not comparable:")
+        for u in uncomparable:
+            print(f"  {u}")
+        print("\n  A shared molecule set and a shared predictor are "
+              "preconditions of every within-block comparison downstream --\n"
+              "  the bolded winner, the selection test, the Faber partition. "
+              "Re-run the arm against the frozen\n  predictor and the shared "
+              "sample, or pass --uncomparable to land it anyway and say so in "
+              "LIMITATIONS.md.")
+        return 3
+    if uncomparable:
+        print(f"--uncomparable given: landing {len(uncomparable)} arm(s) that "
+              "are not comparable with their block. Say so in the commit "
+              "message and in LIMITATIONS.md.")
+        for u in uncomparable:
+            print(f"  {u}")
     if not ok:
         print(f"{'WARNING' if args.force else 'REFUSING'}: "
               f"{len(problems)} problem(s):")

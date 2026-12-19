@@ -123,10 +123,15 @@ current alongside RESULTS.md.
   defect and had only ever been run with GraphMask as the suspect. It is now a
   gate (`molsanity/audit/consensus_gate.py`) that `run_all` applies to every
   sweep, which is what should have been true the first time. Two caveats on the
-  gate itself: it needs **three** arms in a family to name an odd one out, so
-  the 66 two-arm families in the committed audit root are reported as
-  un-checkable rather than passed; and it detects a *disagreement*, so a defect
-  that moved every arm of a family in the same way would be invisible to it.
+  gate itself. It needs **three** arms in a family to *name* an odd one out; a
+  two-arm family is compared pairwise instead, which detects a disagreement
+  without identifying which of the two caused it, and a one-arm family has no
+  within-block comparison to check at all (62 of the 66 small families in the
+  committed audit root are this case, and 2 of the remaining 4 are regression
+  cells whose records carry no usable predicted class or confidence, so they
+  are reported as un-checkable rather than as agreeing). And it detects a
+  *disagreement* between siblings, so a defect that moved every arm of a family
+  in the same way would be invisible to it.
 - **CPU-only development environment.** All defaults are CPU-tractable. The
   overnight full matrix assumes a single modern GPU; without one, use `--budget`
   to run a reduced-but-honest subset (clearly labelled in reports).

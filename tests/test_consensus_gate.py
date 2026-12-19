@@ -118,13 +118,15 @@ def test_two_datasets_are_not_merged_by_graph_id(tmp_path):
 
 def test_a_family_of_two_arms_names_no_culprit(tmp_path):
     # With two arms a disagreement is symmetric: calling either the majority
-    # would make the verdict depend on which was read first.
+    # would make the verdict depend on which was read first. The disagreement
+    # is still reported (see the two-arm tests below) -- what must not happen
+    # is an arm being named as the odd one out.
     for a, pred in (("IntegratedGradients", 1), ("Saliency", 0)):
         _cell(tmp_path, "D", "GINE", a, "scaffold", 0,
               [_rec(i, pred=pred) for i in range(5)])
     report = consensus_gate(tmp_path)
     assert report.n_arms == 0 and report.n_families_too_small == 1
-    assert report.passed
+    assert report.verdicts == () and report.flagged == ()
 
 
 def test_a_tie_in_the_molecule_sets_is_broken_deterministically(tmp_path):
@@ -224,6 +226,72 @@ def test_agreeing_arms_sit_far_below_the_tolerance():
     assert max(ok) < CONF_TOLERANCE / 100
     if bad:
         assert min(bad) > CONF_TOLERANCE * 100
+
+
+# --- two-arm families ----------------------------------------------------
+
+def test_two_arms_that_disagree_are_reported_without_a_culprit(tmp_path):
+    for a, pred in (("IntegratedGradients", 1), ("Saliency", 0)):
+        _cell(tmp_path, "D", "GINE", a, "scaffold", 0,
+              [_rec(i, pred=pred, conf=0.8 if pred else 0.3) for i in range(5)])
+    # Make the predicted class informative: a constant pred proves nothing.
+    _cell(tmp_path, "D", "GINE", "IntegratedGradients", "scaffold", 0,
+          [_rec(0, pred=0, conf=0.8)] + [_rec(i, pred=1, conf=0.8)
+                                         for i in range(1, 5)])
+    report = consensus_gate(tmp_path)
+    assert report.n_arms == 0                   # no arm can be named
+    (pair,) = report.disagreeing_pairs
+    assert pair.arms == ("IntegratedGradients", "Saliency")
+    assert not pair.agrees and pair.checkable
+    assert not report.passed                    # the gate still fails
+    assert "not identifiable from two arms" in format_report(report)
+
+
+def test_two_agreeing_arms_pass(tmp_path):
+    for a in ("IntegratedGradients", "Saliency"):
+        _cell(tmp_path, "D", "GINE", a, "scaffold", 0,
+              [_rec(0, pred=0, conf=0.3)] + [_rec(i, pred=1, conf=0.8)
+                                             for i in range(1, 5)])
+    report = consensus_gate(tmp_path)
+    assert report.passed and len(report.pairs) == 1
+    assert report.pairs[0].agrees and report.pairs[0].checkable
+
+
+def test_a_regression_pair_is_un_checkable_not_agreeing(tmp_path):
+    # A regression cell records confidence NaN -- which is not None, so a plain
+    # null check lets it through -- and `pred` as a constant placeholder. Two
+    # such arms match on every molecule whatever model produced them, so
+    # calling that agreement would be the gate flattering itself.
+    nan = float("nan")
+    for a in ("IntegratedGradients", "GNNExplainer"):
+        _cell(tmp_path, "ESOLish", "GINE", a, "scaffold", 0,
+              [{"graph_id": i, "pred": 0, "confidence": nan} for i in range(5)])
+    (pair,) = consensus_gate(tmp_path).pairs
+    assert not pair.checkable and pair.comparable == 0
+    assert consensus_gate(tmp_path).passed       # un-checkable is not a failure
+
+
+def test_a_nan_confidence_does_not_count_as_agreement_with_three_arms(tmp_path):
+    # The same hole on the main path: NaN compares False against everything, so
+    # an arm reporting NaN must be treated as having no confidence rather than
+    # as matching its siblings.
+    nan = float("nan")
+    for a in ("IntegratedGradients", "Saliency", "GuidedBackprop"):
+        _cell(tmp_path, "D", "GINE", a, "scaffold", 0,
+              [{"graph_id": i, "pred": 1, "confidence": nan} for i in range(5)])
+    (v, _, _) = consensus_gate(tmp_path).verdicts
+    assert v.comparable == 0 and v.max_conf_gap == 0.0
+
+
+def test_a_single_arm_family_is_counted_apart_from_a_pair(tmp_path):
+    _cell(tmp_path, "D", "GINE", "IntegratedGradients", "scaffold", 0,
+          [_rec(i) for i in range(5)])
+    for a in ("IntegratedGradients", "Saliency"):
+        _cell(tmp_path, "E", "GINE", a, "scaffold", 0, [_rec(i) for i in range(5)])
+    report = consensus_gate(tmp_path)
+    assert report.n_families_single_arm == 1
+    assert len(report.pairs) == 1
+    assert report.n_families_too_small == 2
 
 
 # --- the census ----------------------------------------------------------

@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import statistics as st
 import sys
 from pathlib import Path
@@ -108,6 +109,45 @@ class ArmVerdict(NamedTuple):
         return not (self.odd_sample or self.odd_predictor)
 
 
+class PairVerdict(NamedTuple):
+    """A two-arm family, where a disagreement names no culprit.
+
+    Reported separately from :class:`ArmVerdict` because the two questions are
+    different. With three arms the odd one out is identifiable; with two, all
+    that can be said is whether they agree. Saying so is still worth more than
+    skipping the family, which is what counting it as merely "too small" does:
+    a two-arm family that *disagrees* means one of the two was scored against
+    the wrong model, even though the gate cannot say which.
+    """
+
+    dataset: str
+    backbone: str
+    split: str
+    seed: int | None
+    arms: tuple[str, str]
+    n_shared: int
+    n_outside_each_other: int    # molecules held by one arm but not the other
+    comparable: int              # shared molecules with a usable pred/confidence
+    pred_differs: int
+    conf_differs: int
+    max_conf_gap: float
+
+    @property
+    def checkable(self) -> bool:
+        """Was there anything to compare?
+
+        A regression cell records no predicted class and no confidence, so two
+        such arms cannot be said to agree about the model. Reporting that as
+        agreement would be the gate flattering itself.
+        """
+        return self.comparable > 0
+
+    @property
+    def agrees(self) -> bool:
+        return (self.n_outside_each_other == 0 and self.pred_differs == 0
+                and self.conf_differs == 0)
+
+
 class GateReport(NamedTuple):
     """The gate's finding over one records root."""
 
@@ -117,14 +157,21 @@ class GateReport(NamedTuple):
     n_families: int
     n_families_too_small: int
     verdicts: tuple[ArmVerdict, ...]      # every arm, comparable or not
+    pairs: tuple[PairVerdict, ...] = ()   # two-arm families, checked pairwise
+    n_families_single_arm: int = 0        # nothing to compare at all
 
     @property
     def flagged(self) -> tuple[ArmVerdict, ...]:
         return tuple(v for v in self.verdicts if not v.comparable_with_siblings)
 
     @property
+    def disagreeing_pairs(self) -> tuple[PairVerdict, ...]:
+        """Two-arm families whose arms disagree; the culprit is unidentifiable."""
+        return tuple(p for p in self.pairs if p.checkable and not p.agrees)
+
+    @property
     def passed(self) -> bool:
-        return not self.flagged
+        return not (self.flagged or self.disagreeing_pairs)
 
 
 def _parse_cell_id(cell_id: str) -> tuple[str, str, str, str]:
@@ -165,6 +212,64 @@ def _record_files(root: Path, overlay: Path | None) -> list:
     return [files[k] for k in sorted(files, key=lambda k: (k[0], str(k[1])))]
 
 
+def _confidence(r: dict) -> float | None:
+    """A usable confidence, or None.
+
+    A regression cell writes ``confidence: NaN``, which is not ``None`` and so
+    survives a plain null check. Comparing two NaNs yields NaN, every comparison
+    against the tolerance is False, and the pair is silently recorded as
+    agreeing about a model neither of them reported.
+    """
+    v = r.get("confidence")
+    if v is None:
+        return None
+    v = float(v)
+    return None if math.isnan(v) else v
+
+
+def _pair_verdict(dataset: str, backbone: str, split: str, seed: int | None,
+                  arms: dict[str, list[dict]]) -> PairVerdict:
+    """Compare the two arms of a family directly against each other.
+
+    ``comparable`` counts only molecules carrying a signal that could actually
+    disagree. A regression cell records ``pred`` as a constant placeholder and
+    no confidence, so matching ``pred`` values there are not evidence that the
+    two arms saw the same model -- they would match whatever the model was.
+    Such a pair is reported as un-checkable rather than as agreeing.
+    """
+    (a1, rows1), (a2, rows2) = sorted(arms.items())
+    m1 = {r.get("graph_id"): r for r in rows1}
+    m2 = {r.get("graph_id"): r for r in rows2}
+    shared = set(m1) & set(m2)
+    # A predicted class that never varies carries no information about which
+    # model produced it.
+    preds = {m[g].get("pred") for m in (m1, m2) for g in shared}
+    pred_informative = len(preds - {None}) > 1
+    comparable = pred_differs = conf_differs = 0
+    gap_max = 0.0
+    for gid in shared:
+        r1, r2 = m1[gid], m2[gid]
+        has_pred = (pred_informative and r1.get("pred") is not None
+                    and r2.get("pred") is not None)
+        c1, c2 = _confidence(r1), _confidence(r2)
+        if not (has_pred or (c1 is not None and c2 is not None)):
+            continue
+        comparable += 1
+        if has_pred and r1["pred"] != r2["pred"]:
+            pred_differs += 1
+        if c1 is not None and c2 is not None:
+            gap = abs(c1 - c2)
+            if gap > CONF_TOLERANCE:
+                conf_differs += 1
+            gap_max = max(gap_max, gap)
+    return PairVerdict(
+        dataset=dataset, backbone=backbone, split=split, seed=seed,
+        arms=(a1, a2), n_shared=len(shared),
+        n_outside_each_other=len(set(m1) ^ set(m2)),
+        comparable=comparable, pred_differs=pred_differs,
+        conf_differs=conf_differs, max_conf_gap=gap_max)
+
+
 def consensus_gate(root: str | Path = AUDIT_ROOT,
                    overlay: str | Path | None = None) -> GateReport:
     """Check every arm of every cell family in ``root`` for comparability.
@@ -184,11 +289,16 @@ def consensus_gate(root: str | Path = AUDIT_ROOT,
         arms.setdefault(attributor, _load(rf.path))
 
     verdicts: list[ArmVerdict] = []
-    n_too_small = 0
+    pairs: list[PairVerdict] = []
+    n_too_small = n_single = 0
     for (dataset, backbone, split, seed), arms in sorted(
             fam.items(), key=lambda kv: tuple(str(x) for x in kv[0])):
         if len(arms) < 3:
             n_too_small += 1
+            if len(arms) == 2:
+                pairs.append(_pair_verdict(dataset, backbone, split, seed, arms))
+            else:
+                n_single += 1      # one arm: no comparison exists to check
             continue
         ids = {at: frozenset(r.get("graph_id") for r in rows)
                for at, rows in arms.items()}
@@ -211,8 +321,8 @@ def consensus_gate(root: str | Path = AUDIT_ROOT,
                 continue
             for at, r in present.items():
                 others = [o for a, o in present.items() if a != at]
-                confs = [float(o["confidence"]) for o in others
-                         if o.get("confidence") is not None]
+                confs = [c for c in (_confidence(o) for o in others)
+                         if c is not None]
                 preds = [o.get("pred") for o in others if o.get("pred") is not None]
                 a = acc[at]
                 a["shared"] += 1
@@ -221,8 +331,9 @@ def consensus_gate(root: str | Path = AUDIT_ROOT,
                 a["comparable"] += 1
                 if r.get("pred") is not None and r["pred"] != st.mode(preds):
                     a["pred"] += 1
-                if r.get("confidence") is not None:
-                    gap = abs(float(r["confidence"]) - st.median(confs))
+                mine = _confidence(r)
+                if mine is not None:
+                    gap = abs(mine - st.median(confs))
                     if gap > CONF_TOLERANCE:
                         a["conf"] += 1
                     a["gap"] = max(a["gap"], gap)
@@ -247,7 +358,9 @@ def consensus_gate(root: str | Path = AUDIT_ROOT,
                       n_arms=len(verdicts),
                       n_families=len(fam) - n_too_small,
                       n_families_too_small=n_too_small,
-                      verdicts=tuple(verdicts))
+                      verdicts=tuple(verdicts),
+                      pairs=tuple(pairs),
+                      n_families_single_arm=n_single)
 
 
 def format_report(report: GateReport) -> str:
@@ -258,6 +371,22 @@ def format_report(report: GateReport) -> str:
     lines.append(
         f"  {report.n_arms} arms in {report.n_families} comparable families "
         f"({report.n_families_too_small} families with <3 arms skipped)")
+    if report.pairs:
+        checked = [p for p in report.pairs if p.checkable]
+        disagree = [p for p in checked if not p.agrees]
+        lines.append(
+            f"  {len(report.pairs)} two-arm families checked pairwise: "
+            f"{len(checked)} had a prediction to compare, {len(disagree)} "
+            "disagree; " + f"{report.n_families_single_arm} single-arm "
+            "families have no comparison to check")
+        for p in disagree:
+            seed = "flat" if p.seed is None else f"seed {p.seed}"
+            lines.append(
+                f"    {p.dataset}/{p.backbone}/{p.split}/{seed} "
+                f"{p.arms[0]} vs {p.arms[1]}: {p.pred_differs}/{p.comparable} "
+                f"classes and {p.conf_differs} confidences differ (max gap "
+                f"{p.max_conf_gap:.4g}) -- one of the two is wrong, which is "
+                "not identifiable from two arms")
     if report.passed:
         lines.append("  PASS: every arm shares its family's molecules and model")
         return "\n".join(lines)
@@ -363,14 +492,31 @@ def format_census(rows: Iterable[tuple[str, GateReport, GateReport]]) -> str:
                 "once the published recomputation against the frozen predictor "
                 "is applied, which checks that repair rather than asserting it.",
                 ""]
+    n_single = sum(s.n_families_single_arm for _n, s, _p in rows)
+    all_pairs = [p for _n, s, _p in rows for p in s.pairs]
+    n_pair_checkable = sum(1 for p in all_pairs if p.checkable)
+    n_pair_disagree = sum(1 for p in all_pairs if p.checkable and not p.agrees)
+    out += ["## The families with fewer than three arms", "",
+            f"A family needs three arms before the odd one out can be named, and",
+            f"{t_small} families here have fewer. They are not all the same case:",
+            "",
+            f"- **{n_single} hold a single arm.** One attributor on one backbone:",
+            "  there is no within-block comparison to check, so nothing is at risk.",
+            f"- **{len(all_pairs)} hold two arms**, compared against each other"
+            " directly.",
+            f"  {n_pair_checkable} record a predicted class or a confidence, and of"
+            f" those {n_pair_disagree} disagree.",
+            f"  The remaining {len(all_pairs) - n_pair_checkable} are regression"
+            " cells, which record neither, so",
+            "  agreement about the model cannot be established for them either way.",
+            ""]
     out += ["## What this does not establish", "",
-            "The check needs three arms in a family to name an odd one out, so a",
-            f"family with fewer is reported as un-checkable ({t_small} here) rather",
-            "than as passing. It detects a *disagreement* between siblings, so a",
-            "defect that displaced every arm of a family in the same way would be",
-            "invisible to it. And a shared molecule set and a shared predictor are",
-            "preconditions of a comparison, not evidence that the comparison is",
-            "informative.", ""]
+            "A two-arm disagreement is symmetric: it shows one of the two arms was",
+            "scored wrongly without showing which. The check detects a",
+            "*disagreement* between siblings, so a defect that displaced every arm",
+            "of a family in the same way would be invisible to it. And a shared",
+            "molecule set and a shared predictor are preconditions of a comparison,",
+            "not evidence that the comparison is informative.", ""]
     return "\n".join(out)
 
 

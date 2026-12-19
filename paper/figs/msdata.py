@@ -651,9 +651,13 @@ def selection_test(dataset: str, backbone: str, split: str,
     wrong is not a selection test: an anti-predictive model inverts the very
     quantity ``gt_auroc`` measures, so the attributor it crowns is an artefact
     of the inversion rather than a finding about attributors. Observed in the
-    selection re-run: MUTAG/GINE/scaffold seed 2 trained to test AUC 0.240,
-    and PGExplainer then "won" that cell at GT AUROC 0.994 while Saliency
-    scored 0.014 on the same molecules.
+    *pre-guard* pass of the selection re-run: MUTAG/GINE/scaffold seed 2
+    trained to test AUC 0.240, and PGExplainer then "won" that cell at GT AUROC
+    0.994 while Saliency scored 0.014 on the same molecules. Under the warmup
+    guard that same cell selects epoch 122 and tests at 0.752, so the landed
+    re-run (``results/artifacts/selection/``) contains no sub-chance checkpoint
+    and this floor excludes nothing there either -- the example above is why
+    the floor exists, not something still on disk.
 
     Such a cell is returned with ``excluded`` set rather than as ``None``, so
     that it is reported rather than quietly shrinking the denominator of a

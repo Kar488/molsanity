@@ -1180,8 +1180,17 @@ the headline be reported seed by seed rather than pooled).
 - **Two guards, because either alone leaves a hole.** `MODEL_SELECTION_VERSION`
   = 2 excludes a warmup prefix from selection (5% of the budget, floor 2, so
   epoch 1 is never selectable at any budget); warmup epochs are still *trained*
-  and still recorded, so the guard provably cannot move a run whose best epoch
-  already sits past the warmup — which is every healthy cell observed. The
+  and still recorded, so the guard cannot move a run whose best epoch already
+  sits past the warmup. **Correction (2026-12-19).** This bullet used to add
+  "which is every healthy cell observed". That is false of the completed
+  re-run: of its 30 trainings, **5 had their unguarded argmax inside the
+  warmup** and were moved by the guard. All five are Benzene/GINE, whose
+  validation AUC reaches 1.000 at epoch 4–6, and all five test at AUC 1.000
+  with or without the guard, so no conclusion moves — but the guard is
+  *binding* on one run in six here, not inert, and the gloss claimed otherwise.
+  It is the same saturating-monitor pathology as MUTAG's 0.955 at epoch 1,
+  benign in outcome instead of catastrophic. Measured in `RESULTS.md`
+  ("Model selection in the completed re-run"). The
   second guard refuses a cell at or below chance at the point the selection
   claim is computed, and names it in the table caption rather than letting it
   shrink the denominator unannounced.
@@ -1200,12 +1209,15 @@ the headline be reported seed by seed rather than pooled).
 - **Confirmed on the re-run, not assumed.** The guarded re-run's own cell
   artifacts record `min_select_epoch = 7` for every MUTAG cell, and
   `MUTAG/GINE/*/scaffold/seed2` now reports `best_epoch = 122`,
-  `test_acc = 0.585`, `test_auc = 0.752`, against 0.226 / 0.240 before. Of the
-  twelve trainings completed at the time of writing, the selected epochs are
-  10, 10, 14, 17, 19, 25, 32, 79, 86, 89, 122 and 126 — none inside the warmup,
-  and the lowest test AUC is 0.752, so the chance floor excludes nothing. The
-  degenerate selection is gone; the AUC 0.752 cell is the weakest arm in the
-  re-run and is audited, as it should be.
+  `test_acc = 0.585`, `test_auc = 0.752`, against 0.226 / 0.240 before.
+  **Updated 2026-12-19, re-run complete.** All 30 trainings are in (an earlier
+  version of this bullet reported the first twelve). Selected epochs: 7, 7, 7,
+  7, 7, 9, 10, 10, 14, 17, 19, 19, 20, 21, 23, 25, 25, 27, 32, 79, 86, 89, 121,
+  122, 126, 136, 138, 142, 143, 150 — none inside the warmup, and test AUC spans
+  0.752 to 1.000, so the chance floor excludes nothing. The degenerate selection
+  is gone; the AUC 0.752 cell is the weakest arm in the re-run and is audited,
+  as it should be. The five trainings at epoch 7 are the boundary cases the
+  correction above is about.
 - **Honest note on a guard that flatters.** Applied to the wider
   `results/RESULTS.md` corpus rather than the paper's five arms, the floor
   excludes two ShapeGGen cells (worst-seed AUC 0.448 and 0.455) and both were
@@ -1289,5 +1301,48 @@ a single mis-ordered step.
 - **What this does not fix.** The committed per-molecule records are still one
   unknown seed's, so the selection test remains a within-seed test whose seed
   is not recorded, now checked against a per-seed AUC floor. The per-seed
-  re-run in flight is what closes that gap; until it lands, the floor is
-  stricter than the records it screens.
+  re-run is what closes that gap. **It landed on 2026-12-19** — see the next
+  entry, which reports what asking the question per checkpoint actually
+  returned.
+
+## The selection verdict does not survive the seed 2026-12-19
+
+The per-seed re-run landed (70 cells × 3 seeds, 210 arms, comparability gate
+clean) and was used to ask the manuscript's selection question once per
+checkpoint instead of once per cell. The answer is a negative result for the
+pooled framing, and it is the most consequential caveat the re-run produced.
+Numbers in `RESULTS.md` ("The selection test asked once per checkpoint");
+`scripts/selection_rerun.py`, `results/SELECTION_RERUN.md`.
+
+- **No cell gives the same answer three times.** 0 of 10 families agree, across
+  all three faithfulness metrics, at every seed. A selection verdict reported
+  per cell is therefore an average over genuine per-checkpoint disagreement,
+  not a point estimate with seed noise around it.
+- **Worse, the target moves too.** Only 2 of 10 families agree on which
+  attributor the *ground truth* ranks best. For the other eight, the quantity
+  the selection test is trying to recover is a property of the checkpoint, not
+  of the attributor — so "the faithfulness metric picked the wrong attributor"
+  presupposes a right answer that is not stable.
+- **The mismatch rate itself is high and mostly real.** 78 of 90 per-seed
+  selections are mismatches; 71 survive Benjamini–Hochberg at 0.05 on the
+  paired ground-truth gap. But 19 of those 71 have a median paired gap of
+  exactly 0 — significant by rank, no difference on the median molecule — so
+  the honest count of *costly* mismatches is 51 of 90, those that are both
+  BH-significant and at least 0.10 AUROC worse on the median shared molecule.
+  Quoting 71 would credit a rank rejection with a difference it did not
+  measure.
+- **No published number moves.** `paper/figs/msdata.py` reads
+  `results/artifacts/audit` and nothing else; the re-run is a separate root
+  (`results/artifacts/selection/`) precisely so that it cannot reach Table 1
+  without a decision taken on the record. `make selection-rerun` regenerates
+  the report; nothing in `make paper` depends on it.
+- **What this does not establish.** All ten families are GINE, because only
+  GINE has four or more attributor arms per group, so this is instability
+  across seeds of one architecture and not a statement about backbones. Three
+  seeds also cannot distinguish "the verdict is unstable" from "the verdict is
+  stable but three draws were unlucky"; what it rules out is the claim that one
+  seed's verdict stands in for the cell's.
+- **What the paper should say about it is open**, and is in `TASKS.md` rather
+  than being decided here. The options are not equivalent: reporting the
+  pooled verdict with this instability as a caveat is a different paper from
+  reporting the instability as the finding.

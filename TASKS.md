@@ -335,16 +335,16 @@ Found while checking the gate's own premises, 2026-12-19:
       `FluorideCarbonyl__GINE__SubgraphX__random`. Until then their rows are
       marked in Table 1 and excluded from its bolded comparison, which is a
       disclosure, not a fix.
-      *No longer needs separate GPU work:* both cells are in the selection
-      re-run's cell list at three seeds, and the consensus gate passes over its
-      records, so the re-run is producing clean replacements. Benzene's is
-      already on disk; FluorideCarbonyl's three random seeds are the last cells
-      of the sweep. What remains is a decision rather than a computation —
-      whether Table 1 quotes the re-run's records for those two cells (clean,
-      but a different seed set from the rest of the table) or keeps the marked
-      rows and cites the re-run as the check. Do not mix: a table with two cells
-      from a different sweep and no note would be the same category of defect
-      this gate exists to catch.
+      *The computation is done.* The selection re-run completed on 2026-12-19
+      (210/210 arms, zero errors) and landed at `results/artifacts/selection/`.
+      Both cells have clean three-seed replacements: each agrees with its block
+      exactly at all three seeds — 200 of 200 molecules shared, zero class and
+      zero confidence differences, maximum gap 0.00e+00. **What remains is only
+      a decision**: whether Table 1 quotes the re-run's records for those two
+      cells (clean, but a different seed set from the rest of the table) or
+      keeps the marked rows and cites the re-run as the check. Do not mix: a
+      table with two cells from a different sweep and no note would be the same
+      category of defect this gate exists to catch. **For the user to decide.**
 - [x] **Point the consensus check at every arm, not just the tier-1 records.**
       Done 2026-12-19: `molsanity/audit/consensus_gate.py` checks both
       preconditions of a block comparison — same molecules (in both directions,
@@ -369,6 +369,29 @@ Found while checking the gate's own premises, 2026-12-19:
       reported. NaN is now treated as absent on both code paths, and a `pred`
       that never varies is not accepted as evidence of agreement.
 
+- [x] **Re-run the selection arm per seed.** Done 2026-12-19. All 210 arms (70
+      cells × 3 seeds), zero errors, comparability gate clean, landed at
+      `results/artifacts/selection/` as the eighth census root. Analysed per
+      checkpoint by `scripts/selection_rerun.py` (21 tests,
+      `results/SELECTION_RERUN.md`, `make selection-rerun`). No published number
+      moves: `msdata` reads `results/artifacts/audit` only, and this root is
+      separate on purpose.
+
+- [ ] **Decide what the paper says about per-seed instability.** *New, and it
+      outranks the lead question below because it bears on it.* Asking the
+      selection test once per checkpoint instead of once per cell:
+      **0 of 10 families give the same verdict at all three seeds**, and only
+      **2 of 10** agree even on which attributor the ground truth ranks best.
+      78 of 90 per-seed selections are mismatches, 71 survive BH at 0.05, and
+      51 of 90 are both significant and cost ≥ 0.10 AUROC on the median shared
+      molecule. So the pooled verdict Table 1 reports is an average over real
+      disagreement, not a point estimate with seed noise around it. Three
+      options, none free: (a) keep the pooled table and add the instability as
+      a stated caveat; (b) report per-seed verdicts alongside the pooled one;
+      (c) make the instability the finding. Caveats that bound all three: all
+      ten families are GINE, and three seeds cannot separate "unstable" from
+      "stable but unlucky". Recorded in `LIMITATIONS.md`. **For the user.**
+
 - [ ] **Decide what leads the paper.** Three candidates, in descending order of
       how well they are supported. (1) *Benchmark validity is a property of the
       (model, benchmark) pair, ranging 0%-99%, and is not predictable from the
@@ -377,6 +400,8 @@ Found while checking the gate's own premises, 2026-12-19:
       rates*: a census, no inference needed, with MUTAG at 8.6% the striking
       case. (3) *Gating fixes selection*: p = 0.219, cannot be led with. Not a
       decision to take quietly — (1) is a different paper from the one drafted.
+      The per-seed instability above is now a fourth candidate, and it is the
+      one most directly about the paper's own instrument.
 - [ ] **Fix or bound the inert-operator problem.** `occ_spearman`,
       `occ_top1_agreement`, `fidelity_plus/minus` and `rationale_reliance` are
       all reported for BA-2Motifs and ShapeGGen in `RESULTS.md` and are
@@ -431,14 +456,15 @@ Found while checking the gate's own premises, 2026-12-19:
   it starts from nothing and its full set is only ~250 MB. The two repositories
   differ on purpose; this note exists so neither looks like an oversight.
 
-- **In-flight exposure while the selection re-run is going.** The run's output
-  lives in the session scratchpad, not the repo: currently 36 checkpoints
-  (6.7 MB) and ~23 MB of audit records, the expensive part being roughly ten
-  hours of SubgraphX. The scratchpad has survived every container restart so
-  far, but it does not survive the session being reclaimed. Land the records
-  into `results/artifacts/` as soon as the run completes; do **not** land them
-  partially, because `scripts/` globs `results/artifacts/audit/*/records` and a
-  half-populated directory would feed incomplete cells into generated tables.
+- **In-flight exposure while the selection re-run was going.** *Resolved
+  2026-12-19 — the run completed and the records are committed.* The run's
+  output lived in the session scratchpad, not the repo, and would not have
+  survived the session being reclaimed; the expensive part was roughly ten
+  hours of SubgraphX. All 210 arms are now under
+  `results/artifacts/selection/`. The landing was deliberately all-or-nothing:
+  `scripts/land_arm.py` refuses a partial run, because `scripts/` globs
+  `results/artifacts/*/records` and a half-populated directory would feed
+  incomplete cells into generated tables.
 
 ## Known-good, do not regress
 

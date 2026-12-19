@@ -218,16 +218,83 @@ flagged arm reaches is 0.19 — three orders of magnitude of clearance on each
 side of the 1e-4 cut, and every tolerance in [1e-6, 1e-3] gives identical
 verdicts on every root (pinned by `tests/test_consensus_gate.py`).
 
-The per-seed selection re-run now in flight is clean: **206 arms in 30 families,
-nothing flagged**, which also means the re-run supplies defect-free replacements
-for the two arms above at GINE. `Benzene__GINE__PGExplainer__random` agrees with
+The per-seed selection re-run is **complete and clean**: all **210 arms in 30
+families, nothing flagged**, landed at `results/artifacts/selection/` and now
+the eighth root in the census above. Both arms flagged above have defect-free
+three-seed replacements in it. `Benzene__GINE__PGExplainer__random` agrees with
 its block exactly at all three seeds (200 of 200 molecules shared, zero class or
-confidence differences); `FluorideCarbonyl__GINE__SubgraphX__random` is still
-running.
+confidence differences), and so does
+`FluorideCarbonyl__GINE__SubgraphX__random`. Whether Table 1 should quote those
+replacements is a decision, not a computation, and is open in `TASKS.md`.
 
 The check also runs on the way in: `scripts/land_arm.py` refuses to land a run
 holding an uncomparable arm. Nothing stood between the two defective arms and
 every downstream table the first time.
+
+### The selection test asked once per checkpoint
+
+Reviewer 1 asked for the headline seed by seed rather than pooled. The completed
+re-run makes that askable properly: 70 cells × 3 seeds, every arm of a (cell,
+seed) audited over the same 200 molecules against the same frozen predictor.
+`scripts/selection_rerun.py` runs the selection test once per (dataset,
+backbone, split, **seed**) instead of once per cell, because a practitioner
+holds a checkpoint, not an across-seed mean. Full report in
+`results/SELECTION_RERUN.md` (`make selection-rerun`); 21 tests in
+`tests/test_selection_rerun.py` pin it.
+
+- **30 families, all 30 tested**, none excluded by the chance floor — the
+  weakest checkpoint in the re-run tests at AUC **0.752**
+  (`MUTAG/GINE/scaffold` seed 2, accuracy 0.585).
+- **78 of 90 per-seed selections pick an attributor the ground truth does not
+  rank best.** 71 of those 78 survive Benjamini–Hochberg at 0.05 (p ≤ 0.0455)
+  on the paired ground-truth gap over the shared molecules.
+- **But 19 of those 71 have a median paired gap of exactly 0** — significant by
+  rank, no difference on the median molecule. Counting all 71 as the cost of a
+  wrong selection would credit a rank rejection with a difference it did not
+  measure. The defensible count is **51 of 90**: both BH-significant and at
+  least 0.10 AUROC worse on the median shared molecule.
+- **0 of 10 families reach the same verdict at every seed.** Not one cell gives
+  the same answer three times.
+- **Only 2 of 10 families even agree on which attributor the ground truth ranks
+  best.** For the other eight, the quantity the selection test is trying to
+  recover is itself a property of the checkpoint rather than of the attributor.
+  Families whose *pick* is stable across all three seeds, by metric: occlusion ρ
+  2, Fidelity+ 1, characterization 2, of 10.
+
+This is a negative result for the pooled framing, and it is the strongest
+caveat the re-run produced: a selection verdict reported per cell is an average
+over genuine per-checkpoint disagreement, not a point estimate with seed noise
+around it. It does not move any published number — `msdata` reads
+`results/artifacts/audit` and nothing else, and this root is separate on
+purpose — but what the paper should say in light of it is open in `TASKS.md`.
+
+### Model selection in the completed re-run
+
+30 distinct trainings (one per dataset × split × seed; every attributor of a
+seed shares the checkpoint, verified by `config_hash` and by the comparability
+gate). `MODEL_SELECTION_VERSION = 2` sets `min_select_epoch = 7` for all 30.
+
+- Selected epochs: 7, 7, 7, 7, 7, 9, 10, 10, 14, 17, 19, 19, 20, 21, 23, 25, 25,
+  27, 32, 79, 86, 89, 121, 122, 126, 136, 138, 142, 143, 150. **None inside the
+  warmup**, by construction.
+- **The warmup guard is binding on 5 of the 30**, not inert. All five are
+  Benzene/GINE, whose validation AUC reaches 1.000 at epoch 4–6; the unguarded
+  argmax sat inside the warmup and the guard moved selection to epoch 7. All
+  five test at AUC 1.000 either way, so the guard changed which checkpoint was
+  selected without changing any conclusion — but the earlier claim that it
+  "cannot move a run whose best epoch already sits past the warmup, which is
+  every healthy cell observed" is not true of this run. Corrected in
+  `LIMITATIONS.md`.
+- Test AUC spans 0.752 to 1.000; **nothing at or below chance**, so the chance
+  floor excludes nothing here. The pre-guard pass of this same re-run had
+  `MUTAG/GINE/scaffold` seed 2 at 0.240 — that is what the guard fixed.
+- Three config hashes are each shared by three families (Benzene,
+  FluorideCarbonyl and MolMotifHard at the same seed on the random split). The
+  hash covers the training configuration, which is identical across those
+  datasets; the checkpoint paths are namespaced by dataset and the models
+  differ (selected epochs 9/138/20 at seed 0, test AUC 1.000/0.974/0.999). No
+  checkpoint is shared between families. Recorded because it looks alarming and
+  is not.
 
 ## Classification audit matrix (dataset × backbone × attributor)
 

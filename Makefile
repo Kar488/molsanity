@@ -1,5 +1,5 @@
 .PHONY: install install-graph test smoke all clean lint paper consensus-gate \
-	consensus-census
+	consensus-census selection-rerun
 
 PY ?= python
 
@@ -38,6 +38,13 @@ consensus-gate:
 consensus-census:
 	$(PY) -m molsanity.audit.consensus_gate results/artifacts --census \
 		--out results/CONSENSUS_GATE.md
+
+# The selection test asked once per checkpoint rather than once per cell, over
+# the three-seed re-run root. Reports to its own file: this root is deliberately
+# NOT the one msdata reads, so nothing here can move a manuscript number.
+selection-rerun:
+	PYTHONPATH=paper/figs:. $(PY) scripts/selection_rerun.py \
+		--out results/SELECTION_RERUN.md
 
 lint:
 	ruff check molsanity tests || true

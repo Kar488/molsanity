@@ -624,7 +624,9 @@ def main() -> int:
                   f"- exact paired sign-flip test on the {better + worse} cells "
                   f"that moved: **p = {p:.3f}**", ""]
 
-        missing = sorted(set(ungated) - set(gated))
+        # Inert datasets are excluded above, so a cell of theirs dropping out
+        # here is not something the gate did to a working benchmark.
+        missing = sorted(k for k in set(ungated) - set(gated) if k[0] not in inert)
         if missing:
             lines += [f"**{len(missing)} cell(s) cannot be audited at all once gated**, "
                       f"because fewer than {MIN_VALID} molecules survive in some "

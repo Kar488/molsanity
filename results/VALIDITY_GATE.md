@@ -129,10 +129,8 @@ instead of the genuinely best attributor. Zero means it picked correctly.
 - gating helps in **4** cells, hurts in **2**, unchanged in **5**
 - exact paired sign-flip test on the 6 cells that moved: **p = 0.219**
 
-**3 cell(s) cannot be audited at all once gated**, because fewer than 5 molecules survive in some attributor arm:
+**1 cell(s) cannot be audited at all once gated**, because fewer than 5 molecules survive in some attributor arm:
 
-- BA-2Motifs / GINE / random
-- BA-2Motifs / GINE / scaffold
 - MolMotifHard / GINE / random
 
 Gating reduces the mean cost and raises the correct-pick count, but with 11 cells the paired test does **not** clear 0.05 (p = 0.219). The direction is consistent -- it helps in 4 cells and hurts in 2 -- and the two largest moves are whole-cell reversals rather than small shifts, but on this evidence the gate is a well-motivated procedure with a suggestive effect, not a demonstrated fix. Reporting it as a fix would be overclaiming.

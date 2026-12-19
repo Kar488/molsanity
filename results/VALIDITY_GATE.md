@@ -5,24 +5,62 @@ records. A molecule **passes** when occluding its ground-truth atoms moves
 the prediction more than occluding everything else (`rationale_reliance > 0.5`, the rule in
 `molsanity/audit/rationale.py`). A molecule that fails has an answer key
 the model does not rely on, so a low attribution score there is a fact about
-the model, not the explanation. The last column drops the line to `> 0` -- the ground truth only has to move the
-prediction the right way, not to beat the rest of the molecule -- so the
-pass rate can be read independently of where the line was drawn.
+the model, not the explanation.
 
-## Pass rate
+Counts below are of distinct (model, molecule) pairs. A molecule is
+audited once per attributor, but its reliance does not depend on the
+attributor, so the raw appearances are deduplicated; otherwise every
+total would be inflated by the number of attributor arms.
 
-| dataset | molecule-scores | pass | fail | pass rate | pass rate (weak) |
+## How much of each benchmark survives the gate
+
+| dataset | molecules | survive | lost | survival | survival (weak) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| BA-2Motifs | 2400 | 12 | 2388 | **0.5%** | 19.5% |
-| Benzene | 1298 | 888 | 410 | **68.4%** | 68.4% |
-| FluorideCarbonyl | 1278 | 1238 | 40 | **96.9%** | 99.0% |
-| MUTAG | 1221 | 234 | 987 | **19.2%** | 60.4% |
-| MolMotif | 2101 | 937 | 1164 | **44.6%** | 82.3% |
-| MolMotifHard | 2211 | 801 | 1410 | **36.2%** | 53.1% |
-| ShapeGGen | 700 | 329 | 371 | **47.0%** | 60.0% |
-| SynthMotifs | 4400 | 3085 | 1315 | **70.1%** | 90.2% |
+| FluorideCarbonyl | 254 | 240 | 14 | **94.5%** | 98.8% |
+| Benzene | 262 | 193 | 69 | **73.7%** | 73.7% |
+| SynthMotifs | 2,000 | 1,207 | 793 | **60.4%** | 82.2% |
+| MolMotif | 955 | 523 | 432 | **54.8%** | 67.3% |
+| MolMotifHard | 1,005 | 489 | 516 | **48.7%** | 77.3% |
+| ShapeGGen | 100 | 47 | 53 | **47.0%** | 60.0% |
+| MUTAG | 555 | 48 | 507 | **8.6%** | 47.4% |
+| BA-2Motifs | 400 | 2 | 398 | **0.5%** | 19.5% |
+| **all** | **5,531** | **2,749** | **2,782** | **49.7%** | **70.7%** |
 
-Overall: **7524/15609 = 48.2%** of scored molecules have a key the model relies on (68.2% under the weak rule).
+`weak` drops the line to `reliance > 0`: the ground truth need only move
+the prediction the right way, without having to beat the rest of the
+molecule. The two rules rank the benchmarks similarly but not identically (Spearman rho = 0.881 across 8 datasets), and the best and worst benchmarks are the same under both. Where a dataset sits in the middle of the table does depend on the cut, so only the extremes should be read as rank claims.
+
+### What survives as a usable benchmark
+
+Losing molecules is not the same as losing the benchmark. An attributor
+arm stays usable while at least 5 of its molecules survive; a
+comparison between attributors needs at least four surviving arms in the
+same backbone-and-split group. This is what is left to audit *with*:
+
+| dataset | arms kept | rankable groups, before | after |
+| --- | ---: | ---: | ---: |
+| BA-2Motifs | 0/12 | 2 | **0** |
+| Benzene | 14/14 | 2 | **2** |
+| FluorideCarbonyl | 14/14 | 2 | **2** |
+| MUTAG | 15/22 | 2 | **2** |
+| MolMotif | 19/22 | 2 | **2** |
+| MolMotifHard | 15/22 | 2 | **1** |
+| ShapeGGen | 14/14 | 2 | **2** |
+| SynthMotifs | 21/22 | 2 | **2** |
+
+### The same question asked per backbone
+
+Validity is a property of the trained model, so it is not constant across
+backbones. Coverage is uneven -- GINE carries most of the matrix -- so
+these are reported as measured, not as a balanced comparison.
+
+| backbone | molecules | survival |
+| --- | ---: | ---: |
+| AttentiveFP | 903 | **63.7%** |
+| GCN | 903 | **58.6%** |
+| GINE | 1,919 | **49.3%** |
+| MPNN | 903 | **40.3%** |
+| GAT | 903 | **37.0%** |
 
 ## Selection test, ranked by `occ_spearman`
 

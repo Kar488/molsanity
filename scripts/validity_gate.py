@@ -107,6 +107,114 @@ def load_cells(root: Path) -> dict[tuple, dict]:
     return cells
 
 
+def survival(cells):
+    """How much of each benchmark is left once the gate is applied.
+
+    Returns ``(per_dataset, per_backbone, arms, groups)``.
+
+    Reliance is a property of (molecule, model), not of the attributor, so a
+    molecule appears once per attributor arm.  Counting those raw appearances
+    inflates every total by the number of arms, so molecules are deduplicated
+    on (dataset, backbone, split, graph_id) first -- the question a reader
+    wants answered is how many *molecules* have a key this model uses.
+
+    Molecules lost is not the same as the benchmark lost.  ``arms`` counts the
+    attributor arms that keep at least ``MIN_VALID`` molecules, and ``groups``
+    counts the backbone-and-split groups that keep at least four such arms,
+    which is the minimum for ranking attributors against each other at all.
+    ``rankable_before`` holds the groups that had four arms to begin with, so
+    that thin coverage is not misread as damage the gate did.
+    """
+    seen: dict[tuple, float] = {}
+    for (dataset, backbone, _, split), d in cells.items():
+        for r in d["valid"] + d["invalid"]:
+            gid = r.get("graph_id")
+            if gid is None:
+                continue
+            seen[(dataset, backbone, split, gid)] = float(r["rationale_reliance"])
+
+    per_dataset = defaultdict(lambda: {"valid": 0, "invalid": 0, "weak": 0})
+    per_backbone = defaultdict(lambda: {"valid": 0, "invalid": 0, "weak": 0})
+    for (dataset, backbone, _, _), rel in seen.items():
+        for bucket in (per_dataset[dataset], per_backbone[backbone]):
+            bucket["valid" if rel > RELIANCE_THRESHOLD else "invalid"] += 1
+            if rel > RELIANCE_THRESHOLD_WEAK:
+                bucket["weak"] += 1
+
+    arms = defaultdict(lambda: {"total": 0, "kept": 0})
+    groups = defaultdict(lambda: {"total": set(), "kept": set(),
+                                  "rankable_before": set()})
+    for (dataset, backbone, _, split), d in cells.items():
+        arms[dataset]["total"] += 1
+        groups[dataset]["total"].add((backbone, split))
+        if len(d["valid"]) >= MIN_VALID:
+            arms[dataset]["kept"] += 1
+
+    for dataset, g in groups.items():
+        for backbone, split in g["total"]:
+            members = [d for (ds, bb, _, sp), d in cells.items()
+                       if ds == dataset and bb == backbone and sp == split]
+            if len(members) >= 4:
+                g["rankable_before"].add((backbone, split))
+                if sum(1 for d in members if len(d["valid"]) >= MIN_VALID) >= 4:
+                    g["kept"].add((backbone, split))
+    return per_dataset, per_backbone, arms, groups
+
+
+def _spearman(xs, ys) -> float:
+    """Spearman rho with average ranks for ties."""
+    def ranks(v):
+        order = sorted(range(len(v)), key=lambda i: v[i])
+        out = [0.0] * len(v)
+        i = 0
+        while i < len(order):
+            j = i
+            while j + 1 < len(order) and v[order[j + 1]] == v[order[i]]:
+                j += 1
+            avg = (i + j) / 2 + 1
+            for k in range(i, j + 1):
+                out[order[k]] = avg
+            i = j + 1
+        return out
+
+    rx, ry = ranks(list(xs)), ranks(list(ys))
+    n = len(rx)
+    mx, my = sum(rx) / n, sum(ry) / n
+    num = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
+    dx = sum((a - mx) ** 2 for a in rx) ** 0.5
+    dy = sum((b - my) ** 2 for b in ry) ** 0.5
+    return num / (dx * dy) if dx and dy else float("nan")
+
+
+def _threshold_agreement(per_dataset) -> str:
+    """State, rather than assume, how far the ranking depends on the cut."""
+    names = sorted(per_dataset)
+    strong, weak = [], []
+    for d in names:
+        c = per_dataset[d]
+        total = c["valid"] + c["invalid"]
+        if not total:
+            continue
+        strong.append(c["valid"] / total)
+        weak.append(c["weak"] / total)
+    if len(strong) < 3:
+        return "Too few datasets to compare the two rules."
+    rho = _spearman(strong, weak)
+    o_s = sorted(range(len(strong)), key=lambda i: -strong[i])
+    o_w = sorted(range(len(weak)), key=lambda i: -weak[i])
+    if o_s == o_w:
+        return ("The two rules rank the benchmarks identically, so the ranking is "
+                "not an artefact of where the line was drawn.")
+    ends = ("the best and worst benchmarks are the same under both"
+            if o_s[0] == o_w[0] and o_s[-1] == o_w[-1] else
+            f"the extremes differ too ({names[o_s[0]]}/{names[o_s[-1]]} against "
+            f"{names[o_w[0]]}/{names[o_w[-1]]})")
+    return (f"The two rules rank the benchmarks similarly but not identically "
+            f"(Spearman rho = {rho:.3f} across {len(strong)} datasets), and "
+            f"{ends}. Where a dataset sits in the middle of the table does depend "
+            "on the cut, so only the extremes should be read as rank claims.")
+
+
 def exact_signflip_p(diffs) -> float:
     """Two-sided exact paired permutation test on the mean difference.
 
@@ -178,14 +286,7 @@ def main() -> int:
     if not cells:
         raise SystemExit(f"no ground-truth cells with records under {args.root}")
 
-    # --- 1. pass rate per dataset -------------------------------------------
-    per_dataset = defaultdict(
-        lambda: {"valid": 0, "invalid": 0, "unknown": 0, "weak": 0})
-    for (dataset, _, _, _), d in cells.items():
-        per_dataset[dataset]["valid"] += len(d["valid"])
-        per_dataset[dataset]["invalid"] += len(d["invalid"])
-        per_dataset[dataset]["unknown"] += d["unknown"]
-        per_dataset[dataset]["weak"] += d["weak"]
+    per_dataset, per_backbone, arms, groups_kept = survival(cells)
 
     lines = ["# VALIDITY_GATE.md — how much of each benchmark has a key the model uses",
              "",
@@ -195,26 +296,54 @@ def main() -> int:
              f"(`rationale_reliance > {RELIANCE_THRESHOLD}`, the rule in",
              "`molsanity/audit/rationale.py`). A molecule that fails has an answer key",
              "the model does not rely on, so a low attribution score there is a fact about",
-             "the model, not the explanation. The last column drops the line to "
-             f"`> {RELIANCE_THRESHOLD_WEAK:g}` -- the ground truth only has to move the",
-             "prediction the right way, not to beat the rest of the molecule -- so the",
-             "pass rate can be read independently of where the line was drawn.", "",
-             "## Pass rate", "",
-             "| dataset | molecule-scores | pass | fail | pass rate | pass rate (weak) |",
+             "the model, not the explanation.", "",
+             "Counts below are of distinct (model, molecule) pairs. A molecule is",
+             "audited once per attributor, but its reliance does not depend on the",
+             "attributor, so the raw appearances are deduplicated; otherwise every",
+             "total would be inflated by the number of attributor arms.", "",
+             "## How much of each benchmark survives the gate", "",
+             "| dataset | molecules | survive | lost | survival | survival (weak) |",
              "| --- | ---: | ---: | ---: | ---: | ---: |"]
-    for dataset in sorted(per_dataset):
+    for dataset in sorted(per_dataset, key=lambda d: -per_dataset[d]["valid"]
+                          / max(1, per_dataset[d]["valid"] + per_dataset[d]["invalid"])):
         c = per_dataset[dataset]
         total = c["valid"] + c["invalid"]
         rate = c["valid"] / total if total else float("nan")
         weak = c["weak"] / total if total else float("nan")
-        lines.append(f"| {dataset} | {total} | {c['valid']} | {c['invalid']} | "
+        lines.append(f"| {dataset} | {total:,} | {c['valid']:,} | {c['invalid']:,} | "
                      f"**{rate:.1%}** | {weak:.1%} |")
     allv = sum(c["valid"] for c in per_dataset.values())
     alln = sum(c["valid"] + c["invalid"] for c in per_dataset.values())
     allw = sum(c["weak"] for c in per_dataset.values())
-    lines += ["", f"Overall: **{allv}/{alln} = {allv / alln:.1%}** of scored molecules "
-                  "have a key the model relies on "
-                  f"({allw / alln:.1%} under the weak rule).", ""]
+    lines += [f"| **all** | **{alln:,}** | **{allv:,}** | **{alln - allv:,}** | "
+              f"**{allv / alln:.1%}** | **{allw / alln:.1%}** |", "",
+              "`weak` drops the line to "
+              f"`reliance > {RELIANCE_THRESHOLD_WEAK:g}`: the ground truth need only move",
+              "the prediction the right way, without having to beat the rest of the",
+              "molecule. " + _threshold_agreement(per_dataset), "",
+              "### What survives as a usable benchmark", "",
+              "Losing molecules is not the same as losing the benchmark. An attributor",
+              f"arm stays usable while at least {MIN_VALID} of its molecules survive; a",
+              "comparison between attributors needs at least four surviving arms in the",
+              "same backbone-and-split group. This is what is left to audit *with*:", "",
+              "| dataset | arms kept | rankable groups, before | after |",
+              "| --- | ---: | ---: | ---: |"]
+    for dataset in sorted(arms):
+        a, g = arms[dataset], groups_kept[dataset]
+        before = len(g["rankable_before"])
+        lines.append(f"| {dataset} | {a['kept']}/{a['total']} | {before} | "
+                     f"**{len(g['kept'])}** |")
+    lines += ["", "### The same question asked per backbone", "",
+              "Validity is a property of the trained model, so it is not constant across",
+              "backbones. Coverage is uneven -- GINE carries most of the matrix -- so",
+              "these are reported as measured, not as a balanced comparison.", "",
+              "| backbone | molecules | survival |", "| --- | ---: | ---: |"]
+    for backbone in sorted(per_backbone, key=lambda b: -per_backbone[b]["valid"]
+                           / max(1, per_backbone[b]["valid"] + per_backbone[b]["invalid"])):
+        c = per_backbone[backbone]
+        total = c["valid"] + c["invalid"]
+        lines.append(f"| {backbone} | {total:,} | **{c['valid'] / total:.1%}** |")
+    lines.append("")
 
     # --- 2. does gating change the selection result? ------------------------
     ungated = {(r["dataset"], r["backbone"], r["split"]): r

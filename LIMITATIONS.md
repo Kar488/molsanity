@@ -72,9 +72,9 @@ current alongside RESULTS.md.
   patched: a method could score well on every axis reported here and still
   hallucinate a rationale for every inactive molecule it sees.
 - **The headline audit numbers are computed ungated (measured 2026-12-19).**
-  `scripts/validity_gate.py` shows that only 48.2% of the 15,609 scored
-  molecules have a ground-truth rationale the trained model actually relies on
-  (`results/VALIDITY_GATE.md`). Every matrix number in `RESULTS.md` is averaged
+  `scripts/validity_gate.py` shows that only 49.7% of the 5,531 audited
+  (model, molecule) pairs have a ground-truth rationale the trained model
+  actually relies on (`results/VALIDITY_GATE.md`). Every matrix number is averaged
   over passing and failing molecules alike, which is the convention in the
   literature this benchmarks against, and is what makes the comparison to prior
   work apples-to-apples. It also means a cell's `gt_auroc` is partly a statement

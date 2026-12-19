@@ -102,6 +102,93 @@ def test_exact_signflip_p_ignores_exact_ties():
     assert vg.exact_signflip_p([-1.0, 0.0, 0.0]) == vg.exact_signflip_p([-1.0])
 
 
+def _cell(tmp_path, dataset, backbone, attributor, split, reliances):
+    d = tmp_path / f"{dataset}__{backbone}__{attributor}__{split}"
+    d.mkdir(parents=True)
+    (d / "records.json").write_text(json.dumps(
+        [{"graph_id": i, "rationale_reliance": r, "gt_auroc": 0.8,
+          "occ_spearman": 0.5} for i, r in enumerate(reliances)]))
+
+
+def test_survival_deduplicates_molecules_across_attributor_arms(tmp_path):
+    """The same molecule audited by seven attributors is one molecule.
+
+    Reliance does not depend on the attributor, so counting raw appearances
+    would multiply every benchmark total by the number of arms.
+    """
+    rels = [0.9, 0.9, 0.1, 0.1, -0.2]
+    for a in ("IntegratedGradients", "Saliency", "GNNExplainer", "PGExplainer"):
+        _cell(tmp_path, "D", "GINE", a, "random", rels)
+    per_dataset, per_backbone, _, _ = vg.survival(vg.load_cells(tmp_path))
+    assert per_dataset["D"] == {"valid": 2, "invalid": 3, "weak": 4}
+    assert per_backbone["GINE"] == {"valid": 2, "invalid": 3, "weak": 4}
+
+
+def test_survival_counts_the_same_molecule_once_per_model(tmp_path):
+    # Validity is a property of (molecule, model): the same graph_id under a
+    # different backbone or split is a separate measurement, not a duplicate.
+    for bb in ("GINE", "GAT"):
+        for sp in ("random", "scaffold"):
+            _cell(tmp_path, "D", bb, "IntegratedGradients", sp, [0.9, 0.1])
+    per_dataset, per_backbone, _, _ = vg.survival(vg.load_cells(tmp_path))
+    assert per_dataset["D"]["valid"] == 4   # 2 backbones x 2 splits x 1 passing
+    assert per_backbone["GAT"]["valid"] == 2
+
+
+def test_survival_separates_thin_coverage_from_gate_damage(tmp_path):
+    # Group A has four arms and keeps them; group B only ever had three, so it
+    # was never rankable and the gate must not be blamed for it.
+    for a in ("A", "B", "C", "D"):
+        _cell(tmp_path, "D", "GINE", a, "random", [0.9] * 10)
+    for a in ("A", "B", "C"):
+        _cell(tmp_path, "D", "GAT", a, "random", [0.9] * 10)
+    _, _, arms, groups = vg.survival(vg.load_cells(tmp_path))
+    assert arms["D"] == {"total": 7, "kept": 7}
+    assert groups["D"]["rankable_before"] == {("GINE", "random")}
+    assert groups["D"]["kept"] == {("GINE", "random")}
+
+
+def test_survival_marks_a_group_the_gate_destroys(tmp_path):
+    # Four arms before, but only two molecules survive in each: not rankable.
+    for a in ("A", "B", "C", "D"):
+        _cell(tmp_path, "D", "GINE", a, "random", [0.9, 0.9] + [0.1] * 8)
+    _, _, arms, groups = vg.survival(vg.load_cells(tmp_path))
+    assert arms["D"]["kept"] == 0
+    assert groups["D"]["rankable_before"] == {("GINE", "random")}
+    assert groups["D"]["kept"] == set()
+
+
+@pytest.mark.parametrize("xs,ys,expected", [
+    ([1, 2, 3], [1, 2, 3], 1.0),
+    ([1, 2, 3], [3, 2, 1], -1.0),
+    ([1, 2, 3, 4], [1, 2, 2, 4], 0.9486833),   # average ranks for the tie
+])
+def test_spearman(xs, ys, expected):
+    assert vg._spearman(xs, ys) == pytest.approx(expected)
+
+
+def test_threshold_agreement_reports_disagreement_rather_than_assuming_it_away():
+    # Strong order A > B > C; weak order A > C > B. The sentence must not
+    # claim the two rules agree.
+    per_dataset = {
+        "A": {"valid": 90, "invalid": 10, "weak": 99},
+        "B": {"valid": 50, "invalid": 50, "weak": 55},
+        "C": {"valid": 10, "invalid": 90, "weak": 80},
+    }
+    text = vg._threshold_agreement(per_dataset)
+    assert "not identically" in text and "rho" in text
+    assert "identically, so" not in text
+
+
+def test_threshold_agreement_reports_agreement_when_the_orders_match():
+    per_dataset = {
+        "A": {"valid": 90, "invalid": 10, "weak": 99},
+        "B": {"valid": 50, "invalid": 50, "weak": 60},
+        "C": {"valid": 10, "invalid": 90, "weak": 20},
+    }
+    assert "identically" in vg._threshold_agreement(per_dataset)
+
+
 def test_selection_needs_four_arms_and_min_valid(tmp_path):
     # Three attributors is not a ranking: no row should be produced.
     for a in ("IntegratedGradients", "Saliency", "GNNExplainer"):

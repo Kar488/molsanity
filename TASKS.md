@@ -289,13 +289,16 @@ paragraphs in `body.tex`, which are written for the pre-fix state.
 
 ## Validity gate — built 2026-12-19, follow-ups open
 
-Built: `scripts/validity_gate.py`, `tests/test_validity_gate.py` (15 tests),
+Built: `scripts/validity_gate.py`, `tests/test_validity_gate.py` (24 tests),
 report at `results/VALIDITY_GATE.md`, summarised in `RESULTS.md`. It reuses the
 package rule (`rationale_reliance > 0.5`, `molsanity/audit/rationale.py`) rather
 than inventing a threshold, and a test fails if the two ever drift apart.
 
-Measured and committed: 48.2% of 15,609 scored molecules pass. BA-2Motifs 0.5%,
-MUTAG 19.2%. Gated selection cost 0.270 → 0.158 over 13 cells, p = 0.164.
+Measured and committed: 49.7% of 5,531 (model, molecule) pairs survive.
+BA-2Motifs 0.5% and the only benchmark the gate destroys outright (0/12 arms
+keep five molecules); MUTAG 8.6% but still rankable on 48 molecules.
+Survival by backbone on the same molecules: AttentiveFP 63.7% down to GAT 37.0%.
+Gated selection cost 0.270 → 0.158 over 13 cells, p = 0.164.
 
 - [ ] **Decide whether the pass rate leads the paper.** It is a census, not an
       inference, so it needs no significance argument, and "BA-2Motifs cannot
@@ -308,10 +311,19 @@ MUTAG 19.2%. Gated selection cost 0.270 → 0.158 over 13 cells, p = 0.164.
       coherence number in `RESULTS.md` are still ungated. Doing it properly
       means a `--gate-rationale` flag through `audit/run.py` and a re-run, which
       is GPU work, not a re-analysis.
-- [ ] **Check the gate across backbones.** Only GINE has seven attributor arms
-      in the committed records, so all 13 selection cells are GINE. The pass
-      rate is a per-model quantity by construction, and a reviewer will ask
-      whether GCN/GAT/MPNN/AttentiveFP relies on the same rationales.
+- [x] **Check the gate across backbones.** Done, and it is a finding in its own
+      right: over the same 903 molecules, survival runs AttentiveFP 63.7%,
+      GCN 58.6%, GINE 49.3%, MPNN 40.3%, GAT 37.0%. Whether a benchmark is valid
+      depends on which architecture was trained on it, by a factor of 1.7.
+- [ ] **Decide how much weight the backbone spread can carry.** It is the
+      best-powered result here (same molecules, five architectures, no gating
+      choice involved), but no significance test has been run on it and the
+      backbones differ in capacity as well as in inductive bias, so "GAT ignores
+      rationales more than AttentiveFP does" is not yet established.
+- [ ] **Extend the gated selection test beyond GINE.** All 13 selection cells
+      are GINE because only GINE has four or more attributor arms committed per
+      group; the other backbones have two or three. This needs the sweep, not a
+      re-analysis.
 - [ ] **Explain BA-2Motifs at 0.5%.** It is synthetic and non-molecular, and a
       0.5% pass rate is extreme enough that an artefact of the mask (its size
       relative to the graph, or the house/cycle motif being recoverable from the

@@ -14,28 +14,56 @@ its ground-truth atoms moves the prediction more than occluding everything else
 molecule that fails, a low attribution score is a fact about the model, not
 about the attribution — the Faber et al. (KDD 2021) objection.
 
-**48.2% of the 15,609 scored molecules pass** (68.2% under the weaker rule that
-the ground truth need only move the prediction in the right direction). Per
-dataset, pass rate under the package rule:
+Counts are of distinct (model, molecule) pairs: a molecule is audited once per
+attributor, but its reliance does not depend on the attributor, so the raw
+appearances are deduplicated.
 
-| dataset | scored | pass rate |
+**49.7% of 5,531 molecules survive the gate** (70.7% under the weaker rule that
+the ground truth need only move the prediction in the right direction).
+
+| dataset | molecules | survive | survival | survival (weak) |
+| --- | ---: | ---: | ---: | ---: |
+| FluorideCarbonyl | 254 | 240 | 94.5% | 98.8% |
+| Benzene | 262 | 193 | 73.7% | 73.7% |
+| SynthMotifs | 2,000 | 1,207 | 60.4% | 82.2% |
+| MolMotif | 955 | 523 | 54.8% | 67.3% |
+| MolMotifHard | 1,005 | 489 | 48.7% | 77.3% |
+| ShapeGGen | 100 | 47 | 47.0% | 60.0% |
+| MUTAG | 555 | 48 | 8.6% | 47.4% |
+| BA-2Motifs | 400 | 2 | 0.5% | 19.5% |
+| **all** | **5,531** | **2,749** | **49.7%** | **70.7%** |
+
+The two rules rank the benchmarks similarly but not identically (Spearman
+rho = 0.881, n = 8); the best and worst are the same under both, so only the
+extremes should be read as rank claims.
+
+On **BA-2Motifs the trained models rely on the labelled motif in 2 of 400
+molecules**, and on **MUTAG in 48 of 555**. Losing molecules is not the same as
+losing the benchmark, so the arms and groups that remain usable are counted
+separately — an attributor arm needs five surviving molecules, and ranking
+attributors against each other needs four surviving arms in a group:
+
+| dataset | arms kept | rankable groups, before → after |
 | --- | ---: | ---: |
-| FluorideCarbonyl | 1,278 | 96.9% |
-| SynthMotifs | 4,400 | 70.1% |
-| Benzene | 1,298 | 68.4% |
-| ShapeGGen | 700 | 47.0% |
-| MolMotif | 2,101 | 44.6% |
-| MolMotifHard | 2,211 | 36.2% |
-| MUTAG | 1,221 | 19.2% |
-| BA-2Motifs | 2,400 | 0.5% |
+| Benzene | 14/14 | 2 → 2 |
+| FluorideCarbonyl | 14/14 | 2 → 2 |
+| ShapeGGen | 14/14 | 2 → 2 |
+| SynthMotifs | 21/22 | 2 → 2 |
+| MolMotif | 19/22 | 2 → 2 |
+| MUTAG | 15/22 | 2 → 2 |
+| MolMotifHard | 15/22 | 2 → 1 |
+| BA-2Motifs | 0/12 | 2 → 0 |
 
-On **BA-2Motifs the trained GINE model relies on the labelled motif in 12 of
-2,400 molecules**, so the benchmark cannot support a correctness claim about
-attributions for this model at all; the same is true of MolMotifHard under the
-random split, and all three of those cells drop out of the gated analysis for
-want of five surviving molecules per arm. MUTAG at 19.2% is a widely used
-ground-truth benchmark on which four molecules in five fail their own validity
-check.
+**BA-2Motifs is the only benchmark the gate destroys outright**: no attributor
+arm keeps five valid molecules, so it cannot support a correctness claim about
+attributions for these models at all. MolMotifHard loses its random-split group.
+MUTAG survives as rankable, but on 48 molecules rather than 555.
+
+Validity is a property of the trained model, not of the benchmark alone. Over
+the same molecules, survival differs by backbone: AttentiveFP 63.7%, GCN 58.6%,
+GINE 49.3%, MPNN 40.3%, GAT 37.0% (903 molecules each; GINE 1,919, which carries
+most of the matrix, so coverage is uneven and this is reported as measured
+rather than as a balanced comparison).
 
 Re-running the selection test on passing molecules only (13 cells, GINE)
 lowers the mean selection cost from 0.270 to 0.158 and raises exactly-correct

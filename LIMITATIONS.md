@@ -82,8 +82,14 @@ current alongside RESULTS.md.
   not merely noisy** — that includes `occ_spearman`, `occ_top1_agreement`,
   `fidelity_plus/minus` and `rationale_reliance`, which are reported for them
   in the matrix above without this caveat attached per row. The validity gate
-  excludes them explicitly; the rest of the audit does not. Fixing it properly
-  means an occlusion operator that can delete edges, which is a re-run.
+  excludes them explicitly, and **Table 1 of the paper now marks every such
+  value and bolds no winner among them** (`paper/figs/make_tables.py`, tested in
+  `tests/test_occlusion_inertness.py`); the rest of the audit does not. A
+  positive control runs with it: every molecular dataset responds by at least an
+  order of magnitude more than the inert pair, so the defect is confined to the
+  two synthetic topology benchmarks and does not touch the molecular results.
+  Fixing it properly means an occlusion operator that can delete edges, which is
+  a re-run.
 - **The headline audit numbers are computed ungated (measured 2026-12-19).**
   `scripts/validity_gate.py` shows that only 53.7% of the 5,031 audited
   (model, molecule) pairs on the six benchmarks where the instrument works have
@@ -97,6 +103,22 @@ current alongside RESULTS.md.
   0.169 over 11 cells, but at p = 0.219 that is suggestive, not established; it
   is reported as a procedure, not a result. Fixing this properly means gating
   every axis and re-running the matrix, which is in `TASKS.md`, not done here.
+- **Two attributor arms were audited against a different predictor and a
+  different molecule sample (found 2026-12-19).** In `Benzene / GINE / random`
+  the PGExplainer arm shares only 55 of its 200 molecules with the other six,
+  and on those 55 it predicts a different class for 20; in
+  `FluorideCarbonyl / GINE / random` the SubgraphX arm does the same (1 class
+  difference). The other six arms of each family agree with each other exactly,
+  so the premise of the comparison holds and the odd arm is identified
+  unambiguously. Those rows are marked in Table 1 and excluded from its bolded
+  within-block comparison, and the Faber partition takes the median reliance per
+  molecule so one divergent arm cannot flip a verdict — but **the two cells'
+  own numbers are still computed against the wrong predictor and are not
+  comparable with their block**. They need re-running
+  (`TASKS.md`). The check that found it,
+  `molsanity.benchmark.crossed.prediction_consensus`, existed for the GraphMask
+  defect and had only ever been run with GraphMask as the suspect; it is now run
+  over every attributor in `tests/test_occlusion_inertness.py`.
 - **CPU-only development environment.** All defaults are CPU-tractable. The
   overnight full matrix assumes a single modern GPU; without one, use `--budget`
   to run a reduced-but-honest subset (clearly labelled in reports).

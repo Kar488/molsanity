@@ -12,6 +12,8 @@ audited once per attributor, but its reliance does not depend on the
 attributor, so the raw appearances are deduplicated; otherwise every
 total would be inflated by the number of attributor arms.
 
+That independence is checked rather than assumed, and it does not always hold: on **51** molecule(s) the arms disagree about reliance although they share a model and a ground-truth mask, which happens only when an arm was scored against a different predictor. The median over a molecule's arms is used here, so no single arm can flip a verdict. The arms concerned are identified in `paper/generated/tab_tier1_*.tex` and queued for a re-run.
+
 ## Does the gate's instrument work on this benchmark at all?
 
 The gate removes atoms and watches the prediction move. Where nothing
@@ -40,7 +42,7 @@ Rows marked (inert) are shown for completeness only -- see above.
 
 | dataset | molecules | survive | lost | survival | survival (weak) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| FluorideCarbonyl | 254 | 240 | 14 | **94.5%** | 98.8% |
+| FluorideCarbonyl | 254 | 243 | 11 | **95.7%** | 98.8% |
 | Benzene | 262 | 193 | 69 | **73.7%** | 73.7% |
 | SynthMotifs | 2,000 | 1,207 | 793 | **60.4%** | 82.2% |
 | MolMotif | 955 | 523 | 432 | **54.8%** | 67.3% |
@@ -48,7 +50,7 @@ Rows marked (inert) are shown for completeness only -- see above.
 | ShapeGGen (inert) | 100 | 47 | 53 | **47.0%** | 60.0% |
 | MUTAG | 555 | 48 | 507 | **8.6%** | 47.4% |
 | BA-2Motifs (inert) | 400 | 2 | 398 | **0.5%** | 19.5% |
-| **all (instrument works)** | **5,031** | **2,700** | **2,331** | **53.7%** | **75.0%** |
+| **all (instrument works)** | **5,031** | **2,703** | **2,328** | **53.7%** | **75.0%** |
 
 `weak` drops the line to `reliance > 0`: the ground truth need only move
 the prediction the right way, without having to beat the rest of the

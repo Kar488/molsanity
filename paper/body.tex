@@ -23,7 +23,8 @@ not the substructure that determines the property. Across the \nGtCells{}
 \emph{cells} in this study --- a cell being one (dataset, trained backbone,
 attributor, split) combination, the unit everything here is measured on
 (\S\ref{sec:selectiondef}) --- that carry a node-level ground truth,
-\nFaithfulButWrong{} are positively faithful to the model and yet
+\nFaithfulButWrong{} of the \nGtCellsResponsive{} whose occlusion operator
+moves the prediction at all are positively faithful to the model and yet
 \emph{anti}-aligned with the true motif (ground-truth AUROC below the chance
 value of $0.5$). A benchmark that scores only faithfulness rates all of them as
 fine.
@@ -35,11 +36,12 @@ model does not use that substructure, because a low ground-truth score is then
 a fact about the model and not about the explanation. We test the condition
 rather than assume it, occluding the labelled substructure on every molecule
 and keeping those whose prediction collapses.\ifHasFaberPartition{} The
-objection holds for most audited molecules --- \nFaberIgnores{} carry a
-rationale the model does not rely on, against \nFaberUses{} that it does ---
-and what survives it is still unambiguous: of the \nFaberUses{} molecules whose
-prediction demonstrably depends on the labelled substructure,
-\nFaberAntiDespiteUse{} receive an attribution anti-aligned with it
+objection holds for close to half of the audited molecules --- of
+\nFaberMolecules{} molecules, \nFaberIgnores{} carry a rationale the model does
+not rely on, against \nFaberUses{} that it does --- and what survives it is
+still unambiguous: on the \nFaberUses{} molecules whose prediction demonstrably
+depends on the labelled substructure, \nFaberAntiDespiteUse{} of the
+\nFaberUsesRecords{} attributions measured are anti-aligned with it
 (\S\ref{sec:rationale}).\else{} Where the two measurements do not coexist on
 the same molecule the partition cannot be evaluated, and we say so rather than
 claim it (\S\ref{sec:rationale}).\fi
@@ -859,6 +861,12 @@ defined, \nAntiAligned{} are anti-aligned with the ground truth (GT AUROC
 $<0.5$) and \nFaithfulButWrong{} of those are simultaneously positively
 faithful to the model. That combination is the failure mode a faithfulness-only
 audit cannot see, because from the model's point of view nothing is wrong.
+The faithful-but-wrong count is taken over the \nGtCellsResponsive{} cells
+whose occlusion operator moves the prediction: on \inertDatasets{} it does not,
+so a small positive occlusion $\rho$ there is noise rather than faithfulness
+and cannot qualify a cell (see Table~\ref{tab:tier1}). Anti-alignment is read
+off GT AUROC, which does not involve occlusion, so that count stands over all
+\nGtCells{} cells.
 
 \ifHasTierOneTies
 Every value in that table is a mean over the $\nPooledSeeds{}$ seeds of its
@@ -2378,26 +2386,42 @@ occlude the ground-truth substructure and record whether the prediction
 collapses; if it does, the model demonstrably reads that substructure, and its
 attribution can be judged against it on the model's own behaviour.
 
-The objection applies to more molecules than it does not.
-\nFaberIgnores{} of the audited molecules carry a rationale the model does not
-rely on, against \nFaberUses{} that it does, and the split is visible in the
+The objection applies to close to half of the molecules. Of the
+\nFaberMolecules{} audited molecules carrying both measurements,
+\nFaberIgnores{} carry a rationale the model does not rely on, against
+\nFaberUses{} that it does, and the split is visible in the
 scores: mean GT AUROC is $\faberGtUses{}$ where the model reads the rationale
 and $\faberGtIgnores{}$ where it does not. A framework that ignored this
 distinction would be scoring the model under the guise of scoring the
-explanation, on roughly three molecules in five.
+explanation, on something close to one molecule in two.
+
+Each quantity here is counted in its own unit, which is not the same unit
+throughout. Reliance is computed from the model and the labelled substructure
+alone, so it is a property of a molecule rather than of an attribution: the
+partition above counts molecules, each once, pooled over the
+\nFaberRecords{} attribution records measured on them. The mean GT AUROC in
+each half, and the anti-aligned count below, are over those records, because an
+attribution is what is being judged. Two datasets are excluded entirely
+(\inertDatasets{}): occlusion does not move the prediction there, so reliance
+is a ratio of noise to noise. On \nFaberDisputedMolecules{} molecules the arms
+disagree about reliance although they share a model and a mask, which cannot
+happen unless an arm was scored against a different predictor; the median over
+arms is used, so no single arm can flip a verdict, and those cells are listed
+for re-running in Table~\ref{tab:tier1}.
 
 The number that settles it is what remains. Among the \nFaberUses{} molecules
 whose prediction demonstrably depends on the labelled substructure,
-\nFaberAntiDespiteUse{} --- a fraction of $\faberFracAntiDespiteUse{}$ ---
-receive an attribution \emph{anti-aligned} with it: the substructure the model
+\nFaberAntiDespiteUse{} of the \nFaberUsesRecords{} attributions measured on
+them --- a fraction of $\faberFracAntiDespiteUse{}$ ---
+are \emph{anti-aligned} with it: the substructure the model
 provably uses is ranked among the atoms the attribution deems least relevant.
 On those molecules no appeal to an alternative rationale is available. The
 attribution misdescribes a model by that model's own behaviour, and
 faithfulness metrics computed on the same molecules do not flag it. We
 therefore treat the Faber objection as a partition to report rather than a
-defeater: it removes a majority of molecules from the correctness argument, and
-what survives it is still a large, unambiguous population of wrong
-explanations.
+defeater: it removes close to half of the molecules from the correctness
+argument, and what survives it is still a large, unambiguous population of
+wrong explanations.
 \else
 The Faber partition requires a rationale-reliance measurement and a
 ground-truth score on the same molecule. No audited molecule carries both, so

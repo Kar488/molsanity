@@ -63,16 +63,29 @@ def _rationale_md(fp: dict) -> str:
         f"- molecules where it does not (Faber applies): "
         f"**{fp['n_ignores_rationale']}**",
         f"- mean GT AUROC when the model reads it: "
-        f"**{f(fp['mean_gt_auroc_when_used'])}**",
+        f"**{f(fp['mean_gt_auroc_when_used'])}** "
+        f"(over {fp['n_records_when_used']} attribution records)",
         f"- mean GT AUROC when it does not: "
-        f"**{f(fp['mean_gt_auroc_when_ignored'])}**",
+        f"**{f(fp['mean_gt_auroc_when_ignored'])}** "
+        f"(over {fp['n_records_when_ignored']} attribution records)",
+        "",
+        "Reliance depends on the model and the mask, not on the attributor, so",
+        "a molecule is counted once however many attributors scored it, at the",
+        "median reliance over its records. GT AUROC is a property of an",
+        f"attribution, so the two means are over records. "
+        f"{fp['n_inert_datasets_excluded']} dataset(s) are excluded because",
+        "occlusion does not move the prediction there, which makes reliance a",
+        f"ratio of noise to noise; on {fp['n_disputed_reliance']} molecule(s)",
+        "the arms disagree about reliance despite sharing a model and a mask,",
+        "which means an arm was scored against a different predictor.",
         "",
         "## The number that answers the objection",
         "",
-        f"**{fp['n_anti_aligned_despite_model_using_it']}** molecules "
-        f"({f(fp['frac_anti_aligned_despite_model_using_it'])} of those the model",
-        "demonstrably reads the ground truth from) still receive an attribution",
-        "anti-aligned with it. On those, no appeal to an alternative rationale",
+        f"**{fp['n_anti_aligned_despite_model_using_it']}** attributions "
+        f"({f(fp['frac_anti_aligned_despite_model_using_it'])} of the "
+        f"{fp['n_records_when_used']} measured on molecules the model",
+        "demonstrably reads the ground truth from) are anti-aligned with it.",
+        "On those, no appeal to an alternative rationale",
         "explains the result: the attribution misdescribes a model that is",
         "provably using the substructure the attribution ranks lowest.",
         "",

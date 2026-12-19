@@ -289,7 +289,7 @@ paragraphs in `body.tex`, which are written for the pre-fix state.
 
 ## Validity gate — built 2026-12-19, follow-ups open
 
-Built: `scripts/validity_gate.py`, `tests/test_validity_gate.py` (31 tests),
+Built: `scripts/validity_gate.py`, `tests/test_validity_gate.py` (33 tests),
 report at `results/VALIDITY_GATE.md`, summarised in `RESULTS.md`. It reuses the
 package rule (`rationale_reliance > 0.5`, `molsanity/audit/rationale.py`) rather
 than inventing a threshold, and a test fails if the two ever drift apart.
@@ -309,6 +309,37 @@ Measured and committed:
   rankings are uncorrelated (mean pairwise Spearman rho = -0.017). Survival
   for a given (model, benchmark) pair runs 0% to 99%.
 - Gated selection cost 0.295 → 0.169 over 11 cells, p = 0.219. Suggestive only.
+- **53.7% of 5,031 molecules survive: 2,703 pass, 2,328 fail.** The gate and
+  `paper/figs/make_tables.py` now agree exactly on those three numbers, which
+  they did not before (the paper counted 7,524/8,085 molecule-*scores* and
+  called them molecules, and included the two inert datasets).
+
+Found while checking the gate's own premises, 2026-12-19:
+
+- **The paper's Faber partition was counting the wrong unit and the wrong
+  molecules.** Corrected to 2,703 molecules that carry a rationale the model
+  reads against 2,328 that do not, over 12,509 attribution records, with the
+  two inert datasets excluded. Mean GT AUROC 0.787 against 0.697 (was 0.781 /
+  0.719); the headline fraction of anti-aligned attributions despite model use
+  is 0.184 (was 0.185), now stated over the 7,166 records it is computed on.
+  The direction of every claim survived; the counts and the prose did not, and
+  `paper/body.tex` had to stop saying the objection "applies to more molecules
+  than it does not" — it applies to 46%.
+- **Two arms were not comparing the same thing.** `Benzene / GINE / random`
+  PGExplainer and `FluorideCarbonyl / GINE / random` SubgraphX each audited a
+  different 200-molecule sample (55 shared) and, on the shared molecules, a
+  different predictor (20 and 1 class differences). See `RESULTS.md`.
+
+- [ ] **Re-run the two non-comparable cells** under the frozen predictor and
+      the shared sample: `Benzene__GINE__PGExplainer__random` and
+      `FluorideCarbonyl__GINE__SubgraphX__random`. Until then their rows are
+      marked in Table 1 and excluded from its bolded comparison, which is a
+      disclosure, not a fix. GPU work; queue behind the selection sweep.
+- [ ] **Point the consensus check at every arm in CI, not just the tier-1
+      records.** `tests/test_occlusion_inertness.py` now runs
+      `crossed.prediction_consensus` over every attributor as suspect, which is
+      how these two were found; it should run over any new records a sweep
+      lands, as a gate on the sweep rather than a test of the committed set.
 
 - [ ] **Decide what leads the paper.** Three candidates, in descending order of
       how well they are supported. (1) *Benchmark validity is a property of the

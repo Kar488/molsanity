@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Every committed cell in which attribution \emph{correctness} is measurable.} Ground truth is exact for the synthetic sets and for \molDataset{}/\hardDataset{} (the label \emph{is} the substructure), and a chemically motivated nitro-motif proxy for MUTAG. GT AUROC $=0.5$ is chance; below $0.5$ the attribution is anti-aligned with the true motif. Occlusion $\rho$ is the attribution--occlusion rank agreement (higher $=$ more faithful to the model). Every row was produced by the single run reported here; none are carried over from an earlier one. Every value is a mean over the $\nPooledSeeds{}$ seeds of its cell; per-seed means, standard deviations, minima and maxima are in Supporting Information file~3. Bold marks the best GT AUROC and the best occlusion $\rho$ within each dataset$\times$split block (emphasis only; values are unaltered). A bold value carrying \textsuperscript{\dag} leads the runner-up in its block by less than the larger of their two across-seed standard deviations, so the ordering is inside the seed-to-seed noise and should not be read as a ranking: this holds for $\tierOneNTiedGt{}$ of $\tierOneNBlocksGt{}$ blocks on GT AUROC and $\tierOneNTiedOcc{}$ of $\tierOneNBlocksOcc{}$ on occlusion $\rho$, which is the same instability Section~\ref{sec:crossed} measures directly.}
+\caption{\textbf{Every committed cell in which attribution \emph{correctness} is measurable.} Ground truth is exact for the synthetic sets and for \molDataset{}/\hardDataset{} (the label \emph{is} the substructure), and a chemically motivated nitro-motif proxy for MUTAG. GT AUROC $=0.5$ is chance; below $0.5$ the attribution is anti-aligned with the true motif. Occlusion $\rho$ is the attribution--occlusion rank agreement (higher $=$ more faithful to the model). Every row was produced by the single run reported here; none are carried over from an earlier one. Every value is a mean over the $\nPooledSeeds{}$ seeds of its cell; per-seed means, standard deviations, minima and maxima are in Supporting Information file~3. Bold marks the best GT AUROC and the best occlusion $\rho$ within each dataset$\times$split block (emphasis only; values are unaltered). A bold value carrying \textsuperscript{\dag} leads the runner-up in its block by less than the larger of their two across-seed standard deviations, so the ordering is inside the seed-to-seed noise and should not be read as a ranking: this holds for $\tierOneNTiedGt{}$ of $\tierOneNBlocksGt{}$ blocks on GT AUROC and $\tierOneNTiedOcc{}$ of $\tierOneNBlocksOcc{}$ on occlusion $\rho$, which is the same instability Section~\ref{sec:crossed} measures directly. Values marked \textsuperscript{\ddag} come from cells where the occlusion operator does not move the prediction: it blanks node features and leaves the edges intact, so a model that classifies from topology alone is invisible to it. Removing the atoms the attribution ranks highest and then removing the rest moves the predicted probability by at most $0.034$ in total on BA-2Motifs and ShapeGGen, against $0.344$ or more on every other dataset here. Occlusion $\rho$ and the fidelities are ratios of that movement, so for those rows they are noise over noise: they are printed because they were measured, no winner is bolded among them, and they support no claim in either direction. An attributor marked \textsuperscript{s} audited a different sample of molecules from the other arms of its block: PGExpl. on Benzene/GINE/random (145 of its 200 molecules are outside the sample the other arms share; on the 55 shared molecules it also predicts a different class for 20); SubgraphX on FluorideCarbonyl/GINE/random (145 of its 200 molecules are outside the sample the other arms share; on the 55 shared molecules it also predicts a different class for 1). Those rows are reported but excluded from the bolded within-block comparison, which assumes a common molecule set; the cells are queued for a re-run under the frozen predictor and the shared sample.}
 \label{tab:tier1}
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
@@ -9,25 +9,25 @@
 \toprule
 \textbf{dataset} & \textbf{backbone} & \textbf{attributor} & \textbf{split} & \textbf{$n$} & \textbf{acc} & \textbf{AUC} & \textbf{GT AUROC} & \textbf{GT AUPRC} & \textbf{occ.\ $\rho$} & \textbf{Fid+} & \textbf{Fid--} & \textbf{stab.} \\
 \midrule
-BA-2Motifs & GINE & GNNExpl. & random & 200 & 0.767 & 1.000 & 0.511 & 0.308 & $-$0.027 & $-$0.001 & 0.019 & 0.951 \\
-BA-2Motifs & GINE & GuidedBP & random & 200 & 0.767 & 1.000 & 0.945 & 0.901 & $-$0.248 & 0.039 & $-$0.006 & 0.745 \\
-BA-2Motifs & GINE & Input$\times$Grad & random & 200 & 0.767 & 1.000 & 0.975 & 0.908 & $-$0.191 & 0.030 & 0.001 & 0.796 \\
-BA-2Motifs & GINE & IG & random & 200 & 0.767 & 1.000 & \textbf{0.997}\textsuperscript{\dag} & 0.988 & $-$0.204 & 0.030 & 0.001 & 0.645 \\
-BA-2Motifs & GINE & PGExpl. & random & 200 & 0.767 & 1.000 & 0.398 & 0.304 & \textbf{0.015}\textsuperscript{\dag} & 0.006 & 0.027 & 0.305 \\
-BA-2Motifs & GINE & Saliency & random & 200 & 0.767 & 1.000 & 0.975 & 0.908 & $-$0.191 & 0.030 & 0.001 & 0.796 \\
+BA-2Motifs & GINE & GNNExpl. & random & 200 & 0.767 & 1.000 & 0.511 & 0.308 & $-$0.027\textsuperscript{\ddag} & $-$0.001\textsuperscript{\ddag} & 0.019\textsuperscript{\ddag} & 0.951 \\
+BA-2Motifs & GINE & GuidedBP & random & 200 & 0.767 & 1.000 & 0.945 & 0.901 & $-$0.248\textsuperscript{\ddag} & 0.039\textsuperscript{\ddag} & $-$0.006\textsuperscript{\ddag} & 0.745 \\
+BA-2Motifs & GINE & Input$\times$Grad & random & 200 & 0.767 & 1.000 & 0.975 & 0.908 & $-$0.191\textsuperscript{\ddag} & 0.030\textsuperscript{\ddag} & 0.001\textsuperscript{\ddag} & 0.796 \\
+BA-2Motifs & GINE & IG & random & 200 & 0.767 & 1.000 & \textbf{0.997}\textsuperscript{\dag} & 0.988 & $-$0.204\textsuperscript{\ddag} & 0.030\textsuperscript{\ddag} & 0.001\textsuperscript{\ddag} & 0.645 \\
+BA-2Motifs & GINE & PGExpl. & random & 200 & 0.767 & 1.000 & 0.398 & 0.304 & 0.015\textsuperscript{\ddag} & 0.006\textsuperscript{\ddag} & 0.027\textsuperscript{\ddag} & 0.305 \\
+BA-2Motifs & GINE & Saliency & random & 200 & 0.767 & 1.000 & 0.975 & 0.908 & $-$0.191\textsuperscript{\ddag} & 0.030\textsuperscript{\ddag} & 0.001\textsuperscript{\ddag} & 0.796 \\
 \addlinespace[2pt]
-BA-2Motifs & GINE & GNNExpl. & scaffold & 200 & 0.603 & 0.978 & 0.563 & 0.335 & $-$0.041 & $-$0.002 & $-$0.007 & 0.969 \\
-BA-2Motifs & GINE & GuidedBP & scaffold & 200 & 0.603 & 0.978 & 0.843 & 0.618 & $-$0.253 & 0.000 & $-$0.004 & 0.807 \\
-BA-2Motifs & GINE & Input$\times$Grad & scaffold & 200 & 0.603 & 0.978 & \textbf{0.937}\textsuperscript{\dag} & 0.789 & $-$0.286 & $-$0.001 & $-$0.005 & 0.663 \\
-BA-2Motifs & GINE & IG & scaffold & 200 & 0.603 & 0.978 & 0.856 & 0.543 & $-$0.310 & $-$0.003 & $-$0.004 & 0.715 \\
-BA-2Motifs & GINE & PGExpl. & scaffold & 200 & 0.603 & 0.978 & 0.882 & 0.763 & \textbf{0.032}\textsuperscript{\dag} & $-$0.002 & $-$0.005 & 0.092 \\
-BA-2Motifs & GINE & Saliency & scaffold & 200 & 0.603 & 0.978 & 0.937 & 0.789 & $-$0.286 & $-$0.001 & $-$0.005 & 0.663 \\
+BA-2Motifs & GINE & GNNExpl. & scaffold & 200 & 0.603 & 0.978 & 0.563 & 0.335 & $-$0.041\textsuperscript{\ddag} & $-$0.002\textsuperscript{\ddag} & $-$0.007\textsuperscript{\ddag} & 0.969 \\
+BA-2Motifs & GINE & GuidedBP & scaffold & 200 & 0.603 & 0.978 & 0.843 & 0.618 & $-$0.253\textsuperscript{\ddag} & 0.000\textsuperscript{\ddag} & $-$0.004\textsuperscript{\ddag} & 0.807 \\
+BA-2Motifs & GINE & Input$\times$Grad & scaffold & 200 & 0.603 & 0.978 & \textbf{0.937}\textsuperscript{\dag} & 0.789 & $-$0.286\textsuperscript{\ddag} & $-$0.001\textsuperscript{\ddag} & $-$0.005\textsuperscript{\ddag} & 0.663 \\
+BA-2Motifs & GINE & IG & scaffold & 200 & 0.603 & 0.978 & 0.856 & 0.543 & $-$0.310\textsuperscript{\ddag} & $-$0.003\textsuperscript{\ddag} & $-$0.004\textsuperscript{\ddag} & 0.715 \\
+BA-2Motifs & GINE & PGExpl. & scaffold & 200 & 0.603 & 0.978 & 0.882 & 0.763 & 0.032\textsuperscript{\ddag} & $-$0.002\textsuperscript{\ddag} & $-$0.005\textsuperscript{\ddag} & 0.092 \\
+BA-2Motifs & GINE & Saliency & scaffold & 200 & 0.603 & 0.978 & 0.937 & 0.789 & $-$0.286\textsuperscript{\ddag} & $-$0.001\textsuperscript{\ddag} & $-$0.005\textsuperscript{\ddag} & 0.663 \\
 \addlinespace[2pt]
 Benzene & GINE & GNNExpl. & random & 200 & 0.872 & 1.000 & 0.512 & 0.441 & 0.004 & 0.136 & 0.293 & 0.733 \\
 Benzene & GINE & GuidedBP & random & 200 & 0.872 & 1.000 & 0.897 & 0.853 & \textbf{0.384}\textsuperscript{\dag} & 0.267 & 0.198 & 0.560 \\
 Benzene & GINE & Input$\times$Grad & random & 200 & 0.872 & 1.000 & 0.998 & 0.996 & 0.205 & 0.250 & 0.225 & 0.566 \\
 Benzene & GINE & IG & random & 200 & 0.872 & 1.000 & \textbf{1.000}\textsuperscript{\dag} & 1.000 & 0.374 & 0.251 & 0.200 & 0.525 \\
-Benzene & GINE & PGExpl. & random & 200 & 0.872 & 1.000 & 0.315 & 0.422 & $-$0.311 & 0.037 & 0.284 & 0.539 \\
+Benzene & GINE & PGExpl.\textsuperscript{s} & random & 200 & 0.872 & 1.000 & 0.315 & 0.422 & $-$0.311 & 0.037 & 0.284 & 0.539 \\
 Benzene & GINE & Saliency & random & 200 & 0.872 & 1.000 & 0.997 & 0.995 & 0.152 & 0.248 & 0.244 & 0.629 \\
 Benzene & GINE & SubgraphX & random & 200 & 0.872 & 1.000 & 0.503 & 0.451 & 0.156 & 0.261 & 0.063 & --- \\
 \addlinespace[2pt]
@@ -45,7 +45,7 @@ FluorideCarbonyl & GINE & Input$\times$Grad & random & 200 & 0.945 & 0.974 & 0.8
 FluorideCarbonyl & GINE & IG & random & 200 & 0.945 & 0.974 & 0.758 & 0.696 & 0.132 & 0.333 & 0.135 & 0.410 \\
 FluorideCarbonyl & GINE & PGExpl. & random & 200 & 0.945 & 0.974 & 0.239 & 0.298 & $-$0.119 & 0.080 & 0.338 & $-$0.101 \\
 FluorideCarbonyl & GINE & Saliency & random & 200 & 0.945 & 0.974 & 0.852 & 0.752 & 0.080 & 0.203 & 0.229 & 0.450 \\
-FluorideCarbonyl & GINE & SubgraphX & random & 200 & 0.945 & 0.974 & 0.491 & 0.379 & $-$0.001 & 0.196 & 0.254 & --- \\
+FluorideCarbonyl & GINE & SubgraphX\textsuperscript{s} & random & 200 & 0.945 & 0.974 & 0.491 & 0.379 & $-$0.001 & 0.196 & 0.254 & --- \\
 \addlinespace[2pt]
 FluorideCarbonyl & GINE & GNNExpl. & scaffold & 200 & 0.957 & 0.985 & 0.631 & 0.526 & $-$0.078 & 0.155 & 0.122 & 0.911 \\
 FluorideCarbonyl & GINE & GuidedBP & scaffold & 200 & 0.957 & 0.985 & \textbf{0.946} & 0.900 & \textbf{0.185}\textsuperscript{\dag} & 0.222 & 0.090 & 0.660 \\

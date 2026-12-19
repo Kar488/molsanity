@@ -16,7 +16,10 @@ about the attribution — the Faber et al. (KDD 2021) objection.
 
 Counts are of distinct (model, molecule) pairs: a molecule is audited once per
 attributor, but its reliance does not depend on the attributor, so the raw
-appearances are deduplicated.
+appearances are deduplicated. That independence is now checked rather than
+assumed, and on **51 molecules it fails** — see *Arms that were not comparing
+the same thing* below; the median reliance over a molecule's arms is used, so no
+single arm can flip a verdict.
 
 ### Precondition: the instrument does not work everywhere
 
@@ -51,13 +54,13 @@ the ground truth need only move the prediction in the right direction).
 
 | dataset | molecules | survive | survival | survival (weak) |
 | --- | ---: | ---: | ---: | ---: |
-| FluorideCarbonyl | 254 | 240 | 94.5% | 98.8% |
+| FluorideCarbonyl | 254 | 243 | 95.7% | 98.8% |
 | Benzene | 262 | 193 | 73.7% | 73.7% |
 | SynthMotifs | 2,000 | 1,207 | 60.4% | 82.2% |
 | MolMotif | 955 | 523 | 54.8% | 67.3% |
 | MolMotifHard | 1,005 | 489 | 48.7% | 77.3% |
 | MUTAG | 555 | 48 | 8.6% | 47.4% |
-| **all** | **5,031** | **2,700** | **53.7%** | **75.0%** |
+| **all** | **5,031** | **2,703** | **53.7%** | **75.0%** |
 
 The two rules rank these similarly but not identically (Spearman rho = 0.714,
 n = 6); the best and worst are the same under both, so only the extremes should
@@ -128,6 +131,39 @@ exactly-correct picks from 4/11 to 6/11, helping in 4 cells and hurting in 2. An
 exact paired sign-flip test over the 6 cells that moved gives **p = 0.219**: the
 direction is consistent but this does not clear 0.05, so the gate is a motivated
 procedure with a suggestive effect, **not a demonstrated fix**.
+
+### Arms that were not comparing the same thing
+
+Found 2026-12-19 while checking the gate's deduplication premise. Reliance is
+computed from the model and the ground-truth mask alone
+(`molsanity/audit/rationale.py` takes no attribution), so sibling arms must
+report the same value for the same molecule. On 51 molecules they do not. The
+cause is not reliance: two arms were audited against a **different predictor and
+a different molecule sample** from the rest of their block.
+
+Measured by `msdata.odd_sample_arms` / `msdata.prediction_consensus` over the
+committed records, and confirmed independently by
+`molsanity.benchmark.crossed.prediction_consensus`, the implementation built for
+the GraphMask defect, run here with every attributor as the suspect rather than
+only GraphMask:
+
+| family | arm | molecules outside the shared sample | shared molecules | predicted class differs | max confidence gap |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Benzene / GINE / random | PGExplainer | 145 of 200 | 55 | **20** | 0.464 |
+| FluorideCarbonyl / GINE / random | SubgraphX | 145 of 200 | 55 | 1 | 0.436 |
+
+In each family the other six arms agree with each other exactly
+(`n_consensus = 1`), which is the premise that makes the comparison meaningful;
+2 of 116 comparable arms diverge. The odd arm differs per dataset, so this is
+not an attributor-specific bug: it is the sampler and the predictor state of
+whichever cell was run separately.
+
+Consequences, all applied: those two arms are printed in Table 1 but marked and
+excluded from the bolded within-block comparison, which assumes a common
+molecule set; the Faber partition takes the median reliance per molecule; and
+the cells are queued for a re-run under the frozen predictor and the shared
+sample (`TASKS.md`). The existing consensus check could have caught this at any
+time — it was only ever pointed at GraphMask.
 
 ## Classification audit matrix (dataset × backbone × attributor)
 

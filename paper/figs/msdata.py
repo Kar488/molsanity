@@ -448,6 +448,144 @@ def by_graph(records) -> dict:
     return {r["graph_id"]: r for r in records}
 
 
+#: Mean total prediction movement below which the occlusion operator carries no
+#: signal, so every quantity derived from it is a ratio of noise to noise.  Set
+#: an order of magnitude below the smallest response measured on any molecular
+#: dataset, and matched by ``scripts/validity_gate.py``.
+INERT_RESPONSE = 0.05
+
+#: The package calls a rationale used when reliance exceeds this
+#: (``molsanity/audit/rationale.py``); pinned to that source by a test.
+RELIANCE_USES = 0.5
+
+
+def occlusion_response(records_by_cell=None) -> dict:
+    """{dataset: mean total prediction movement under occlusion}.
+
+    Fidelity+ removes the salient atoms and Fidelity- removes the rest, so
+    ``|fid+| + |fid-|`` is how far the prediction travels when the molecule is
+    taken apart.  This is a property of the *model and the operator*, not of any
+    attribution, and unlike the reliance recovery used by the validity gate it
+    is defined for datasets that have no ground-truth mask.
+    """
+    recs = load_records() if records_by_cell is None else records_by_cell
+    tot: dict[str, list[float]] = {}
+    for key, rows in recs.items():
+        for r in rows:
+            fp, fm = r.get("fidelity_plus"), r.get("fidelity_minus")
+            if fp is None or fm is None:
+                continue
+            try:
+                fp, fm = float(fp), float(fm)
+            except (TypeError, ValueError):
+                continue
+            if fp != fp or fm != fm:
+                continue
+            tot.setdefault(key[0], []).append(abs(fp) + abs(fm))
+    return {ds: sum(v) / len(v) for ds, v in tot.items() if v}
+
+
+def inert_datasets(records_by_cell=None,
+                   threshold: float = INERT_RESPONSE) -> frozenset:
+    """Datasets where occlusion does not move the prediction.
+
+    Occlusion zeroes node *features* and leaves ``edge_index`` intact, so a
+    model that classifies from topology alone is invisible to it.  Every
+    occlusion-derived quantity -- occ_spearman, occ_top1_agreement, fidelity,
+    and the rationale reliance the validity gate filters on -- is then noise
+    over noise and must not be reported or ranked for those datasets.
+    """
+    return frozenset(ds for ds, v in occlusion_response(records_by_cell).items()
+                     if v < threshold)
+
+
+def prediction_consensus(records_by_cell=None) -> dict:
+    """Which attributor arms were scored against a different predictor.
+
+    Within one (dataset, backbone, split) the checkpoint and the molecules are
+    identical, so every arm must record the same predicted class and the same
+    confidence for a given molecule.  An explainer that leaves its ``explain``
+    flag set, or that is handed an unfrozen model, does not -- the defect found
+    for GraphMask on the crossed arms and repaired there by freezing the
+    predictor.  This applies the same test to every arm of every cell family.
+
+    Returns ``{(dataset, backbone, split, attributor): {...}}`` for each arm
+    comparable against at least two others, counting the molecules where its
+    predicted class differs from the other arms' majority and where its
+    confidence differs from their median by more than ``1e-4`` (far above the
+    ~1e-8 float32 batching noise seen between agreeing arms).
+    """
+    import statistics as _st
+
+    recs = load_records() if records_by_cell is None else records_by_cell
+    mols: dict[tuple, dict] = {}
+    for (ds, bb, at, sp), rows in recs.items():
+        for r in rows:
+            mols.setdefault((ds, bb, sp, r.get("graph_id")), {})[at] = r
+    out: dict[tuple, dict] = {}
+    for (ds, bb, sp, _gid), arms in mols.items():
+        if len(arms) < 3:
+            continue
+        for at, r in arms.items():
+            others = [o for a, o in arms.items() if a != at]
+            confs = [float(o["confidence"]) for o in others
+                     if o.get("confidence") is not None]
+            preds = [o.get("pred") for o in others if o.get("pred") is not None]
+            if not confs or not preds:
+                continue
+            e = out.setdefault((ds, bb, sp, at),
+                               {"comparable": 0, "pred_differs": 0,
+                                "conf_differs": 0, "max_conf_gap": 0.0})
+            e["comparable"] += 1
+            if r.get("pred") is not None and r["pred"] != _st.mode(preds):
+                e["pred_differs"] += 1
+            if r.get("confidence") is not None:
+                gap = abs(float(r["confidence"]) - _st.median(confs))
+                if gap > 1e-4:
+                    e["conf_differs"] += 1
+                e["max_conf_gap"] = max(e["max_conf_gap"], gap)
+    return out
+
+
+def divergent_arms(records_by_cell=None, min_pred_differs: int = 1) -> dict:
+    """The arms of ``prediction_consensus`` that disagree about the model."""
+    return {k: v for k, v in prediction_consensus(records_by_cell).items()
+            if v["pred_differs"] >= min_pred_differs}
+
+
+def odd_sample_arms(records_by_cell=None) -> dict:
+    """Arms that audited a different set of molecules from their siblings.
+
+    The crossed design compares attributors on the *same* molecules, and every
+    within-block comparison -- the bolded winner of a dataset x split block, the
+    selection test, the rank-transport tables -- assumes that holds.  An arm
+    whose audited ``graph_id`` set differs from the majority set in its
+    (dataset, backbone, split) family breaks the assumption, and the numbers for
+    that arm are not comparable with the rest of its block.
+
+    Returns ``{(dataset, backbone, attributor, split): n_outside_majority}``.
+    """
+    recs = load_records() if records_by_cell is None else records_by_cell
+    fam: dict[tuple, dict] = {}
+    for (ds, bb, at, sp), rows in recs.items():
+        fam.setdefault((ds, bb, sp), {})[at] = frozenset(
+            r.get("graph_id") for r in rows)
+    out: dict[tuple, int] = {}
+    for (ds, bb, sp), arms in fam.items():
+        if len(arms) < 3:
+            continue
+        tally: dict[frozenset, int] = {}
+        for s in arms.values():
+            tally[s] = tally.get(s, 0) + 1
+        majority = max(tally, key=lambda s: (tally[s], len(s)))
+        if tally[majority] < 2:
+            continue
+        for at, s in arms.items():
+            if s != majority:
+                out[(ds, bb, at, sp)] = len(s - majority)
+    return out
+
+
 def attributor_cells(dataset: str, backbone: str, split: str) -> dict:
     """{attributor: records} for every audited attributor of one cell family."""
     out = {}

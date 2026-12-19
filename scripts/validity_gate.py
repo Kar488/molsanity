@@ -111,8 +111,10 @@ def load_cells(root: Path) -> dict[tuple, dict]:
 def survival(cells, exclude_from_backbone=()):
     """How much of each benchmark is left once the gate is applied.
 
-    Returns ``(per_dataset, per_backbone, arms, groups, common)``, where
-    ``common`` names the datasets the per-backbone totals were restricted to.
+    Returns ``(per_dataset, per_backbone, arms, groups, common,
+    disputed)``, where ``common`` names the datasets the per-backbone totals
+    were restricted to and ``disputed`` counts molecules whose arms disagreed
+    about reliance although they share a model and a mask.
 
     ``exclude_from_backbone`` names datasets to leave out of the per-backbone
     totals only. A dataset the occlusion operator cannot move contributes the
@@ -134,13 +136,23 @@ def survival(cells, exclude_from_backbone=()):
     ``rankable_before`` holds the groups that had four arms to begin with, so
     that thin coverage is not misread as damage the gate did.
     """
-    seen: dict[tuple, float] = {}
+    # Reliance is computed from the model and the mask alone, so sibling arms
+    # must report the same number for the same molecule. Two of them do not,
+    # because they were scored against a different predictor (see
+    # msdata.prediction_consensus and molsanity.benchmark.crossed). The median
+    # over a molecule's arms is used, so one divergent arm cannot flip its
+    # verdict, and the disputed molecules are counted rather than hidden.
+    collected: dict[tuple, list] = {}
     for (dataset, backbone, _, split), d in cells.items():
         for r in d["valid"] + d["invalid"]:
             gid = r.get("graph_id")
             if gid is None:
                 continue
-            seen[(dataset, backbone, split, gid)] = float(r["rationale_reliance"])
+            collected.setdefault((dataset, backbone, split, gid), []).append(
+                float(r["rationale_reliance"]))
+    seen = {k: st.median(v) for k, v in collected.items()}
+    disputed = sum(1 for v in collected.values()
+                   if len(v) > 1 and max(v) - min(v) > 1e-6)
 
     per_dataset = defaultdict(lambda: {"valid": 0, "invalid": 0, "weak": 0})
     per_backbone = defaultdict(lambda: {"valid": 0, "invalid": 0, "weak": 0})
@@ -178,7 +190,8 @@ def survival(cells, exclude_from_backbone=()):
                 g["rankable_before"].add((backbone, split))
                 if sum(1 for d in members if len(d["valid"]) >= MIN_VALID) >= 4:
                     g["kept"].add((backbone, split))
-    return per_dataset, per_backbone, arms, groups, sorted(common)
+    return (per_dataset, per_backbone, arms, groups, sorted(common),
+            disputed)
 
 
 #: A dataset whose mean total occlusion response falls below this is reported
@@ -423,7 +436,8 @@ def main() -> int:
 
     response = occlusion_response(cells)
     inert = {d for d, v in response.items() if v < INERT_RESPONSE}
-    per_dataset, per_backbone, arms, groups_kept, common = survival(
+    (per_dataset, per_backbone, arms, groups_kept, common,
+     disputed) = survival(
         cells, exclude_from_backbone=inert)
 
     lines = ["# VALIDITY_GATE.md — how much of each benchmark has a key the model uses",
@@ -439,6 +453,13 @@ def main() -> int:
              "audited once per attributor, but its reliance does not depend on the",
              "attributor, so the raw appearances are deduplicated; otherwise every",
              "total would be inflated by the number of attributor arms.", "",
+             f"That independence is checked rather than assumed, and it does not "
+             f"always hold: on **{disputed}** molecule(s) the arms disagree about "
+             "reliance although they share a model and a ground-truth mask, which "
+             "happens only when an arm was scored against a different predictor. "
+             "The median over a molecule's arms is used here, so no single arm can "
+             "flip a verdict. The arms concerned are identified in "
+             "`paper/generated/tab_tier1_*.tex` and queued for a re-run.", "",
              "## Does the gate's instrument work on this benchmark at all?", "",
              "The gate removes atoms and watches the prediction move. Where nothing",
              "moves, the ratio it computes is two near-zero numbers divided by each",

@@ -142,7 +142,7 @@ def test_survival_separates_thin_coverage_from_gate_damage(tmp_path):
         _cell(tmp_path, "D", "GINE", a, "random", [0.9] * 10)
     for a in ("A", "B", "C"):
         _cell(tmp_path, "D", "GAT", a, "random", [0.9] * 10)
-    _, _, arms, groups, _ = vg.survival(vg.load_cells(tmp_path))
+    _, _, arms, groups, *_ = vg.survival(vg.load_cells(tmp_path))
     assert arms["D"] == {"total": 7, "kept": 7}
     assert groups["D"]["rankable_before"] == {("GINE", "random")}
     assert groups["D"]["kept"] == {("GINE", "random")}
@@ -152,7 +152,7 @@ def test_survival_marks_a_group_the_gate_destroys(tmp_path):
     # Four arms before, but only two molecules survive in each: not rankable.
     for a in ("A", "B", "C", "D"):
         _cell(tmp_path, "D", "GINE", a, "random", [0.9, 0.9] + [0.1] * 8)
-    _, _, arms, groups, _ = vg.survival(vg.load_cells(tmp_path))
+    _, _, arms, groups, *_ = vg.survival(vg.load_cells(tmp_path))
     assert arms["D"]["kept"] == 0
     assert groups["D"]["rankable_before"] == {("GINE", "random")}
     assert groups["D"]["kept"] == set()
@@ -276,7 +276,7 @@ def test_backbone_totals_cover_the_same_molecules(tmp_path):
     for bb in ("GINE", "GAT"):
         _cell_full(tmp_path, "Shared", bb, "IG", "random", _mc_rows([0.9, 0.1]))
     _cell_full(tmp_path, "GineOnly", "GINE", "IG", "random", _mc_rows([0.9] * 50))
-    _, per_backbone, _, _, common = vg.survival(vg.load_cells(tmp_path))
+    _, per_backbone, _, _, common, _ = vg.survival(vg.load_cells(tmp_path))
     assert common == ["Shared"]
     totals = {b: c["valid"] + c["invalid"] for b, c in per_backbone.items()}
     assert totals == {"GINE": 2, "GAT": 2}

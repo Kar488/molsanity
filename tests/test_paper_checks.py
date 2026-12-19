@@ -935,7 +935,7 @@ def test_the_flagship_tables_ties_are_marked_and_counted():
         pytest.skip("tables have not been generated in this tree")
     make_tables = pytest.importorskip("make_tables")
 
-    _, _, best, tied, counts = make_tables.tier1_rows()
+    _, _, best, tied, counts, _inert, _odd = make_tables.tier1_rows()
     macros = (gen / "macros.tex").read_text()
 
     def macro(name):
@@ -978,10 +978,19 @@ def test_a_tied_leader_really_is_within_the_across_seed_spread():
     sys.path.insert(0, str(root / "paper" / "figs"))
     make_tables = pytest.importorskip("make_tables")
 
-    _, blocks, _, tied, _ = make_tables.tier1_rows()
+    _, blocks, _, tied, _, inert, odd = make_tables.tier1_rows()
     checked = 0
     for metric in ("gt_auroc", "occ_spearman"):
-        for v in blocks.values():
+        for (dataset, _split), block in blocks.items():
+            # Blocks the table does not compare are not compared here either:
+            # occlusion on a dataset the operator cannot move, and arms that
+            # audited a different molecule sample. Both exclusions are measured
+            # and are tested in tests/test_occlusion_inertness.py.
+            if metric == "occ_spearman" and dataset in inert:
+                continue
+            v = [r for r in block
+                 if (r["dataset"], r["backbone"], r["attributor"],
+                     r["split"]) not in odd]
             vv = sorted((r for r in v if r.get(metric) is not None),
                         key=lambda r: r[metric], reverse=True)
             if len(vv) < 2:

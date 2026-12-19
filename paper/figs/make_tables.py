@@ -289,8 +289,16 @@ def macros():
                 and r["occ_spearman"] is not None]
     add("nGtCells", len(gt_cells))
     add("nGtCurrent", sum(1 for r in gt_cells if r["provenance"] == "current"))
-    fbw = [r for r in gt_cells if r["occ_spearman"] > 0 and r["gt_auroc"] < 0.5]
+    # "Faithful but wrong" reads a *sign* off occ_spearman, so cells where the
+    # occlusion operator does not move the prediction cannot qualify: a small
+    # positive rho there is noise, not faithfulness. GT AUROC does not depend on
+    # occlusion, so nAntiAligned below is unaffected and stays over all cells.
+    _inert_ds = D.inert_datasets(RECS)
+    fbw = [r for r in gt_cells if r["dataset"] not in _inert_ds
+           and r["occ_spearman"] > 0 and r["gt_auroc"] < 0.5]
     add("nFaithfulButWrong", len(fbw))
+    add("nGtCellsResponsive",
+        sum(1 for r in gt_cells if r["dataset"] not in _inert_ds))
     add("nAntiAligned", sum(1 for r in gt_cells if r["gt_auroc"] < 0.5))
     add("nNoGtCells", sum(1 for r in list(CLS) + list(REG)
                           if r.get("gt_auroc") is None))
@@ -301,8 +309,28 @@ def macros():
     # That is testable per molecule: occlude the ground truth and see whether
     # the prediction collapses. Same rule as molsanity.audit.rationale, applied
     # to the committed records so the paper and the report cannot drift.
-    uses, ignores = [], []
-    for recs in RECS.values():
+    #
+    # Two things the first version of this got wrong, both corrected here.
+    # (1) Reliance is a property of (molecule, model, split): it does not depend
+    #     on the attributor, so pooling over attributor arms counts one molecule
+    #     once per arm and inflates every count by the arm multiplicity. The
+    #     prose says "molecules", so the partition is taken over molecules.
+    # (2) Reliance is a ratio of occlusion movements, so on a dataset where
+    #     occlusion does not move the prediction it is noise over noise. Those
+    #     datasets are excluded, by measurement rather than by name.
+    # (3) Reliance is computed from the model and the ground-truth mask alone,
+    #     so sibling arms must agree on it. Two of them do not, because they
+    #     were scored against a different predictor (see odd_sample_arms /
+    #     prediction_consensus), so the molecule's reliance is the median over
+    #     its arms: one divergent arm cannot flip the verdict, and the number
+    #     of molecules whose arms disagreed at all is reported.
+    inert = D.inert_datasets(RECS)
+    per_mol: dict[tuple, list] = {}
+    gt_of: dict[tuple, list] = {}
+    n_records = 0
+    for key, recs in RECS.items():
+        if key[0] in inert:
+            continue
         for r in recs:
             rel, gt = r.get("rationale_reliance"), r.get("gt_auroc")
             if rel is None or gt is None:
@@ -313,16 +341,41 @@ def macros():
                 continue
             if rel != rel or gt != gt:
                 continue
-            (uses if rel > 0.5 else ignores).append(gt)
+            n_records += 1
+            molecule = (key[0], key[1], key[3], r.get("graph_id"))
+            per_mol.setdefault(molecule, []).append(rel)
+            gt_of.setdefault(molecule, []).append(gt)
+    n_disputed = sum(1 for v in per_mol.values()
+                     if len(v) > 1 and max(v) - min(v) > 1e-6)
+    # Each quantity in its own unit: the partition is over molecules, because
+    # reliance is a property of the molecule and the model; the GT AUROCs and
+    # the anti-aligned count are over attribution records, because an
+    # attribution is what is being judged correct or not.
+    n_uses_mol = n_ignores_mol = 0
+    uses, ignores = [], []
+    for molecule, rels in per_mol.items():
+        if st.median(rels) > D.RELIANCE_USES:
+            n_uses_mol += 1
+            uses.extend(gt_of[molecule])
+        else:
+            n_ignores_mol += 1
+            ignores.extend(gt_of[molecule])
     add_flag("HasFaberPartition", bool(uses) and bool(ignores))
     if uses and ignores:
         anti = [g for g in uses if g < 0.5]
-        add("nFaberUses", f"{len(uses):,}")
-        add("nFaberIgnores", f"{len(ignores):,}")
+        add("nFaberUses", f"{n_uses_mol:,}")
+        add("nFaberIgnores", f"{n_ignores_mol:,}")
         add("faberGtUses", num(st.mean(uses)))
         add("faberGtIgnores", num(st.mean(ignores)))
         add("nFaberAntiDespiteUse", f"{len(anti):,}")
         add("faberFracAntiDespiteUse", num(len(anti) / len(uses)))
+        # Traceability for the correction: the units of each number above, how
+        # many attribution records they rest on, and what was excluded.
+        add("nFaberRecords", f"{n_records:,}")
+        add("nFaberUsesRecords", f"{len(uses):,}")
+        add("nFaberMolecules", f"{n_uses_mol + n_ignores_mol:,}")
+        add("nFaberInertExcluded", str(len(inert)))
+        add("nFaberDisputedMolecules", f"{n_disputed:,}")
 
     # --- abstention: what a practitioner can do with no ground truth ---------
     # Reuses the package implementation rather than reimplementing the curves,
@@ -2790,11 +2843,28 @@ def macros():
     # The caption quotes these, and the daggers in the table body come from
     # the same call, so a change to the rule moves both or neither.
     try:
-        _, _, _, _tied, _counts = tier1_rows()
+        _, _, _, _tied, _counts, _inert, _odd = tier1_rows()
         for _metric, _short in (("gt_auroc", "Gt"), ("occ_spearman", "Occ")):
             _n_tied, _n_blocks = _counts[_metric]
             add(f"tierOneNTied{_short}", _n_tied)
             add(f"tierOneNBlocks{_short}", _n_blocks)
+        add("nInertDatasets", str(len(_inert)))
+        add("inertDatasets", ", ".join(tex(d) for d in sorted(_inert)))
+        # Arms that audited a different molecule sample from their block.
+        add("nOddSampleArms", str(len(_odd)))
+        add("nOddSampleFamilies",
+            str(len({(k[0], k[1], k[3]) for k in _odd})))
+        _pc = D.prediction_consensus(RECS)
+        add("nComparableArms", str(len(_pc)))
+        _div = D.divergent_arms(RECS)
+        add("nDivergentPredictorArms", str(len(_div)))
+        if _div:
+            _worst = max(_div.items(), key=lambda kv: kv[1]["pred_differs"])
+            add("worstDivergentArm",
+                f"{tex(_worst[0][0])}/{_worst[0][1]}/"
+                f"{SHORT.get(_worst[0][3], _worst[0][3])}")
+            add("worstDivergentPredDiffers", str(_worst[1]["pred_differs"]))
+            add("worstDivergentComparable", str(_worst[1]["comparable"]))
         add_flag("HasTierOneTies",
                  any(c[0] for c in _counts.values()))
     except Exception as exc:  # noqa: BLE001
@@ -2826,12 +2896,24 @@ def tier1_rows():
     blocks: dict[tuple, list] = {}
     for r in rows:
         blocks.setdefault((r["dataset"], r["split"]), []).append(r)
+    # Occlusion does not move the prediction on every dataset: where it does
+    # not, occ_spearman and the fidelities are noise over noise, so no winner is
+    # bolded and no tie is counted in those blocks. Measured, not named.
+    inert = D.inert_datasets(RECS)
+    # An arm that audited a different molecule sample from the rest of its
+    # block was never in the comparison the bold marks, so it cannot win it.
+    odd = D.odd_sample_arms(RECS)
     best = {"gt_auroc": set(), "occ_spearman": set()}
     tied = {"gt_auroc": set(), "occ_spearman": set()}
     counts: dict[str, tuple[int, int]] = {}
     for metric in ("gt_auroc", "occ_spearman"):
         n_tied = n_blocks = 0
-        for v in blocks.values():
+        for (ds, _split), block in blocks.items():
+            if metric == "occ_spearman" and ds in inert:
+                continue
+            v = [r for r in block
+                 if (r["dataset"], r["backbone"], r["attributor"],
+                     r["split"]) not in odd]
             if len(v) < 2:
                 continue
             vv = [r for r in v if r.get(metric) is not None]
@@ -2849,7 +2931,7 @@ def tier1_rows():
                 tied[metric].add(id(vv[0]))
                 n_tied += 1
         counts[metric] = (n_tied, n_blocks)
-    return rows, blocks, best, tied, counts
+    return rows, blocks, best, tied, counts, inert, odd
 
 
 def tab_tier1():
@@ -2866,7 +2948,7 @@ def tab_tier1():
     \\footnotesize, using the same approach as ``tab_molecular``. Width still
     fills the text block; height is never scaled.
     """
-    rows, blocks, best, tied, _ = tier1_rows()
+    rows, blocks, best, tied, _, inert, odd = tier1_rows()
     best_gt, best_occ = best["gt_auroc"], best["occ_spearman"]
     tied_gt, tied_occ = tied["gt_auroc"], tied["occ_spearman"]
 
@@ -2895,6 +2977,57 @@ def tab_tier1():
         " Every row was produced by the single run reported here; "
         "none are carried over from an earlier one.")
 
+    # The occlusion operator zeroes node features and leaves the edges in
+    # place, so on a dataset classified from topology it moves nothing and the
+    # whole occlusion half of this table is noise there. Say so, with the
+    # measured response, rather than letting a reader rank those rows.
+    if inert:
+        _resp = D.occlusion_response(RECS)
+        _worst = max(_resp[d] for d in inert)
+        _least = min(v for d, v in _resp.items() if d not in inert)
+        inert_note = (
+            " Values marked \\textsuperscript{\\ddag} come from cells where "
+            "the occlusion operator does not move the prediction: it blanks "
+            "node features and leaves the edges intact, so a model that "
+            "classifies from topology alone is invisible to it. Removing the "
+            "atoms the attribution ranks highest and then removing the rest "
+            "moves the predicted probability by at most "
+            f"${_worst:.3f}$ in total on "
+            + " and ".join(tex(d) for d in sorted(inert))
+            + f", against ${_least:.3f}$ or more on every other dataset here. "
+            "Occlusion $\\rho$ and the fidelities are ratios of that movement, "
+            "so for those rows they are noise over noise: they are printed "
+            "because they were measured, no winner is bolded among them, and "
+            "they support no claim in either direction.")
+    else:
+        inert_note = ""
+
+    # An arm that audited a different molecule sample from the rest of its
+    # block is not comparable with it, and the predictor it was scored against
+    # need not be the same one either. Both are measured, not assumed.
+    if odd:
+        _pc = D.prediction_consensus(RECS)
+        _parts = []
+        for (ds, bb, at, sp), n_out in sorted(odd.items()):
+            e = _pc.get((ds, bb, sp, at), {})
+            frag = (f"{SHORT.get(at, at)} on {tex(ds)}/{bb}/{sp} "
+                    f"({n_out} of its {int(e.get('comparable', 0)) + n_out} "
+                    "molecules are outside the sample the other arms share")
+            if e.get("pred_differs"):
+                frag += (f"; on the {e['comparable']} shared molecules it also "
+                         f"predicts a different class for {e['pred_differs']}")
+            _parts.append(frag + ")")
+        odd_note = (
+            " An attributor marked \\textsuperscript{s} audited a different "
+            "sample of molecules from the other arms of its block: "
+            + "; ".join(_parts)
+            + ". Those rows are reported but excluded from the bolded "
+            "within-block comparison, which assumes a common molecule set; "
+            "the cells are queued for a re-run under the frozen predictor and "
+            "the shared sample.")
+    else:
+        odd_note = ""
+
     head = ("\\textbf{Every committed cell in which attribution "
             "\\emph{correctness} is measurable.} Ground truth is exact for the "
             "synthetic sets and for \\molDataset{}/\\hardDataset{} (the label "
@@ -2915,7 +3048,8 @@ def tab_tier1():
             "holds for $\\tierOneNTiedGt{}$ of $\\tierOneNBlocksGt{}$ blocks "
             "on GT AUROC and $\\tierOneNTiedOcc{}$ of "
             "$\\tierOneNBlocksOcc{}$ on occlusion $\\rho$, which is the same "
-            "instability Section~\\ref{sec:crossed} measures directly.")
+            "instability Section~\\ref{sec:crossed} measures directly."
+            + inert_note + odd_note)
 
     for pi, part in enumerate(parts):
         sub = [r for r in rows if r["dataset"] in part]
@@ -2952,16 +3086,26 @@ def tab_tier1():
             if prev is not None and (r["dataset"], r["split"]) != prev:
                 L.append("\\addlinespace[2pt]")
             prev = (r["dataset"], r["split"])
+            _odd_mark = ("\\textsuperscript{s}" if
+                         (r["dataset"], r["backbone"], r["attributor"],
+                          r["split"]) in odd else "")
             L.append(" & ".join([
                 tex(r["dataset"]) + prov_mark(r), r["backbone"],
-                SHORT.get(r["attributor"], r["attributor"]), r["split"],
+                SHORT.get(r["attributor"], r["attributor"]) + _odd_mark,
+                r["split"],
                 f"{int(r['n_mol'])}", n(r["acc"]), n(r["auc"]),
                 bold(n(r["gt_auroc"]), id(r) in best_gt)
                 + ("\\textsuperscript{\\dag}" if id(r) in tied_gt else ""),
                 n(r["gt_auprc"]),
                 bold(n(r["occ_spearman"]), id(r) in best_occ)
-                + ("\\textsuperscript{\\dag}" if id(r) in tied_occ else ""),
-                n(r["fid+"]), n(r["fid-"]), n(b.get("stability")),
+                + ("\\textsuperscript{\\dag}" if id(r) in tied_occ else "")
+                + ("\\textsuperscript{\\ddag}"
+                   if r["dataset"] in inert else ""),
+                n(r["fid+"]) + ("\\textsuperscript{\\ddag}"
+                                if r["dataset"] in inert else ""),
+                n(r["fid-"]) + ("\\textsuperscript{\\ddag}"
+                                if r["dataset"] in inert else ""),
+                n(b.get("stability")),
             ]) + " \\\\")
         L += ["\\bottomrule", "\\end{tabular}}", "\\end{table*}"]
         name = "tab_tier1.tex" if len(parts) == 1 else f"tab_tier1_{pi + 1}.tex"

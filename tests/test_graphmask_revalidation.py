@@ -272,3 +272,83 @@ def test_the_recomputed_count_macro_counts_only_recomputed_cells():
     assert int(m.group(1)) == recomputed
     # And it must be the overlay's own file count, independently.
     assert recomputed == sum(a["n_cells"] for a in got["arms"].values())
+
+
+def test_the_prose_counts_of_the_per_molecule_diff_are_the_committed_ones():
+    """LIMITATIONS quotes a widest change count; pin it to the records.
+
+    This test exists because that page carried 39 of 40 long after the bug
+    that produced it was fixed. ``_same_value`` stopped counting two NaNs as
+    a difference, which took the widest count from 39 back to 19, but the
+    prose kept the pre-fix number and drew a conclusion from it -- that the
+    attribution moved more widely than the prediction, so their clean
+    correspondence held only on MUTAG. Both halves were wrong. Pinned at the
+    artifacts rather than at a macro, because the sentence is hand-written.
+    """
+    import pathlib
+    import re
+
+    if not (pathlib.Path("results") / "artifacts" / "gm_revalidation").is_dir():
+        pytest.skip("no revalidation committed in this checkout")
+    diffs = [c["diff"] for a in revalidation()["arms"].values()
+             for c in a["cells"].values() if c["recomputed"]]
+    assert diffs, "a committed revalidation with no per-molecule diff"
+    widest = max(d["attribution_changed"] for d in diffs)
+    # The number the page now quotes, and the one it used to.
+    assert widest == 19, widest
+    assert widest != 39, "the NaN-inflated count is back"
+
+    page = (pathlib.Path("LIMITATIONS.md")).read_text()
+    body = page.split("prediction-consensus test is a lower bound", 1)
+    assert len(body) == 2, "the bullet this pins has been renamed"
+    # Only the live claim, not the correction note that quotes what it
+    # replaced. The note is meant to keep saying 39; the claim is not.
+    live = body[1].split("**Correction (", 1)[0]
+    assert "39" not in live, \
+        "the NaN-inflated count is back in the live claim"
+    quoted = re.search(r"0 to (\d+) of 40", live)
+    assert quoted and int(quoted.group(1)) == widest, \
+        f"LIMITATIONS quotes {quoted and quoted.group(1)}, records say {widest}"
+
+
+def test_the_attribution_and_prediction_changes_are_the_same_molecules():
+    """Not merely the same count -- the same ``graph_id``s, in every cell.
+
+    The manuscript says "where the predicted class survived, the map survived
+    with it". Equal counts would not establish that; equal sets do. If this
+    ever fails, that sentence and the LIMITATIONS bullet both overstate.
+    """
+    import pathlib
+
+    from molsanity.benchmark.crossed import (ATTRIBUTION_ONLY_FIELDS,
+                                             REVALIDATION_ROOT, _same_value)
+
+    if not REVALIDATION_ROOT.is_dir():
+        pytest.skip("no revalidation committed in this checkout")
+    n_cells = 0
+    for sub in sorted(p for p in REVALIDATION_ROOT.iterdir() if p.is_dir()):
+        arm = pathlib.Path("results") / "artifacts" / sub.name
+        if not arm.is_dir():
+            continue
+        for new_f in _record_files(sub):
+            old_f = next((r for r in _record_files(arm)
+                          if (r.cell_id, r.seed) == (new_f.cell_id, new_f.seed)),
+                         None)
+            if old_f is None:
+                continue
+            old = json.loads(old_f.path.read_text())
+            new = json.loads(new_f.path.read_text())
+            attr, pred = set(), set()
+            for x, y in zip(old, new):
+                gid = x.get("graph_id")
+                if any(not _same_value(x.get(f), y.get(f))
+                       for f in ATTRIBUTION_ONLY_FIELDS):
+                    attr.add(gid)
+                if not _same_value(x.get("pred"), y.get("pred")):
+                    pred.add(gid)
+            assert attr == pred, (
+                f"{new_f.cell_id} seed {new_f.seed}: attribution moved in "
+                f"{sorted(attr - pred)} where the prediction did not, and "
+                f"vice versa in {sorted(pred - attr)}")
+            n_cells += 1
+    assert n_cells == 8, n_cells

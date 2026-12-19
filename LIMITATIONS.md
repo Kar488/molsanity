@@ -327,9 +327,30 @@ current alongside RESULTS.md.
   whose explained class changed, while the occlusion measurement changed in
   24–36; in 2 of those 4 cells the explanation is bit-identical before and
   after and only its faithfulness score moved. Pooled over both arms the
-  attribution moved more widely (up to 39 of 40 molecules against at most 19
-  class changes), so that clean correspondence is a property of the MUTAG arm
-  and is reported as one.
+  correspondence is exact rather than approximate: in all eight cells the
+  molecules whose attribution moved are the *same* molecules whose predicted
+  class moved — set equality, checked by `graph_id`, not merely equal counts
+  — ranging from 0 to 19 of 40 (MolMotifHard/GINE at seed 0 is the widest).
+  The faithfulness measurement still moved in strictly
+  more molecules than the prediction did in every cell — 19–36 against 0–19 —
+  which is what makes the consensus test a lower bound.
+
+  **Correction (2026-12-19).** The two sentences this replaces said the
+  attribution "moved more widely (up to 39 of 40 molecules against at most 19
+  class changes)" and concluded that the clean correspondence was a property
+  of the MUTAG arm alone. Both halves were wrong. The 39 came from counting
+  two undefined values as a difference: on the MolMotifHard arm about half the
+  molecules carry no ground-truth mask, and because `float('nan') !=
+  float('nan')` those molecules read as changed in both readings, turning 19
+  into 39. `_same_value` in `molsanity/benchmark/crossed.py` was fixed to
+  treat two NaNs as the same unmeasured value, but this page kept the
+  pre-fix number. Recomputed from the committed records
+  (`results/artifacts/gm_revalidation`), the per-cell counts are MUTAG/GINE
+  9 and 14, MUTAG/GPS 0 and 0, MolMotifHard/GINE 19 and 18,
+  MolMotifHard/GPS 5 and 2 — each equal to that cell's prediction-change
+  count. So the correspondence the inflated number was used to confine to
+  MUTAG in fact holds on both arms, and this correction strengthens the
+  finding rather than weakening it.
 - **Two design-level figures are unchanged by the revalidation, and one
   moves.** The six-attributor transport coefficients are identical before and
   after on both arms (−0.429/−0.829 on MUTAG, +0.829/+0.771 on MolMotifHard),

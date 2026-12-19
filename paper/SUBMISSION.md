@@ -426,10 +426,11 @@ policy, not optional courtesy.
 > code version confounded, we re-ran each arm at *all* of its seeds under the
 > current code and diffed the already-recorded seeds field by field, molecule
 > by molecule, against the committed cells. On the MolMotif arm nothing
-> differed: 0 of 960 field-molecule comparisons across 24 cells and 36 shared
-> fields. On MolMotifHard every difference was confined to the four GraphMask
-> cells -- the attributor whose frozen-predictor defect we describe above --
-> and the twenty cells using the other five attributors differed in 0 of 800.
+> differed: 0 differing field-molecules over 960 per-molecule records across
+> 24 cells and 36 shared fields. On MolMotifHard every difference was confined
+> to the four GraphMask cells -- the attributor whose frozen-predictor defect
+> we describe above -- and the twenty cells using the other five attributors
+> differed in 0 field-molecules over 800 records.
 > The code change therefore does not account for the third seed's result. The
 > diffs are committed alongside the runs they describe, and the landing tool
 > now refuses to add a seed to an existing arm without one. We treat all three

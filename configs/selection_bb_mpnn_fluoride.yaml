@@ -1,0 +1,102 @@
+# Does the validity gate make the selection verdict reproducible? -- across
+# BACKBONES, which is the axis the GINE-only re-run could not test.
+#
+# Why this run exists. Asking the selection test once per checkpoint rather
+# than once per cell (scripts/selection_rerun.py) showed the verdict does not
+# survive the seed: 0 of 10 families agreed at all three seeds, and only 2 of
+# 10 agreed on which attributor the ground truth ranks best. Gating to the
+# molecules whose answer key the model demonstrably reads
+# (rationale_reliance > 0.5) raises that to 6 of 8 -- 5 families improved, 1
+# worsened -- but on 8 families the exact McNemar test gives p = 0.219. The
+# direction is strong and the power is absent.
+#
+# Families are (dataset x backbone x split), so one backbone caps the design at
+# 10. This config adds the other four backbones, taking the design to 50
+# families, which is what turns the direction into a claim.
+#
+# SubgraphX is deliberately omitted. Measured over the GINE re-run it was 14.12
+# of 15.44 hours -- 91.4% of the whole run -- and the finding is IDENTICAL
+# without it: restricting the GINE analysis to these same six attributors gives
+# the same 2/8 -> 6/8 and the same p = 0.219. Six arms also clears the
+# four-arm rankability threshold in scripts/validity_gate.py with room to
+# spare. Dropping it buys the backbone axis for about 5 hours instead of 62,
+# and the configured attributor set is then the same for all five backbones.
+# CORRECTION (2026-12-19): the attributor set as *run* is not uniform after
+# all. PGExplainer cannot be instantiated on AttentiveFP -- PyG's embedding
+# hook returns AttentiveFP's post-readout graph-level row, and PGExplainer
+# indexes it per node -- so AttentiveFP yields five arms, not six. See
+# LIMITATIONS.md. Five still clears the four-arm threshold, and the gating
+# verdict was re-asked with the pool cut to five arms on the GINE records:
+# identical counts and identical p.
+# FIXED later the same day: the wrapper now hands PGExplainer the last
+# PER-NODE message-passing output, which for GINE/GCN/GAT/MPNN is the same
+# tensor PyG already picked (attributions bit-identical, max difference 0) and
+# for AttentiveFP is the atom-level one. The 30 AttentiveFP x PGExplainer
+# cells must be recomputed by re-invoking this config once the current pass
+# finishes; the running process cannot pick the fix up. Once they land,
+# AttentiveFP carries six arms like the rest.
+# The fuller GINE picture stays in results/artifacts/selection/.
+#
+# Everything but the cell list is copied from configs/selection.yaml so the new
+# backbones are comparable with the GINE arm rather than a different experiment.
+
+seed: 0
+seeds: [0, 1, 2]
+
+budget:
+  epochs: 150
+  ig_steps: 50
+  pg_epochs: 30
+  max_eval_molecules: 200
+  attribution_workers: 1
+  sgx_max_nodes: 8
+  sgx_rollouts: 20
+
+split:
+  kind: scaffold
+  frac_train: 0.6
+  frac_val: 0.1
+
+model:
+  hidden_channels: 64
+  num_layers: 3
+  dropout: 0.5
+  pool: mean
+
+train:
+  lr: 0.001
+  weight_decay: 0.0005
+  batch_size: 64
+  class_weight: true
+
+extra_splits: [random]
+
+# The five arms ARMS in paper/figs/make_tables.py walks, on the one backbone
+# the selection test uses, with every attributor it scores.
+
+# PARALLEL SPLIT (2026-12-19). One backbone per process, four processes on four
+# cores. Measured on the serial run: attribution accounted for 14.7 of about 45
+# minutes over 66 cells, so two thirds of wall time was training, per-cell
+# dataset reloading and figure writing -- serial work drawing about 2 of the 4
+# cores while attribution's own workers were oversubscribed at 600%. Splitting
+# by backbone overlaps one process's serial phase with another's attribution.
+#
+# Safe for the work already done: stage_config() in molsanity/run_all.py hashes
+# the cell, split, budget, model, train block, seed, audit schema, selection
+# rule and split fractions -- NOT the cell list or the config filename. So a
+# single-backbone config takes a cache hit on every cell the four-backbone
+# config completed, provided every other block is byte-identical to it. It is:
+# this file is generated from configs/selection_backbones.yaml with only the
+# cell list and attribution_workers changed.
+#
+# attribution_workers is 1 rather than auto: four processes each spawning four
+# workers would put 16 on 4 cores and thrash. One worker each keeps the total
+# near the core count while still filling the serial gaps.
+
+cells:
+  - {dataset: FluorideCarbonyl, backbone: MPNN, attributor: IntegratedGradients}
+  - {dataset: FluorideCarbonyl, backbone: MPNN, attributor: Saliency}
+  - {dataset: FluorideCarbonyl, backbone: MPNN, attributor: InputXGradient}
+  - {dataset: FluorideCarbonyl, backbone: MPNN, attributor: GuidedBackprop}
+  - {dataset: FluorideCarbonyl, backbone: MPNN, attributor: GNNExplainer}
+  - {dataset: FluorideCarbonyl, backbone: MPNN, attributor: PGExplainer}

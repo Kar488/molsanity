@@ -488,6 +488,38 @@ it is in flight.
       carries six arms like the other backbones and the five configs'
       correction notes can be closed out.
 
+- [~] **Split MPNN by dataset: the backbone split, one level down.**
+      2026-12-19, 23:10. MPNN was the critical path by about four hours --- 41
+      of 180 cell-runs in 1h44m against GCN's completed 180 --- because its
+      median training is 91 s where GAT's is 8 and every process is pinned to
+      one thread. GCN finishing freed a core, so MPNN's remaining work was
+      partitioned by dataset into `configs/selection_bb_mpnn_{molmotif,
+      benzene,fluoride,mmhard}.yaml`, 6 cells (36 cell-runs) each, generated
+      from the parent and asserted block-by-block against it. Run with
+      `bash /tmp/claude-0/s/406924990131/scratchpad/run_mpnn_part.sh <part>`
+      (tasks `buifz6aoj` molmotif, `b2awiewgc` benzene, `bbt12g1ck` fluoride;
+      `mmhard` waits for GAT or AttentiveFP to free a core). MPNN now holds 3
+      of the 5 live processes instead of 1 of 4, and CPU sits at ~419%.
+      **Why it is safe, for the same two reasons the backbone split was:**
+      `stage_config()` hashes the cell and not the cell list, so a partition
+      takes a cache hit on anything already finished --- verified, the molmotif
+      partition reused MolMotif's 5 completed cells as `[cached]` and
+      recomputed none --- and `attribution_workers` is in
+      `EXECUTION_ONLY_KEYS`, so pinning it changes no stage hash.
+      **Why each partition needs its own directory:** `run_all` rewrites its
+      rolling reports after every cell, so partitions sharing a directory
+      would clobber each other's `RESULTS.md` and `PROGRESS.md`. `molmotif`
+      reuses `bb_mpnn/` (which holds MUTAG's finished 36); the others start
+      clean, since models are per (dataset, split, seed) and there is nothing
+      to carry over. The trees merge at landing time like the backbones'.
+      **Cost of the switch:** the running process was stopped rather than left
+      to collide with a partition over the same cell. At most the one cell in
+      flight was lost; 41 records and 0 `.partial` stores survived the stop.
+      The `promote_mpnn.sh` supervisor was retired at the same time: four MPNN
+      processes beat one process with four attribution workers, because this
+      parallelises training too, and its `pkill` pattern no longer matched the
+      renamed configs anyway.
+
 - [x] **Do NOT bother caching the per-cell dataset reload.** Measured and
       dropped, 2026-12-19. An earlier version of this entry called it "the
       largest remaining waste in the sweep", at roughly 30 s per cell and on

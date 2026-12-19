@@ -269,10 +269,12 @@ def test_every_family_of_the_rerun_has_three_seeds():
 
 @pytest.mark.skipif(not REPORT.exists(), reason="report not generated")
 def test_the_committed_report_is_what_the_code_produces():
-    from selection_rerun import format_comparison, gating_comparison
+    from selection_rerun import (attributor_insensitivity, format_comparison,
+                                 format_insensitivity, gating_comparison)
     rep = per_seed_report(SELECTION)
     text = format_report(rep, agreement(rep))
     text += "\n\n" + format_comparison(gating_comparison(SELECTION))
+    text += "\n\n" + format_insensitivity(attributor_insensitivity(SELECTION))
     expected = ("# The selection test, asked once per checkpoint\n\n```\n"
                 + text + "\n```\n")
     assert REPORT.read_text() == expected, (
@@ -363,3 +365,52 @@ def test_gating_keeps_the_molecule_set_identical_across_arms():
                 else:
                     assert abs(v - b) < 1e-9
     assert compared > 30_000
+
+
+# --- does the verdict depend on which attributors were affordable? ----------
+
+def test_dropping_an_attributor_actually_removes_it_from_the_pool():
+    """The guard on every test below: if ``drop`` were ignored, the
+    insensitivity result would be three copies of the same run and would look
+    reassuring for the wrong reason."""
+    full = per_seed_report(SELECTION)
+    cut = per_seed_report(SELECTION, drop=frozenset({"SubgraphX"}))
+    names_full = {a for r in full.values() for a in r["attributors"]}
+    names_cut = {a for r in cut.values() for a in r["attributors"]}
+    assert "SubgraphX" in names_full
+    assert "SubgraphX" not in names_cut
+    assert names_cut == names_full - {"SubgraphX"}
+
+
+def test_the_gating_result_does_not_depend_on_the_attributor_pool():
+    """Why this test exists: SubgraphX was left out of the backbone extension
+    for cost, and PGExplainer cannot run on AttentiveFP at all, so the
+    extension's AttentiveFP cells carry five arms where the others carry six.
+    Those omissions are only harmless if the verdict is the same without them."""
+    from selection_rerun import attributor_insensitivity
+    ins = attributor_insensitivity(SELECTION)
+    assert ins["n_subsets"] == 3
+    assert [r["n_attributors"] for r in ins["runs"]] == [7, 6, 5]
+    assert [r["dropped"] for r in ins["runs"]] == [
+        [], ["SubgraphX"], ["PGExplainer", "SubgraphX"]]
+    for r in ins["runs"]:
+        assert (r["n_paired"], r["n_stable_ungated"], r["n_stable_gated"]) \
+            == (8, 2, 6)
+        assert (r["n_improved"], r["n_worsened"]) == (5, 1)
+        assert r["mcnemar_p"] == pytest.approx(0.219, abs=5e-4)
+    assert ins["invariant"] is True
+
+
+def test_the_insensitivity_report_says_plainly_when_it_is_not_invariant():
+    """A false ``invariant`` must read as a problem, not as a footnote."""
+    from selection_rerun import format_insensitivity
+    broken = {"n_subsets": 2, "invariant": False, "runs": [
+        {"dropped": [], "n_attributors": 7, "n_paired": 8,
+         "n_stable_ungated": 2, "n_stable_gated": 6, "n_improved": 5,
+         "n_worsened": 1, "mcnemar_p": 0.219},
+        {"dropped": ["SubgraphX"], "n_attributors": 6, "n_paired": 8,
+         "n_stable_ungated": 2, "n_stable_gated": 3, "n_improved": 2,
+         "n_worsened": 1, "mcnemar_p": 1.0}]}
+    text = format_insensitivity(broken)
+    assert "NOT invariant" in text
+    assert "SubgraphX" in text

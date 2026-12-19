@@ -1346,3 +1346,40 @@ Numbers in `RESULTS.md` ("The selection test asked once per checkpoint");
   than being decided here. The options are not equivalent: reporting the
   pooled verdict with this instability as a caveat is a different paper from
   reporting the instability as the finding.
+
+## PGExplainer cannot be instantiated on AttentiveFP 2026-12-19
+
+Discovered while the cross-backbone extension was running, and recorded here
+rather than worked around, because it falsifies a claim written into
+`configs/selection_backbones.yaml` and into the commit that created it.
+
+- **The mechanism.** PyTorch Geometric's `PGExplainer` needs *per-node*
+  embeddings: `_get_inputs` builds `[embedding[edge_index[0]],
+  embedding[edge_index[1]]]`. PyG's embedding hook returns the output of the
+  model's last `MessagePassing` module, and in AttentiveFP that module runs
+  *after* readout, so the hook yields one graph-level row. The result is
+  `IndexError: index 1 is out of bounds for dimension 0 with size 1` on every
+  AttentiveFP cell. GCN, GAT and GINE are unaffected; MPNN had not reached
+  PGExplainer at the time of writing and is unverified.
+- **This is not a consequence of running the backbones in parallel.** The
+  serial run would have hit the identical failure on reaching AttentiveFP. The
+  per-cell `try`/`except` logged it and continued, as the working agreement
+  requires.
+- **The claim it falsifies.** The extension's config and its commit message
+  state that the attributor set is identical across all five backbones. It is
+  not: AttentiveFP contributes five attributor arms where the others
+  contribute six. Both have been corrected rather than left standing.
+- **Why the analysis still holds.** Five arms clears the four-arm rankability
+  threshold in `scripts/validity_gate.py`, so AttentiveFP cells remain
+  testable. More to the point, the gating comparison was re-asked on the
+  existing GINE records with the pool cut from seven arms to six and then to
+  five, dropping SubgraphX and then PGExplainer: identical paired counts and an
+  identical McNemar $p$ in all three cases
+  (`results/SELECTION_RERUN.md`, `attributor_insensitivity`). The verdict is
+  not a function of which attributors were affordable.
+- **What was deliberately not done.** The node-embedding extraction was *not*
+  patched mid-run. It is shared attributor code under four live processes, and
+  changing what PGExplainer computes would make the already-completed GINE arm
+  non-comparable unless GINE were re-run as well. Fixing it properly — reading
+  the last pre-readout `MessagePassing` output rather than the last one — is in
+  `TASKS.md`.

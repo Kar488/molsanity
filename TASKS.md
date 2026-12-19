@@ -412,8 +412,9 @@ it is in flight.
       families to 50. **SubgraphX deliberately omitted**: measured over the
       GINE re-run it was 14.12 of 15.44 hours (91.4%), and the finding is
       identical without it --- restricting the GINE analysis to the same six
-      attributors gives the same 2/8 -> 6/8 and the same p = 0.219. That makes
-      the attributor set identical across all five backbones.
+      attributors gives the same 2/8 -> 6/8 and the same p = 0.219. That was
+      written here as making the attributor set identical across all five
+      backbones; **that claim was wrong and is corrected below.**
       **Corrected ETA.** The "~5 hours instead of ~62" first written here was
       wrong: it scaled the GINE run's *attribution* time, and the GINE run had
       already trained its models. This run needs 120 fresh 150-epoch trainings
@@ -441,6 +442,31 @@ it is in flight.
       directory; land them by copying the four `artifacts/audit` trees into one
       root, then `scripts/land_arm.py --name selection_backbones`, which will
       refuse unless the comparability gate passes over the merged root.
+      **Correction, 2026-12-19: the attributor set as run is NOT uniform.**
+      PGExplainer cannot be instantiated on AttentiveFP at all --- PyG's
+      embedding hook returns AttentiveFP's post-readout graph-level row and
+      PGExplainer indexes it per node --- so all 30 AttentiveFP x PGExplainer
+      cells fail and AttentiveFP contributes five arms, not six. GCN and GAT
+      run PGExplainer without trouble; MPNN had not reached it yet. The
+      failures were logged and the run continued, as the working agreement
+      requires; nothing else fails anywhere. Mechanism, and why the analysis
+      survives it, in LIMITATIONS.md. The verdict was re-asked on the GINE
+      records with the pool cut from seven arms to six and then to five
+      (dropping SubgraphX, then PGExplainer): identical paired counts and an
+      identical McNemar p in all three cases, now computed by
+      `selection_rerun.attributor_insensitivity` and printed in
+      `results/SELECTION_RERUN.md` rather than asserted.
+
+- [ ] **Fix PGExplainer's node-embedding extraction for post-readout
+      backbones.** Deliberately *not* done mid-run: it is shared attributor
+      code under four live processes, and changing what PGExplainer computes
+      would make the completed GINE arm non-comparable unless GINE were re-run
+      too. The fix is to hand PGExplainer the output of the last
+      *pre-readout* `MessagePassing` module rather than the last
+      `MessagePassing` module, which for AttentiveFP is the GATE convolution
+      stack and not the graph-level readout. Doing it properly means re-running
+      both the AttentiveFP arm and the GINE arm so the two stay comparable, so
+      it is a decision about budget, not a bug fix to slip in.
 
 - [x] **Do NOT bother caching the per-cell dataset reload.** Measured and
       dropped, 2026-12-19. An earlier version of this entry called it "the

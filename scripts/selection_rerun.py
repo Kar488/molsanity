@@ -233,13 +233,21 @@ def seed_selection_test(records_by_attr: dict[str, list[dict]],
             "n_molecules": {a: len(r) for a, r in cells.items()}}
 
 
-def per_seed_report(root: Path = SELECTION, gated: bool = False) -> dict:
-    """Every (dataset, backbone, split, seed) family of the re-run root."""
+def per_seed_report(root: Path = SELECTION, gated: bool = False,
+                    drop: frozenset = frozenset()) -> dict:
+    """Every (dataset, backbone, split, seed) family of the re-run root.
+
+    ``drop`` removes named attributors from every family before the test, so
+    the same code answers "does the verdict depend on which attributors were in
+    the pool?" rather than a second, divergent implementation.
+    """
     recs = load_seeded_records(root)
     aucs = read_per_seed_auc(root)
 
     families: dict[tuple, dict[str, list[dict]]] = defaultdict(dict)
     for (ds, bb, at, sp, seed), rows in recs.items():
+        if at in drop:
+            continue
         families[(ds, bb, sp, seed)][at] = rows
 
     out = {}
@@ -374,7 +382,8 @@ def emptied_survival(root: Path = SELECTION) -> dict[str, float]:
     return {k: c[0] / c[1] for k, c in pooled.items() if k in emptied and c[1]}
 
 
-def gating_comparison(root: Path = SELECTION, alpha: float = 0.05) -> dict:
+def gating_comparison(root: Path = SELECTION, alpha: float = 0.05,
+                      drop: frozenset = frozenset()) -> dict:
     """Does the validity gate make the ground-truth ranking reproducible?
 
     The question beat 4 of the paper rests on. Reported as a **paired**
@@ -390,9 +399,9 @@ def gating_comparison(root: Path = SELECTION, alpha: float = 0.05) -> dict:
     is the failure this paper accuses the field of.
     """
     ungated = {(r["dataset"], r["backbone"], r["split"]): r
-               for r in agreement(per_seed_report(root, gated=False))}
+               for r in agreement(per_seed_report(root, gated=False, drop=drop))}
     gated = {(r["dataset"], r["backbone"], r["split"]): r
-             for r in agreement(per_seed_report(root, gated=True))}
+             for r in agreement(per_seed_report(root, gated=True, drop=drop))}
 
     paired = [k for k in sorted(ungated)
               if k in gated and gated[k]["n_tested"] > 1
@@ -425,7 +434,68 @@ def gating_comparison(root: Path = SELECTION, alpha: float = 0.05) -> dict:
         "families": {k: ["/".join(x) for x in v] for k, v in moved.items()},
         "emptied_by_gate": ["/".join(k) for k in emptied],
         "reliance_threshold": RELIANCE_THRESHOLD,
+        "dropped_attributors": sorted(drop),
     }
+
+
+#: Attributor subsets the gating result is re-asked on. SubgraphX is the most
+#: expensive arm and was left out of the backbone extension for cost;
+#: PGExplainer cannot run on AttentiveFP at all (see LIMITATIONS.md), so the
+#: extension's AttentiveFP cells carry five arms where the others carry six.
+#: Both omissions are only harmless if the verdict does not depend on them,
+#: which is a question with an answer, not an assumption.
+INSENSITIVITY_SUBSETS: tuple = (
+    frozenset(),
+    frozenset({"SubgraphX"}),
+    frozenset({"SubgraphX", "PGExplainer"}),
+)
+
+
+def attributor_insensitivity(root: Path = SELECTION, alpha: float = 0.05,
+                             subsets: tuple = INSENSITIVITY_SUBSETS) -> dict:
+    """Re-ask the gating comparison with attributors removed from the pool.
+
+    ``invariant`` is true only when every subset gives the same paired counts
+    and the same McNemar p. A false here would mean the headline result is an
+    artefact of which attributors happened to be affordable, and would have to
+    be reported as such.
+    """
+    present = {a for (_, _, a, _, _) in load_seeded_records(root)}
+    runs = []
+    for drop in subsets:
+        cmp = gating_comparison(root, alpha=alpha, drop=frozenset(drop))
+        runs.append({
+            "dropped": sorted(drop),
+            "n_attributors": len(present - set(drop)),
+            "n_paired": cmp["n_paired"],
+            "n_stable_ungated": cmp["n_stable_ungated"],
+            "n_stable_gated": cmp["n_stable_gated"],
+            "n_improved": cmp["n_improved"],
+            "n_worsened": cmp["n_worsened"],
+            "mcnemar_p": cmp["mcnemar_p"],
+        })
+    keys = ("n_paired", "n_stable_ungated", "n_stable_gated",
+            "n_improved", "n_worsened", "mcnemar_p")
+    invariant = all(r[k] == runs[0][k] for r in runs[1:] for k in keys)
+    return {"runs": runs, "invariant": invariant,
+            "n_subsets": len(runs)}
+
+
+def format_insensitivity(ins: dict) -> str:
+    out = ["does the gating result depend on which attributors were in the "
+           "pool?"]
+    for r in ins["runs"]:
+        label = ("none" if not r["dropped"] else ", ".join(r["dropped"]))
+        out.append(f"  dropped {label:<24} "
+                   f"{r['n_attributors']} arms, paired={r['n_paired']}, "
+                   f"stable {r['n_stable_ungated']} -> {r['n_stable_gated']}, "
+                   f"+{r['n_improved']}/-{r['n_worsened']}, "
+                   f"p={r['mcnemar_p']:.3f}")
+    out.append("  identical across every subset."
+               if ins["invariant"]
+               else "  NOT invariant: the result depends on the pool and must "
+                    "be reported as such.")
+    return "\n".join(out)
 
 
 def format_comparison(cmp: dict) -> str:
@@ -527,13 +597,16 @@ def main(argv=None) -> int:
         print(json.dumps({"families": {"/".join(map(str, k)): v
                                        for k, v in report.items()},
                           "agreement": rows,
-                          "gating_comparison": gating_comparison(root)},
+                          "gating_comparison": gating_comparison(root),
+                          "attributor_insensitivity":
+                              attributor_insensitivity(root)},
                          indent=2, default=str))
         return 0
 
     text = format_report(report, rows)
     cmp = gating_comparison(root)
     text += "\n\n" + format_comparison(cmp)
+    text += "\n\n" + format_insensitivity(attributor_insensitivity(root))
     print(text)
     if args.out:
         Path(args.out).write_text(

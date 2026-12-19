@@ -268,6 +268,28 @@ around it. It does not move any published number — `msdata` reads
 `results/artifacts/audit` and nothing else, and this root is separate on
 purpose — but what the paper should say in light of it is open in `TASKS.md`.
 
+### The gating result does not depend on the attributor pool
+
+Two attributors are missing from parts of the design for reasons that have
+nothing to do with the result: SubgraphX was omitted from the cross-backbone
+extension because it cost 14.12 of the GINE re-run's 15.44 hours, and
+PGExplainer cannot be instantiated on AttentiveFP at all (LIMITATIONS.md). So
+the gating comparison was re-asked on the GINE records with the pool cut from
+seven attributor arms to six and then to five, dropping those two in turn.
+Computed by `selection_rerun.attributor_insensitivity`, printed in
+`results/SELECTION_RERUN.md`:
+
+| arms in pool | dropped | paired cells | stable, ungated → gated | improved / worsened | McNemar _p_ |
+|---|---|---|---|---|---|
+| 7 | — | 8 | 2 → 6 | 5 / 1 | 0.219 |
+| 6 | SubgraphX | 8 | 2 → 6 | 5 / 1 | 0.219 |
+| 5 | SubgraphX, PGExplainer | 8 | 2 → 6 | 5 / 1 | 0.219 |
+
+Identical in every column. The direction is a property of the gate, not of
+which attributors happened to be affordable. This does not make the effect
+significant — _p_ = 0.219 either way — it removes one way the eventual number
+could have been an artefact.
+
 ### Model selection in the completed re-run
 
 30 distinct trainings (one per dataset × split × seed; every attributor of a

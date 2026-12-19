@@ -37,4 +37,10 @@ does the validity gate make the ground-truth ranking reproducible?
     worsened: FluorideCarbonyl/GINE/scaffold
     unstable_both: Benzene/GINE/scaffold
   emptied by the gate (reported, not dropped silently): MolMotif/GINE/random, MolMotif/GINE/scaffold
+
+does the gating result depend on which attributors were in the pool?
+  dropped none                     7 arms, paired=8, stable 2 -> 6, +5/-1, p=0.219
+  dropped SubgraphX                6 arms, paired=8, stable 2 -> 6, +5/-1, p=0.219
+  dropped PGExplainer, SubgraphX   5 arms, paired=8, stable 2 -> 6, +5/-1, p=0.219
+  identical across every subset.
 ```

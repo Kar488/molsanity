@@ -2947,6 +2947,17 @@ def macros():
         # significance the test did not give -- and so the passage rewrites
         # itself when the backbone extension lands rather than needing an edit.
         add_flag("GateStabilitySignificant", _c["significant"])
+
+        # Is the gating result an artefact of which attributors were
+        # affordable? SubgraphX was omitted from the backbone extension for
+        # cost and PGExplainer cannot run on AttentiveFP at all, so the
+        # extension's pools are not uniform. Re-asking the comparison with
+        # those arms removed answers it instead of assuming it away.
+        _ins = _sr.attributor_insensitivity()
+        add("nGateSubsets", str(_ins["n_subsets"]))
+        add("nGateArmsMax", str(max(r["n_attributors"] for r in _ins["runs"])))
+        add("nGateArmsMin", str(min(r["n_attributors"] for r in _ins["runs"])))
+        add_flag("GatePoolInvariant", _ins["invariant"])
     except Exception as exc:  # noqa: BLE001
         print(f"  per-seed selection macros unavailable "
               f"({type(exc).__name__}: {exc})")

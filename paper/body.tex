@@ -2602,6 +2602,19 @@ their own benchmark is better served by an underpowered estimate that says so
 than by silence.
 \fi
 
+A fourth objection is that the effect might be an artefact of which attributors
+happened to be in the pool. Re-asking the comparison with the pool reduced from
+\nGateArmsMax{} arms to \nGateArmsMin{} --- dropping first the most expensive
+attributor and then one that cannot be instantiated on every backbone
+(\S\ref{sec:limits}) --- gives
+\ifGatePoolInvariant
+the same paired counts and the same $p$ in all \nGateSubsets{} cases, so the
+direction is a property of the gate and not of the attributor set.
+\else
+different counts across the \nGateSubsets{} cases, so the direction is partly a
+property of which attributors were affordable and is reported as such.
+\fi
+
 The mechanism this points at is the one the paper has argued throughout: the
 faithfulness metrics are not measuring nothing, they are being scored against a
 key that half the time does not describe the model under test. Fix the key and

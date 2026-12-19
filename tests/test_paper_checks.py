@@ -850,11 +850,16 @@ def test_the_live_abstract_states_the_significance_claim_once():
     root = Path(__file__).resolve().parents[1] / "paper"
     if not (root / "generated" / "macros.tex").exists():
         pytest.skip("paper macros not generated")
+    # Whitespace-normalised: render() hard-wraps, so the hedge can straddle a
+    # line break. Matching the raw string made this test fail for a reason
+    # (a word trimmed earlier in the abstract moved the wrap) that has nothing
+    # to do with the failure mode it guards.
     text = _abstract_mod().render()
+    flat = " ".join(text.split())
     hedge = "a direction this design cannot yet power"
     macros = (root / "generated" / "macros.tex").read_text()
     significant = "\\GateStabilitySignificanttrue" in macros
-    assert text.count(hedge) == (0 if significant else 1), text
+    assert flat.count(hedge) == (0 if significant else 1), text
     # Whichever branch ran, the p-value itself is always stated.
     assert "p=" in text.replace(" ", ""), text
 
@@ -1141,3 +1146,25 @@ def test_a_table_split_across_floats_keeps_one_number():
         # And exactly one of them defines the number everything refers to.
         labels = [len(re.findall(r"\\label\{", p.read_text())) for p in parts]
         assert labels[0] == 1, f"{first.name} carries no label to refer to"
+
+
+def test_the_rendered_abstract_fits_the_journal_word_limit():
+    """JCIM caps the abstract at 250 words, and the limit is enforced on the
+    pasted plain text, not on the LaTeX source.
+
+    Counted on ``make_submission_abstract.render()`` -- the exact string that
+    goes into the submission form, with every macro already expanded to its
+    value -- because the source counts fewer words than the form does: one
+    ``\\nGateMolecules{}`` is one token in the .tex and one number in the form,
+    but a stray ``---`` renders as a token of its own and a journal's counter
+    will bill for it. The abstract has been over this limit before, and the
+    only reason it is not a recurring edit is that the count is asserted here.
+    """
+    words = _abstract_mod().render().split()
+    assert len(words) <= 250, (
+        f"the rendered abstract is {len(words)} words, over the 250-word "
+        f"limit; trim paper/abstract.tex rather than raising this number")
+    # Also guard the floor: a macro block that silently fails to expand would
+    # shorten the abstract rather than lengthen it, and would pass a bare
+    # upper bound.
+    assert len(words) > 200

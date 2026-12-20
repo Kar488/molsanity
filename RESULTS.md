@@ -290,6 +290,69 @@ which attributors happened to be affordable. This does not make the effect
 significant — _p_ = 0.219 either way — it removes one way the eventual number
 could have been an artefact.
 
+**On GINE.** The same question re-asked on the four-backbone extension gives a
+different answer: there the counts move with the pool and the invariance does
+not hold. See the next section.
+
+### The gate's direction does not survive the extension across backbones — a negative result
+
+The paragraph above, and the gating paragraph in the manuscript, rest on one
+backbone. The manuscript says so and names the cross-backbone extension as
+outstanding. That extension has now run: `configs/selection_backbones.yaml`,
+four backbones (GCN, GAT, AttentiveFP, MPNN) × five ground-truth datasets ×
+six attributors × two splits × three seeds = 720 cell-runs, landed at
+`results/artifacts/selection_backbones/` with 0 failed cells and a
+comparability gate that passes over 120 families of 6 arms with 0 flagged and
+0 disagreeing pairs.
+
+**It does not reproduce the direction. It reverses it.** Computed by
+`scripts/selection_rerun.py`, printed in `results/SELECTION_BACKBONES.md`:
+
+| records root | backbones | paired families | stable, ungated → gated | improved / worsened | McNemar _p_ |
+|---|---|---|---|---|---|
+| `selection` | GINE | 8 | 2 → 6 | 5 / 1 | 0.219 |
+| `selection_backbones` | GCN, GAT, AttentiveFP, MPNN | 29 | 15 → 13 | **0 / 2** | 0.500 |
+
+Not one family of the 29 improved under gating, and two worsened
+(`FluorideCarbonyl/MPNN/scaffold`, `MolMotifHard/GCN/random`). On GINE, five of
+eight improved. The two backbone sets are disjoint — GINE is not in the
+extension — so this is not a failure to replicate the same cells but a finding
+that the effect is absent on every other backbone tested.
+
+Three things that bear on how to read it, none of which rescue the direction:
+
+- **The baseline differs.** Ungated, 15 of 29 families (52%) were already
+  stable on the four backbones against 2 of 8 (25%) on GINE, so there was less
+  room to improve. That is a ceiling consideration, not an explanation of why
+  *zero* improved and two got worse.
+- **The gate empties more cells here**: 11 of 40 families, including all four
+  backbones' MUTAG arms on both splits. Those are reported as emptied, not
+  dropped, exactly as on GINE.
+- **Pool invariance fails on this root.** Cutting the pool from six arms to
+  five moves the counts (15 → 16 ungated, 13 → 14 gated), where on GINE all
+  three subsets were identical. `attributor_insensitivity` returns
+  `invariant: False`.
+
+| arms in pool | dropped | paired | stable, ungated → gated | improved / worsened | McNemar _p_ |
+|---|---|---|---|---|---|
+| 6 | — | 29 | 15 → 13 | 0 / 2 | 0.500 |
+| 6 | SubgraphX (absent anyway) | 29 | 15 → 13 | 0 / 2 | 0.500 |
+| 5 | SubgraphX, PGExplainer | 29 | 16 → 14 | 0 / 2 | 0.500 |
+
+**What this does and does not establish.** It does not show the gate is
+worthless: _p_ = 0.500 is no more a claim of harm than _p_ = 0.219 was a claim
+of benefit, and 0/2 on 29 families is consistent with no effect. What it
+establishes is that the GINE direction is **backbone-specific and does not
+generalise**, which is the one thing the extension was run to find out. Any
+statement that gating stabilises the ground-truth ranking is a statement about
+GINE, and the manuscript must say so or drop it.
+
+No published number moved on its own: `paper/figs/msdata.py` reads only
+`results/artifacts/audit`, and `make_tables.py` computes the gating macros from
+`results/artifacts/selection`. Landing this arm changed nothing in the
+manuscript except, on the next regeneration, the count of arms on disk that are
+outside the archived release tag, which genuinely grew by one.
+
 ### Model selection in the completed re-run
 
 30 distinct trainings (one per dataset × split × seed; every attributor of a

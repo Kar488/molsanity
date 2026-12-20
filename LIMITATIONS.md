@@ -1394,3 +1394,43 @@ rather than worked around, because it falsifies a claim written into
   launch and editing the file does not reach it. A failed cell writes no
   `.done` marker, so re-invoking the AttentiveFP config picks up exactly those
   30 and takes a cache hit on everything else.
+
+## The gate's stabilising direction is GINE-only 2026-12-20
+
+The manuscript reports that restricting the selection comparison to molecules
+whose answer key the model demonstrably reads raises the number of cells whose
+ground-truth ranking is stable across seeds, from 2 to 6 of 8, exact McNemar
+*p* = 0.219. It states plainly that this is a direction and not a claim, that
+one backbone caps the design, and that the cross-backbone extension which would
+power it is outstanding.
+
+**The extension has now run, and it does not support the direction.** On four
+backbones GINE is not among (GCN, GAT, AttentiveFP, MPNN), over 29 paired
+families instead of 8, gating moves stability from 15 to 13: **zero families
+improved and two worsened**, *p* = 0.500. The numbers and their provenance are
+in `RESULTS.md` and `results/SELECTION_BACKBONES.md`; the records are at
+`results/artifacts/selection_backbones/`, 720 cell-runs, 0 failed cells,
+comparability gate passing over 120 families with 0 flagged.
+
+- **The manuscript's gating paragraph is now underdetermined rather than
+  wrong.** Every number in it is still correct for the records it is computed
+  from, and it already scopes itself to one backbone. What it can no longer
+  do is point forward to an outstanding extension as the thing that would
+  settle the question, because the extension exists and settles it the other
+  way.
+- **The pool-invariance sentence does not hold on the wider root.** On GINE all
+  three attributor subsets gave identical counts, and `\GatePoolInvariant` is
+  printed true from that. On the four-backbone root the counts move with the
+  pool and `attributor_insensitivity` returns `invariant: False`. The macro is
+  computed from `results/artifacts/selection` and so still prints true; it is
+  true of GINE and not of the extension.
+- **What has not been decided** is how the manuscript should say this: scope
+  the claim explicitly to GINE and report the extension as a negative result,
+  pool the two, or drop the gating argument. That is a decision about the
+  paper's argument, not a computation, and it is recorded in `TASKS.md` as
+  outstanding rather than taken here.
+- **What is not established either way.** *p* = 0.500 with 0 of 29 improving is
+  not evidence that gating harms reproducibility, any more than *p* = 0.219 was
+  evidence that it helps. Both are consistent with no effect. The defensible
+  statement is that the effect, if there is one, is not detectable outside GINE
+  on this design.

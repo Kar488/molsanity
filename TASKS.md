@@ -404,8 +404,37 @@ it is in flight.
    power is absent**, because families are (dataset x backbone x split) and one
    backbone caps the design at 10.
 
-- [~] **Close beat 4: extend the gating test across backbones.** `configs/
-      selection_backbones.yaml`, launched 2026-12-19 (task `blpnalhp0`,
+- [x] **Beat 4 is closed, and it closed the wrong way. 2026-12-20 02:45.**
+      The extension landed: `results/artifacts/selection_backbones/`, 720
+      cell-runs, **0 failed cells**, comparability gate passing over 120
+      families of 6 arms with 0 flagged and 0 disagreeing pairs. It does not
+      reproduce the GINE direction, it reverses it: over 29 paired families
+      gating moves stability from 15 to 13, **0 improved and 2 worsened**,
+      exact McNemar *p* = 0.500, against 2 -> 6 with 5 improved and *p* = 0.219
+      on GINE. The backbone sets are disjoint, so this is not a failed
+      replication of the same cells but the absence of the effect on every
+      other backbone tested. Pool invariance also fails here (`invariant:
+      False`) where it held on GINE. Numbers in `RESULTS.md`, report in
+      `results/SELECTION_BACKBONES.md`, consequences in `LIMITATIONS.md`.
+      **So the four-beat arc does not have its fourth beat.** The gate is not
+      the thing that turns the flawed answer key into a reliable one --- not on
+      these backbones, not on this design. *p* = 0.500 is not evidence of harm
+      either; both results are consistent with no effect.
+
+- [ ] **Decide how the manuscript states the gating result.** This is a
+      decision about the argument, not a computation, so it is not taken
+      autonomously. The options: scope the claim explicitly to GINE and report
+      the extension as a negative result; pool the two roots; or drop the
+      gating argument from the Results. The paragraph at `body.tex:1049`
+      currently points forward to the cross-backbone extension as the thing
+      that would power the direction --- that sentence is now false, because
+      the extension exists. `\GatePoolInvariant` still prints true because
+      `make_tables.py` computes it from `results/artifacts/selection`; it is
+      true of GINE and not of the extension. Nothing in the paper has been
+      changed yet.
+
+- [~] **Superseded by the above: extend the gating test across backbones.**
+      `configs/selection_backbones.yaml`, launched 2026-12-19 (task `blpnalhp0`,
       `bash /tmp/claude-0/s/406924990131/scratchpad/run_backbones.sh`). GCN,
       GAT, MPNN and AttentiveFP x 5 datasets x 2 splits x 3 seeds x 6
       attributors = 120 cells, 720 cell-runs, taking the design from 10
@@ -609,6 +638,11 @@ it is in flight.
       --name selection_backbones`; the comparability gate must pass first.
       **Do not report beat 4 as a result until this lands** --- p = 0.219 is
       not a claim.
+      **Landed 2026-12-20, and beat 4 does not hold.** 0 of 29 families
+      improved, 2 worsened, p = 0.500. The instruction above was written to
+      stop an underpowered direction being reported as a result; the extension
+      it was waiting on has removed the direction rather than confirmed it.
+      Nothing may be reported as beat 4 at all.
 - [ ] **Guard against the gate flattering itself.** The gate must be justified
       independently of the fact that it improves stability, because "filter
       until the answer looks good" is the exact failure this paper accuses

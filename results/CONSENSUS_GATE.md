@@ -16,7 +16,8 @@ every records root, by the code the manuscript's macros read.
 | `crossed_mm` | 48 | 8 | 0 | 0 | 0 |
 | `crossed_repro` | 24 | 4 | 0 | 0 | 0 |
 | `selection` | 210 | 30 | 0 | 0 | 0 |
-| **total** | **534** | **84** | 66 | 10 | **2** |
+| `selection_backbones` | 720 | 120 | 0 | 0 | 0 |
+| **total** | **1254** | **204** | 66 | 10 | **2** |
 
 ## Arms that are not comparable as published
 

@@ -497,6 +497,13 @@ it is in flight.
       carries PGExplainer records where it carried none. The error count is
       unchanged at 18, all of them written before the fix, so the repair adds
       no new failures.
+      **Confirmed across the whole arm, 2026-12-20 00:56.** Not just the two
+      cells checked at 23:27: all six AttentiveFP x PGExplainer cells that
+      failed before the fix --- MUTAG, MolMotif and MolMotifHard, each on both
+      splits --- now carry records, which is exactly the 6 cells x 3 seeds = 18
+      error logs. All seven ledgers report `failed_cells=0`, and no error log
+      has been written since the fix. The stale `error_*` files are kept rather
+      than deleted: they are the evidence of what the bug did.
 
 - [~] **Split MPNN by dataset: the backbone split, one level down.**
       2026-12-19, 23:10. MPNN was the critical path by about four hours --- 41
@@ -529,6 +536,14 @@ it is in flight.
       processes beat one process with four attribution workers, because this
       parallelises training too, and its `pkill` pattern no longer matched the
       renamed configs anyway.
+      **molmotif done, 2026-12-20 00:55.** `Run complete: {'done': 36,
+      'failed': 0, 'skipped': 0}`, so `bb_mpnn/` now holds 72 records ---
+      MUTAG's 36 plus MolMotif's 36 --- and that worker has exited. The split
+      paid for itself: MolMotif went from 0.39 cells/min on the unpartitioned
+      run to roughly 1.2. The task IDs above are from before the container
+      restart and are dead; the live ones are `b63qqb507` benzene,
+      `b2jb4eiz4` fluoride, `bjk5h6rep` mmhard, each at 5 of 36 and each to be
+      relaunched at its 2-hour limit. Nothing is owed for `molmotif`.
 
 - [x] **Do NOT bother caching the per-cell dataset reload.** Measured and
       dropped, 2026-12-19. An earlier version of this entry called it "the

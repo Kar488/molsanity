@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{9}
 \newcommand{\archiveArmsNotInTag}{\texttt{crippen}, \texttt{crippen\_gps}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{selection} and \texttt{selection\_backbones}}
-\newcommand{\archiveNCommitsSinceTag}{131}
+\newcommand{\archiveNCommitsSinceTag}{134}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -1803,6 +1803,57 @@
 \newcommand{\nGateBBArmsMin}{5}
 \newif\ifHasGateBackboneExtension
 \HasGateBackboneExtensiontrue
+\newcommand{\nTransportBackbones}{5}
+\newcommand{\transportBackboneList}{AttentiveFP, GAT, GCN, GINE and MPNN}
+\newcommand{\nTransportAttributors}{6}
+\newcommand{\transportReference}{GINE}
+\newcommand{\nTransportCellRuns}{930}
+\newcommand{\transportExcluded}{SubgraphX}
+\newcommand{\nTransportGtComparisons}{120}
+\newcommand{\transportGtMeanRho}{0.480}
+\newcommand{\transportGtTopOneAgree}{22}
+\newcommand{\transportGtTopOnePct}{18.3}
+\newcommand{\transportGtChancePct}{16.7}
+\newcommand{\transportGtChanceP}{0.624}
+\newif\ifTransportGtAboveChance
+\TransportGtAboveChancefalse
+\newcommand{\transportGtCtrlPairs}{150}
+\newcommand{\transportGtCtrlMeanRho}{0.753}
+\newcommand{\transportGtCtrlTopOneAgree}{88}
+\newcommand{\transportGtCtrlTopOnePct}{58.7}
+\newcommand{\nTransportGtDistinctLeaders}{4}
+\newcommand{\transportGtLeaderList}{PGExpl. on AttentiveFP, GuidedBP on GAT, Saliency on GCN, IG on GINE and IG on MPNN}
+\newif\ifTransportGtControlExceedsCross
+\TransportGtControlExceedsCrosstrue
+\newif\ifTransportGtCrossAtChanceInvariant
+\TransportGtCrossAtChanceInvarianttrue
+\newcommand{\nTransportOccComparisons}{120}
+\newcommand{\transportOccMeanRho}{0.200}
+\newcommand{\transportOccTopOneAgree}{19}
+\newcommand{\transportOccTopOnePct}{15.8}
+\newcommand{\transportOccChancePct}{16.7}
+\newcommand{\transportOccChanceP}{0.903}
+\newif\ifTransportOccAboveChance
+\TransportOccAboveChancefalse
+\newcommand{\transportOccCtrlPairs}{150}
+\newcommand{\transportOccCtrlMeanRho}{0.447}
+\newcommand{\transportOccCtrlTopOneAgree}{50}
+\newcommand{\transportOccCtrlTopOnePct}{33.3}
+\newcommand{\nTransportOccDistinctLeaders}{2}
+\newcommand{\transportOccLeaderList}{IG on AttentiveFP, IG on GAT, GuidedBP on GCN, GuidedBP on GINE and IG on MPNN}
+\newif\ifTransportOccControlExceedsCross
+\TransportOccControlExceedsCrosstrue
+\newif\ifTransportOccCrossAtChanceInvariant
+\TransportOccCrossAtChanceInvarianttrue
+\newcommand{\transportSwingAttributor}{PGExpl.}
+\newcommand{\transportSwingBestBackbone}{AttentiveFP}
+\newcommand{\transportSwingBestRank}{1}
+\newcommand{\transportSwingWorstBackbone}{GAT}
+\newcommand{\transportSwingWorstRank}{6}
+\newcommand{\transportSwingBestValue}{0.798}
+\newcommand{\transportSwingWorstValue}{0.441}
+\newif\ifHasTransport
+\HasTransporttrue
 \newcommand{\nGateDatasets}{6}
 \newcommand{\nGateMolecules}{5,031}
 \newcommand{\nGateValid}{2,703}

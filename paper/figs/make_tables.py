@@ -167,8 +167,25 @@ def macros():
             return "---"
         return "\\ensuremath{" + f"{v:+.{nd}f}" + "}"
 
+    def _check_name(cmd: str) -> str:
+        """A LaTeX control word is letters only.
+
+        ``\\newcommand{\\fooTop1Pct}{...}`` does not define ``\\fooTop1Pct``:
+        TeX stops the name at the digit, so the definition is of ``\\fooTop``
+        and the build fails somewhere else entirely, with a message that names
+        neither the macro nor this file. Eight such names were emitted here
+        before anyone noticed, so the generator refuses them rather than
+        leaving the next one to be found by a confusing build error.
+        """
+        if not cmd.isascii() or not cmd.isalpha():
+            raise ValueError(
+                f"macro name {cmd!r} is not letters-only; TeX would stop the "
+                f"control word at the first non-letter (spell digits out: "
+                f"TopOne, not Top1)")
+        return cmd
+
     def add(cmd, val):
-        m.append(f"\\newcommand{{\\{cmd}}}{{{val}}}")
+        m.append(f"\\newcommand{{\\{_check_name(cmd)}}}{{{val}}}")
 
     def add_flag(name: str, on: bool):
         """A LaTeX conditional the prose can branch on.
@@ -179,6 +196,7 @@ def macros():
         a false claim if the macro were merely given a default. Emitting a
         boolean instead lets the manuscript drop the whole passage.
         """
+        _check_name(name)
         m.append(f"\\newif\\if{name}")
         m.append(f"\\{name}{'true' if on else 'false'}")
 
@@ -3014,6 +3032,93 @@ def macros():
         print(f"  backbone-extension gating macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # R1.3: the manuscript ranked seven attributors on GINE alone. The two
+    # selection roots together carry six of those attributors on five
+    # backbones over the same datasets, splits and seeds, so the question the
+    # reviewer raised -- is the ranking a property of the attributor or of the
+    # backbone? -- can be asked rather than conceded. Guarded on its own, and
+    # the prose branches on HasTransport.
+    try:
+        import importlib.util as _ilu3
+
+        _repo3 = Path(__file__).resolve().parents[2]
+        _sp3 = _ilu3.spec_from_file_location(
+            "_attr_transport_macros",
+            _repo3 / "scripts" / "attributor_transport.py")
+        _tr = _ilu3.module_from_spec(_sp3)
+        _sp3.loader.exec_module(_tr)
+        _R = _tr.analyse()
+
+        add("nTransportBackbones", str(len(_R["backbones"])))
+        add("transportBackboneList",
+            _andlist([tex(b) for b in _R["backbones"]]))
+        add("nTransportAttributors", str(len(_R["common"])))
+        add("transportReference", tex(_R["reference"]))
+        add("nTransportCellRuns", f"{_R['n_cell_runs']:,}")
+        add("transportExcluded",
+            _andlist([SHORT.get(a, tex(a))
+                      for a in _R["dropped"].get(_R["reference"], [])])
+            or "none")
+
+        for metric, tag in (("gt_auroc", "Gt"), ("occ_spearman", "Occ")):
+            _t = _R["transport"][metric]
+            _w = _R["within"][metric]
+            _c = _R["chance"][metric]
+            _p = _R["pooled"][metric]
+            _l = _R["leave_one_out"][metric]
+            pre = "transport" + tag
+            add(f"nTransport{tag}Comparisons", str(_t["n"]))
+            add(f"{pre}MeanRho", f"{_t['mean_rho']:.3f}")
+            add(f"{pre}TopOneAgree", str(_t["n_top1_agree"]))
+            add(f"{pre}TopOnePct", f"{_t['pct_top1_agree']:.1f}")
+            add(f"{pre}ChancePct", f"{_c['pct_chance']:.1f}")
+            add(f"{pre}ChanceP", f"{_c['p_value']:.3f}")
+            add_flag(f"Transport{tag}AboveChance",
+                     _c["distinguishable_from_chance"])
+            # The control: same backbone, different seed.
+            add(f"{pre}CtrlPairs", str(_w["n"]))
+            add(f"{pre}CtrlMeanRho", f"{_w['mean_rho']:.3f}")
+            add(f"{pre}CtrlTopOneAgree", str(_w["n_top1_agree"]))
+            add(f"{pre}CtrlTopOnePct", f"{_w['pct_top1_agree']:.1f}")
+            add(f"nTransport{tag}DistinctLeaders",
+                str(_p["n_distinct_winners"]))
+            add(f"{pre}LeaderList",
+                _andlist([SHORT.get(_p["winners"][b]["best"],
+                                    tex(_p["winners"][b]["best"])) + " on "
+                          + tex(b) for b in _p["backbones"]]))
+            add_flag(f"Transport{tag}ControlExceedsCross",
+                     _l["invariant_control_exceeds_cross"])
+            add_flag(f"Transport{tag}CrossAtChanceInvariant",
+                     _l["invariant_cross_at_chance"])
+
+        # The single most reversing arm, named rather than left for a reader
+        # to find: it is the one that decides whether a GINE-only ranking
+        # misleads in practice or merely reshuffles the middle.
+        _pg = _R["pooled"]["gt_auroc"]
+        _rank = {}
+        for bb in _pg["backbones"]:
+            order = _pg["winners"][bb]["order"]
+            for i, at in enumerate(order):
+                _rank.setdefault(at, {})[bb] = i + 1
+        _swing = max(_rank, key=lambda a: max(_rank[a].values())
+                     - min(_rank[a].values()))
+        _best_bb = min(_rank[_swing], key=_rank[_swing].get)
+        _worst_bb = max(_rank[_swing], key=_rank[_swing].get)
+        add("transportSwingAttributor", SHORT.get(_swing, tex(_swing)))
+        add("transportSwingBestBackbone", tex(_best_bb))
+        add("transportSwingBestRank", str(_rank[_swing][_best_bb]))
+        add("transportSwingWorstBackbone", tex(_worst_bb))
+        add("transportSwingWorstRank", str(_rank[_swing][_worst_bb]))
+        add("transportSwingBestValue",
+            f"{_pg['cell'][_swing][_best_bb]['mean']:.3f}")
+        add("transportSwingWorstValue",
+            f"{_pg['cell'][_swing][_worst_bb]['mean']:.3f}")
+        add_flag("HasTransport", True)
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasTransport", False)
+        print(f"  cross-backbone transport macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
     # Beat 2 of the argument: whether a benchmark's answer key is valid is a
     # property of the (model, benchmark) PAIR. These numbers lived only in
     # results/RESULTS.md, so the manuscript could not state the finding it now
@@ -4326,6 +4431,95 @@ def tab_coverage():
 
 
 # ------------------------------------------------------- selection experiment
+def _transport():
+    """The cross-backbone attributor analysis, loaded once and cached.
+
+    A separate module rather than an inline computation because the committed
+    report and the tests read the same functions: a table that recomputed the
+    analysis its own way could disagree with the report beside it and nothing
+    would notice.
+    """
+    import importlib.util as _ilu
+
+    repo = Path(__file__).resolve().parents[2]
+    spec = _ilu.spec_from_file_location(
+        "_attr_transport", repo / "scripts" / "attributor_transport.py")
+    mod = _ilu.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod, mod.analyse()
+
+
+def tab_transport():
+    """Tables 6--11 asked on every backbone instead of on GINE alone (R1.3).
+
+    Guarded: a checkout without the two selection roots writes nothing, and
+    the prose branches on ``\\ifHasTransport`` rather than referring to a
+    table that is not there.
+    """
+    try:
+        mod, R = _transport()
+    except Exception as exc:  # noqa: BLE001
+        print(f"  tab_transport skipped ({type(exc).__name__}: {exc})")
+        return
+
+    P = R["pooled"]["gt_auroc"]
+    T = R["transport"]["gt_auroc"]
+    W = R["within"]["gt_auroc"]
+    CH = R["chance"]["gt_auroc"]
+    bbs = P["backbones"]
+    n_per = next(iter(next(iter(P["cell"].values())).values()))["n"]
+
+    L = ["\\begin{table*}[t]", "\\centering",
+         "\\caption{\\textbf{The attributor that localises best is a property "
+         "of the backbone, not of the attributor.} Mean ground-truth AUROC "
+         "for each of the " + str(len(P["attributors"])) + " attributors "
+         "common to all " + str(len(bbs)) + " backbones, over " + str(n_per)
+         + " cell runs apiece (" + str(len(D.MOLECULAR_GT)) + " molecular "
+         "ground-truth datasets $\\times$ 2 splits $\\times$ 3 seeds); the "
+         "same grid for every entry, so columns are comparable. SubgraphX ran "
+         "on GINE alone and is excluded rather than compared across unequal "
+         "pools. The leader is bold per column. Ranking the attributors on one "
+         "backbone and transporting that ranking to another gives mean "
+         "Spearman $\\rho=" + nm(T["mean_rho"]) + "$ over " + str(T["n"]) +
+         " comparisons, and picks the same leader " + str(T["n_top1_agree"]) +
+         " times of " + str(T["n"]) + " (" + f"{T['pct_top1_agree']:.1f}" +
+         "\\%) --- indistinguishable from the " +
+         f"{CH['pct_chance']:.1f}" + "\\% expected by choosing at random "
+         "among " + str(len(P["attributors"])) + " (exact binomial $p=" +
+         f"{CH['p_value']:.3f}" + "$). The control holds the backbone fixed "
+         "and varies only the seed: there the leader agrees " +
+         str(W["n_top1_agree"]) + " of " + str(W["n"]) + " times (" +
+         f"{W['pct_top1_agree']:.1f}" + "\\%, mean $\\rho=" +
+         nm(W["mean_rho"]) + "$), so the disagreement across backbones is not "
+         "seed noise. Dropping any one attributor leaves both statements "
+         "standing (\\S\\ref{sec:limits}).}",
+         "\\label{tab:transport}",
+         "\\small",
+         "\\renewcommand{\\arraystretch}{1.2}",
+         "\\begin{tabular}{l" + "r" * len(bbs) + "}",
+         "\\toprule",
+         "\\textbf{attributor} & "
+         + " & ".join("\\textbf{" + tex(b) + "}" for b in bbs) + " \\\\",
+         "\\midrule"]
+    for at in P["attributors"]:
+        cells = []
+        for bb in bbs:
+            c = P["cell"][at].get(bb)
+            if c is None:
+                cells.append("---")
+                continue
+            lead = P["winners"].get(bb, {}).get("best") == at
+            cells.append(bold(n(c["mean"]), lead))
+        L.append(SHORT.get(at, tex(at)) + " & " + " & ".join(cells) + " \\\\")
+    L += ["\\midrule",
+          "\\textbf{leader} & "
+          + " & ".join(SHORT.get(P["winners"][b]["best"],
+                                 tex(P["winners"][b]["best"]))
+                       for b in bbs) + " \\\\",
+          "\\bottomrule", "\\end{tabular}", "\\end{table*}"]
+    write("tab_transport.tex", "\n".join(L) + "\n")
+
+
 def tab_selection():
     L = ["\\begin{table*}[t]", "\\centering",
          "\\caption{\\textbf{Does a faithfulness-only ranking pick the "
@@ -4769,6 +4963,7 @@ if __name__ == "__main__":
     tab_signed()
     tab_tier1()
     tab_selection()
+    tab_transport()
     tab_paired()
     tab_regime()
     tab_molecular()

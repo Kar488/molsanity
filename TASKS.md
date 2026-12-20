@@ -1406,11 +1406,21 @@ Open, in priority order:
          still an order of magnitude below the molecular benchmarks, BA-2Motifs
          is blocked on an HTTP 403, and no audit number has been recomputed.
          Next is a matrix re-run under the deleting operator.
-      2. **[ ] R1.3, the 7-attributor comparison ran only on GINE.** Largely
-         *already answered* by the backbone sweep that landed tonight: 6
-         attributors x 4 backbones x 5 datasets x 2 splits x 3 seeds. The data
-         exists and is landed; nobody has folded it into the manuscript's
-         attributor tables. Cheapest large win on the list.
+      2. **[x] R1.3, the 7-attributor comparison ran only on GINE.** DONE
+         2026-12-20. `scripts/attributor_transport.py` crosses the two
+         selection roots into one grid: 6 attributors x 5 backbones x 5
+         datasets x 2 splits x 3 seeds = 930 cell runs, every entry on the
+         identical grid. Result (`results/ATTRIBUTOR_TRANSPORT.md`,
+         `results/attributor_transport.json`, Table `tab:transport`): the
+         ranking does NOT transport. 4 of 5 backbones have different leaders;
+         top-1 agreement with GINE is 18.3%, indistinguishable from the 16.7%
+         of random choice (p=0.624), against a same-backbone-different-seed
+         control of 58.7%. Survives leave-one-attributor-out on both metrics.
+         PGExplainer is last of six on GINE and first on AttentiveFP.
+         Residuals: all five backbones are message-passing (GPS is only in the
+         smaller crossed design), and PGExplainer on AttentiveFP uses a
+         modified node-embedding selection — both disclosed in the paper's
+         limitations section and in `LIMITATIONS.md`.
       3. **[ ] R1.2 / R2, unrealistic ground-truth datasets.** The deepest
          hole, and the most expensive: single-substructure synthetics plus a
          SMARTS nitro proxy on MUTAG. A paper arguing that answer keys do not

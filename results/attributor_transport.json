@@ -1,0 +1,3417 @@
+{
+  "backbones": [
+    "AttentiveFP",
+    "GAT",
+    "GCN",
+    "GINE",
+    "MPNN"
+  ],
+  "chance": {
+    "gt_auroc": {
+      "distinguishable_from_chance": false,
+      "p_chance": 0.16666666666666666,
+      "p_value": 0.6239686996567444,
+      "pct_chance": 16.666666666666664
+    },
+    "occ_spearman": {
+      "distinguishable_from_chance": false,
+      "p_chance": 0.16666666666666666,
+      "p_value": 0.9026993003331496,
+      "pct_chance": 16.666666666666664
+    }
+  },
+  "common": [
+    "GNNExplainer",
+    "GuidedBackprop",
+    "InputXGradient",
+    "IntegratedGradients",
+    "PGExplainer",
+    "Saliency"
+  ],
+  "dropped": {
+    "GINE": [
+      "SubgraphX"
+    ]
+  },
+  "leave_one_out": {
+    "gt_auroc": {
+      "invariant_control_exceeds_cross": true,
+      "invariant_cross_at_chance": true,
+      "metric": "gt_auroc",
+      "runs": [
+        {
+          "control_exceeds_cross": true,
+          "cross_at_chance": true,
+          "cross_mean_rho": 0.3584764853545235,
+          "cross_pct_top1": 18.333333333333332,
+          "dropped": "GNNExplainer",
+          "n_attributors": 5,
+          "within_mean_rho": 0.701090103817474,
+          "within_pct_top1": 65.33333333333333
+        },
+        {
+          "control_exceeds_cross": true,
+          "cross_at_chance": true,
+          "cross_mean_rho": 0.5394869834655299,
+          "cross_pct_top1": 26.666666666666668,
+          "dropped": "GuidedBackprop",
+          "n_attributors": 5,
+          "within_mean_rho": 0.7820750999320348,
+          "within_pct_top1": 66.0
+        },
+        {
+          "control_exceeds_cross": true,
+          "cross_at_chance": true,
+          "cross_mean_rho": 0.503007479434865,
+          "cross_pct_top1": 26.666666666666668,
+          "dropped": "InputXGradient",
+          "n_attributors": 5,
+          "within_mean_rho": 0.756327672780154,
+          "within_pct_top1": 62.666666666666664
+        },
+        {
+          "control_exceeds_cross": true,
+          "cross_at_chance": true,
+          "cross_mean_rho": 0.5444191233193296,
+          "cross_pct_top1": 26.666666666666668,
+          "dropped": "IntegratedGradients",
+          "n_attributors": 5,
+          "within_mean_rho": 0.7341544163419544,
+          "within_pct_top1": 54.0
+        },
+        {
+          "control_exceeds_cross": true,
+          "cross_at_chance": true,
+          "cross_mean_rho": 0.3577190610108373,
+          "cross_pct_top1": 25.0,
+          "dropped": "PGExplainer",
+          "n_attributors": 5,
+          "within_mean_rho": 0.698370580613601,
+          "within_pct_top1": 60.0
+        },
+        {
+          "control_exceeds_cross": true,
+          "cross_at_chance": true,
+          "cross_mean_rho": 0.5115808128565665,
+          "cross_pct_top1": 20.833333333333332,
+          "dropped": "Saliency",
+          "n_attributors": 5,
+          "within_mean_rho": 0.7839828843531632,
+          "within_pct_top1": 68.0
+        }
+      ]
+    },
+    "occ_spearman": {
+      "invariant_control_exceeds_cross": true,
+      "invariant_cross_at_chance": true,
+      "metric": "occ_spearman",
+      "runs": [
+        {
+          "control_exceeds_cross": true,
+          "cross_at_chance": true,
+          "cross_mean_rho": 0.1771917152630868,
+          "cross_pct_top1": 20.0,
+          "dropped": "GNNExplainer",
+          "n_attributors": 5,
+          "within_mean_rho": 0.37505263157894736,
+          "within_pct_top1": 36.666666666666664
+        },
+        {
+          "control_exceeds_cross": true,
+          "cross_at_chance": true,
+          "cross_mean_rho": 0.2358333333333333,
+          "cross_pct_top1": 21.666666666666668,
+          "dropped": "GuidedBackprop",
+          "n_attributors": 5,
+          "within_mean_rho": 0.44866666666666666,
+          "within_pct_top1": 26.666666666666668
+        },
+        {
+          "control_exceeds_cross": true,
+          "cross_at_chance": true,
+          "cross_mean_rho": 0.2368130030912437,
+          "cross_pct_top1": 21.666666666666668,
+          "dropped": "InputXGradient",
+          "n_attributors": 5,
+          "within_mean_rho": 0.4703157894736842,
+          "within_pct_top1": 40.0
+        },
+        {
+          "control_exceeds_cross": true,
+          "cross_at_chance": true,
+          "cross_mean_rho": 0.2335553011554267,
+          "cross_pct_top1": 18.333333333333332,
+          "dropped": "IntegratedGradients",
+          "n_attributors": 5,
+          "within_mean_rho": 0.48042105263157886,
+          "within_pct_top1": 39.333333333333336
+        },
+        {
+          "control_exceeds_cross": true,
+          "cross_at_chance": true,
+          "cross_mean_rho": 0.053225090199645185,
+          "cross_pct_top1": 17.5,
+          "dropped": "PGExplainer",
+          "n_attributors": 5,
+          "within_mean_rho": 0.39031578947368417,
+          "within_pct_top1": 40.0
+        },
+        {
+          "control_exceeds_cross": true,
+          "cross_at_chance": true,
+          "cross_mean_rho": 0.22916666666666663,
+          "cross_pct_top1": 16.666666666666668,
+          "dropped": "Saliency",
+          "n_attributors": 5,
+          "within_mean_rho": 0.46333333333333326,
+          "within_pct_top1": 34.0
+        }
+      ]
+    }
+  },
+  "min_spread": 0.01,
+  "n_cell_runs": 930,
+  "pooled": {
+    "gt_auroc": {
+      "attributors": [
+        "GNNExplainer",
+        "GuidedBackprop",
+        "InputXGradient",
+        "IntegratedGradients",
+        "PGExplainer",
+        "Saliency"
+      ],
+      "backbones": [
+        "AttentiveFP",
+        "GAT",
+        "GCN",
+        "GINE",
+        "MPNN"
+      ],
+      "cell": {
+        "GNNExplainer": {
+          "AttentiveFP": {
+            "mean": 0.6036543327832212,
+            "n": 30,
+            "sd": 0.23675680209396313
+          },
+          "GAT": {
+            "mean": 0.4897977613293596,
+            "n": 30,
+            "sd": 0.1745202567107747
+          },
+          "GCN": {
+            "mean": 0.5012209557204211,
+            "n": 30,
+            "sd": 0.1619466565894348
+          },
+          "GINE": {
+            "mean": 0.5771090688361473,
+            "n": 30,
+            "sd": 0.18219659805949076
+          },
+          "MPNN": {
+            "mean": 0.5627762241675713,
+            "n": 30,
+            "sd": 0.13010285713407824
+          }
+        },
+        "GuidedBackprop": {
+          "AttentiveFP": {
+            "mean": 0.6526558711666677,
+            "n": 30,
+            "sd": 0.30469738202507024
+          },
+          "GAT": {
+            "mean": 0.7513847778988322,
+            "n": 30,
+            "sd": 0.296902577747973
+          },
+          "GCN": {
+            "mean": 0.7373522024856081,
+            "n": 30,
+            "sd": 0.3733136897406641
+          },
+          "GINE": {
+            "mean": 0.7580585598800529,
+            "n": 30,
+            "sd": 0.37065082898129204
+          },
+          "MPNN": {
+            "mean": 0.7458112634025882,
+            "n": 30,
+            "sd": 0.3667273195912563
+          }
+        },
+        "InputXGradient": {
+          "AttentiveFP": {
+            "mean": 0.6422737604968044,
+            "n": 30,
+            "sd": 0.3287047798773511
+          },
+          "GAT": {
+            "mean": 0.6829927631732293,
+            "n": 30,
+            "sd": 0.339888057063327
+          },
+          "GCN": {
+            "mean": 0.7152835424793064,
+            "n": 30,
+            "sd": 0.327982805839439
+          },
+          "GINE": {
+            "mean": 0.7731305710399357,
+            "n": 30,
+            "sd": 0.3697646636702429
+          },
+          "MPNN": {
+            "mean": 0.7475415123660217,
+            "n": 30,
+            "sd": 0.3652686024499013
+          }
+        },
+        "IntegratedGradients": {
+          "AttentiveFP": {
+            "mean": 0.7200057895867078,
+            "n": 30,
+            "sd": 0.3218840991241419
+          },
+          "GAT": {
+            "mean": 0.7169166073848194,
+            "n": 30,
+            "sd": 0.3251470633466887
+          },
+          "GCN": {
+            "mean": 0.657856898538371,
+            "n": 30,
+            "sd": 0.3221477573090837
+          },
+          "GINE": {
+            "mean": 0.8534607808252359,
+            "n": 30,
+            "sd": 0.1517387940667524
+          },
+          "MPNN": {
+            "mean": 0.755036174098835,
+            "n": 30,
+            "sd": 0.30599605201834756
+          }
+        },
+        "PGExplainer": {
+          "AttentiveFP": {
+            "mean": 0.7981331551870471,
+            "n": 30,
+            "sd": 0.2672017505797032
+          },
+          "GAT": {
+            "mean": 0.4409824610277752,
+            "n": 30,
+            "sd": 0.23800019775173356
+          },
+          "GCN": {
+            "mean": 0.5208844432305318,
+            "n": 30,
+            "sd": 0.19368549619864137
+          },
+          "GINE": {
+            "mean": 0.40928906823834826,
+            "n": 30,
+            "sd": 0.23059051475249281
+          },
+          "MPNN": {
+            "mean": 0.4347236080463894,
+            "n": 30,
+            "sd": 0.22384162877334904
+          }
+        },
+        "Saliency": {
+          "AttentiveFP": {
+            "mean": 0.6526558711666677,
+            "n": 30,
+            "sd": 0.30469738202507024
+          },
+          "GAT": {
+            "mean": 0.748967178457551,
+            "n": 30,
+            "sd": 0.2887619457072433
+          },
+          "GCN": {
+            "mean": 0.7555182202821913,
+            "n": 30,
+            "sd": 0.35487271849643515
+          },
+          "GINE": {
+            "mean": 0.7760890300943327,
+            "n": 30,
+            "sd": 0.3916575262823545
+          },
+          "MPNN": {
+            "mean": 0.7512826106011605,
+            "n": 30,
+            "sd": 0.36509050134369886
+          }
+        }
+      },
+      "metric": "gt_auroc",
+      "n_distinct_winners": 4,
+      "winners": {
+        "AttentiveFP": {
+          "best": "PGExplainer",
+          "margin": 0.07812736560033928,
+          "order": [
+            "PGExplainer",
+            "IntegratedGradients",
+            "GuidedBackprop",
+            "Saliency",
+            "InputXGradient",
+            "GNNExplainer"
+          ],
+          "value": 0.7981331551870471
+        },
+        "GAT": {
+          "best": "GuidedBackprop",
+          "margin": 0.0024175994412811708,
+          "order": [
+            "GuidedBackprop",
+            "Saliency",
+            "IntegratedGradients",
+            "InputXGradient",
+            "GNNExplainer",
+            "PGExplainer"
+          ],
+          "value": 0.7513847778988322
+        },
+        "GCN": {
+          "best": "Saliency",
+          "margin": 0.018166017796583223,
+          "order": [
+            "Saliency",
+            "GuidedBackprop",
+            "InputXGradient",
+            "IntegratedGradients",
+            "PGExplainer",
+            "GNNExplainer"
+          ],
+          "value": 0.7555182202821913
+        },
+        "GINE": {
+          "best": "IntegratedGradients",
+          "margin": 0.07737175073090319,
+          "order": [
+            "IntegratedGradients",
+            "Saliency",
+            "InputXGradient",
+            "GuidedBackprop",
+            "GNNExplainer",
+            "PGExplainer"
+          ],
+          "value": 0.8534607808252359
+        },
+        "MPNN": {
+          "best": "IntegratedGradients",
+          "margin": 0.003753563497674417,
+          "order": [
+            "IntegratedGradients",
+            "Saliency",
+            "InputXGradient",
+            "GuidedBackprop",
+            "GNNExplainer",
+            "PGExplainer"
+          ],
+          "value": 0.755036174098835
+        }
+      }
+    },
+    "occ_spearman": {
+      "attributors": [
+        "GNNExplainer",
+        "GuidedBackprop",
+        "InputXGradient",
+        "IntegratedGradients",
+        "PGExplainer",
+        "Saliency"
+      ],
+      "backbones": [
+        "AttentiveFP",
+        "GAT",
+        "GCN",
+        "GINE",
+        "MPNN"
+      ],
+      "cell": {
+        "GNNExplainer": {
+          "AttentiveFP": {
+            "mean": 0.3993643331476731,
+            "n": 30,
+            "sd": 0.23648962036924218
+          },
+          "GAT": {
+            "mean": 0.19079710974189384,
+            "n": 30,
+            "sd": 0.32996771103694467
+          },
+          "GCN": {
+            "mean": 0.08276562747278285,
+            "n": 30,
+            "sd": 0.2626327536895162
+          },
+          "GINE": {
+            "mean": 0.05535411781532775,
+            "n": 30,
+            "sd": 0.1958685088302099
+          },
+          "MPNN": {
+            "mean": 0.13300214916242534,
+            "n": 30,
+            "sd": 0.24969472283134375
+          }
+        },
+        "GuidedBackprop": {
+          "AttentiveFP": {
+            "mean": 0.47510529804777296,
+            "n": 30,
+            "sd": 0.22533433452717955
+          },
+          "GAT": {
+            "mean": 0.26346305972646594,
+            "n": 30,
+            "sd": 0.3351846782057203
+          },
+          "GCN": {
+            "mean": 0.17788755238498732,
+            "n": 30,
+            "sd": 0.23782647616150046
+          },
+          "GINE": {
+            "mean": 0.16035938396735755,
+            "n": 30,
+            "sd": 0.26316027167863454
+          },
+          "MPNN": {
+            "mean": 0.22464724388962096,
+            "n": 30,
+            "sd": 0.3130072953833387
+          }
+        },
+        "InputXGradient": {
+          "AttentiveFP": {
+            "mean": 0.5004049511113042,
+            "n": 30,
+            "sd": 0.20104108865366185
+          },
+          "GAT": {
+            "mean": 0.2614992854105013,
+            "n": 30,
+            "sd": 0.3368954785941106
+          },
+          "GCN": {
+            "mean": 0.17089567551342663,
+            "n": 30,
+            "sd": 0.23434362782051885
+          },
+          "GINE": {
+            "mean": 0.08628258202518214,
+            "n": 30,
+            "sd": 0.2645275267696161
+          },
+          "MPNN": {
+            "mean": 0.22370848135268234,
+            "n": 30,
+            "sd": 0.30779981061402606
+          }
+        },
+        "IntegratedGradients": {
+          "AttentiveFP": {
+            "mean": 0.5047939770544417,
+            "n": 30,
+            "sd": 0.20791185263737888
+          },
+          "GAT": {
+            "mean": 0.3050150924888994,
+            "n": 30,
+            "sd": 0.3306422123402186
+          },
+          "GCN": {
+            "mean": 0.14714302348084843,
+            "n": 30,
+            "sd": 0.26322425219788165
+          },
+          "GINE": {
+            "mean": 0.115011477428854,
+            "n": 30,
+            "sd": 0.2598065289665318
+          },
+          "MPNN": {
+            "mean": 0.23256618118636166,
+            "n": 30,
+            "sd": 0.3244399287453367
+          }
+        },
+        "PGExplainer": {
+          "AttentiveFP": {
+            "mean": 0.3474891112118714,
+            "n": 30,
+            "sd": 0.24309669469101883
+          },
+          "GAT": {
+            "mean": 0.15297972072561883,
+            "n": 30,
+            "sd": 0.23878091475509988
+          },
+          "GCN": {
+            "mean": 0.06154372609144974,
+            "n": 30,
+            "sd": 0.17699823426748448
+          },
+          "GINE": {
+            "mean": -0.08205008472336138,
+            "n": 30,
+            "sd": 0.13682669930454017
+          },
+          "MPNN": {
+            "mean": 0.005765954341680729,
+            "n": 30,
+            "sd": 0.19071586614763728
+          }
+        },
+        "Saliency": {
+          "AttentiveFP": {
+            "mean": 0.47510529804777296,
+            "n": 30,
+            "sd": 0.22533433452717955
+          },
+          "GAT": {
+            "mean": 0.26951434063411034,
+            "n": 30,
+            "sd": 0.33400794903218173
+          },
+          "GCN": {
+            "mean": 0.17302957906292954,
+            "n": 30,
+            "sd": 0.23984266069161841
+          },
+          "GINE": {
+            "mean": 0.09008189213941115,
+            "n": 30,
+            "sd": 0.2652157179031271
+          },
+          "MPNN": {
+            "mean": 0.22305253907514258,
+            "n": 30,
+            "sd": 0.3054963502026332
+          }
+        }
+      },
+      "metric": "occ_spearman",
+      "n_distinct_winners": 2,
+      "winners": {
+        "AttentiveFP": {
+          "best": "IntegratedGradients",
+          "margin": 0.004389025943137503,
+          "order": [
+            "IntegratedGradients",
+            "InputXGradient",
+            "GuidedBackprop",
+            "Saliency",
+            "GNNExplainer",
+            "PGExplainer"
+          ],
+          "value": 0.5047939770544417
+        },
+        "GAT": {
+          "best": "IntegratedGradients",
+          "margin": 0.03550075185478907,
+          "order": [
+            "IntegratedGradients",
+            "Saliency",
+            "GuidedBackprop",
+            "InputXGradient",
+            "GNNExplainer",
+            "PGExplainer"
+          ],
+          "value": 0.3050150924888994
+        },
+        "GCN": {
+          "best": "GuidedBackprop",
+          "margin": 0.004857973322057785,
+          "order": [
+            "GuidedBackprop",
+            "Saliency",
+            "InputXGradient",
+            "IntegratedGradients",
+            "GNNExplainer",
+            "PGExplainer"
+          ],
+          "value": 0.17788755238498732
+        },
+        "GINE": {
+          "best": "GuidedBackprop",
+          "margin": 0.045347906538503555,
+          "order": [
+            "GuidedBackprop",
+            "IntegratedGradients",
+            "Saliency",
+            "InputXGradient",
+            "GNNExplainer",
+            "PGExplainer"
+          ],
+          "value": 0.16035938396735755
+        },
+        "MPNN": {
+          "best": "IntegratedGradients",
+          "margin": 0.007918937296740702,
+          "order": [
+            "IntegratedGradients",
+            "GuidedBackprop",
+            "InputXGradient",
+            "Saliency",
+            "GNNExplainer",
+            "PGExplainer"
+          ],
+          "value": 0.23256618118636166
+        }
+      }
+    }
+  },
+  "reference": "GINE",
+  "transport": {
+    "gt_auroc": {
+      "mean_rho": 0.4801310201124788,
+      "median_rho": 0.6377481392176932,
+      "metric": "gt_auroc",
+      "n": 120,
+      "n_flat": 0,
+      "n_negative": 21,
+      "n_positive": 99,
+      "n_top1_agree": 22,
+      "pct_top1_agree": 18.333333333333332,
+      "per_backbone": {
+        "AttentiveFP": {
+          "mean_rho": 0.22677329012231176,
+          "median_rho": 0.46381682852195877,
+          "n": 30,
+          "n_top1_agree": 3
+        },
+        "GAT": {
+          "mean_rho": 0.4069027252815205,
+          "median_rho": 0.6,
+          "n": 30,
+          "n_top1_agree": 5
+        },
+        "GCN": {
+          "mean_rho": 0.7022551749040371,
+          "median_rho": 0.7194997544256374,
+          "n": 30,
+          "n_top1_agree": 10
+        },
+        "MPNN": {
+          "mean_rho": 0.584592890142046,
+          "median_rho": 0.6234215794076912,
+          "n": 30,
+          "n_top1_agree": 4
+        }
+      },
+      "rows": [
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GNNExplainer",
+          "dataset": "Benzene",
+          "ref_best": "InputXGradient",
+          "rho": -0.8970588235294118,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.3084342156574382,
+          "spread_ref": 0.8118149992836861
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "InputXGradient",
+          "rho": 0.4058397249567139,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.7521968346050344,
+          "spread_ref": 0.8118149992836861
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "Saliency",
+          "dataset": "Benzene",
+          "ref_best": "InputXGradient",
+          "rho": 0.7247137945655605,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.6014004023348138,
+          "spread_ref": 0.8118149992836861
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "Benzene",
+          "ref_best": "InputXGradient",
+          "rho": 0.6468431588153823,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.8973669863305417,
+          "spread_ref": 0.8118149992836861
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "PGExplainer",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.7700513795421218,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.3401423788708571,
+          "spread_ref": 0.8591647246483523
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.9411239481143202,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.8985512866894365,
+          "spread_ref": 0.8591647246483523
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.6982532518267538,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.4812800581657202,
+          "spread_ref": 0.8591647246483523
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.8980265101338745,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.6820369452748063,
+          "spread_ref": 0.8591647246483523
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "PGExplainer",
+          "dataset": "Benzene",
+          "ref_best": "InputXGradient",
+          "rho": -0.6468431588153822,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.2729007911247482,
+          "spread_ref": 0.6639566608064484
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "InputXGradient",
+          "rho": 0.9411239481143202,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.7170961101246338,
+          "spread_ref": 0.6639566608064484
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "Benzene",
+          "ref_best": "InputXGradient",
+          "rho": 0.5161002296110789,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.5720556331194051,
+          "spread_ref": 0.6639566608064484
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "Benzene",
+          "ref_best": "InputXGradient",
+          "rho": 0.6468431588153822,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.7636981796026029,
+          "spread_ref": 0.6639566608064484
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "PGExplainer",
+          "dataset": "Benzene",
+          "ref_best": "InputXGradient",
+          "rho": -0.7826908981308054,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.45706376568488194,
+          "spread_ref": 0.7832284853887574
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "InputXGradient",
+          "rho": 0.48571428571428577,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.7603940363743131,
+          "spread_ref": 0.7832284853887574
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "Saliency",
+          "dataset": "Benzene",
+          "ref_best": "InputXGradient",
+          "rho": 0.7142857142857143,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.6419269202623727,
+          "spread_ref": 0.7832284853887574
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "InputXGradient",
+          "rho": 0.8285714285714287,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.7869281861587994,
+          "spread_ref": 0.7832284853887574
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "PGExplainer",
+          "dataset": "Benzene",
+          "ref_best": "IntegratedGradients",
+          "rho": -0.5507824838698261,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.3269708110764107,
+          "spread_ref": 0.891771588328007
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.8857142857142858,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.7856658191313303,
+          "spread_ref": 0.891771588328007
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "Saliency",
+          "dataset": "Benzene",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.5428571428571429,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.5044553382378182,
+          "spread_ref": 0.891771588328007
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.8986451052612952,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.7539198075561964,
+          "spread_ref": 0.891771588328007
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "PGExplainer",
+          "dataset": "Benzene",
+          "ref_best": "IntegratedGradients",
+          "rho": -0.5507824838698261,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.40026514471793584,
+          "spread_ref": 0.8741193639613862
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.942857142857143,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.5556561417736645,
+          "spread_ref": 0.8741193639613862
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "Benzene",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.6571428571428573,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.570504619799364,
+          "spread_ref": 0.8741193639613862
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "Benzene",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.5768179036829705,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.781885435747112,
+          "spread_ref": 0.8741193639613862
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.8696565534786727,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.14986928367042995,
+          "spread_ref": 0.7194564491149543
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.6571428571428573,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.2376899809434514,
+          "spread_ref": 0.7194564491149543
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "Saliency",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.8857142857142858,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.33265229562020227,
+          "spread_ref": 0.7194564491149543
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.08571428571428573,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.3334463965929352,
+          "spread_ref": 0.7194564491149543
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.9276336570439175,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.09858002897785523,
+          "spread_ref": 0.6637812989578677
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.028571428571428574,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.4273514650499719,
+          "spread_ref": 0.6637812989578677
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.3714285714285715,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.3579007658391377,
+          "spread_ref": 0.6637812989578677
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.028571428571428574,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.48041717243159643,
+          "spread_ref": 0.6637812989578677
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "InputXGradient",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.8116794499134279,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.11469096635539733,
+          "spread_ref": 0.5398356084718537
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.08571428571428573,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.2107302998251548,
+          "spread_ref": 0.5398356084718537
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.6,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.36443404226354786,
+          "spread_ref": 0.5398356084718537
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.6,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.3312194755315606,
+          "spread_ref": 0.5398356084718537
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.9856107606091623,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.4654510914790762,
+          "spread_ref": 0.7599286863323724
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.08571428571428573,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.268843415893532,
+          "spread_ref": 0.7599286863323724
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 1.0,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.4036348529620105,
+          "spread_ref": 0.7599286863323724
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.08571428571428573,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.3333977444052908,
+          "spread_ref": 0.7599286863323724
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "InputXGradient",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.8116794499134279,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.11589662480872809,
+          "spread_ref": 0.7789508132136325
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.5428571428571429,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.19976019869542505,
+          "spread_ref": 0.7789508132136325
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.942857142857143,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.39835868470463576,
+          "spread_ref": 0.7789508132136325
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.3714285714285715,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.37847224400842816,
+          "spread_ref": 0.7789508132136325
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "InputXGradient",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.3478626213914691,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.3980961706994988,
+          "spread_ref": 0.5615874008029581
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.8285714285714287,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.2711567259942358,
+          "spread_ref": 0.5615874008029581
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.942857142857143,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.39253212802240467,
+          "spread_ref": 0.5615874008029581
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.2571428571428572,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.1872897567420111,
+          "spread_ref": 0.5615874008029581
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": 0.8116794499134279,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.9461241429294166,
+          "spread_ref": 0.8157986217823947
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": -0.5428571428571429,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.7458698441330287,
+          "spread_ref": 0.8157986217823947
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GNNExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": 0.942857142857143,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.8572513932427726,
+          "spread_ref": 0.8157986217823947
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": 0.8285714285714287,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.8840561629227958,
+          "spread_ref": 0.8157986217823947
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.6377481392176932,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.9977422003284072,
+          "spread_ref": 0.799044206935274
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GNNExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.48571428571428577,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.42738211305121737,
+          "spread_ref": 0.799044206935274
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.3714285714285715,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.9374858516432659,
+          "spread_ref": 0.799044206935274
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.8285714285714287,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.8754666460802364,
+          "spread_ref": 0.799044206935274
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": 0.1449427589131121,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.9908251231527093,
+          "spread_ref": 0.8059424613494085
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": 0.6571428571428573,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.961133636666091,
+          "spread_ref": 0.8059424613494085
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GNNExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": 0.942857142857143,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.8374029762214348,
+          "spread_ref": 0.8059424613494085
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": 0.7714285714285715,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.8088480691421868,
+          "spread_ref": 0.8059424613494085
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": 0.11595420713048969,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.9512362693827733,
+          "spread_ref": 0.8368560263676801
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": -0.7142857142857143,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.7100582331714406,
+          "spread_ref": 0.8368560263676801
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "InputXGradient",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": -0.2571428571428572,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.8360246676700618,
+          "spread_ref": 0.8368560263676801
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GNNExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": 0.3714285714285715,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.4942692476266284,
+          "spread_ref": 0.8368560263676801
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": 0.7247137945655605,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.9676487281370745,
+          "spread_ref": 0.8994965993023707
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": 0.6571428571428573,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.9912739226695941,
+          "spread_ref": 0.8994965993023707
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GNNExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": 0.7714285714285715,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.6149828392822289,
+          "spread_ref": 0.8994965993023707
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "GNNExplainer",
+          "rho": 0.6,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.8936041406490907,
+          "spread_ref": 0.8994965993023707
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.6377481392176932,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.8385720026674521,
+          "spread_ref": 0.7220788198729376
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.6,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.7449805522918732,
+          "spread_ref": 0.7220788198729376
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.7714285714285715,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.650387389052761,
+          "spread_ref": 0.7220788198729376
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "PGExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.08571428571428573,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.6543171677050701,
+          "spread_ref": 0.7220788198729376
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "PGExplainer",
+          "dataset": "MolMotif",
+          "ref_best": "Saliency",
+          "rho": -0.17393131069573456,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.20293025605387205,
+          "spread_ref": 0.412587008423527
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "Saliency",
+          "dataset": "MolMotif",
+          "ref_best": "Saliency",
+          "rho": 0.8285714285714287,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.7425778541261137,
+          "spread_ref": 0.412587008423527
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotif",
+          "ref_best": "Saliency",
+          "rho": 0.6571428571428573,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.39131651703084436,
+          "spread_ref": 0.412587008423527
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "Saliency",
+          "rho": 0.753702346348183,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.6752281168994074,
+          "spread_ref": 0.412587008423527
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotif",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.9548637106322311,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.8283882283184794,
+          "spread_ref": 0.5728315028878632
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotif",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.9548637106322311,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.6265975386997362,
+          "spread_ref": 0.5728315028878632
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotif",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.9548637106322311,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.4270044629261983,
+          "spread_ref": 0.5728315028878632
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.9548637106322311,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.620105291782655,
+          "spread_ref": 0.5728315028878632
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "PGExplainer",
+          "dataset": "MolMotif",
+          "ref_best": "InputXGradient",
+          "rho": -0.23190841426097938,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.2987806792188422,
+          "spread_ref": 0.654960745569177
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "InputXGradient",
+          "rho": 0.7714285714285715,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.8071253391020123,
+          "spread_ref": 0.654960745569177
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotif",
+          "ref_best": "InputXGradient",
+          "rho": 0.942857142857143,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.4624727131307441,
+          "spread_ref": 0.654960745569177
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "InputXGradient",
+          "rho": 0.7714285714285715,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.599674364367171,
+          "spread_ref": 0.654960745569177
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotif",
+          "ref_best": "InputXGradient",
+          "rho": 0.5441176470588235,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.700454366520882,
+          "spread_ref": 0.4182589964122144
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotif",
+          "ref_best": "InputXGradient",
+          "rho": 0.8406680016960504,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.671761909103821,
+          "spread_ref": 0.4182589964122144
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotif",
+          "ref_best": "InputXGradient",
+          "rho": 0.550782483869826,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.42801383033586693,
+          "spread_ref": 0.4182589964122144
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "InputXGradient",
+          "rho": 0.753702346348183,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.5666944523844824,
+          "spread_ref": 0.4182589964122144
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotif",
+          "ref_best": "Saliency",
+          "rho": -0.6667366910003157,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.1356402514047761,
+          "spread_ref": 0.38661560977431364
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotif",
+          "ref_best": "Saliency",
+          "rho": 0.8857142857142858,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.8841105301803814,
+          "spread_ref": 0.38661560977431364
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotif",
+          "ref_best": "Saliency",
+          "rho": 0.8986451052612952,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.4922585684773968,
+          "spread_ref": 0.38661560977431364
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "Saliency",
+          "rho": 0.7714285714285715,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.6060754304985241,
+          "spread_ref": 0.38661560977431364
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotif",
+          "ref_best": "InputXGradient",
+          "rho": 0.40583972495671394,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.22569663601757062,
+          "spread_ref": 0.4125872963177871
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotif",
+          "ref_best": "InputXGradient",
+          "rho": 0.7714285714285715,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.8992884665711671,
+          "spread_ref": 0.4125872963177871
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "Saliency",
+          "dataset": "MolMotif",
+          "ref_best": "InputXGradient",
+          "rho": 0.8857142857142858,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.4565925569368471,
+          "spread_ref": 0.4125872963177871
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "InputXGradient",
+          "rho": 0.6,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.6178039709768175,
+          "spread_ref": 0.4125872963177871
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotifHard",
+          "ref_best": "Saliency",
+          "rho": 0.6377481392176932,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.5379527602986871,
+          "spread_ref": 0.7326539761849356
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "Saliency",
+          "rho": 0.6571428571428573,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.6686845776728791,
+          "spread_ref": 0.7326539761849356
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "Saliency",
+          "dataset": "MolMotifHard",
+          "ref_best": "Saliency",
+          "rho": 0.8285714285714287,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.7401800103585143,
+          "spread_ref": 0.7326539761849356
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "Saliency",
+          "rho": 0.6,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.582667685145482,
+          "spread_ref": 0.7326539761849356
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotifHard",
+          "ref_best": "InputXGradient",
+          "rho": 0.6029411764705883,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.5966254783555777,
+          "spread_ref": 0.6957599135359945
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "InputXGradient",
+          "rho": 0.6377481392176932,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.5574636003182678,
+          "spread_ref": 0.6957599135359945
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "Saliency",
+          "dataset": "MolMotifHard",
+          "ref_best": "InputXGradient",
+          "rho": 0.6957252427829381,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.6490899891070805,
+          "spread_ref": 0.6957599135359945
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "InputXGradient",
+          "rho": 0.5797710356524485,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.6032326161661034,
+          "spread_ref": 0.6957599135359945
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "Saliency",
+          "rho": 0.5217939320872036,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.4792374132492599,
+          "spread_ref": 0.7160883870256778
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "Saliency",
+          "rho": 0.6,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.6403856875653695,
+          "spread_ref": 0.7160883870256778
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "Saliency",
+          "dataset": "MolMotifHard",
+          "ref_best": "Saliency",
+          "rho": 0.7714285714285715,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.7040314424627634,
+          "spread_ref": 0.7160883870256778
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotifHard",
+          "ref_best": "Saliency",
+          "rho": 0.8857142857142858,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.7211762256701875,
+          "spread_ref": 0.7160883870256778
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.23190841426097938,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.5139958291717994,
+          "spread_ref": 0.7229215299495525
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.4285714285714286,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.68105307002515,
+          "spread_ref": 0.7229215299495525
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "Saliency",
+          "dataset": "MolMotifHard",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.48571428571428577,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.706008749273878,
+          "spread_ref": 0.7229215299495525
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotifHard",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.5428571428571429,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.6792808285016654,
+          "spread_ref": 0.7229215299495525
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "PGExplainer",
+          "dataset": "MolMotifHard",
+          "ref_best": "InputXGradient",
+          "rho": -0.20291986247835697,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.43314112025437523,
+          "spread_ref": 0.5564581135684736
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "InputXGradient",
+          "rho": 0.5428571428571429,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.5917908860672847,
+          "spread_ref": 0.5564581135684736
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "Saliency",
+          "dataset": "MolMotifHard",
+          "ref_best": "InputXGradient",
+          "rho": 0.6571428571428573,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.6611209824985995,
+          "spread_ref": 0.5564581135684736
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "Saliency",
+          "dataset": "MolMotifHard",
+          "ref_best": "InputXGradient",
+          "rho": 0.7142857142857143,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.8371750654984855,
+          "spread_ref": 0.5564581135684736
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "InputXGradient",
+          "rho": 0.5507824838698261,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.414723588857871,
+          "spread_ref": 0.6813607553847458
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "InputXGradient",
+          "rho": 0.6,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.6091868163313903,
+          "spread_ref": 0.6813607553847458
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "InputXGradient",
+          "rho": 0.6,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.6264157878867229,
+          "spread_ref": 0.6813607553847458
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "InputXGradient",
+          "rho": 0.6,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.7251589706546808,
+          "spread_ref": 0.6813607553847458
+        }
+      ]
+    },
+    "occ_spearman": {
+      "mean_rho": 0.20028678480265702,
+      "median_rho": 0.30208561605596923,
+      "metric": "occ_spearman",
+      "n": 120,
+      "n_flat": 0,
+      "n_negative": 38,
+      "n_positive": 82,
+      "n_top1_agree": 19,
+      "pct_top1_agree": 15.833333333333334,
+      "per_backbone": {
+        "AttentiveFP": {
+          "mean_rho": 0.14590904397253288,
+          "median_rho": 0.275391241934913,
+          "n": 30,
+          "n_top1_agree": 5
+        },
+        "GAT": {
+          "mean_rho": 0.2361904761904762,
+          "median_rho": 0.17142857142857143,
+          "n": 30,
+          "n_top1_agree": 5
+        },
+        "GCN": {
+          "mean_rho": 0.2285714285714286,
+          "median_rho": 0.4285714285714286,
+          "n": 30,
+          "n_top1_agree": 7
+        },
+        "MPNN": {
+          "mean_rho": 0.19047619047619052,
+          "median_rho": 0.31428571428571433,
+          "n": 30,
+          "n_top1_agree": 2
+        }
+      },
+      "rows": [
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GNNExplainer",
+          "dataset": "Benzene",
+          "ref_best": "IntegratedGradients",
+          "rho": -0.2898855178262242,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.05344661900967179,
+          "spread_ref": 0.6612339840337675
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "Benzene",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.7714285714285715,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.2566466341830258,
+          "spread_ref": 0.6612339840337675
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "Benzene",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.6,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.4539306235768653,
+          "spread_ref": 0.6612339840337675
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "InputXGradient",
+          "dataset": "Benzene",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.6571428571428573,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.8033014590229259,
+          "spread_ref": 0.6612339840337675
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GNNExplainer",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.08696565534786728,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.1444126921072803,
+          "spread_ref": 0.7442284839568052
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.8285714285714287,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.5005299417480009,
+          "spread_ref": 0.7442284839568052
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GNNExplainer",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.14285714285714288,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.1827702428320752,
+          "spread_ref": 0.7442284839568052
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "InputXGradient",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.48571428571428577,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.6701724588476514,
+          "spread_ref": 0.7442284839568052
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "PGExplainer",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.9276336570439175,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.18506213919154918,
+          "spread_ref": 0.24168221266566736
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "PGExplainer",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.14285714285714288,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.13812935785091274,
+          "spread_ref": 0.24168221266566736
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.7142857142857143,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.20921667624619067,
+          "spread_ref": 0.24168221266566736
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 1.0,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.753633010028947,
+          "spread_ref": 0.24168221266566736
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GNNExplainer",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.3188740696088466,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.1758207479540838,
+          "spread_ref": 0.5767783603444454
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "Saliency",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.5428571428571429,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.21611297113949574,
+          "spread_ref": 0.5767783603444454
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.14285714285714288,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.19841477060398627,
+          "spread_ref": 0.5767783603444454
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "InputXGradient",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.4285714285714286,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.5667944855870761,
+          "spread_ref": 0.5767783603444454
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.6377481392176932,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.16108454508220432,
+          "spread_ref": 0.41797586927947383
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.7714285714285715,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.22489562677687355,
+          "spread_ref": 0.41797586927947383
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.7714285714285715,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.11188710222381842,
+          "spread_ref": 0.41797586927947383
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "InputXGradient",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.6,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.6097284942140175,
+          "spread_ref": 0.41797586927947383
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GNNExplainer",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.3768511731740915,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.1421963279054122,
+          "spread_ref": 0.7276935922927885
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.8857142857142858,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.22181992456872734,
+          "spread_ref": 0.7276935922927885
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "InputXGradient",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.48571428571428577,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.1416452507390806,
+          "spread_ref": 0.7276935922927885
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "Benzene",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.8285714285714287,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.5086663946678496,
+          "spread_ref": 0.7276935922927885
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "InputXGradient",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.49280538030458115,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.19217630029055047,
+          "spread_ref": 0.36554001445108475
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "PGExplainer",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.028571428571428574,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.2777428821057231,
+          "spread_ref": 0.36554001445108475
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.6571428571428573,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.09826166814297747,
+          "spread_ref": 0.36554001445108475
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "PGExplainer",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.48571428571428577,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.18231948079318971,
+          "spread_ref": 0.36554001445108475
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "InputXGradient",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.5217939320872036,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.20876304368662285,
+          "spread_ref": 0.3871730550409197
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.6,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.3775388003773061,
+          "spread_ref": 0.3871730550409197
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GNNExplainer",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.4285714285714286,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.11270040114298499,
+          "spread_ref": 0.3871730550409197
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.2571428571428572,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.1951852856366817,
+          "spread_ref": 0.3871730550409197
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GNNExplainer",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.40583972495671394,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.19978803600651107,
+          "spread_ref": 0.4071065466008481
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GNNExplainer",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.7714285714285715,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.1982352415461427,
+          "spread_ref": 0.4071065466008481
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "Saliency",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.8285714285714287,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.10603709543848788,
+          "spread_ref": 0.4071065466008481
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "InputXGradient",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.7142857142857143,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.10980041935742928,
+          "spread_ref": 0.4071065466008481
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "InputXGradient",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.6667366910003157,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.5936036020258739,
+          "spread_ref": 0.2171275399774089
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.4285714285714286,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.16276007655661712,
+          "spread_ref": 0.2171275399774089
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.7142857142857143,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.27758333195166235,
+          "spread_ref": 0.2171275399774089
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "Saliency",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.5428571428571429,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.07732676050511436,
+          "spread_ref": 0.2171275399774089
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "InputXGradient",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.49280538030458115,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.12032134110411138,
+          "spread_ref": 0.2071302320039553
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "PGExplainer",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.2,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.27310765608328513,
+          "spread_ref": 0.2071302320039553
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.5428571428571429,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.2614346621893554,
+          "spread_ref": 0.2071302320039553
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "InputXGradient",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.48571428571428577,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.11995860280261883,
+          "spread_ref": 0.2071302320039553
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.6667366910003157,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.8156424130795921,
+          "spread_ref": 0.3602961498617027
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.028571428571428574,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.21999932451504495,
+          "spread_ref": 0.3602961498617027
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.3714285714285715,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.24365647634855483,
+          "spread_ref": 0.3602961498617027
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "InputXGradient",
+          "dataset": "FluorideCarbonyl",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.48571428571428577,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.08492894935476927,
+          "spread_ref": 0.3602961498617027
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "InputXGradient",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.6957252427829382,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.2182761536645067,
+          "spread_ref": 0.26539007437308615
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.6571428571428573,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.3804423778398789,
+          "spread_ref": 0.26539007437308615
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.7714285714285715,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.17806770632465752,
+          "spread_ref": 0.26539007437308615
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "InputXGradient",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.7714285714285715,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.08587016216449161,
+          "spread_ref": 0.26539007437308615
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MUTAG",
+          "ref_best": "PGExplainer",
+          "rho": -0.8986451052612952,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.21515324261264707,
+          "spread_ref": 0.11701016062330263
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "Saliency",
+          "dataset": "MUTAG",
+          "ref_best": "PGExplainer",
+          "rho": 0.3142857142857143,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.08294762583378457,
+          "spread_ref": 0.11701016062330263
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "InputXGradient",
+          "dataset": "MUTAG",
+          "ref_best": "PGExplainer",
+          "rho": -0.5428571428571429,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.10697733706971,
+          "spread_ref": 0.11701016062330263
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MUTAG",
+          "ref_best": "PGExplainer",
+          "rho": -0.2571428571428572,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.25993028007010627,
+          "spread_ref": 0.11701016062330263
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "InputXGradient",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.2608969660436018,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.2991304565956402,
+          "spread_ref": 0.19364333133953804
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "InputXGradient",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.2,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.3263313061093119,
+          "spread_ref": 0.19364333133953804
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.4285714285714286,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.24325416742076744,
+          "spread_ref": 0.19364333133953804
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.028571428571428574,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.18144695187364768,
+          "spread_ref": 0.19364333133953804
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MUTAG",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.5217939320872036,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.2511276968991528,
+          "spread_ref": 0.3694586110486927
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "Saliency",
+          "dataset": "MUTAG",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.4285714285714286,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.1538191016657413,
+          "spread_ref": 0.3694586110486927
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MUTAG",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.48571428571428577,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.25003520529626105,
+          "spread_ref": 0.3694586110486927
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MUTAG",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.942857142857143,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.34166938259545204,
+          "spread_ref": 0.3694586110486927
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.49280538030458115,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.14643249385541543,
+          "spread_ref": 0.47401986048582007
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "Saliency",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.6,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.2329027823148927,
+          "spread_ref": 0.47401986048582007
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "InputXGradient",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.6,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.3383596956526048,
+          "spread_ref": 0.47401986048582007
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GNNExplainer",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.2571428571428572,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.22470357612672331,
+          "spread_ref": 0.47401986048582007
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.8116794499134279,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.21072376798180192,
+          "spread_ref": 0.16283938654663663
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.08571428571428573,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.32041698407876773,
+          "spread_ref": 0.16283938654663663
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.14285714285714288,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.3669977048607355,
+          "spread_ref": 0.16283938654663663
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "InputXGradient",
+          "dataset": "MUTAG",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.08571428571428573,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.1444991826602278,
+          "spread_ref": 0.16283938654663663
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotif",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.46381682852195877,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.09478659133424572,
+          "spread_ref": 0.29042813797662637
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.14285714285714288,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.33325840589468664,
+          "spread_ref": 0.29042813797662637
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "PGExplainer",
+          "dataset": "MolMotif",
+          "ref_best": "IntegratedGradients",
+          "rho": -0.3714285714285715,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.13622798635093003,
+          "spread_ref": 0.29042813797662637
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "PGExplainer",
+          "dataset": "MolMotif",
+          "ref_best": "IntegratedGradients",
+          "rho": -0.08571428571428573,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.26118590425111243,
+          "spread_ref": 0.29042813797662637
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotif",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.23190841426097938,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.17328554369831006,
+          "spread_ref": 0.3191187179899632
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "IntegratedGradients",
+          "rho": -0.2571428571428572,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.4483097062590146,
+          "spread_ref": 0.3191187179899632
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "IntegratedGradients",
+          "rho": -0.3142857142857143,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.3598437992173022,
+          "spread_ref": 0.3191187179899632
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "IntegratedGradients",
+          "rho": -0.48571428571428577,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.05942558332445654,
+          "spread_ref": 0.3191187179899632
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotif",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.11595420713048969,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.08242692894775477,
+          "spread_ref": 0.2675101805906512
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotif",
+          "ref_best": "IntegratedGradients",
+          "rho": 0.14285714285714288,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.11959806568248765,
+          "spread_ref": 0.2675101805906512
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "IntegratedGradients",
+          "rho": -0.7714285714285715,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.15131159085307824,
+          "spread_ref": 0.2675101805906512
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "IntegratedGradients",
+          "rho": -0.8285714285714287,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.15349621457587176,
+          "spread_ref": 0.2675101805906512
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotif",
+          "ref_best": "GNNExplainer",
+          "rho": 0.753702346348183,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.2867564718079926,
+          "spread_ref": 0.3602279009372045
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "GNNExplainer",
+          "rho": 0.08571428571428573,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.16492711124907786,
+          "spread_ref": 0.3602279009372045
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotif",
+          "ref_best": "GNNExplainer",
+          "rho": 0.2571428571428572,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.0963936643413869,
+          "spread_ref": 0.3602279009372045
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "GNNExplainer",
+          "rho": 0.3714285714285715,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.1590370537241879,
+          "spread_ref": 0.3602279009372045
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotif",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.3768511731740915,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.18224749256691508,
+          "spread_ref": 0.13491807686056578
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.8285714285714287,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.38888556474191266,
+          "spread_ref": 0.13491807686056578
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.4285714285714286,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.10800446025351897,
+          "spread_ref": 0.13491807686056578
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "PGExplainer",
+          "dataset": "MolMotif",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.14285714285714288,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.11031744390213925,
+          "spread_ref": 0.13491807686056578
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "GNNExplainer",
+          "rho": -0.3188740696088466,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.11333837902592159,
+          "spread_ref": 0.33149116526133793
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotif",
+          "ref_best": "GNNExplainer",
+          "rho": 0.14285714285714288,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.16357409515775712,
+          "spread_ref": 0.33149116526133793
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "PGExplainer",
+          "dataset": "MolMotif",
+          "ref_best": "GNNExplainer",
+          "rho": -0.8285714285714287,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.13193258377557948,
+          "spread_ref": 0.33149116526133793
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotif",
+          "ref_best": "GNNExplainer",
+          "rho": 0.8285714285714287,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.09516957522294404,
+          "spread_ref": 0.33149116526133793
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "PGExplainer",
+          "rho": -0.49280538030458115,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.45527151774655716,
+          "spread_ref": 0.14201974967117237
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "PGExplainer",
+          "dataset": "MolMotifHard",
+          "ref_best": "PGExplainer",
+          "rho": 0.6,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.17251115503543515,
+          "spread_ref": 0.14201974967117237
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotifHard",
+          "ref_best": "PGExplainer",
+          "rho": -0.48571428571428577,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.20759940519950393,
+          "spread_ref": 0.14201974967117237
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotifHard",
+          "ref_best": "PGExplainer",
+          "rho": -0.7714285714285715,
+          "seed": 0,
+          "split": "random",
+          "spread_backbone": 0.3220075395762598,
+          "spread_ref": 0.14201974967117237
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotifHard",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.11595420713048969,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.3735491933094498,
+          "spread_ref": 0.1637023534514778
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotifHard",
+          "ref_best": "GuidedBackprop",
+          "rho": -0.3714285714285715,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.07587180414996612,
+          "spread_ref": 0.1637023534514778
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotifHard",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.2,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.23801786631862976,
+          "spread_ref": 0.1637023534514778
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotifHard",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.08571428571428573,
+          "seed": 1,
+          "split": "random",
+          "spread_backbone": 0.38840403887464436,
+          "spread_ref": 0.1637023534514778
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.7826908981308054,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.30705372478801995,
+          "spread_ref": 0.2629506180663994
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.8285714285714287,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.4049251376270927,
+          "spread_ref": 0.2629506180663994
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotifHard",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.6,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.29503853913796996,
+          "spread_ref": 0.2629506180663994
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotifHard",
+          "ref_best": "GuidedBackprop",
+          "rho": 0.8857142857142858,
+          "seed": 2,
+          "split": "random",
+          "spread_backbone": 0.45554985450276614,
+          "spread_ref": 0.2629506180663994
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotifHard",
+          "ref_best": "GNNExplainer",
+          "rho": -0.6377481392176932,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.16021826423898833,
+          "spread_ref": 0.20052919338364758
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotifHard",
+          "ref_best": "GNNExplainer",
+          "rho": -1.0,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.20861465300780402,
+          "spread_ref": 0.20052919338364758
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "PGExplainer",
+          "dataset": "MolMotifHard",
+          "ref_best": "GNNExplainer",
+          "rho": -0.08571428571428573,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.21108731049468926,
+          "spread_ref": 0.20052919338364758
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotifHard",
+          "ref_best": "GNNExplainer",
+          "rho": -0.8857142857142858,
+          "seed": 0,
+          "split": "scaffold",
+          "spread_backbone": 0.41212549478364385,
+          "spread_ref": 0.20052919338364758
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "Saliency",
+          "rho": 0.8406680016960503,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.22252800860432548,
+          "spread_ref": 0.0851945696590509
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "PGExplainer",
+          "dataset": "MolMotifHard",
+          "ref_best": "Saliency",
+          "rho": -0.2,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.21371096069678427,
+          "spread_ref": 0.0851945696590509
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "Saliency",
+          "rho": 0.7714285714285715,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.2046581820691817,
+          "spread_ref": 0.0851945696590509
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "GuidedBackprop",
+          "dataset": "MolMotifHard",
+          "ref_best": "Saliency",
+          "rho": 0.5428571428571429,
+          "seed": 1,
+          "split": "scaffold",
+          "spread_backbone": 0.292607460481228,
+          "spread_ref": 0.0851945696590509
+        },
+        {
+          "backbone": "AttentiveFP",
+          "backbone_best": "InputXGradient",
+          "dataset": "MolMotifHard",
+          "ref_best": "PGExplainer",
+          "rho": 0.2898855178262242,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.15526725419794712,
+          "spread_ref": 0.19149454532348653
+        },
+        {
+          "backbone": "GAT",
+          "backbone_best": "PGExplainer",
+          "dataset": "MolMotifHard",
+          "ref_best": "PGExplainer",
+          "rho": 0.08571428571428573,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.09306427689135317,
+          "spread_ref": 0.19149454532348653
+        },
+        {
+          "backbone": "GCN",
+          "backbone_best": "PGExplainer",
+          "dataset": "MolMotifHard",
+          "ref_best": "PGExplainer",
+          "rho": 0.6,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.08806309939053733,
+          "spread_ref": 0.19149454532348653
+        },
+        {
+          "backbone": "MPNN",
+          "backbone_best": "IntegratedGradients",
+          "dataset": "MolMotifHard",
+          "ref_best": "PGExplainer",
+          "rho": -0.6,
+          "seed": 2,
+          "split": "scaffold",
+          "spread_backbone": 0.34706462599732296,
+          "spread_ref": 0.19149454532348653
+        }
+      ]
+    }
+  },
+  "within": {
+    "gt_auroc": {
+      "mean_rho": 0.752775318965488,
+      "median_rho": 0.8857142857142858,
+      "metric": "gt_auroc",
+      "n": 150,
+      "n_flat": 0,
+      "n_top1_agree": 88,
+      "pct_top1_agree": 58.666666666666664
+    },
+    "occ_spearman": {
+      "mean_rho": 0.4468795518207283,
+      "median_rho": 0.565546218487395,
+      "metric": "occ_spearman",
+      "n": 150,
+      "n_flat": 0,
+      "n_top1_agree": 50,
+      "pct_top1_agree": 33.333333333333336
+    }
+  }
+}

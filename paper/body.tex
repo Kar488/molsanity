@@ -780,8 +780,13 @@ no decomposition of reliability over the two is identifiable from this sweep at
 any cell count. This matters directly for the paper's own thesis: a reader is
 entitled to ask whether ``reliability is a property of the cell''
 (\S\ref{sec:cell}) means the attributor, the backbone, or their interaction,
-and the sweep alone cannot answer. \S\ref{sec:crossed} reports a smaller
-crossed design, run for this purpose, that can.
+and the sweep alone cannot answer. \S\ref{sec:crossed} reports
+\ifHasTransport two crossed designs run for this purpose that can: a fully
+crossed grid of \nTransportAttributors{} attributors on
+\nTransportBackbones{} backbones over every molecular ground-truth dataset,
+and a smaller design that reaches an architecturally distant backbone the
+grid does not contain.\else a smaller crossed design, run for this purpose,
+that can.\fi
 
 \section{Results}
 
@@ -1942,7 +1947,87 @@ $\crossNSeeds{}$ seeds, $\crossNCells{}$ cells in all
 is architecturally distant from GINE --- a graph transformer with global
 attention alongside local message passing --- rather than another message-passing
 variant, so a ranking that survives it has survived something.
+\ifHasTransport
+A second design, reported first below, trades that architectural distance for
+breadth: \nTransportBackbones{} message-passing backbones on every molecular
+ground-truth dataset rather than two backbones on one.
+\fi
 
+\ifHasTransport
+\paragraph{The same question at full scale, on \nTransportBackbones{} backbones}
+Peer review of an earlier version of this work objected that the attributor
+comparison of \S\ref{sec:selection} ran on \transportReference{} alone, so a
+reader could not tell whether its ordering was a property of the attributors or
+of that one architecture. Answering it needs no new molecules. The per-seed
+selection re-runs of \S\ref{sec:perseed} and \S\ref{sec:gatestability} between
+them audit \nTransportAttributors{} attributors on \nTransportBackbones{}
+backbones (\transportBackboneList{}) over the same \nPooledArms{} molecular
+ground-truth datasets, both splits and \nPooledSeeds{} seeds:
+\nTransportCellRuns{} cell runs, fully crossed, every cell of the table resting
+on the identical grid. \transportExcluded{} ran on \transportReference{} alone
+and is excluded rather than compared across unequal pools.
+
+The ordering does not transport (Table~\ref{tab:transport}). Over
+\nTransportGtComparisons{} comparisons of one backbone's attributor ordering
+against \transportReference{}'s --- same dataset, same split, same seed ---
+mean Spearman $\rho=\transportGtMeanRho{}$, so the orderings are not unrelated.
+But the top choice, which is the only part of an ordering a practitioner acts
+on, agrees \transportGtTopOneAgree{} times of \nTransportGtComparisons{}
+(\transportGtTopOnePct{}\%), against the \transportGtChancePct{}\% expected from
+choosing at random among \nTransportAttributors{} attributors
+\ifTransportGtAboveChance --- a difference this test does distinguish
+($p=\transportGtChanceP{}$).\else{} --- a rate this test cannot distinguish from
+chance ($p=\transportGtChanceP{}$).\fi{}
+\nTransportGtDistinctLeaders{} different attributors lead on the
+\nTransportBackbones{} backbones: \transportGtLeaderList{}. Occlusion
+faithfulness behaves the same way, from a lower base: mean
+$\rho=\transportOccMeanRho{}$ and \transportOccTopOnePct{}\% leader agreement
+over \nTransportOccComparisons{} comparisons
+($p=\transportOccChanceP{}$).
+
+\paragraph{The control, which is what makes this a backbone effect}
+Disagreement alone would not establish that architecture is the cause; two runs
+of the \emph{same} backbone might disagree as much. Holding the backbone fixed
+and varying only the seed, over \transportGtCtrlPairs{} seed pairs on the same
+panels, the leader agrees \transportGtCtrlTopOnePct{}\% of the time with mean
+$\rho=\transportGtCtrlMeanRho{}$ --- against \transportGtTopOnePct{}\% and
+$\transportGtMeanRho{}$ when the architecture changes instead. Seed noise
+degrades the ordering; changing the backbone destroys it. The same contrast
+holds on occlusion faithfulness (\transportOccCtrlTopOnePct{}\% against
+\transportOccTopOnePct{}\%), although the control itself is much weaker there,
+which is its own result: the faithfulness ordering is barely reproducible
+across seeds of one backbone.
+
+\transportSwingAttributor{} shows what this costs a reader in practice. It
+ranks \transportSwingBestRank{} of \nTransportAttributors{} on
+\transportSwingBestBackbone{} (GT AUROC \transportSwingBestValue{}) and
+\transportSwingWorstRank{} of \nTransportAttributors{} on
+\transportSwingWorstBackbone{} (\transportSwingWorstValue{}). A reader taking
+the \transportReference{} ordering of \S\ref{sec:selection} as general guidance
+would have been steered away from the method that localises best on
+\transportSwingBestBackbone{}. That is the concrete content of
+``reliability is a property of the cell'' (\S\ref{sec:cell}): not that
+attributors differ, but that which one to use is not transferable between
+architectures, and nothing in a single-backbone comparison warns you.
+\ifTransportGtControlExceedsCross\ifTransportGtCrossAtChanceInvariant
+Neither statement rests on one arm: with each attributor dropped in turn, the
+control exceeds the crossed comparison in every subset and the crossed
+agreement stays indistinguishable from chance in every subset.
+\fi\fi
+Three limits belong with the result. The comparison is restricted to the
+\nTransportAttributors{} attributors common to all \nTransportBackbones{}
+backbones, so it says nothing about \transportExcluded{}. All
+\nTransportBackbones{} are message-passing networks; GPS, the one
+architecturally distant backbone in this paper, is in the design of the
+following paragraphs and not in this grid. And PGExplainer on AttentiveFP runs
+through a modified node-embedding selection (\S\ref{sec:limits}), which is why
+the leave-one-attributor-out check above exists --- the effect survives
+dropping it, but the arm is not identical in implementation to the other four.
+\fi
+
+\ifHasTransport
+\input{generated/tab_transport}
+\fi
 \input{generated/tab_crossed}
 
 \paragraph{What the primary analysis covers} Every coefficient reported below
@@ -3235,6 +3320,29 @@ varies everything else is measuring with an instrument it has not calibrated.
 
 \section{Limitations and threats to validity}
 \label{sec:limits}
+
+\ifHasTransport
+\paragraph{One arm of the crossed grid is not implemented identically to the
+others} PGExplainer learns its edge mask from node embeddings, which the
+reference implementation takes from the last message-passing layer to fire.
+AttentiveFP's readout is itself a message-passing module operating on a
+molecule-level node, so that rule returns one graph-level row and the
+attributor cannot index it per edge; the arm failed outright until we selected
+the last \emph{per-node} embedding instead. That is a change of input to the
+attributor, not of the attributor, and it affects one of the
+$\nTransportAttributors{}\times\nTransportBackbones{}$ combinations in
+Table~\ref{tab:transport} --- and, awkwardly, it is the combination that leads
+on \transportSwingBestBackbone{}, so it is not a cell whose level can be
+waved through. Were it inflated, \transportSwingBestBackbone{}'s leader would
+fall to the attributor that leads on \transportReference{} as well, and this
+backbone's contribution to the disagreement would shrink. That is precisely
+what the leave-one-attributor-out check reported with the table measures:
+removing \transportSwingAttributor{} from every backbone's pool leaves the
+crossed agreement indistinguishable from chance and the seed control still
+above it. The conclusion therefore does not rest on this arm, but the arm's
+own value is not comparable to the other four in the way the rest of the table
+is, and we report it as such rather than treating the fix as neutral.
+\fi
 
 \paragraph{Ground truth is scarce, and each arm of it is compromised
 differently} $\nArms{}$ molecular arms carry the argument, at

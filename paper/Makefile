@@ -12,6 +12,14 @@
 PY ?= python3
 XELATEX ?= xelatex
 
+# figs/ scripts import both `msdata` (a sibling in figs/) and `molsanity` (the
+# installed-in-place package at the repo root). Neither is importable from
+# this directory, so `make tables` failed with ModuleNotFoundError from the
+# moment make_tables.py grew its first `from molsanity...` import -- the
+# targets only ever worked when run by hand with PYTHONPATH set. Exported
+# rather than inlined per-recipe so every figs/ target gets it.
+export PYTHONPATH := $(CURDIR)/figs:$(CURDIR)/..:$(PYTHONPATH)
+
 .PHONY: all figures toc tables supplementary submission submission-files zip pdf fontcheck macrocheck clean
 
 all: pdf

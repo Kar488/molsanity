@@ -1456,3 +1456,47 @@ comparability gate passing over 120 families with 0 flagged.
   evidence that it helps. Both are consistent with no effect. The defensible
   statement is that the effect, if there is one, is not detectable outside GINE
   on this design.
+
+## The cross-backbone attributor grid, and what it does not cover 2026-12-20
+
+`scripts/attributor_transport.py` crosses `results/artifacts/selection` with
+`results/artifacts/selection_backbones` into a fully crossed grid of 6
+attributors × 5 backbones over 5 molecular ground-truth datasets, both splits
+and 3 seeds (930 cell runs). It answers R1.3 of the J. Cheminformatics review:
+the attributor ranking is a property of the backbone, not of the attributor.
+Three things bound that answer.
+
+- **The grid is message-passing only.** GINE, GCN, GAT, MPNN and AttentiveFP
+  are all message-passing networks. GPS, the one architecturally distant
+  backbone in this work, is in the smaller crossed design of `sec:crossed` and
+  not in this grid. "The ranking does not transport across backbones" is
+  therefore established *within* a family of related architectures; it is not
+  evidence about what happens across architecture families, where if anything
+  one would expect it to transport less.
+
+- **SubgraphX is excluded.** It ran on GINE alone, for cost. The comparison is
+  restricted to the six attributors common to all five backbones rather than
+  compared across unequal pools, so the result says nothing about SubgraphX.
+
+- **One arm is not implemented identically to the others.** PGExplainer learns
+  its edge mask from node embeddings, and the reference implementation takes
+  them from the last message-passing module to fire. AttentiveFP's readout is
+  itself a message-passing module on a molecule-level node, so that rule
+  returns a single graph-level row and the attributor raises `IndexError`; the
+  arm ran only after we selected the last *per-node* embedding instead. That
+  is 1 of the 30 (attributor, backbone) combinations — and it is the one that
+  leads on AttentiveFP. Without PGExplainer, AttentiveFP's leader is
+  IntegratedGradients, the same as GINE's, so the arm does contribute to the
+  measured disagreement. The leave-one-attributor-out check reported with the
+  table is the guard: removing PGExplainer from every pool leaves the crossed
+  agreement at chance and the seed control above it, on both metrics. The
+  conclusion does not rest on this arm, but the arm's own level is not
+  comparable to the other four in the way the rest of the table is.
+
+A fourth point is a result rather than a limitation, and is recorded here
+because it is easy to miss in the table. The same-backbone-different-seed
+control is strong on ground-truth localisation (58.7% leader agreement, mean
+ρ = 0.753) and weak on occlusion faithfulness (33.3%, ρ = 0.447). The
+faithfulness ordering is barely reproducible across seeds of a *single*
+backbone, so its failure to transport across backbones is the lesser of its
+two problems.

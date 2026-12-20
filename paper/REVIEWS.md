@@ -63,15 +63,37 @@ whose margin is inside the across-seed spread — 14 of 16 blocks on GT AUROC,
 12 of 16 on occlusion ρ. That is the reviewer's instability, measured and
 printed.
 
-### R1.3 — the 7-attributor comparison runs only on GINE; most non-GINE, non-IG combinations are untested — **PARTLY**
+### R1.3 — the 7-attributor comparison runs only on GINE; most non-GINE, non-IG combinations are untested — **DONE, and it cost us a claim**
 
-The crossed design added since the rejection varies attributor and backbone
-*together* on the same molecules, on three arms, across GINE and a GPS graph
-transformer. That is a direct answer to the design complaint, on three arms.
+Two things now answer this. The crossed design added since the rejection varies
+attributor and backbone *together* on the same molecules, on three arms, across
+GINE and a GPS graph transformer. And, landed 2026-12-20, a **fully crossed
+grid**: 6 attributors × 5 backbones (GINE, GCN, GAT, MPNN, AttentiveFP) × 5
+molecular ground-truth datasets × 2 splits × 3 seeds = **930 cell runs**, every
+entry on the identical grid (`results/ATTRIBUTOR_TRANSPORT.md`,
+Table `tab:transport`, §`sec:crossed`). SubgraphX ran on GINE only and is
+excluded rather than compared across unequal pools; that exclusion is named in
+the table caption.
 
-The sweep tables themselves are unchanged: the other four backbones still run
-Integrated Gradients only, and the factorial is still 186 of 1260 cells (stated
-in the abstract).
+The reviewer was right to ask, and the answer is not the comfortable one.
+Ranking the attributors on GINE and transporting that ranking to another
+backbone picks the same leader 22 times of 120 (18.3%) — **indistinguishable
+from the 16.7% of choosing at random** among six (exact binomial p = 0.624).
+Four different attributors lead on the five backbones. The control that makes
+this a backbone effect rather than seed noise: holding the backbone fixed and
+varying only the seed, the leader agrees 58.7% of the time. It survives
+dropping any one attributor.
+
+So the GINE-only tables were not merely incomplete — read as general guidance
+they would have steered a reader away from PGExplainer, which ranks last of six
+on GINE (0.409) and **first on AttentiveFP** (0.798). The manuscript now says
+so in those words.
+
+Two residuals, both disclosed in `LIMITATIONS.md` and in the paper's
+limitations section: all five backbones in the grid are message-passing
+networks (GPS is in the smaller crossed design, not this one), and PGExplainer
+on AttentiveFP runs through a modified node-embedding selection, which is the
+reason the leave-one-attributor-out check exists.
 
 ### R1.4 — 2014–2021 baselines only; no graph-transformer backbone; motif scores sum only positive node attributions, ignoring negative effects and edge attributions — **PARTLY**
 
@@ -197,15 +219,16 @@ addressed (2026-12-17).
 
 | | DONE | PARTLY | OPEN |
 | --- | --- | --- | --- |
-| Reviewer 1 (6) | 0 | 5 | 1 |
+| Reviewer 1 (6) | 1 | 4 | 1 |
 | Reviewer 2 major (12) | 8 | 2 | 2 |
 | Reviewer 2 figures (4) | 4 | 0 | 0 |
 | Reviewer 2 minor (12) | 11 | 1 | 0 |
-| **Total (34)** | **23** | **8** | **3** |
+| **Total (34)** | **24** | **7** | **3** |
 
 R1.6 moved from DONE to PARTLY on 2026-12-20; it had been counted done on the
 AI-usage declaration while the second half of the comment was not recorded at
-all. No other count has changed.
+all. R1.3 moved from PARTLY to DONE on 2026-12-20 when the fully crossed
+6-attributor × 5-backbone grid landed. No other count has changed.
 
 Still open or partly done, and why:
 

@@ -736,13 +736,22 @@ exactly. They do not:
 | MolMotif | 36 | 34 | no |
 | MolMotifHard | 36 | 0 | no |
 
-MUTAG and MolMotif retrained fresh checkpoints during this run (the run log
-records 32 "Saved checkpoint" events against 152 "Loaded existing
-checkpoint"). A dataset whose cells *all* differ across *every* attributor is
-a model difference, not attributor noise, because the attribution is a
-function of the checkpoint. Those two arms remain valid within this run --
-both operators saw the same molecules and the same checkpoint -- but their
-numbers cannot be placed beside the committed ones.
+A dataset whose cells *all* differ across *every* attributor is a model
+difference, not attributor noise, because the attribution is a function of the
+checkpoint. Those two arms remain valid within this run -- both operators saw
+the same molecules and the same checkpoint -- but their numbers cannot be
+placed beside the committed ones.
+
+The direction of that statement is the opposite of what was first recorded
+here. **Every** dataset retrained in this run, six training events each, not
+only these two; training is bit-reproducible within a process on all four
+datasets tested; and the checkpoint identity today's code computes for
+MUTAG/scaffold/seed 0 is present in this run and absent from the committed
+store, which in fact holds no checkpoint matching any cell of any committed
+arm. So it is the committed MUTAG and MolMotif numbers that are not
+reproducible. Three datasets retrain to identical numbers, which is why this
+went unseen. See `LIMITATIONS.md` for the full post-mortem and
+`configs/selection_repro_mm.yaml` for the replacement run.
 
 ### The lead question on the three arms that do reproduce
 

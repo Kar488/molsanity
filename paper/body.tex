@@ -1262,12 +1262,23 @@ ground-truth AUROC, which never touches occlusion, and the zeroing series
 itself, which is recomputed unchanged --- so both must reproduce the earlier
 zeroing-only run exactly. On $\occOpConfoundedCount{}$ of the five datasets
 ($\occOpConfoundedList{}$) they do not, and the difference appears on every
-attributor of those datasets together, which is the signature of a retrained
-checkpoint rather than of attributor noise; the run log confirms fresh
-training on exactly those arms. Nothing in the within-run comparison above
-depends on this, because there both operators saw the same checkpoint. What
-it costs is the ability to place those two arms' numbers beside the earlier
-ones, and it is why the control is reported rather than assumed.
+attributor of those datasets together, which is the signature of a different
+model rather than of attributor noise, since an attribution is a function of
+the checkpoint. Nothing in the within-run comparison above depends on this,
+because there both operators saw the same checkpoint. What it costs is the
+ability to place those two arms' numbers beside the earlier ones, and it is
+why the control is reported rather than assumed.
+
+Tracing it changed which run we consider at fault. Training is
+bit-reproducible in our setup --- the same cell trained twice in one process
+gives byte-identical weights --- and the checkpoint identity the current code
+computes for the affected cells is the one the new run holds, not the one the
+earlier run left behind. Every arm in this sweep retrained; three of the five
+datasets retrain to numbers identical to the earlier ones, and these two do
+not. The conclusion is therefore that it is the \emph{earlier} numbers for
+these two arms that are not reproducible, and they are being replaced by a
+re-run under the current code rather than defended
+(\S\ref{sec:limits}).
 
 Re-asking the lead question on the $\occOpCleanArms{}$ arms that do reproduce
 ($\occOpCleanCellRuns{}$ cell runs) gives a different answer from the full

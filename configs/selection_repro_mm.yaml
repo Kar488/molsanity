@@ -1,0 +1,96 @@
+# Re-run of the MUTAG and MolMotif cells of configs/selection.yaml.
+#
+# Why. The deleting-operator sweep (configs/selection_delete.yaml) carries a
+# reproduction control: ground-truth AUROC and the zeroing occlusion series
+# cannot depend on the new operator, so both must reproduce the committed
+# selection arm exactly. On MUTAG and MolMotif they do not -- 36 of 36 and
+# 34 of 36 cells differ, across every attributor together, which is the
+# signature of a different model rather than of attributor noise.
+#
+# The cause is not that those two arms retrained while others reused weights.
+# Every dataset retrained: the committed artifacts/checkpoints store contains
+# no checkpoint matching the identity today's code computes for ANY cell of
+# ANY committed arm (scripts-level probe, 2026-12-20). Three of the five
+# datasets retrain to numbers identical to the committed ones; MUTAG and
+# MolMotif do not. So the committed numbers for those two arms are the ones
+# that cannot be reproduced, and this run replaces them with numbers that can.
+#
+# All seven attributors, not six. Replacing only the fast six would leave
+# SubgraphX in those blocks scored against the old weights while its siblings
+# were scored against the new ones, which is precisely the comparability
+# defect audit.consensus_gate exists to catch.
+#
+# Writes to its own artifacts root; land with scripts/land_arm.py.
+
+seed: 0
+seeds:
+- 0
+- 1
+- 2
+budget:
+  epochs: 150
+  ig_steps: 50
+  pg_epochs: 30
+  max_eval_molecules: 200
+  attribution_workers: auto
+  sgx_max_nodes: 8
+  sgx_rollouts: 20
+split:
+  kind: scaffold
+  frac_train: 0.6
+  frac_val: 0.1
+model:
+  hidden_channels: 64
+  num_layers: 3
+  dropout: 0.5
+  pool: mean
+train:
+  lr: 0.001
+  weight_decay: 0.0005
+  batch_size: 64
+  class_weight: true
+extra_splits:
+- random
+cells:
+- dataset: MUTAG
+  backbone: GINE
+  attributor: IntegratedGradients
+- dataset: MUTAG
+  backbone: GINE
+  attributor: Saliency
+- dataset: MUTAG
+  backbone: GINE
+  attributor: InputXGradient
+- dataset: MUTAG
+  backbone: GINE
+  attributor: GuidedBackprop
+- dataset: MUTAG
+  backbone: GINE
+  attributor: GNNExplainer
+- dataset: MUTAG
+  backbone: GINE
+  attributor: PGExplainer
+- dataset: MUTAG
+  backbone: GINE
+  attributor: SubgraphX
+- dataset: MolMotif
+  backbone: GINE
+  attributor: IntegratedGradients
+- dataset: MolMotif
+  backbone: GINE
+  attributor: Saliency
+- dataset: MolMotif
+  backbone: GINE
+  attributor: InputXGradient
+- dataset: MolMotif
+  backbone: GINE
+  attributor: GuidedBackprop
+- dataset: MolMotif
+  backbone: GINE
+  attributor: GNNExplainer
+- dataset: MolMotif
+  backbone: GINE
+  attributor: PGExplainer
+- dataset: MolMotif
+  backbone: GINE
+  attributor: SubgraphX

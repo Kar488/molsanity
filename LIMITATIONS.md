@@ -1514,17 +1514,55 @@ difference 0.498) and 72 of 180 on `occ_spearman` (max 0.613).
 The differences are not scattered. They are confined to MUTAG (36 of 36
 cells) and MolMotif (34 of 36), and within those arms they are spread evenly
 across all six attributors. That pattern is diagnostic: an attribution is a
-function of the checkpoint, so a retrained checkpoint moves every attributor
+function of the checkpoint, so a different checkpoint moves every attributor
 of that dataset together, whereas attributor-level noise would not respect
-dataset boundaries. The run log confirms it — 32 "Saved checkpoint" events
-against 152 "Loaded existing checkpoint", and the fresh training is on those
-two datasets.
+dataset boundaries.
 
-The cause is a gap in the run scaffolding rather than in the audit: the
-isolated run directory was seeded with a copy of `artifacts/checkpoints`, and
-for MUTAG and MolMotif the copied checkpoints did not satisfy the cell's
-config hash, so those cells retrained. This was not noticed until the control
-was run, which is the argument for running the control at all.
+**The first cause recorded here was wrong, and is corrected below.** It said
+that MUTAG and MolMotif retrained while the other three arms reused copied
+checkpoints. That is not what happened, and the error was in reading the run
+log rather than the data: the log's 32 "Saved checkpoint" events against 152
+"Loaded existing checkpoint" look like selective retraining, but counting
+training events per dataset shows **six for every one of the five datasets**
+(eleven for FluorideCarbonyl, which also ran in the second pass). Every arm
+retrained. The 152 loads are the five sibling attributors of each block
+reusing the checkpoint the first one trained.
+
+What the follow-up established, on 2026-12-20:
+
+1. **Training is bit-reproducible.** Training the same cell twice in one
+   process gives byte-identical weights on MUTAG, MolMotif, Benzene and
+   MolMotifHard (SHA-256 over the sorted state dict), with identical test AUC
+   and identical selected epoch. So the divergence is not stochastic training.
+
+2. **Today's code reproduces the *new* run, not the committed one.** Training
+   MUTAG/scaffold/seed 0 with the current code produces checkpoint identity
+   `gine_7367e47a4b78bba5`. That file is present in the deleting-operator
+   run's checkpoint directory and **absent from the committed
+   `results/artifacts/checkpoints` store**. None of the committed MUTAG GINE
+   checkpoints carries its test AUC (0.9289; the nearest committed value is
+   0.9279).
+
+3. **The committed checkpoint store serves no committed arm.** Recomputing
+   the checkpoint identity the way `train_model` does, for every
+   (dataset, backbone, split, seed) of every committed arm, finds **0 of 30
+   present for `selection`, 0 of 120 for `selection_backbones`, 0 of 8 for
+   `crossed`, 0 of 4 each for `crossed_hard` and `crossed_mm`.** The one case
+   where the reconstruction can be checked against a real run agrees with it
+   exactly, so the reconstruction is sound. Any re-run of any arm therefore
+   retrains from scratch.
+
+So the honest statement is the reverse of the original one: **it is the
+committed numbers for MUTAG and MolMotif that cannot be reproduced**, not the
+new run's. Three of the five datasets retrain to numbers identical to the
+committed ones, which is why the defect stayed invisible; those two do not.
+Whatever produced the committed weights for those two arms is not recoverable
+from what is in the repository.
+
+This was not noticed until the control was run, which is the argument for
+running the control at all — and the first diagnosis was wrong because it was
+inferred from a log summary instead of measured, which is the argument for
+not doing that.
 
 **What this costs.** Nothing in the within-run operator comparison, which is
 what the headline rests on: for all 180 cells both operators were computed on
@@ -1536,6 +1574,16 @@ ones, and that is now stated wherever those numbers appear.
 `reference_control()` in `scripts/occlusion_operator_matrix.py` now performs
 this check automatically and distinguishes a whole-dataset difference from
 scattered noise, so the next sweep cannot fail this way silently.
+
+**Remediation in progress.** `configs/selection_repro_mm.yaml` re-runs the
+MUTAG and MolMotif cells of the selection arm under today's code, all seven
+attributors, so that the paper's primary root is itself reproducible.
+Replacing only the six fast attributors was rejected: it would leave
+SubgraphX in those blocks scored against the old weights while its siblings
+were scored against the new ones, which is the exact comparability defect
+`audit.consensus_gate` exists to catch. Until that run lands, every number
+drawn from the MUTAG and MolMotif cells of `results/artifacts/selection`
+should be read as provisional.
 
 ## Two arm subsets disagree about the lead relationship, and it is unresolved 2026-12-20
 

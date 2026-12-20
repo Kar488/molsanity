@@ -1426,6 +1426,43 @@ Open, in priority order:
          SMARTS nitro proxy on MUTAG. A paper arguing that answer keys do not
          describe models is itself resting on toy keys. OpenADMET was the
          reviewers' suggestion.
+
+         **Scoped 2026-12-20, and the suggestion does not do what the review
+         implies.** OpenADMET's released datasets (openadmet.org/datasetsmodels,
+         hosted on HuggingFace) are *molecule-level* endpoint measurements —
+         CYP Challenge 35.5k rows, PXR 28.7k, Octant CYP 51.4k, ExpansionRx
+         15.2k across 9 ADMET endpoints, ASAP-Polaris antiviral, pKa 717,
+         AHR induction. Licences are stated and permissive (Apache-2.0,
+         CC-BY-4.0, CC0 on the teaser; the Phare Bio set is "OTHER" and the
+         ExpansionRx train/blinded-test splits list no licence). **None is
+         described as carrying per-atom rationales.** So adopting OpenADMET
+         gives realistic molecules and realistic endpoints but *no answer key*
+         — it cannot replace MUTAG/MolMotif/Benzene/FluorideCarbonyl on the
+         ground-truth axis. Verify the HuggingFace pages for credentialing
+         before any download (Hard Rule 4); the site itself does not say.
+
+         Two separable follow-ups, and they are not the same task:
+
+         - **[ ] Cheap and immediate: OpenADMET on the no-ground-truth axis.**
+           The abstention analysis (`sec:abstention`) and the coherence battery
+           need no answer key. Running them on 9 real ADMET endpoints would
+           answer "your datasets are toys" for every part of the paper that
+           does not grade against ground truth. Does not touch the GT claims.
+
+         - **[ ] Expensive and genuinely novel: matched-pair-derived atom
+           rationales.** MolLedger (Ji, arXiv:2608.30636, Sep 2026, listed on
+           OpenADMET's publications page) trains an additive GNN on these data
+           and evaluates its attributions *on matched molecular pairs* — which
+           is a route to an atom-level key that is **measured rather than
+           assumed**: where two molecules differ by one substituent and the
+           endpoint moves, the changed atoms are a causal rationale, and MMP
+           rationales are multi-centre by construction. That is a direct answer
+           to R1.2's "single substructure" complaint and it is a contribution
+           in its own right, not a dataset swap. It is also a new experimental
+           programme: MMP enumeration, a rationale definition nobody has
+           standardised, and a defence of why an MMP delta licenses an atom
+           label. Read the MolLedger preprint before costing it — do not assume
+           its evaluation is reusable as a key.
       4. **[ ] R1.4, edge attributions and post-2021 explainers.** Eq.
          (motifscore) is node-only; no CF-GNNExplainer, RCExplainer, GSAT,
          GFlowExplainer or Myerson/MAGE.

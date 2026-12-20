@@ -143,6 +143,11 @@ def hashable_budget(budget: dict | None) -> dict:
 # fix attaches the archive's SMILES; every scaffold cell must recompute, and
 # the random arm is untouched by construction.
 SCAFFOLD_SPLIT_VERSION = 3
+#: Bumped when the motif holdout's partition logic changes. Cells audited under
+#: an older rule must not be reused: the holdout decides which instances carry
+#: an unseen rationale, so a corrected rule silently re-labels the shift regime
+#: the attributions were measured in. Same contract as the scaffold version.
+MOTIF_SPLIT_VERSION = 1
 
 # Bump whenever the set of statistics a cell computes changes. The .done
 # marker hashes the *config*, and adding a metric does not change the config,
@@ -231,6 +236,8 @@ def stage_config(cell: dict, split_kind: str, cfg: dict, seed: int) -> dict:
         if isinstance(sp.get(k), (int, float)))
     if split_kind == "scaffold":
         out["split_version"] = SCAFFOLD_SPLIT_VERSION
+    if split_kind == "motif":
+        out["split_version"] = MOTIF_SPLIT_VERSION
     return out
 
 

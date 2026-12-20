@@ -137,7 +137,12 @@ def synth_motifs_node_mask(data) -> np.ndarray | None:
 # scoring zero ground-truth molecules, which reads as "no signal" rather than
 # "not wired up". That cost an experiment once already.
 _NODE_GT_DATASETS = {"ShapeGGen", "Benzene", "FluorideCarbonyl",
-                     "AlkaneCarbonyl", "CrippenLogP"}
+                     "AlkaneCarbonyl", "CrippenLogP",
+                     # Pre-registration 2 arms. Same node_gt mechanism as
+                     # ShapeGGen; listed explicitly because the comment above
+                     # records what a missing entry costs.
+                     "ShapeGGenT0", "ShapeGGenT1", "ShapeGGenT2",
+                     "ShapeGGenT3"}
 
 # Datasets carrying a SIGNED per-atom target, not just a location mask. Every
 # other arm marks WHERE a rationale is; only these say which way each atom

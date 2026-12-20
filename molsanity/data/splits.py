@@ -225,9 +225,70 @@ def random_split(
     return Split(sorted(train), sorted(val), sorted(test), kind="random")
 
 
+def motif_split(dataset, frac_train=None, frac_val=None, seed: int = 0,
+                labels=None) -> Split:
+    """Motif holdout for generated graphs, per pre-registration 2.
+
+    The partition is not computed here. The loader assigns each instance a
+    ``motif_side`` and discards the instances whose rationale straddles the
+    holdout boundary, because the retained pool depends on the holdout and the
+    random control is required to run over that same pool. This function reads
+    that assignment, so the two split kinds see an identical instance set and
+    differ only in how it is partitioned.
+
+    ``frac_train`` and ``frac_val`` are accepted and ignored: the fold sizes
+    follow from the motif holdout, not from a requested ratio. They are
+    accepted so the same config can drive both split kinds.
+    """
+    sides = []
+    for i in range(len(dataset)):
+        s = getattr(dataset[i], "motif_side", None)
+        if s is None:
+            raise ValueError(
+                "motif split requires instances tagged with motif_side; this "
+                "dataset was not built with motif_holdout enabled. Enable it "
+                "in the dataset spec's extras rather than inferring a holdout "
+                "here, which would partition a pool the random control does "
+                "not share.")
+        sides.append(int(s))
+    train = [i for i, s in enumerate(sides) if s == 0]
+    val = [i for i, s in enumerate(sides) if s == 1]
+    test = [i for i, s in enumerate(sides) if s == 2]
+
+    # Reuse the scaffold guard verbatim: a holdout over buckets that are almost
+    # all singletons is an arbitrary deterministic partition, not a shift.
+    groups: dict[tuple, list[int]] = defaultdict(list)
+    for i in range(len(dataset)):
+        ids = getattr(dataset[i], "motif_ids", None) or []
+        groups[tuple(sorted(int(m) for m in ids))].append(i)
+    n = len(dataset)
+    grouped = sum(len(g) for g in groups.values() if len(g) > 1)
+    degenerate = n > 0 and (grouped / n) < 0.10
+
+    log.info("Motif holdout: %d rationale groups over %d instances "
+             "(%.1f%% in multi-member groups) -> train %d / val %d / test %d",
+             len(groups), n, 100.0 * grouped / max(1, n),
+             len(train), len(val), len(test))
+    if degenerate:
+        log.warning(
+            "Motif holdout is DEGENERATE: only %.1f%% of instances share a "
+            "rationale group with another, so this partition is deterministic "
+            "but not a structural shift regime. Do not report it as one.",
+            100.0 * grouped / max(1, n))
+    if not train or not test:
+        raise ValueError(
+            f"motif split produced an empty fold (train {len(train)}, "
+            f"test {len(test)}); the holdout fractions cannot be satisfied.")
+    return Split(train=train, val=val, test=test, kind="motif",
+                 n_scaffolds=len(groups), n_scaffoldless=0,
+                 frac_grouped=grouped / max(1, n), degenerate=degenerate)
+
+
 def make_split(dataset, kind: str = "scaffold", **kwargs) -> Split:
     if kind == "scaffold":
         return scaffold_split(dataset, **kwargs)
     if kind == "random":
         return random_split(dataset, **kwargs)
+    if kind == "motif":
+        return motif_split(dataset, **kwargs)
     raise ValueError(f"Unknown split kind: {kind}")

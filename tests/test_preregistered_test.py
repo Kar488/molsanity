@@ -253,3 +253,57 @@ def test_outputs_are_written_where_asked(tmp_path):
     assert P.main([str(tmp_path), "--json", str(j), "--markdown", str(m)]) == 0
     assert json.loads(j.read_text())["outcome"] == "confirmed"
     assert "Pre-registered out-of-sample test" in m.read_text()
+
+
+# --- two pre-registrations, one script --------------------------------------
+
+def _n_arms_motif(root, n, *, planted=True):
+    for i in range(n):
+        g = i / (2 * n)
+        s = g if planted else (n - i) / (2 * n)
+        _cell(root, "ShapeGGenT0", "GINE", f"A{i}", "random", 0, 0.9, 0.9)
+        _cell(root, "ShapeGGenT0", "GINE", f"A{i}", "motif", 0, 0.9 - g, 0.9 - s)
+
+
+def test_the_motif_shift_split_is_read_when_asked_for(tmp_path):
+    _n_arms_motif(tmp_path, 14, planted=True)
+    R = P.run([tmp_path], shift="motif")
+    assert R["shift_split"] == "motif"
+    assert R["n_arms_usable"] == 14
+    assert R["outcome"] == "confirmed"
+
+
+def test_the_default_shift_split_finds_no_motif_cells(tmp_path):
+    """Reading the wrong shift split must yield nothing rather than silently
+    pairing `random` against a split that is not there."""
+    _n_arms_motif(tmp_path, 14)
+    R = P.run([tmp_path])                       # default: scaffold
+    assert R["n_arms_usable"] == 0
+    assert R["outcome"] == "inconclusive"
+
+
+def test_each_shift_split_names_its_own_pre_registration(tmp_path):
+    _n_arms_motif(tmp_path, 14)
+    assert "synthetic_transfer" in P.run([tmp_path], shift="motif")[
+        "preregistration"]
+    other = tmp_path / "s"
+    other.mkdir()
+    _n_arms(other, 14)
+    assert "shapeggen" in P.run([other])["preregistration"]
+
+
+def test_an_unknown_shift_split_is_refused():
+    with pytest.raises(ValueError, match="shift must be one of"):
+        P.prereg_arms({}, shift="whatever")
+
+
+def test_the_cli_accepts_only_the_two_named_shift_splits(capsys):
+    with pytest.raises(SystemExit):
+        P.main(["--shift", "fingerprint", "whatever"])
+    assert "invalid choice" in capsys.readouterr().err
+
+
+def test_the_report_names_which_shift_split_was_read(tmp_path):
+    _n_arms_motif(tmp_path, 14)
+    text = P.report(P.run([tmp_path], shift="motif"))
+    assert "`motif` versus `random`" in text

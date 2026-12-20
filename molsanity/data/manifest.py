@@ -78,6 +78,34 @@ MANIFEST: dict[str, DatasetSpec] = {
         ),
         extras={"num_graphs": 600, "num_nodes": 25},
     ),
+    # Pre-registration 2: four independent parent graphs, one per generator
+    # seed, giving 4 x 5 backbones x 6 attributors = 120 arms. Settings and
+    # seeds are fixed in results/PREREGISTRATION_synthetic_transfer.md and must
+    # not be tuned: they were chosen from structural probes before any score
+    # existed, and changing them after the fact would void the test.
+    **{
+        f"ShapeGGenT{i}": DatasetSpec(
+            name=f"ShapeGGenT{i}",
+            tier=1,
+            task="graph-classification",
+            source="GraphXAI (Agarwal et al. 2023), generated",
+            licence="MIT (GraphXAI)",
+            loader="shapeggen",
+            has_ground_truth=True,
+            extras={"hops": 2, "num_subgraphs": 50, "subgraph_size": 10,
+                    "prob_connection": 0.05, "max_graphs": 600, "seed": i,
+                    "max_tries_verification": 30, "motif_holdout": True,
+                    "motif_test_frac": 0.35, "motif_val_frac": 0.10},
+            notes=("Synthetic transfer test arm. Each planted motif is both "
+                   "the grouping variable and the ground-truth rationale, so "
+                   "the 'motif' split holds out the answer key itself. "
+                   "Instances whose rationale straddles the holdout boundary "
+                   "are dropped by the loader so the random control runs over "
+                   "the same retained pool. Not a scaffold split and not to "
+                   "be reported as one."),
+        )
+        for i in range(4)
+    },
     "ShapeGGen": DatasetSpec(
         name="ShapeGGen",
         tier=1,

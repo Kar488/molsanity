@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import math
 import random as _random
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -288,10 +289,67 @@ def _load_shapeggen(spec: DatasetSpec) -> LoadedDataset:
                 out.update(int(v) for v in imp.nonzero()[0])
         return out
 
+    # --- motif-holdout bookkeeping (pre-registration 2) -------------------
+    # A node's rationale is the motif(s) in its 1-hop neighbourhood, which is
+    # how ShapeGGen itself defines the explanation (shape_graph.py:329). So the
+    # motif is both the grouping variable and the ground truth, and holding
+    # motifs out holds out the answer key itself.
+    #
+    # The boundary drop lives HERE rather than in the splitter because the
+    # retained pool depends on the holdout, and the random control is required
+    # to run over that same pool: comparing a motif split against a random
+    # split over a larger instance set would confound the shift with the
+    # discard. The splitter then only reads the side recorded on each graph.
+    motif_holdout = bool(extras.get("motif_holdout", False))
+    shape_attr = getattr(big, "shape", None)
+    if motif_holdout and shape_attr is None:
+        raise DatasetBlocked(
+            "motif_holdout was requested but this ShapeGGen build exposes no "
+            "per-node 'shape' attribute, so motifs cannot be identified.")
+    sides: dict[int, int] = {}
+    straddled = 0
+    if motif_holdout:
+        shape_vec = shape_attr.reshape(-1)
+        nbr: dict[int, set[int]] = defaultdict(set)
+        for a, b in zip(big.edge_index[0].tolist(), big.edge_index[1].tolist()):
+            nbr[a].add(b)
+            nbr[b].add(a)
+
+        def _rationale_motifs(node: int) -> set[int]:
+            return {int(shape_vec[m]) for m in (nbr[node] | {node})
+                    if int(shape_vec[m]) != 0}
+
+        motif_rationale = {n: _rationale_motifs(n)
+                           for n in range(n_total)}
+        motif_ids = sorted({m for r in motif_rationale.values()
+                            for m in r})
+        k = len(motif_ids)
+        if k < 4:
+            raise DatasetBlocked(
+                f"motif_holdout needs at least 4 motifs to partition; this "
+                f"parent graph has {k}.")
+        n_test_m = max(1, round(float(extras.get("motif_test_frac", 0.35)) * k))
+        n_val_m = max(1, round(float(extras.get("motif_val_frac", 0.10)) * k))
+        test_m = set(motif_ids[-n_test_m:])
+        val_m = set(motif_ids[-(n_test_m + n_val_m):-n_test_m])
+        train_m = set(motif_ids) - test_m - val_m
+        for node, rat in motif_rationale.items():
+            if not rat:
+                continue
+            hit = [bool(rat & train_m), bool(rat & val_m), bool(rat & test_m)]
+            if sum(hit) != 1:
+                straddled += 1
+                continue   # straddles the boundary: discarded from every fold
+            sides[node] = 0 if hit[0] else (1 if hit[1] else 2)
+
     graphs, skipped = [], 0
     for node in range(n_total):
         if len(graphs) >= max_graphs:
             break
+        if motif_holdout and node not in sides:
+            # Either no motif in the rationale, or discarded at the boundary.
+            skipped += 1
+            continue
         subset, edge_index, mapping, _ = k_hop_subgraph(
             node, hops, big.edge_index, relabel_nodes=True, num_nodes=n_total)
         if int(subset.numel()) < 3 or int(edge_index.numel()) == 0:
@@ -313,6 +371,11 @@ def _load_shapeggen(spec: DatasetSpec) -> LoadedDataset:
         )
         g.node_gt = gt
         g.seed_node = int(mapping[0])
+        if motif_holdout:
+            # The fold this instance belongs to under the pre-registered
+            # motif holdout. Read by splits.motif_split; ignored otherwise.
+            g.motif_side = int(sides[node])
+            g.motif_ids = sorted(motif_rationale[node])
         graphs.append(g)
 
     if len(graphs) < 20:
@@ -322,9 +385,52 @@ def _load_shapeggen(spec: DatasetSpec) -> LoadedDataset:
             "not enough to audit."
         )
 
+    build_stats: dict[str, Any] = {}
+    if motif_holdout:
+        # Validity gate (results/PREREGISTRATION_synthetic_transfer.md).
+        # Leakage is the number that decides whether this is a shift regime at
+        # all, so it is recomputed from the emitted graphs rather than trusted
+        # from the assignment above.
+        tr = [g for g in graphs if g.motif_side == 0]
+        te = [g for g in graphs if g.motif_side == 2]
+        train_motifs = {m for g in tr for m in g.motif_ids}
+        leaked = sum(1 for g in te if set(g.motif_ids) & train_motifs)
+        n_cand = len(graphs) + straddled
+        build_stats = {
+            "motif_holdout": True,
+            "n_train": len(tr), "n_val": sum(1 for g in graphs
+                                             if g.motif_side == 1),
+            "n_test": len(te),
+            "n_straddled_dropped": straddled,
+            "frac_straddled": straddled / max(1, n_cand),
+            "n_motifs": len(motif_ids),
+            "leaked_test_instances": leaked,
+            "frac_leaked": leaked / max(1, len(te)),
+        }
+        log.info("ShapeGGen motif holdout: %d motifs, train %d / val %d / "
+                 "test %d, %d straddling instances dropped (%.1f%%), "
+                 "leakage %d/%d (%.1f%%)",
+                 len(motif_ids), build_stats["n_train"], build_stats["n_val"],
+                 len(te), straddled, 100 * build_stats["frac_straddled"],
+                 leaked, len(te), 100 * build_stats["frac_leaked"])
+        if leaked:
+            log.warning(
+                "ShapeGGen motif holdout LEAKS: %d of %d test instances have a "
+                "rationale motif that is also a training rationale. The "
+                "pre-registered validity gate requires exactly 0; this run is "
+                "void as a shift regime and must not be reported as a null.",
+                leaked, len(te))
+        if build_stats["frac_straddled"] >= 0.35:
+            log.warning(
+                "ShapeGGen motif holdout dropped %.1f%% of instances at the "
+                "boundary, at or above the pre-registered 35%% ceiling; the "
+                "retained pool is a different population, not a partition.",
+                100 * build_stats["frac_straddled"])
+
     cache_dir = DATA_ROOT / spec.name
     checksum = _verify_or_record_checksum(spec, graphs, cache_dir)
-    prov = _write_provenance(spec, graphs, cache_dir, checksum)
+    prov = _write_provenance(spec, graphs, cache_dir, checksum,
+                             build_stats=build_stats or None)
     log.info("Loaded ShapeGGen: %d %d-hop subgraphs from %d nodes (%d skipped)",
              len(graphs), hops, n_total, skipped)
     return LoadedDataset(spec, graphs, prov)

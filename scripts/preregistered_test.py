@@ -58,6 +58,14 @@ TARGET = "gt_auroc"
 MIN_ARMS = 12
 #: The threshold, uncorrected because there is exactly one test.
 ALPHA = 0.05
+#: The shift split each pre-registration names. This is NOT a free parameter:
+#: PREREGISTRATION_shapeggen.md names "scaffold" (CrippenLogP) and
+#: PREREGISTRATION_synthetic_transfer.md names "motif" (ShapeGGenT*), and the
+#: CLI accepts only those two spellings. It selects which document is being
+#: executed; it cannot change the signal, the candidate, the target or the
+#: direction, none of which are reachable from the command line at all.
+SHIFT_SPLITS = ("scaffold", "motif")
+
 #: The effect the original sweep reported for this signal. Fixed here so the
 #: power of any null is computed against the size actually predicted rather
 #: than against whatever the data turns out to show.
@@ -129,7 +137,7 @@ def one_tailed_greater(xs, ys) -> tuple[float | None, float | None, int]:
     return r, p, n
 
 
-def prereg_arms(cells: dict) -> list[dict]:
+def prereg_arms(cells: dict, shift: str = "scaffold") -> list[dict]:
     """One row per (dataset, backbone, attributor), seeds pooled.
 
     Pooling happens before the drop is taken, not after: three seeds of a cell
@@ -149,32 +157,38 @@ def prereg_arms(cells: dict) -> list[dict]:
     for (root, dataset, backbone, attributor, split), value in sig.items():
         families.setdefault((root, dataset, backbone, attributor), {})[
             ("sig", split)] = value
+    if shift not in SHIFT_SPLITS:
+        raise ValueError(f"shift must be one of {SHIFT_SPLITS}, not {shift!r}")
     rows = []
     for (root, dataset, backbone, attributor), vals in sorted(families.items()):
         row = {
             "root": root,
             "dataset": dataset, "backbone": backbone,
             "attributor": attributor,
+            "shift_split": shift,
             "gt_random": vals.get(("gt", "random")),
-            "gt_scaffold": vals.get(("gt", "scaffold")),
+            "gt_shift": vals.get(("gt", shift)),
             "sig_random": vals.get(("sig", "random")),
-            "sig_scaffold": vals.get(("sig", "scaffold")),
+            "sig_shift": vals.get(("sig", shift)),
         }
-        row["gt_drop"] = _drop(row["gt_random"], row["gt_scaffold"])
-        row["faith_drop"] = _drop(row["sig_random"], row["sig_scaffold"])
+        row["gt_drop"] = _drop(row["gt_random"], row["gt_shift"])
+        row["faith_drop"] = _drop(row["sig_random"], row["sig_shift"])
         rows.append(row)
     return rows
 
 
-def run(roots: list[Path]) -> dict:
+def run(roots: list[Path], shift: str = "scaffold") -> dict:
     cells = load(roots)
-    rows = prereg_arms(cells)
+    rows = prereg_arms(cells, shift=shift)
     usable = [r for r in rows
               if r["gt_drop"] is not None and r["faith_drop"] is not None]
     out = {
-        "preregistration": "results/PREREGISTRATION_shapeggen.md",
+        "preregistration": ("results/PREREGISTRATION_synthetic_transfer.md"
+                            if shift == "motif"
+                            else "results/PREREGISTRATION_shapeggen.md"),
         "signal": SIGNAL, "candidate": "faith_drop_only", "target": TARGET,
         "direction": "positive", "test": "Spearman rho, one-tailed (greater)",
+        "shift_split": shift,
         "alpha": ALPHA, "min_arms": MIN_ARMS,
         "roots": [str(r) for r in roots],
         "n_cell_runs": len(cells),
@@ -237,6 +251,7 @@ def report(R: dict) -> str:
          f"* **Signal** `{R['signal']}`, alone.",
          f"* **Candidate** `{R['candidate']}` (absolute drop, random to scaffold).",
          f"* **Target** absolute drop in `{R['target']}`.",
+         f"* **Shift split** `{R['shift_split']}` versus `random`.",
          "* **Unit** one arm = one (dataset, backbone, attributor), seeds pooled.",
          f"* **Direction** {R['direction']}.",
          f"* **Test** {R['test']}.",
@@ -263,15 +278,15 @@ def report(R: dict) -> str:
                   f"**{R['arms_for_80pct_power']}**"]
     L += ["", f"**Outcome: {R['outcome'].upper()}.** {R['verdict']}", "",
           "## Every arm", "",
-          "| dataset | backbone | attributor | gt random | gt scaffold | "
-          "gt drop | sig random | sig scaffold | faith drop |",
+          "| dataset | backbone | attributor | gt random | gt shift | "
+          "gt drop | sig random | sig shift | faith drop |",
           "|---|---|---|---|---|---|---|---|---|"]
     for a in R["arms"]:
         L.append("| {} | {} | {} | {} | {} | {} | {} | {} | {} |".format(
             a["dataset"], a["backbone"], a["attributor"],
-            _f(a["gt_random"], ".3f"), _f(a["gt_scaffold"], ".3f"),
+            _f(a["gt_random"], ".3f"), _f(a["gt_shift"], ".3f"),
             _f(a["gt_drop"]), _f(a["sig_random"], ".3f"),
-            _f(a["sig_scaffold"], ".3f"), _f(a["faith_drop"])))
+            _f(a["sig_shift"], ".3f"), _f(a["faith_drop"])))
     L.append("")
     return "\n".join(L)
 
@@ -282,8 +297,11 @@ def main(argv=None) -> int:
                     help="audit artifact roots to read")
     ap.add_argument("--json", type=Path, default=None)
     ap.add_argument("--markdown", type=Path, default=None)
+    ap.add_argument("--shift", choices=SHIFT_SPLITS, default="scaffold",
+                    help="Which pre-registration's shift split to read. Not a "
+                         "free parameter: each document names exactly one.")
     args = ap.parse_args(argv)
-    R = run(args.roots)
+    R = run(args.roots, shift=args.shift)
     text = report(R)
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)

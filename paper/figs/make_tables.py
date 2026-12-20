@@ -2962,6 +2962,58 @@ def macros():
         print(f"  per-seed selection macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # The cross-backbone extension of the same test, landed 2026-12-20. It is
+    # a SEPARATE records root and a separate set of macros on purpose: the
+    # paragraph reports both, and pooling them would average away the one
+    # thing the extension establishes, which is that the GINE direction is
+    # specific to GINE. A separate try so that a missing extension cannot
+    # silently take the GINE macros down with it -- the prose branches on
+    # HasGateBackboneExtension and simply says less when it is absent.
+    try:
+        import importlib.util as _ilu2
+
+        _repo2 = Path(__file__).resolve().parents[2]
+        _spec2 = _ilu2.spec_from_file_location(
+            "_selrerun_bb", _repo2 / "scripts" / "selection_rerun.py")
+        _sr2 = _ilu2.module_from_spec(_spec2)
+        _spec2.loader.exec_module(_sr2)
+
+        _bbroot = _repo2 / "results" / "artifacts" / "selection_backbones"
+        if not _bbroot.is_dir():
+            raise FileNotFoundError(_bbroot)
+
+        _cbb = _sr2.gating_comparison(_bbroot)
+        add("nGateBBPaired", str(_cbb["n_paired"]))
+        add("nGateBBStableBefore", str(_cbb["n_stable_ungated"]))
+        add("nGateBBStableAfter", str(_cbb["n_stable_gated"]))
+        add("nGateBBImproved", str(_cbb["n_improved"]))
+        add("nGateBBWorsened", str(_cbb["n_worsened"]))
+        add("nGateBBEmptied", str(len(_cbb["emptied_by_gate"])))
+        add("pGateBBStability", f"{_cbb['mcnemar_p']:.3f}")
+        add_flag("GateBBStabilitySignificant", _cbb["significant"])
+
+        # Coverage, so the prose can say what the extension actually spans
+        # rather than the reader taking "across backbones" on trust.
+        _bbrecs = _sr2.load_seeded_records(_bbroot)
+        _bbs = sorted({k[1] for k in _bbrecs})
+        add("nGateBBBackbones", str(len(_bbs)))
+        add("gateBBBackboneList", _andlist([tex(b) for b in _bbs]))
+        add("nGateBBCellRuns", f"{len(_bbrecs):,}")
+        _repbb = _sr2.per_seed_report(_bbroot)
+        add("nGateBBFamilies", str(len(_repbb)))
+
+        _insbb = _sr2.attributor_insensitivity(_bbroot)
+        add_flag("GateBBPoolInvariant", _insbb["invariant"])
+        add("nGateBBArmsMax",
+            str(max(r["n_attributors"] for r in _insbb["runs"])))
+        add("nGateBBArmsMin",
+            str(min(r["n_attributors"] for r in _insbb["runs"])))
+        add_flag("HasGateBackboneExtension", True)
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasGateBackboneExtension", False)
+        print(f"  backbone-extension gating macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
     # Beat 2 of the argument: whether a benchmark's answer key is valid is a
     # property of the (model, benchmark) PAIR. These numbers lived only in
     # results/RESULTS.md, so the manuscript could not state the finding it now

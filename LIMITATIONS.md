@@ -1424,11 +1424,17 @@ comparability gate passing over 120 families with 0 flagged.
   pool and `attributor_insensitivity` returns `invariant: False`. The macro is
   computed from `results/artifacts/selection` and so still prints true; it is
   true of GINE and not of the extension.
-- **What has not been decided** is how the manuscript should say this: scope
-  the claim explicitly to GINE and report the extension as a negative result,
-  pool the two, or drop the gating argument. That is a decision about the
-  paper's argument, not a computation, and it is recorded in `TASKS.md` as
-  outstanding rather than taken here.
+- **Decided and implemented 2026-12-20, at the author's direction:** scope the
+  claim explicitly to GINE and report the extension as a negative result. The
+  manuscript now names GINE in the gating paragraph, carries a
+  `\paragraph{The direction does not survive a change of backbone}` giving the
+  extension's numbers in full, says that the pool invariance is itself specific
+  to GINE, and no longer claims that fixing the key makes the target stop
+  moving. The abstract states both: `6 of 8` on GINE and `improves 0 of 29` on
+  the other four backbones. Pooling the two roots was rejected: they differ in
+  attributor pool and in baseline stability (25% against 52% already stable),
+  and pooling would average away the backbone-specificity, which is the
+  finding.
 - **What is not established either way.** *p* = 0.500 with 0 of 29 improving is
   not evidence that gating harms reproducibility, any more than *p* = 0.219 was
   evidence that it helps. Both are consistent with no effect. The defensible

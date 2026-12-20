@@ -421,17 +421,27 @@ it is in flight.
       these backbones, not on this design. *p* = 0.500 is not evidence of harm
       either; both results are consistent with no effect.
 
-- [ ] **Decide how the manuscript states the gating result.** This is a
-      decision about the argument, not a computation, so it is not taken
-      autonomously. The options: scope the claim explicitly to GINE and report
-      the extension as a negative result; pool the two roots; or drop the
-      gating argument from the Results. The paragraph at `body.tex:1049`
-      currently points forward to the cross-backbone extension as the thing
-      that would power the direction --- that sentence is now false, because
-      the extension exists. `\GatePoolInvariant` still prints true because
-      `make_tables.py` computes it from `results/artifacts/selection`; it is
-      true of GINE and not of the extension. Nothing in the paper has been
-      changed yet.
+- [x] **Decided by the author, 2026-12-20: scope to GINE and report the
+      extension as a negative result.** Implemented. The gating paragraph now
+      names GINE, the false forward reference to an "outstanding" extension is
+      gone, and a new `\paragraph{The direction does not survive a change of
+      backbone}` gives the extension's numbers in full: 15 -> 13 of 29, 0
+      improved, 2 worsened, p = 0.500, against 5 of 8 improving on GINE. The
+      pool-invariance sentence now says the invariance is itself GINE-specific.
+      The "fix the key and the target stops moving" claim is withdrawn and
+      replaced by what the records support. The abstract carries both results
+      and stays inside JCIM's limit at 248 words.
+      **Macros are computed, not typed.** A second block in `make_tables.py`
+      reads `results/artifacts/selection_backbones` into `nGateBB*` /
+      `pGateBBStability` and the flags `GateBBStabilitySignificant`,
+      `GateBBPoolInvariant` and `HasGateBackboneExtension`, in its own
+      try/except so a missing extension cannot take the GINE macros down with
+      it --- the prose branches on the flag and says less rather than lying.
+      **Pooling the two roots was rejected**, not forgotten: different
+      attributor pools, and baselines of 25% against 52% already-stable, so
+      pooling would average away the backbone-specificity that is the finding.
+      Build: 52 pages, 0 undefined control sequences, 0 unresolved references.
+      Full suite 701 passed, 7 skipped.
 
 - [~] **Superseded by the above: extend the gating test across backbones.**
       `configs/selection_backbones.yaml`, launched 2026-12-19 (task `blpnalhp0`,

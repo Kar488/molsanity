@@ -1054,13 +1054,49 @@ By exact McNemar on the discordant cells, $p=\pGateStability{}$.
 \else
 By exact McNemar on the discordant
 cells, $p=\pGateStability{}$, so on this design the effect is a
-\emph{direction} and not yet a claim. Cells are
-(dataset $\times$ backbone $\times$ split), and one backbone caps the design at
-\nSeedFamilies{}; the extension across backbones that would power it is
-reported in \S\ref{sec:limits} as outstanding. We state the direction with its
-$p$-value rather than omitting it, because a reader deciding whether to gate
-their own benchmark is better served by an underpowered estimate that says so
-than by silence.
+\emph{direction} and not a claim. Cells are
+(dataset $\times$ backbone $\times$ split), and this comparison runs on
+\textbf{GINE alone}, which caps the design at \nSeedFamilies{}. We state the
+direction with its $p$-value rather than omitting it, because a reader deciding
+whether to gate their own benchmark is better served by an underpowered
+estimate that says so than by silence.
+\fi
+
+\paragraph{The direction does not survive a change of backbone}
+\ifHasGateBackboneExtension
+The obvious test of a direction found on one backbone is whether it appears on
+any other, and here it does not. The identical comparison re-run on
+\nGateBBBackbones{} backbones GINE is not among --- \gateBBBackboneList{},
+\nGateBBCellRuns{} cell-runs over \nGateBBFamilies{} families, computed and
+stored as a separate records root --- moves the number of cells with a
+seed-stable ground-truth ranking from \nGateBBStableBefore{} to
+\nGateBBStableAfter{} of \nGateBBPaired{}: \nGateBBImproved{} improved and
+\nGateBBWorsened{} worsened, exact McNemar $p=\pGateBBStability{}$. Not one
+cell of \nGateBBPaired{} improved under gating, where \nGateImproved{} of
+\nGatePaired{} did on GINE. The gate empties \nGateBBEmptied{} cells here, and
+those are reported as emptied rather than dropped, exactly as above.
+
+We draw no conclusion from $p=\pGateBBStability{}$ that we declined to draw
+from $p=\pGateStability{}$: neither is significant, and \nGateBBImproved{} of
+\nGateBBPaired{} is as consistent with no effect as the GINE direction was.
+One mechanism is visible and worth stating, because it is not flattering
+either way: ungated, \nGateBBStableBefore{} of \nGateBBPaired{} cells were
+\emph{already} seed-stable on these backbones against \nGateStableBefore{} of
+\nGatePaired{} on GINE, so there was less room to improve. That is a ceiling,
+not an explanation of why none improved and two worsened.
+
+What the extension settles is the \emph{scope} of the paragraph above. Gating
+to the molecules the model reads is not a general repair for an unstable
+selection test; on the evidence here it is a property of one gate on one
+backbone, and a reader should not expect it to stabilise their own benchmark.
+We report it rather than withdraw it because the direction is real on the
+records it was measured from, and because a reliability claim that evaporates
+when the backbone changes is the precise failure this paper documents in other
+people's attributions. The gate is not exempt from the audit it motivates.
+\else
+Whether this direction survives a change of backbone is not established here;
+the extension that would test it is reported in \S\ref{sec:limits} as
+outstanding.
 \fi
 
 A fourth objection is that the effect might be an artefact of which attributors
@@ -1069,20 +1105,36 @@ happened to be in the pool. Re-asking the comparison with the pool reduced from
 attributor and then one that cannot be instantiated on every backbone
 (\S\ref{sec:limits}) --- gives
 \ifGatePoolInvariant
-the same paired counts and the same $p$ in all \nGateSubsets{} cases, so the
-direction is a property of the gate and not of the attributor set.
+the same paired counts and the same $p$ in all \nGateSubsets{} cases, so on
+GINE the direction is a property of the gate and not of the attributor set.
 \else
 different counts across the \nGateSubsets{} cases, so the direction is partly a
 property of which attributors were affordable and is reported as such.
 \fi
+\ifHasGateBackboneExtension
+\ifGateBBPoolInvariant
+\else
+That invariance is itself specific to GINE: on the backbone extension the same
+subsets give different counts, so there the result does depend on the pool.
+This does not rescue or damage either number --- both comparisons are
+non-significant --- but a reader should not carry the GINE invariance across.
+\fi
+\fi
 
 The mechanism this points at is the one the rest of this section documents: the
 faithfulness metrics are not measuring nothing, they are being scored against a
-key that half the time does not describe the model under test. Fix the key and
-the target stops moving. What does not follow, and what the gate does not
-deliver, is agreement between the faithfulness metrics and the ground truth
-once the target is fixed --- that disagreement survives gating, and it is the
-disconnect of \S\ref{sec:fnotc}.
+key that half the time does not describe the model under test. That the key is
+often invalid is measured directly in \S\ref{sec:rationale} and does not depend
+on the gating result at all. What this section does \emph{not} establish is
+that restricting to the valid part of the key repairs the selection test:
+\ifHasGateBackboneExtension
+it does so on GINE and on no other backbone tried.
+\else
+the one design that tests it is underpowered.
+\fi
+And what the gate does not deliver even where it helps is agreement between the
+faithfulness metrics and the ground truth --- that disagreement survives
+gating, and it is the disconnect of \S\ref{sec:fnotc}.
 
 \subsection{Faithfulness is not correctness --- under this paper's occlusion
 operator}

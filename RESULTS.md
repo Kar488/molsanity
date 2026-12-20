@@ -348,10 +348,19 @@ statement that gating stabilises the ground-truth ranking is a statement about
 GINE, and the manuscript must say so or drop it.
 
 No published number moved on its own: `paper/figs/msdata.py` reads only
-`results/artifacts/audit`, and `make_tables.py` computes the gating macros from
-`results/artifacts/selection`. Landing this arm changed nothing in the
-manuscript except, on the next regeneration, the count of arms on disk that are
-outside the archived release tag, which genuinely grew by one.
+`results/artifacts/audit`, and `make_tables.py` computes the GINE gating macros
+from `results/artifacts/selection`. Landing this arm changed nothing in the
+manuscript by itself except, on the next regeneration, the count of arms on
+disk that are outside the archived release tag, which genuinely grew by one.
+
+**The manuscript now reports both,** at the author's direction (2026-12-20):
+the gating paragraph names GINE, a new paragraph gives the extension's numbers
+in full, and the abstract states `6 of 8` on GINE beside `improves 0 of 29` on
+the other four backbones. A second macro block reads this root into `nGateBB*`,
+so none of those figures is typed by hand. Pooling the two roots was considered
+and rejected — different attributor pools, and baselines of 25% against 52%
+already-stable — because it would average away the backbone-specificity that is
+the finding.
 
 ### Model selection in the completed re-run
 

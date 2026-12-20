@@ -856,7 +856,11 @@ def test_the_live_abstract_states_the_significance_claim_once():
     # to do with the failure mode it guards.
     text = _abstract_mod().render()
     flat = " ".join(text.split())
-    hedge = "a direction this design cannot yet power"
+    # "cannot *yet* power" was retired on 2026-12-20: the design that would
+    # have powered it -- the cross-backbone extension -- has since run, and
+    # improved 0 of 29 cells. "Yet" promised a settling that has happened and
+    # gone the other way, so the hedge no longer offers one.
+    hedge = "a direction this design cannot power"
     macros = (root / "generated" / "macros.tex").read_text()
     significant = "\\GateStabilitySignificanttrue" in macros
     assert flat.count(hedge) == (0 if significant else 1), text

@@ -268,24 +268,24 @@ file that they match was unfounded. Read the agreement on the form.
 Feature attributions for molecular GNNs are judged against benchmark answer
 keys: per-atom labels asserting which substructure ought to matter. We show
 that this scoring is unreliable, and that the fault lies in the answer key
-rather than in the faithfulness metrics it is usually blamed on. Whether a key
-is right is an empirical question about a trained model: does removing the
-key's atoms move the prediction more than removing everything else? Across 6
-benchmarks the key describes the model for 53.7% of 5,031 molecules (MUTAG:
-8.6%); on balanced binary tasks roughly half admit no measurement at all, a
-negative molecule's key being empty. Validity is then a property of the
-(model, benchmark) pair, not of the benchmark: over the 903 molecules all 5
-backbones share it spans 0.0-99.0%, 3 backbones each lead some benchmark, and
-per-benchmark orderings are mutually uncorrelated (rho=-0.017). Nor is it a
-property of the trained architecture: re-training one backbone at 3 seeds and
-asking the selection question per checkpoint, 0 of 10 cells repeat their
-verdict and only 2 agree on which attributor the ground truth ranks best.
-Restricting to molecules whose key the model demonstrably reads raises that to
-6 of 8 (5 improved, 1 worsened; p=0.219, a direction this design cannot yet
-power). A single-number validity claim for a benchmark is underspecified, this
-paper's own included. Limits: 186 of 1260 factorial cells; the gate empties 2
-cells rather than ranking them, and does not reconcile faithfulness with
-correctness once the target is fixed.
+rather than in the faithfulness metrics usually blamed. Whether a key is right
+is an empirical question about a trained model: does removing the key's atoms
+move the prediction more than removing everything else? Across 6 benchmarks
+the key describes the model for 53.7% of 5,031 molecules (MUTAG: 8.6%); on
+balanced binary tasks roughly half admit no measurement, a negative molecule's
+key being empty. Validity is then a property of the (model, benchmark) pair,
+not of the benchmark: over the 903 molecules all 5 backbones share it spans
+0.0-99.0%, 3 backbones each lead some benchmark, and per-benchmark orderings
+are mutually uncorrelated (rho=-0.017). Nor is it a property of the trained
+architecture: re-training one backbone at 3 seeds and asking per checkpoint, 0
+of 10 cells repeat their verdict and only 2 agree on which attributor the
+ground truth ranks best. Restricting to molecules whose key the model
+demonstrably reads raises that to 6 of 8, a direction this design cannot power
+(p=0.219); on 4 other backbones it improves 0 of 29, so the repair is specific
+to that backbone. A single-number validity claim for a benchmark is
+underspecified, this paper's own included. Limits: 186 of 1260 factorial
+cells; the gate empties 2 cells rather than ranking them, and never reconciles
+faithfulness with correctness.
 
 ## The abstract length is an open decision
 

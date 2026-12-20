@@ -218,6 +218,52 @@ MANIFEST: dict[str, DatasetSpec] = {
                "not construct."),
     ),
     # ---- Tier 2: real molecular property prediction -------------------------
+    # ---- Real measured ADMET endpoints, deliberately WITHOUT a key ---------
+    # Peer review objected that every ground-truth arm here labels a single
+    # substructure, so the audit is only ever demonstrated on toy keys. These
+    # are real medicinal-chemistry compounds with real assay readouts, from
+    # the OpenADMET-ExpansionRx release (CC-BY-4.0, public and ungated).
+    #
+    # They carry NO per-atom rationale. OpenADMET publishes molecule-level
+    # measurements and nothing finer, so these arms cannot enter any
+    # ground-truth comparison -- has_ground_truth is False as a fact about the
+    # data, not a modelling choice. What they can carry is every axis that
+    # needs no key: coherence, stability, calibration linkage, regime
+    # stratification and abstention.
+    #
+    # Three endpoints, chosen by coverage in the 5,326-row training split
+    # rather than by result: KSOL 96.3%, LogD 94.6%, MLM CLint 84.9%. The two
+    # clearance/solubility endpoints span orders of magnitude and are modelled
+    # on log10; LogD is already a log-scale quantity and is not transformed.
+    "OpenADMET-LogD": DatasetSpec(
+        name="OpenADMET-LogD", tier=2, task="graph-regression",
+        source="OpenADMET-ExpansionRx Blind Challenge release (HuggingFace: "
+               "openadmet/openadmet-expansionrx-challenge-data)",
+        licence="CC-BY-4.0",
+        loader="openadmet", has_ground_truth=False,
+        notes="Measured logD. No per-atom rationale exists for this endpoint; "
+              "the arm is for the no-ground-truth axes only.",
+        extras={"endpoint": "LogD", "log10": False},
+    ),
+    "OpenADMET-KSOL": DatasetSpec(
+        name="OpenADMET-KSOL", tier=2, task="graph-regression",
+        source="OpenADMET-ExpansionRx Blind Challenge release (HuggingFace: "
+               "openadmet/openadmet-expansionrx-challenge-data)",
+        licence="CC-BY-4.0",
+        loader="openadmet", has_ground_truth=False,
+        notes="Kinetic solubility, log10-transformed. No per-atom rationale.",
+        extras={"endpoint": "KSOL", "log10": True},
+    ),
+    "OpenADMET-MLM": DatasetSpec(
+        name="OpenADMET-MLM", tier=2, task="graph-regression",
+        source="OpenADMET-ExpansionRx Blind Challenge release (HuggingFace: "
+               "openadmet/openadmet-expansionrx-challenge-data)",
+        licence="CC-BY-4.0",
+        loader="openadmet", has_ground_truth=False,
+        notes="Mouse liver microsome intrinsic clearance, log10-transformed. "
+              "No per-atom rationale.",
+        extras={"endpoint": "MLM CLint", "log10": True},
+    ),
     "ESOL": DatasetSpec(
         name="ESOL", tier=2, task="graph-regression",
         source="MoleculeNet via PyG", licence="MoleculeNet (open)",

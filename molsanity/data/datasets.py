@@ -8,6 +8,7 @@ add a content checksum over the processed tensors and write a provenance JSON.
 from __future__ import annotations
 
 import hashlib
+import math
 import random as _random
 from dataclasses import dataclass
 from pathlib import Path
@@ -674,7 +675,121 @@ def _load_tdc(spec: DatasetSpec) -> LoadedDataset:
     return LoadedDataset(spec, graphs, prov)
 
 
+def _load_openadmet(spec: DatasetSpec) -> LoadedDataset:
+    """One endpoint of the OpenADMET--ExpansionRx release, as a regression arm.
+
+    Why this is here. Peer review objected that every ground-truth arm in this
+    work labels a *single* substructure, so the audit is demonstrated on toy
+    keys. These are real measured ADMET endpoints on real medicinal-chemistry
+    compounds, and they carry **no per-atom rationale at all** -- OpenADMET
+    publishes molecule-level measurements and nothing finer (checked against
+    openadmet.org/datasetsmodels on 2026-12-20). So this arm cannot be graded
+    against an answer key, and ``has_ground_truth`` is False by fact rather
+    than by choice. What it *can* carry is every axis of the audit that needs
+    no key: the coherence battery, cross-checkpoint stability, calibration
+    linkage, regime stratification and the abstention analysis.
+
+    The CSV is one row per molecule with nine endpoint columns, sparsely
+    populated, which is what real assay panels look like. One MolSanity
+    dataset is one endpoint; rows with no value for that endpoint are dropped
+    and counted rather than imputed.
+
+    Featurised with the same PyG ``from_smiles`` encoding (x: 9-dim,
+    edge_attr: 3-dim) as MoleculeNet and TDC, so the backbones are drop-in.
+    Blocked-tolerant per Hard Rule 4: a missing local copy raises
+    :class:`DatasetBlocked` with the command that fetches it, so a run logs it
+    and continues rather than aborting the matrix.
+    """
+    import csv
+
+    import torch
+
+    from torch_geometric.utils import from_smiles
+
+    extras = spec.extras or {}
+    endpoint = extras["endpoint"]
+    cache_dir = DATA_ROOT / "OpenADMET"
+    csv_path = cache_dir / extras.get("csv", "expansion_data_train.csv")
+    if not csv_path.exists():
+        raise DatasetBlocked(
+            f"{spec.name}: {csv_path} is not present. It is a public, "
+            "ungated CC-BY-4.0 file; fetch it with\n"
+            "  curl -L -o " + str(csv_path) + " \\\n"
+            "    https://huggingface.co/datasets/openadmet/"
+            "openadmet-expansionrx-challenge-data/resolve/main/"
+            + csv_path.name + "\n"
+            "Skipping and logging per Hard Rule 4."
+        )
+
+    with csv_path.open(newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    if rows and endpoint not in rows[0]:
+        raise DatasetBlocked(
+            f"{spec.name}: endpoint {endpoint!r} is not a column of "
+            f"{csv_path.name}. Columns: {sorted(rows[0])}")
+
+    # Several endpoints are intrinsic clearances and solubilities spanning
+    # orders of magnitude. Modelling those on a linear scale makes the loss a
+    # function of the largest few molecules, so the log-scaled ones say so in
+    # the manifest rather than being transformed silently here.
+    log10 = bool(extras.get("log10", False))
+
+    graphs = []
+    n_missing = n_unparseable = n_nonpositive = 0
+    for row in rows:
+        raw = (row.get(endpoint) or "").strip()
+        if not raw:
+            n_missing += 1
+            continue
+        try:
+            value = float(raw)
+        except ValueError:
+            n_missing += 1
+            continue
+        if log10:
+            if value <= 0:
+                # A non-positive assay readout has no logarithm. Dropped and
+                # counted, never clipped to a floor -- a floor would invent a
+                # measurement and put it in the training target.
+                n_nonpositive += 1
+                continue
+            value = math.log10(value)
+        smiles = (row.get("SMILES") or "").strip()
+        if not smiles:
+            n_unparseable += 1
+            continue
+        try:
+            g = from_smiles(smiles)
+        except Exception:  # noqa: BLE001
+            n_unparseable += 1
+            continue
+        if g.x is None or g.num_nodes == 0 or g.edge_index.numel() == 0:
+            n_unparseable += 1
+            continue
+        g.y = torch.tensor([[value]], dtype=torch.float)
+        g.smiles = smiles
+        graphs.append(g)
+
+    if not graphs:
+        raise DatasetBlocked(
+            f"{spec.name}: no usable molecules for endpoint {endpoint!r}.")
+
+    stats = {"n_rows": len(rows), "n_kept": len(graphs),
+             "n_missing_endpoint": n_missing, "n_unparseable": n_unparseable,
+             "n_nonpositive_dropped": n_nonpositive, "endpoint": endpoint,
+             "log10": log10, "csv": csv_path.name}
+    checksum = _verify_or_record_checksum(spec, graphs, cache_dir / spec.name)
+    prov = _write_provenance(spec, graphs, cache_dir / spec.name, checksum,
+                             build_stats=stats)
+    log.info("Loaded %s (OpenADMET %s%s): %d of %d molecules, "
+             "%d missing endpoint, %d unparseable, checksum %s",
+             spec.name, endpoint, " log10" if log10 else "", len(graphs),
+             len(rows), n_missing, n_unparseable, checksum[:12])
+    return LoadedDataset(spec, graphs, prov)
+
+
 _LOADERS = {
+    "openadmet": _load_openadmet,
     "mutag": _load_mutag,
     "ba2motifs": _load_ba2motifs,
     "synthmotifs": _load_synthmotifs,

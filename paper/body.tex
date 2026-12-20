@@ -1207,6 +1207,86 @@ most faithful attributors and the same three at the bottom of the ground-truth
 column. On this cell the two axes are not merely uncorrelated; they are
 inverted.
 
+\ifHasOccOp
+\paragraph{Is this a property of the occlusion operator?}
+The title of this section concedes a weakness, and it is worth stating
+plainly rather than leaving in a caveat. Our occlusion operator sets a node's
+input features to zero. On a label carried by topology that is close to
+inert: a node whose features are zeroed still passes messages to its
+neighbours and still occupies a slot in mean pooling, so the network can
+route around the removal and the measured effect understates it. If the
+disconnect between faithfulness and correctness were an artefact of a blunt
+instrument, that would not be a finding about attributions at all.
+
+So we built the sharper instrument and measured. A \emph{deleting} operator,
+which removes the node from the graph entirely, was implemented alongside the
+zeroing one, and every cell of the selection sweep was re-run with both
+computed on the same molecules, against the same checkpoint, in the same
+forward pass --- $\occOpCellRuns{}$ cell runs in which the only difference
+between the two series is the operator.
+
+Per molecule the operator matters a great deal. Across
+$\occOpMolecules{}$ molecules carrying both series the mean absolute change
+in faithfulness is $\occOpMeanAbsDelta{}$, and $\occOpSignFlips{}$ of them
+($\occOpSignFlipPct{}\%$) change \emph{sign}: on two fifths of all molecules
+the two operators disagree about whether the attribution is faithful at all.
+The attributor that a faithfulness-only ranking selects changes in
+$\occOpPickChanges{}$ of $\occOpFamilies{}$ families
+($\occOpPickChangePct{}\%$), and the number of families where that pick
+matches the ground-truth best moves only from $\occOpZeroCorrect{}$ to
+$\occOpDeleteCorrect{}$ of $\occOpWithGt{}$. Choosing an attributor by
+faithfulness alone is therefore operator-dependent, which is a result in its
+own right: the operator is a free parameter that published comparisons do not
+report.
+
+\ifOccOpBothNull
+In aggregate it changes nothing. Pooling seeds within a cell, the
+relationship between occlusion faithfulness and ground-truth localisation
+over $\occOpN{}$ cells is $\rho=\occOpRhoZero{}$ ($p=\occOpPZero{}$) under
+zeroing and $\occOpRhoDelete{}$ ($p=\occOpPDelete{}$) under deleting;
+the largest disagreement between the two on any split is
+$\occOpMaxGap{}$ in $\rho$. Indistinguishable from zero under both.
+\emph{The disconnect this section reports is not a property of the
+instrument.} It is worth being precise about what that does and does not
+license: the two operators agree that faithfulness and correctness are
+uncorrelated, and they disagree, molecule by molecule, about which
+attributions are faithful. Both statements are findings, and the second is
+why we report the first with the operator named in the section title.
+\fi
+\fi
+
+\ifHasOccOpCleanSubset
+\paragraph{A control that failed, and what it leaves unresolved}
+Two quantities in that re-run cannot depend on the new operator ---
+ground-truth AUROC, which never touches occlusion, and the zeroing series
+itself, which is recomputed unchanged --- so both must reproduce the earlier
+zeroing-only run exactly. On $\occOpConfoundedCount{}$ of the five datasets
+($\occOpConfoundedList{}$) they do not, and the difference appears on every
+attributor of those datasets together, which is the signature of a retrained
+checkpoint rather than of attributor noise; the run log confirms fresh
+training on exactly those arms. Nothing in the within-run comparison above
+depends on this, because there both operators saw the same checkpoint. What
+it costs is the ability to place those two arms' numbers beside the earlier
+ones, and it is why the control is reported rather than assumed.
+
+Re-asking the lead question on the $\occOpCleanArms{}$ arms that do reproduce
+($\occOpCleanCellRuns{}$ cell runs) gives a different answer from the full
+five: $\rho=\occOpCleanRhoZero{}$ ($p=\occOpCleanPZero{}$) under zeroing and
+$\occOpCleanRhoDelete{}$ ($p=\occOpCleanPDelete{}$) under deleting, positive
+and marginally significant where the full set is null. We do not treat this
+as the better estimate --- it is three arms rather than five, selected by a
+reproducibility property unrelated to the science, with $n$ falling from
+$\occOpN{}$ to $\occOpCleanN{}$ --- and we do not claim to have explained it.
+What can be said is that it is not an operator effect: on this subset the two
+operators agree to within $\occOpCleanMaxGap{}$ in $\rho$ on every split, so
+the subsets disagree with each other under \emph{both} instruments. The
+honest reading is that the relationship may be weak and dataset-dependent
+rather than absent, and that distinguishing those two possibilities needs
+either the confounded arms re-run against their original checkpoints or more
+arms than we have. We report the five-arm result as the headline and this
+disagreement beside it (\S\ref{sec:limits}).
+\fi
+
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.495\textwidth]{figs/fig_molgrid_MUTAG.pdf}\hfill
@@ -2856,6 +2936,65 @@ standard we hold the faithfulness metrics to.
 A coverage--reliability curve requires an abstention signal and a
 ground-truth score on the same molecule. No audited molecule carries both, so
 the curve cannot be fitted and we propose no selection rule.
+\fi
+
+\ifHasAdmet
+\paragraph{Real ADMET endpoints, where there is no answer key to be had}
+Everything above treats the absence of a ground truth as a property of
+particular benchmark arms. For the data a working group actually holds it is
+the normal case, and it is worth testing the audit there rather than
+asserting that it transfers. We added $\admetEndpoints{}$ endpoints from the
+OpenADMET collection --- octanol--water distribution coefficient, kinetic
+solubility, and mouse liver microsomal intrinsic clearance --- measured
+across multiple laboratories on real compounds, and carrying no per-atom
+rationales whatsoever. That is not a gap to be filled by a proxy: inventing
+one would reproduce the exact failure this paper documents. We therefore
+audit them with the ground-truth axis switched off, over
+$\admetCellRuns{}$ cell runs and $\admetAttributors{}$ attributors.
+\ifAdmetAnswerKeyAbsent
+That the axis really is dark is verified rather than assumed, since the
+failure would be silent: no cell carries a ground-truth score of any kind,
+while all $\admetKeylessAxes{}$ answer-key-free axes are populated on every
+cell.
+\fi
+
+\ifAdmetFaithfulnessFallsFurther
+The result is the sharpest argument in this paper for auditing attributions
+separately from models. Under scaffold shift, on
+$\admetShiftWorse{}$ of the $\admetShiftEndpoints{}$ endpoints
+($\admetShiftWorseList{}$), the attribution stops being faithful far faster
+than the model stops being accurate. On \admetWorstEndpoint{} the model's
+held-out $R^2$ falls from $\admetWorstRtwo{}$ to $\admetWorstRtwoShift{}$, a
+loss of $\admetWorstAccLoss{}\%$, while top-$1$ occlusion agreement falls from
+$\admetWorstTopOne{}$ to $\admetWorstTopOneShift{}$, a loss of
+$\admetWorstFaithLoss{}\%$ --- $\admetWorstRatio{}$ times as large. A
+practitioner inspecting held-out error would see a model that had degraded
+mildly and had no reason to distrust its rationales. On \admetStableList{}
+neither quantity moves, and we report that as the negative result it is: the
+effect is real on two endpoints and absent on a third, which is a statement
+about endpoints and not a law. What makes this usable is that none of it
+needed an answer key.
+\fi
+
+\ifHasAdmetTransport
+Two further readings follow. First, the attributor the synthetic benchmarks
+would have you choose transports to these real endpoints in only
+$\admetTransportAgree{}$ of $\admetTransportComparisons{}$ comparisons, at a
+mean rank correlation of $\admetTransportRho{}$ --- the same non-transport
+\S\ref{sec:crossed} finds between backbones, now between synthetic benchmarks
+and real data, and a direct limit on what a benchmark-led choice of
+attributor is worth.
+\fi
+\ifHasOccOp
+Second, the occlusion operator is markedly less disruptive here than on the
+synthetic arms: across $\admetOpFamilies{}$ endpoint--split families the
+faithfulness-only pick changes in $\admetOpPickChanges{}$, at a mean absolute
+change of $\admetOpMeanAbsChange{}$, against half of all families on the
+synthetic sweep. The zeroing operator's bluntness is a property of
+topology-carried synthetic labels more than of molecular property prediction,
+which is a useful thing for a practitioner to know and the opposite of what
+we expected.
+\fi
 \fi
 
 \subsection{Where attributions fail: regimes and calibration}

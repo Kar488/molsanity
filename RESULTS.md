@@ -664,3 +664,156 @@ Prediction disagreement over the arms the revalidation covers: **6 of 12 before,
 | `crossed_hard` | GPS | 2 | no | -0.252 | -0.252 | 5 | 5 | +0.514 | +0.514 |
 
 <!-- END CROSSED RESULTS -->
+
+## The occlusion operator: does the instrument make the result?
+
+The occlusion operator used throughout this paper sets a node's input
+features to zero. On a topology-carried label that is close to inert: a
+"removed" node still passes messages to its neighbours and still occupies a
+slot in mean pooling, so the model can route around the removal. A deleting
+operator, which takes the node out of the graph entirely, was implemented and
+every cell of the selection sweep was re-run with both operators computed on
+the same molecules, against the same checkpoint, in the same pass.
+
+Source: `results/artifacts/selection_delete` (180 cell runs, 5 datasets x 6
+attributors x 2 splits x 3 seeds), analysed by
+`scripts/occlusion_operator_matrix.py`. Full report in
+`results/OCCLUSION_MATRIX.md`, numbers in
+`results/occlusion_operator_matrix.json`.
+
+### Per molecule the operator changes a great deal
+
+28,971 molecules carry both operators. Mean change **+0.1024**, median
++0.0000, mean absolute change **0.6204**. **11,740 of 28,971 (40.5%)** change
+the *sign* of their faithfulness score: the two operators disagree about
+whether the attribution is faithful at all.
+
+| dataset | mean absolute change |
+| --- | --- |
+| Benzene | 0.4333 |
+| FluorideCarbonyl | 0.5192 |
+| MUTAG | 0.6891 |
+| MolMotif | 1.0901 |
+| MolMotifHard | 0.4021 |
+
+### In aggregate it changes nothing
+
+Seeds of a cell are pooled into one point before correlating; three seeds of
+one cell are three measurements of one cell, not three independent
+observations.
+
+| split | n | rho (zeroing) | p | rho (deleting) | p |
+| --- | --- | --- | --- | --- | --- |
+| both splits | 60 | +0.042 | 0.748 | +0.043 | 0.743 |
+| scaffold | 30 | -0.092 | 0.628 | -0.095 | 0.616 |
+| random | 30 | +0.101 | 0.596 | +0.166 | 0.381 |
+
+Indistinguishable from zero under both operators on every split. **The
+paper's headline is not a property of the instrument.**
+
+The attributor a faithfulness-only ranking picks does move: it changes in
+**15 of 30** families (50.0%), and matches the ground-truth best **7 times
+under zeroing and 8 under deleting** out of 30. Choosing an attributor by
+faithfulness alone is operator-dependent; concluding that faithfulness and
+localisation are uncorrelated is not.
+
+### The reproduction control failed, and what that costs
+
+`gt_auroc` and the zeroing `occ_spearman` series do not involve the deleting
+operator at all, so they must reproduce the committed zeroing-only root
+exactly. They do not:
+
+| field | n | differing | max abs diff | reproduces |
+| --- | --- | --- | --- | --- |
+| `gt_auroc` | 180 | 70 | 4.98e-01 | no |
+| `occ_spearman` | 180 | 72 | 6.13e-01 | no |
+
+| dataset | cells | differing | every cell differs |
+| --- | --- | --- | --- |
+| Benzene | 36 | 0 | no |
+| FluorideCarbonyl | 36 | 0 | no |
+| MUTAG | 36 | 36 | yes |
+| MolMotif | 36 | 34 | no |
+| MolMotifHard | 36 | 0 | no |
+
+MUTAG and MolMotif retrained fresh checkpoints during this run (the run log
+records 32 "Saved checkpoint" events against 152 "Loaded existing
+checkpoint"). A dataset whose cells *all* differ across *every* attributor is
+a model difference, not attributor noise, because the attribution is a
+function of the checkpoint. Those two arms remain valid within this run --
+both operators saw the same molecules and the same checkpoint -- but their
+numbers cannot be placed beside the committed ones.
+
+### The lead question on the three arms that do reproduce
+
+| split | n | zeroing | deleting | gap in rho |
+| --- | --- | --- | --- | --- |
+| both splits | 36 | +0.347 (p=0.038) | +0.343 (p=0.040) | 0.004 |
+| scaffold | 18 | +0.067 (p=0.791) | +0.191 (p=0.448) | 0.124 |
+| random | 18 | +0.558 (p=0.016) | +0.461 (p=0.054) | 0.097 |
+
+On Benzene, FluorideCarbonyl and MolMotifHard the relationship is positive
+and marginally significant on the pooled and random splits, where on all five
+arms it is indistinguishable from zero. **The two operators agree to within
+0.124 in rho on every split of this subset.** Where the subset and the full
+set differ, they differ from each other under *both* operators. That makes it
+a claim about which datasets are in the pool, not a claim about the occlusion
+operator -- but it is a real disagreement between arm subsets and it is not
+resolved here. Sign flips on this subset: 5,830 of 20,165 (28.9%).
+
+## Real ADMET endpoints audited without an answer key
+
+OpenADMET publishes real, multi-centre, measured ADMET data and **no per-atom
+rationales**. Three endpoints were added (LogD, kinetic solubility, mouse
+liver microsomal clearance) and audited with the ground-truth axis switched
+off. Source: `results/artifacts/openadmet` (90 cell runs), analysed by
+`scripts/openadmet_audit.py`; report in `results/OPENADMET_AUDIT.md`.
+
+All four ground-truth fields are NaN on all 90 cells -- checked, not assumed,
+because a single number there would mean a rationale had been invented. All
+ten answer-key-free axes populate on all 90 cells.
+
+### Faithfulness collapses under scaffold shift while accuracy barely moves
+
+Both columns are losses, so a larger number is a bigger loss in both.
+
+| endpoint | r2 random to scaffold | accuracy loss | top-1 occlusion agreement, random to scaffold | faithfulness loss | ratio |
+| --- | --- | --- | --- | --- | --- |
+| OpenADMET-KSOL | 0.484 to 0.434 | +10.3% | 0.841 to 0.151 | +82.0% | 8.0x |
+| OpenADMET-LogD | 0.765 to 0.748 | +2.3% | 0.933 to 0.947 | -1.4% | -0.6x |
+| OpenADMET-MLM | 0.467 to 0.422 | +9.8% | 0.764 to 0.541 | +29.2% | 3.0x |
+
+On two of three real endpoints the attribution stops being faithful far
+faster than the model stops being accurate. A practitioner checking held-out
+error would see a healthy model in all three cases. **No answer key was
+needed to show this.** LogD loses neither and is recorded as the negative
+result it is.
+
+### The benchmark's choice of attributor half-transports to real data
+
+The synthetic benchmarks rank attributors by ground-truth AUROC. Real
+endpoints can only be ranked by occlusion faithfulness.
+
+| endpoint | split | rho | best on real | best on benchmark | agree |
+| --- | --- | --- | --- | --- | --- |
+| OpenADMET-KSOL | random | +0.000 | GuidedBackprop | IntegratedGradients | no |
+| OpenADMET-KSOL | scaffold | +0.200 | InputXGradient | IntegratedGradients | no |
+| OpenADMET-LogD | random | +1.000 | IntegratedGradients | IntegratedGradients | yes |
+| OpenADMET-LogD | scaffold | +0.100 | IntegratedGradients | IntegratedGradients | yes |
+| OpenADMET-MLM | random | +0.400 | GuidedBackprop | IntegratedGradients | no |
+| OpenADMET-MLM | scaffold | +0.000 | IntegratedGradients | IntegratedGradients | yes |
+
+The benchmark's top attributor is also top on real data in **3 of 6**
+comparisons; mean rank correlation **+0.283**. This is the cross-backbone
+transport finding again, now measured between synthetic benchmarks and real
+ADMET data.
+
+### The operator question, replicated on real molecules
+
+90 cells carry both operators; mean absolute change 0.1949, 5 cells change
+sign. The faithfulness-only pick changes in **1 of 6** endpoint-split
+families (MLM scaffold: IntegratedGradients under zeroing, GuidedBackprop
+under deleting). The operator is far less disruptive on real molecules than
+on the synthetic arms, where the pick changed in half of all families.
+
+

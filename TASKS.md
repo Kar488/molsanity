@@ -1397,15 +1397,46 @@ Open, in priority order:
       decision after a reviewer-style read: fix the first rejection's two
       unaddressed holes rather than resubmit around them. Ordered by
       (impact x feasibility), not by reviewer number.
-      1. **[~] Inert occlusion operator.** The one that could turn the headline
-         into an artifact: "faithfulness is not correctness" is measured under
-         a single node-zeroing operator that is inert where the label is
-         structural. `removal="delete"` now exists and the cause is confirmed
-         --- ShapeGGen moves x5.1 with edges severed
-         (`results/OCCLUSION_OPERATOR.md`). **Not finished:** ShapeGGen is
-         still an order of magnitude below the molecular benchmarks, BA-2Motifs
-         is blocked on an HTTP 403, and no audit number has been recomputed.
-         Next is a matrix re-run under the deleting operator.
+      1. **[x] Inert occlusion operator.** DONE 2026-12-20. The one that
+         could have turned the headline into an artifact: "faithfulness is not
+         correctness" was measured under a single node-zeroing operator that
+         is near-inert where the label is structural. A deleting operator was
+         built, wired into the audit behind `occlusion_deleting`, and the
+         whole selection sweep re-run with both operators computed on the same
+         molecules, against the same checkpoint, in the same forward pass ---
+         180 cell runs (`results/artifacts/selection_delete`,
+         `results/OCCLUSION_MATRIX.md`,
+         `results/occlusion_operator_matrix.json`).
+
+         **The headline survives.** Seed-pooled, faithfulness against
+         ground-truth localisation is rho=+0.042 (p=0.748) under zeroing and
+         +0.043 (p=0.743) under deleting; largest gap between the two on any
+         split 0.065 in rho. Indistinguishable from zero under both.
+
+         **Per molecule the operator matters enormously**, and that is now a
+         result rather than a caveat: 11,740 of 28,971 molecules (40.5%) flip
+         the sign of their faithfulness score, and the attributor a
+         faithfulness-only ranking picks changes in 15 of 30 families. The
+         occlusion operator is a free parameter that published comparisons do
+         not report.
+
+         Replicated independently on the OpenADMET arms, where it is far less
+         disruptive (pick changes in 1 of 6 families) --- the zeroing
+         operator's bluntness is a property of topology-carried synthetic
+         labels more than of molecular property prediction.
+
+         **Residuals**, all recorded in `LIMITATIONS.md`: the reproduction
+         control failed on MUTAG and MolMotif, which retrained fresh
+         checkpoints during the run, so those two arms cannot be read beside
+         the committed numbers (the within-run comparison is unaffected); and
+         on the three arms that do reproduce, the lead relationship is
+         positive and marginally significant (+0.347, p=0.038) where on all
+         five it is null --- under *both* operators, so it is an arm-subset
+         disagreement and not an operator effect, and it is not resolved.
+         ShapeGGen remains an order of magnitude below the molecular
+         benchmarks and BA-2Motifs is still blocked on an HTTP 403; neither
+         now matters to the claim, since the claim was tested directly on the
+         molecular arms instead.
       2. **[x] R1.3, the 7-attributor comparison ran only on GINE.** DONE
          2026-12-20. `scripts/attributor_transport.py` crosses the two
          selection roots into one grid: 6 attributors x 5 backbones x 5
@@ -1443,11 +1474,33 @@ Open, in priority order:
 
          Two separable follow-ups, and they are not the same task:
 
-         - **[ ] Cheap and immediate: OpenADMET on the no-ground-truth axis.**
-           The abstention analysis (`sec:abstention`) and the coherence battery
-           need no answer key. Running them on 9 real ADMET endpoints would
-           answer "your datasets are toys" for every part of the paper that
-           does not grade against ground truth. Does not touch the GT claims.
+         - **[x] Cheap and immediate: OpenADMET on the no-ground-truth axis.**
+           DONE 2026-12-20. Three endpoints with usable coverage were loaded
+           (LogD 94.6%, KSOL 96.3%, mouse liver microsomal clearance 84.9%;
+           the other six OpenADMET endpoints fall below 71% and were not run).
+           90 cell runs, `results/artifacts/openadmet`,
+           `results/OPENADMET_AUDIT.md`, `results/openadmet_audit.json`.
+
+           All four ground-truth axes are NaN on all 90 cells, and that is
+           asserted rather than assumed --- a loader that quietly invented a
+           rationale would produce numbers indistinguishable from results. All
+           ten answer-key-free axes populate on every cell.
+
+           **The finding is stronger than "the audit still runs".** Under
+           scaffold shift, on 2 of 3 endpoints the attribution stops being
+           faithful far faster than the model stops being accurate: KSOL loses
+           10.3% of held-out r2 and 82.0% of top-1 occlusion agreement (8.0x);
+           MLM loses 9.8% and 29.2% (3.0x). A practitioner checking held-out
+           error would see a healthy model in both cases. LogD loses neither
+           and is reported as the negative result. And the attributor the
+           synthetic benchmarks would pick transports to these real endpoints
+           in only 3 of 6 comparisons (mean rho +0.283) --- the cross-backbone
+           non-transport result again, now benchmark-to-real.
+
+           Still missing on these arms: no ground-truth axis means no
+           independent check that the attributions pointed at the right atoms
+           to begin with, so an attribution wrong on both splits would not
+           show up. That is the expensive half below.
 
          - **[ ] Expensive and genuinely novel: matched-pair-derived atom
            rationales.** MolLedger (Ji, arXiv:2608.30636, Sep 2026, listed on

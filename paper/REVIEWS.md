@@ -53,8 +53,28 @@ answer to the charge that the base is too small, which needs more arms.
 
 ### R1.2 — the five arms are single-substructure tasks, not realistic ADMET or toxicity rationales, and ceiling effects destabilise a 7-point Spearman — **PARTLY**
 
-Datasets unchanged. MolMotif/MolMotifHard/Benzene/FluorideCarbonyl still test
-single substructures, and MUTAG still uses the SMARTS nitro proxy.
+The five ground-truth arms are unchanged. MolMotif/MolMotifHard/Benzene/
+FluorideCarbonyl still test single substructures, and MUTAG still uses the
+SMARTS nitro proxy.
+
+What moved on 2026-12-20 is the *data*, not the rationales. Three real
+multi-centre OpenADMET endpoints (LogD, kinetic solubility, mouse liver
+microsomal clearance) were added and audited over 90 cell runs. These are the
+realistic ADMET tasks the comment asks for — and they carry no per-atom
+rationales at all, which is why they cannot close the comment. They are run
+with the ground-truth axis switched off, and the manuscript now reports what
+that axis-free audit can establish: on two of the three endpoints
+faithfulness collapses under scaffold shift (top-1 occlusion agreement
+0.841 → 0.151 on KSOL) while held-out r2 barely moves (0.484 → 0.434), an
+8.0x ratio. So the comment's premise — that single-substructure synthetic
+tasks are not the setting practitioners work in — is now addressed with real
+data on every axis that does not need an answer key.
+
+Realistic *rationales* for realistic endpoints remain the open half, and it is
+the expensive half: there is no public source of per-atom ADMET rationales to
+drop in. The route costed in `TASKS.md` is matched-molecular-pair-derived atom
+rationales, with MolLedger (arXiv:2608.30636) as precedent. Until that exists
+this stays PARTLY.
 
 The ceiling half *is* now handled rather than denied: the arms near ceiling are
 identified as such in the text, the finer ordering there is described as a
@@ -182,8 +202,8 @@ addressed (2026-12-17).
 | --- | --- |
 | "a chemist reasons about a nitro group, not atom 14" is not necessarily true | **DONE** — replaced with a paragraph conceding that chemists reason at several levels, reframing the claim as being about the unit a reported rationale is checkable against |
 | Why should we care that an underfit checkpoint makes a different chemistry decision? | **DONE** — a motivation paragraph now follows the Stability definition: it is a property of the explainer, never a judgement of the early model |
-| Replace Tier 2/3 datasets (MoleculeNet, SIDER, Tox21) with OpenADMET | **OPEN** — no occurrence of OpenADMET |
-| Why include datasets with no attribution ground truth? | **OPEN** — still present and still largely used only for the no-ground-truth axis |
+| Replace Tier 2/3 datasets (MoleculeNet, SIDER, Tox21) with OpenADMET | **PARTLY** — three OpenADMET endpoints (LogD, KSOL, mouse liver microsomal clearance) were added on 2026-12-20, 90 cell runs, and are reported in `\subsection{What to do when there is no ground truth}`. They are *added*, not substituted: the MoleculeNet/Tox21 arms still appear, because removing them would delete the cross-task comparison the paper makes. OpenADMET publishes no per-atom rationales, so these arms cannot carry the ground-truth axis either — what they contribute is real, multi-centre, measured chemistry on every axis that does not need an answer key |
+| Why include datasets with no attribution ground truth? | **DONE** — the comment now has an answer rather than a defence. On the OpenADMET arms, which have no answer key by construction, the answer-key-free axes alone show that attribution faithfulness collapses under scaffold shift on 2 of 3 endpoints while predictive accuracy barely moves (8.0x and 3.0x loss ratios) — a failure a practitioner checking held-out error could not detect, established with no ground truth anywhere in the measurement. The reason to include such datasets is that they are the only place that claim can be made, and they are the data practitioners actually hold. LogD shows no such effect and is reported as the negative result |
 | Some datasets lack scaffolds to split on; try fingerprint clustering instead | **PARTLY** — the degenerate-split problem is disclosed and a guard refuses such arms, but no alternative splitting rule was added |
 | **Check model performance as a confounder; it may wipe out the attributor effect** | **DONE** — this is exactly what the crossed design controls. Test AUC between the two backbones is reported with every comparison (within 0.018 on MUTAG), and where the gap is wider (MolMotifHard) the manuscript says so and says the preserved ranking there is measured across a *wider* gap in predictive quality, not a narrower one |
 
@@ -220,15 +240,23 @@ addressed (2026-12-17).
 | | DONE | PARTLY | OPEN |
 | --- | --- | --- | --- |
 | Reviewer 1 (6) | 1 | 4 | 1 |
-| Reviewer 2 major (12) | 8 | 2 | 2 |
+| Reviewer 2 major (12) | 9 | 3 | 0 |
 | Reviewer 2 figures (4) | 4 | 0 | 0 |
 | Reviewer 2 minor (12) | 11 | 1 | 0 |
-| **Total (34)** | **24** | **7** | **3** |
+| **Total (34)** | **25** | **8** | **1** |
 
 R1.6 moved from DONE to PARTLY on 2026-12-20; it had been counted done on the
 AI-usage declaration while the second half of the comment was not recorded at
 all. R1.3 moved from PARTLY to DONE on 2026-12-20 when the fully crossed
-6-attributor × 5-backbone grid landed. No other count has changed.
+6-attributor × 5-backbone grid landed.
+
+Also on 2026-12-20, with the OpenADMET arms: "replace Tier 2/3 with OpenADMET"
+moved OPEN → PARTLY (added, not substituted, and still without rationales) and
+"why include datasets with no attribution ground truth" moved OPEN → DONE (the
+no-answer-key axes alone now carry a result the ground-truth axes cannot
+produce). That leaves **one** OPEN comment in the whole set: R1.5, the
+per-seed selection-consistency test, whose position the honest reading makes
+worse rather than better.
 
 Still open or partly done, and why:
 

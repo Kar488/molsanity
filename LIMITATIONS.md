@@ -1500,3 +1500,93 @@ control is strong on ground-truth localisation (58.7% leader agreement, mean
 faithfulness ordering is barely reproducible across seeds of a *single*
 backbone, so its failure to transport across backbones is the lesser of its
 two problems.
+
+## The operator re-run did not reproduce two of its five arms 2026-12-20
+
+The deleting-operator sweep (`results/artifacts/selection_delete`) was built
+to be comparable to the committed zeroing-only root cell for cell. Two
+quantities in it cannot depend on the new operator — `gt_auroc`, which scores
+the attribution against the answer key, and the zeroing `occ_spearman`
+series, which is recomputed unchanged — so both must reproduce the committed
+root exactly. They do not. 70 of 180 cells differ on `gt_auroc` (max absolute
+difference 0.498) and 72 of 180 on `occ_spearman` (max 0.613).
+
+The differences are not scattered. They are confined to MUTAG (36 of 36
+cells) and MolMotif (34 of 36), and within those arms they are spread evenly
+across all six attributors. That pattern is diagnostic: an attribution is a
+function of the checkpoint, so a retrained checkpoint moves every attributor
+of that dataset together, whereas attributor-level noise would not respect
+dataset boundaries. The run log confirms it — 32 "Saved checkpoint" events
+against 152 "Loaded existing checkpoint", and the fresh training is on those
+two datasets.
+
+The cause is a gap in the run scaffolding rather than in the audit: the
+isolated run directory was seeded with a copy of `artifacts/checkpoints`, and
+for MUTAG and MolMotif the copied checkpoints did not satisfy the cell's
+config hash, so those cells retrained. This was not noticed until the control
+was run, which is the argument for running the control at all.
+
+**What this costs.** Nothing in the within-run operator comparison, which is
+what the headline rests on: for all 180 cells both operators were computed on
+the same molecules, against the same checkpoint, in the same forward pass, so
+the difference between them is the operator and nothing else. What it costs
+is the ability to place MUTAG's and MolMotif's numbers beside the committed
+ones, and that is now stated wherever those numbers appear.
+
+`reference_control()` in `scripts/occlusion_operator_matrix.py` now performs
+this check automatically and distinguishes a whole-dataset difference from
+scattered noise, so the next sweep cannot fail this way silently.
+
+## Two arm subsets disagree about the lead relationship, and it is unresolved 2026-12-20
+
+With the confounded arms excluded, the lead question gives a different answer
+from the one it gives on all five arms. On Benzene, FluorideCarbonyl and
+MolMotifHard (108 cell runs) the relationship between occlusion faithfulness
+and ground-truth localisation is positive and marginally significant —
++0.347 (p=0.038) pooled, +0.558 (p=0.016) on the random split — where on all
+five arms it is indistinguishable from zero.
+
+Three things should be said about this plainly.
+
+First, it is **not** an operator effect. The two operators agree to within
+0.124 in rho on every split of the clean subset and to within 0.065 on every
+split of the full five arms. Whatever the relationship is on a given pool of
+arms, both instruments report it the same way. The claim the operator re-run
+was built to test survives.
+
+Second, the clean subset is **not** the better estimate. It is three arms
+rather than five, chosen by a reproducibility property that has nothing to do
+with the science, and n falls from 60 to 36. Treating it as the answer
+because it is significant would be selecting a subset on its result.
+
+Third, it is **not** explained. A positive relationship on the three
+synthetic-motif-style arms and none across all five is consistent with the
+relationship being real but weak and dataset-dependent, and equally
+consistent with it being noise at n=36. Deciding between those needs either
+the confounded arms re-run against the original checkpoints, or more arms.
+Neither has been done. The manuscript reports the five-arm result as the
+headline and this subset disagreement alongside it; it does not claim to have
+resolved it.
+
+## The ADMET arms have no answer key, by construction 2026-12-20
+
+The three OpenADMET endpoints carry real measured values and no per-atom
+rationales, so four of the audit's axes — `gt_auroc`, `gt_auprc`,
+`gt_auroc_signed`, `gt_topk` — are unavailable on them and are NaN on all 90
+cells. This is checked rather than assumed, because the failure mode is
+silent: a loader that quietly invented a rationale would produce numbers that
+look exactly like results.
+
+The consequence is that the strongest claim on these arms — that faithfulness
+collapses under scaffold shift while accuracy does not — rests on occlusion
+faithfulness alone, with no independent check that the attributions were ever
+pointing at the right atoms to begin with. An attribution that was wrong on
+the random split and stayed wrong on the scaffold split would not show up.
+What the result does establish is that the attribution's relationship to the
+model changes sharply under shift while the model's predictive quality does
+not, which is a statement about detectability and is enough for the
+manuscript's use of it.
+
+Obtaining real rationales for real ADMET endpoints remains open and is costed
+in `TASKS.md`: matched-molecular-pair-derived atom rationales are the
+plausible route, with MolLedger (arXiv:2608.30636) as precedent.

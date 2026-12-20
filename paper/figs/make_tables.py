@@ -3119,6 +3119,158 @@ def macros():
         print(f"  cross-backbone transport macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # --- the occlusion operator --------------------------------------------
+    # The zeroing operator is near-inert on a topology-carried label: a
+    # "removed" node still passes messages and still occupies a pooling slot.
+    # Whether that invalidates the paper's headline is an empirical question,
+    # and these macros are its answer. Guarded, because the sweep that
+    # produces them is an overnight run that a fresh checkout will not have.
+    try:
+        import importlib.util as _ilu
+        _repo = Path(__file__).resolve().parents[2]
+        _spec = _ilu.spec_from_file_location(
+            "_occ_matrix", _repo / "scripts" / "occlusion_operator_matrix.py")
+        _om = _ilu.module_from_spec(_spec)
+        _spec.loader.exec_module(_om)
+        _OR = _om.analyse(_repo / "results" / "artifacts" / "selection_delete",
+                          _repo / "results" / "artifacts" / "selection")
+
+        _pm = _OR["per_molecule"]
+        add("occOpMolecules", f"{_pm['n']:,}")
+        add("occOpSignFlips", f"{_pm['n_sign_flips']:,}")
+        add("occOpSignFlipPct", f"{100 * _pm['n_sign_flips'] / _pm['n']:.1f}")
+        add("occOpMeanAbsDelta", f"{_pm['mean_abs_delta']:.3f}")
+        add("occOpCellRuns", str(_OR["n_cell_runs"]))
+
+        _lead = _OR["lead_result"]["both_splits"]
+        add("occOpN", str(_lead["n"]))
+        add("occOpRhoZero", f"{_lead['rho_zeroing']:+.3f}")
+        add("occOpPZero", f"{_lead['p_zeroing']:.3f}")
+        add("occOpRhoDelete", f"{_lead['rho_deleting']:+.3f}")
+        add("occOpPDelete", f"{_lead['p_deleting']:.3f}")
+        # The number the whole re-run exists to produce: how far apart the
+        # two instruments can be made to disagree on the lead question.
+        _gaps = [abs(r["rho_zeroing"] - r["rho_deleting"])
+                 for r in _OR["lead_result"].values() if "rho_zeroing" in r]
+        add("occOpMaxGap", f"{max(_gaps):.3f}")
+        add_flag("OccOpBothNull",
+                 not _lead["zeroing_significant"]
+                 and not _lead["deleting_significant"])
+
+        _sel = _OR["selection"]
+        add("occOpFamilies", str(_sel["n"]))
+        add("occOpPickChanges", str(_sel["n_pick_changed"]))
+        add("occOpPickChangePct", f"{_sel['pct_pick_changed']:.0f}")
+        add("occOpZeroCorrect", str(_sel["n_zeroing_correct"]))
+        add("occOpDeleteCorrect", str(_sel["n_deleting_correct"]))
+        add("occOpWithGt", str(_sel["n_with_gt"]))
+
+        _rc = _OR.get("reference_control", {})
+        _conf = _rc.get("confounded_datasets") or []
+        add("occOpConfoundedCount", str(len(_conf)))
+        add("occOpConfoundedList",
+            _andlist([tex(d) for d in _conf]) if _conf else "none")
+        add_flag("OccOpReferenceHolds", not _conf)
+
+        _cs = _OR.get("clean_subset") or {}
+        if _cs.get("n_cell_runs"):
+            _cl = _cs["lead_result"]["both_splits"]
+            add("occOpCleanArms", str(len(_cs["datasets"])))
+            add("occOpCleanCellRuns", str(_cs["n_cell_runs"]))
+            add("occOpCleanN", str(_cl["n"]))
+            add("occOpCleanRhoZero", f"{_cl['rho_zeroing']:+.3f}")
+            add("occOpCleanPZero", f"{_cl['p_zeroing']:.3f}")
+            add("occOpCleanRhoDelete", f"{_cl['rho_deleting']:+.3f}")
+            add("occOpCleanPDelete", f"{_cl['p_deleting']:.3f}")
+            add("occOpCleanMaxGap", f"{_cs['max_operator_gap']:.3f}")
+            add_flag("HasOccOpCleanSubset", True)
+        else:
+            add_flag("HasOccOpCleanSubset", False)
+        add_flag("HasOccOp", True)
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasOccOp", False)
+        add_flag("HasOccOpCleanSubset", False)
+        print(f"  occlusion-operator macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
+    # --- real ADMET endpoints with no answer key ---------------------------
+    # Reviewers asked for OpenADMET and for multi-centre ADMET rationales.
+    # OpenADMET has the data and not the rationales, so this arm tests the
+    # framework rather than the attributors: if the only axis that said
+    # anything useful needed a ground truth, the audit does not transfer to
+    # the data practitioners actually hold.
+    try:
+        import importlib.util as _ilu
+        _repo = Path(__file__).resolve().parents[2]
+        _spec = _ilu.spec_from_file_location(
+            "_oa_audit", _repo / "scripts" / "openadmet_audit.py")
+        _oa = _ilu.module_from_spec(_spec)
+        _spec.loader.exec_module(_oa)
+        _AR = _oa.analyse(_repo / "results" / "artifacts" / "openadmet",
+                          _repo / "results" / "artifacts" / "selection")
+
+        def _short_ds(name):
+            """``OpenADMET-KSOL`` reads as ``KSOL`` in prose that has already
+            said which collection the endpoints come from."""
+            return name.split("-", 1)[1] if name.startswith("OpenADMET-") \
+                else name
+
+        add("admetCellRuns", str(_AR["n_cell_runs"]))
+        add("admetEndpoints", str(len(_AR["datasets"])))
+        add("admetAttributors", str(len(_AR["attributors"])))
+        _nk = _AR["no_answer_key"]
+        add_flag("AdmetAnswerKeyAbsent", _nk["answer_key_absent"])
+        add("admetKeylessAxes", str(len(_nk["keyless_axes_populated"])))
+
+        _sh = _AR["shift"]
+        _worse = [d for d, r in _sh.items()
+                  if r.get("faithfulness_falls_further")]
+        add("admetShiftEndpoints", str(len(_sh)))
+        add("admetShiftWorse", str(len(_worse)))
+        add("admetShiftWorseList", _andlist([tex(_short_ds(d))
+                                             for d in _worse]))
+        add_flag("AdmetFaithfulnessFallsFurther", bool(_worse))
+        if _worse:
+            # The sharpest case, named, since a ratio averaged over endpoints
+            # would hide that one of the three shows nothing at all.
+            _top = max(_worse, key=lambda d: _sh[d].get("loss_ratio", 0))
+            _r = _sh[_top]
+            add("admetWorstEndpoint", tex(_short_ds(_top)))
+            add("admetWorstAccLoss",
+                f"{100 * _r['accuracy_loss_frac']:.1f}")
+            add("admetWorstFaithLoss",
+                f"{100 * _r['faithfulness_loss_frac']:.1f}")
+            add("admetWorstRatio", f"{_r['loss_ratio']:.1f}")
+            add("admetWorstRtwo", f"{_r['r2']['random']:.3f}")
+            add("admetWorstRtwoShift", f"{_r['r2']['scaffold']:.3f}")
+            add("admetWorstTopOne", f"{_r['occ_top1_agreement']['random']:.3f}")
+            add("admetWorstTopOneShift",
+                f"{_r['occ_top1_agreement']['scaffold']:.3f}")
+        _stable = [d for d, r in _sh.items()
+                   if r.get("faithfulness_falls_further") is False]
+        add("admetStableList", _andlist([tex(_short_ds(d))
+                                         for d in _stable]) or "none")
+
+        _tr = _AR["transport"]
+        if _tr.get("available"):
+            add("admetTransportAgree", str(_tr["n_top1_agree"]))
+            add("admetTransportComparisons", str(_tr["n_comparisons"]))
+            add("admetTransportRho", f"{_tr['mean_rho']:+.3f}")
+            add_flag("HasAdmetTransport", True)
+        else:
+            add_flag("HasAdmetTransport", False)
+
+        _op = _AR["operator"]
+        add("admetOpFamilies", str(_op["n_families"]))
+        add("admetOpPickChanges", str(_op["n_pick_changes"]))
+        add("admetOpMeanAbsChange", f"{_op['mean_abs_change']:.3f}")
+        add_flag("HasAdmet", True)
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasAdmet", False)
+        add_flag("HasAdmetTransport", False)
+        print(f"  OpenADMET macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
     # Beat 2 of the argument: whether a benchmark's answer key is valid is a
     # property of the (model, benchmark) PAIR. These numbers lived only in
     # results/RESULTS.md, so the manuscript could not state the finding it now

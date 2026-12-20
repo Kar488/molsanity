@@ -25,7 +25,7 @@ from .motifs import MotifDecomposition, motif_scores
 
 
 def _batched_masked_logits(model, data, masks: np.ndarray,
-                           baseline=None) -> np.ndarray:
+                           baseline=None, removal: str = "zero") -> np.ndarray:
     """Run the model once per mask, batched. masks: [M, num_nodes] in {0,1} kept.
 
     ``baseline`` selects the counterfactual used for a removed node. ``None``
@@ -36,8 +36,36 @@ def _batched_masked_logits(model, data, masks: np.ndarray,
     one. Comparing the two answers how much of a faithfulness score is an
     artefact of evaluating the model off-distribution.
 
+    ``removal`` selects *what it means* to remove a node, which is a different
+    question and the one that matters on structural benchmarks:
+
+    ``"zero"``
+        Scale the node's input features to zero (or to ``baseline``). The node
+        still exists, still passes messages, and still counts in the pooled
+        readout --- ``node_mask`` multiplies the input features and nothing
+        else. On a dataset whose label is carried by *topology* rather than by
+        node features, this changes nothing the model reads, so every occlusion
+        Delta is zero and every faithfulness statistic derived from them is
+        undefined rather than small. That is the inert-operator defect: it does
+        not fail loudly, it quietly returns a column of zeros that reads as "no
+        attributor is faithful here".
+
+    ``"delete"``
+        Sever the removed node's incident edges as well as zeroing its
+        features, so it stops participating in message passing. This is the
+        counterfactual the word "occlusion" implies, and it is not inert on a
+        structural benchmark.
+
+    Neither operator reindexes the graph, so a removed node still occupies a
+    slot in a mean-pooled readout. True deletion would renumber the nodes; that
+    is a larger change and is not what is implemented here. The honest
+    description of ``"delete"`` is *isolated and blanked*, not *absent*.
+
     Returns the full logit matrix [M, num_classes] for the M masked variants.
     """
+    if removal not in {"zero", "delete"}:
+        raise ValueError(
+            f"removal must be 'zero' or 'delete', got {removal!r}")
     device = next(model.parameters()).device
     n = data.num_nodes
     m = masks.shape[0]
@@ -48,11 +76,22 @@ def _batched_masked_logits(model, data, masks: np.ndarray,
 
     # Replicate the graph M times into one big batch.
     xs, eis, eas, batch = [], [], [], []
+    keep_t = torch.as_tensor(masks, device=device) > 0.5 if removal == "delete" \
+        else None
     for j in range(m):
         xs.append(x)
-        eis.append(ei + j * n)
-        if ea is not None:
-            eas.append(ea)
+        if removal == "delete":
+            # An edge survives only if BOTH endpoints survive. Dropping edges
+            # with one endpoint removed would leave a directed half-edge and
+            # quietly change the graph in a way nothing downstream expects.
+            alive = keep_t[j][ei[0]] & keep_t[j][ei[1]]
+            eis.append(ei[:, alive] + j * n)
+            if ea is not None:
+                eas.append(ea[alive])
+        else:
+            eis.append(ei + j * n)
+            if ea is not None:
+                eas.append(ea)
         batch.append(torch.full((n,), j, dtype=torch.long, device=device))
     X = torch.cat(xs, 0)
     EI = torch.cat(eis, 1)
@@ -81,11 +120,19 @@ def occlusion_faithfulness(
     salient_quantile: float = 0.8,
     task: str = "graph-classification",
     baseline=None,
+    removal: str = "zero",
 ) -> dict:
     """``baseline``: optional [F] feature vector used in place of zeroing when a
     node is removed. Supplying the training-set feature mean gives a
     counterfactual that stays nearer the data manifold; the caller can then
     compare the two and see how much of the score is an off-manifold artefact.
+
+    ``removal``: ``"zero"`` blanks a removed node's features and leaves it in
+    the graph; ``"delete"`` also severs its incident edges. See
+    ``_batched_masked_logits``. The default is ``"zero"`` so that every number
+    already published is reproduced exactly; ``"delete"`` is the operator that
+    is not inert on benchmarks whose label is carried by topology, and the two
+    are reported side by side rather than one silently replacing the other.
     """
     from scipy.stats import spearmanr
 
@@ -123,7 +170,8 @@ def occlusion_faithfulness(
     rm_nonsalient = np.ones((1, n), dtype=np.float32); rm_nonsalient[0, ~salient] = 0.0
 
     all_masks = np.concatenate([base_mask, motif_masks, rm_salient, rm_nonsalient], axis=0)
-    logits = _batched_masked_logits(model, data, all_masks, baseline=baseline)
+    logits = _batched_masked_logits(model, data, all_masks, baseline=baseline,
+                                    removal=removal)
 
     from ..models.calibration import softmax_1d
 

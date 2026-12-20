@@ -90,6 +90,22 @@ current alongside RESULTS.md.
   two synthetic topology benchmarks and does not touch the molecular results.
   Fixing it properly means an occlusion operator that can delete edges, which is
   a re-run.
+  **The operator now exists, 2026-12-20, and the cause is confirmed.**
+  `removal="delete"` in `molsanity/audit/occlusion.py` severs a removed node's
+  incident edges as well as blanking its features. On ShapeGGen the same 30
+  molecules and the same checkpoint move **0.0189 under zeroing and 0.0964
+  under deleting, ×5.1** (`results/OCCLUSION_OPERATOR.md`), so what the
+  operator was missing was topology. On the molecular datasets it moves
+  predictions less as often as more (×0.6 to ×2.0, both directions), which is
+  what makes it a repair rather than a second operator measuring a third thing.
+  **Three things this does not yet do.** It does not make ShapeGGen's
+  occlusion statistics interpretable: at 0.0964 it is still an order of
+  magnitude below the molecular benchmarks at 0.8–2.0, and the residual gap is
+  unexplained. It does not test BA-2Motifs, whose loader gets HTTP 403 in this
+  environment — blocked, not inferred from ShapeGGen. And it moves no published
+  number: `"zero"` is still the default, every committed record was computed
+  with it, and a test pins that. Numbers under the deleting operator need a
+  re-run of the matrix, which has not been done.
 - **The headline audit numbers are computed ungated (measured 2026-12-19).**
   `scripts/validity_gate.py` shows that only 53.7% of the 5,031 audited
   (model, molecule) pairs on the six benchmarks where the instrument works have

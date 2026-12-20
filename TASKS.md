@@ -1392,3 +1392,36 @@ Open, in priority order:
       the ChemRxiv DOI and version; whether the institutional address is still
       live; and a fresh release tag plus Zenodo deposit, keeping
       `v1.0.0-jcheminf` unrenamed because the existing deposit is keyed to it.
+
+- [~] **R1/R2 remediation programme, opened 2026-12-20.** The author's
+      decision after a reviewer-style read: fix the first rejection's two
+      unaddressed holes rather than resubmit around them. Ordered by
+      (impact x feasibility), not by reviewer number.
+      1. **[~] Inert occlusion operator.** The one that could turn the headline
+         into an artifact: "faithfulness is not correctness" is measured under
+         a single node-zeroing operator that is inert where the label is
+         structural. `removal="delete"` now exists and the cause is confirmed
+         --- ShapeGGen moves x5.1 with edges severed
+         (`results/OCCLUSION_OPERATOR.md`). **Not finished:** ShapeGGen is
+         still an order of magnitude below the molecular benchmarks, BA-2Motifs
+         is blocked on an HTTP 403, and no audit number has been recomputed.
+         Next is a matrix re-run under the deleting operator.
+      2. **[ ] R1.3, the 7-attributor comparison ran only on GINE.** Largely
+         *already answered* by the backbone sweep that landed tonight: 6
+         attributors x 4 backbones x 5 datasets x 2 splits x 3 seeds. The data
+         exists and is landed; nobody has folded it into the manuscript's
+         attributor tables. Cheapest large win on the list.
+      3. **[ ] R1.2 / R2, unrealistic ground-truth datasets.** The deepest
+         hole, and the most expensive: single-substructure synthetics plus a
+         SMARTS nitro proxy on MUTAG. A paper arguing that answer keys do not
+         describe models is itself resting on toy keys. OpenADMET was the
+         reviewers' suggestion.
+      4. **[ ] R1.4, edge attributions and post-2021 explainers.** Eq.
+         (motifscore) is node-only; no CF-GNNExplainer, RCExplainer, GSAT,
+         GFlowExplainer or Myerson/MAGE.
+      5. **[ ] R2, one-sided tests.** Cheap: currently explained rather than
+         changed.
+      6. **[ ] R2, fingerprint-clustering split.** The degenerate-scaffold
+         problem is disclosed and guarded; no alternative rule was added.
+      7. **[ ] R2, introduction restructure.** The numbered contributions list
+         with macro-driven statistics is still the shape that was objected to.

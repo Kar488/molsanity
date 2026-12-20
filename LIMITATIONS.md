@@ -1638,3 +1638,52 @@ manuscript's use of it.
 Obtaining real rationales for real ADMET endpoints remains open and is costed
 in `TASKS.md`: matched-molecular-pair-derived atom rationales are the
 plausible route, with MolLedger (arXiv:2608.30636) as precedent.
+
+## The label-free detector does not validate, and the search for it was a forking path 2026-12-20
+
+The OpenADMET result invited an obvious next step: if faithfulness collapses
+under shift while accuracy holds, perhaps that gap is a label-free warning
+that an explanation has gone bad. Tested on the 155 arms that carry an answer
+key, it is not. Neither the faithfulness drop, nor the accuracy drop, nor the
+excess of one over the other predicts the drop in ground-truth localisation
+(rho = -0.006, +0.080, -0.070; all p > 0.32), and the null holds under
+fractional as well as absolute changes and within every dataset separately.
+
+Two methodological failures were made and caught in the course of this, both
+worth recording because neither would have been visible in the result.
+
+**The normalisation was wrong first.** Changes were initially expressed as a
+fraction of the random-split value. Ground-truth AUROC reaches 0.0036 on some
+arms, so that turned a move from far-below-chance to merely-poor into a
+77-fold "improvement"; 15 of 155 arms had a baseline below 0.1 and 10 had a
+fractional change exceeding 1.0 in magnitude. Spearman is rank-based and so
+partly protected, but the ranks themselves were nonsense. Absolute differences
+are now primary and the fractional form is reported beside them so a
+disagreement between the two is visible rather than buried.
+
+**The search was a forking path.** The first pass fixed one faithfulness
+metric, found nothing, tried two more by hand, and found `fidelity_ratio`
+significant at p = 0.002. Reported as it stood, that would have been a
+discovery manufactured by looking three times. The sweep is now exhaustive
+over all 13 label-free signals in the audit, with Bonferroni correction over
+the 26 resulting tests: 4 are nominally significant at 0.05 and **none**
+survives.
+
+The nearest miss deserves its exact numbers rather than a verdict.
+`fidelity_ratio` gives rho = +0.247 at p = 0.00196 against a corrected
+threshold of 0.00192 — it fails by less than the threshold itself. Arguing
+against the correction: the 26 tests are not independent, Bonferroni is
+therefore conservative, and the three fidelity-family signals move together
+rather than one draw standing alone. Arguing against the signal: rho = +0.247
+is roughly 6% of rank variance, and the bar was set before the sweep, not
+after. The position recorded here is that `fidelity_ratio` is the candidate
+worth testing on data nobody has looked at yet, and that no detector has been
+demonstrated.
+
+**What survives of the OpenADMET claim.** The measurement is untouched: top-1
+occlusion agreement falls 0.841 to 0.151 on KSOL while r2 falls only 0.484 to
+0.434. The inference does not. The gap shows that an attribution stopped
+tracking its model; it does not show that the attribution became wrong, and on
+the arms where both can be measured the two are unrelated. This is the paper's
+own thesis applied to the paper's own proposal, which is the standard it should
+be held to.

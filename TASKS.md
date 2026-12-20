@@ -1393,6 +1393,26 @@ Open, in priority order:
       live; and a fresh release tag plus Zenodo deposit, keeping
       `v1.0.0-jcheminf` unrenamed because the existing deposit is keyed to it.
 
+- [~] **A label-free detector of degraded explanations — tested, not found.**
+      Opened and closed on 2026-12-20. The OpenADMET arms suggested that the
+      gap between accuracy loss and faithfulness loss under shift might warn
+      that an explanation had gone bad without needing an answer key. Validated
+      against the 155 answer-key arms, it does not: rho = -0.006 (faithfulness
+      drop), +0.080 (accuracy drop), -0.070 (excess), all p > 0.32, holding
+      under both normalisations and within every dataset.
+
+      An exhaustive sweep of all 13 label-free signals, Bonferroni-corrected
+      over 26 tests, leaves **0 survivors** from 4 nominally significant.
+      Nearest miss `fidelity_ratio`: rho = +0.247, p = 0.00196 against
+      alpha = 0.00192.
+
+      **Still open, and the only honest way to settle it:** test
+      `fidelity_ratio` on arms that have not been looked at. Everything above
+      is in-sample with respect to the signal search, so a positive result
+      there would be the first real evidence. Candidates are the two
+      GraphXAI arms once their graphs are cached, and any new ground-truth
+      dataset from the R1.2 matched-pair work.
+
 - [~] **R1/R2 remediation programme, opened 2026-12-20.** The author's
       decision after a reviewer-style read: fix the first rejection's two
       unaddressed holes rather than resubmit around them. Ordered by

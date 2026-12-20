@@ -826,3 +826,76 @@ under deleting). The operator is far less disruptive on real molecules than
 on the synthetic arms, where the pick changed in half of all families.
 
 
+
+## Can lost explanation quality be detected without an answer key? Not yet
+
+The OpenADMET arms showed faithfulness collapsing under scaffold shift while
+accuracy held. That is suggestive but unvalidated: with no ground truth on
+those endpoints, "the attribution stopped tracking the model" cannot be
+checked against "the attribution stopped pointing at the right atoms". Those
+are different claims and only the second matters to a practitioner.
+
+This is that validation, run on the arms that *do* have an answer key.
+Source: `results/artifacts/selection` + `results/artifacts/selection_backbones`
+(930 cell runs, 155 arms), analysed by `scripts/shift_detector.py`; report in
+`results/SHIFT_DETECTOR.md`, numbers in `results/shift_detector.json`.
+
+Each arm is one (dataset, backbone, attributor), seeds pooled, compared
+between its random and scaffold splits. The target is the drop in
+ground-truth localisation, which needs the answer key and is never an input.
+Changes are absolute, not fractional: all three quantities live on a bounded
+0--1 scale, and dividing by a ground-truth AUROC that reaches 0.0036 on some
+arms turns a move from far-below-chance to merely-poor into a 77-fold
+"improvement" that dominates any ranking it enters.
+
+| candidate | needs | rho vs lost localisation | p | n |
+| --- | --- | --- | --- | --- |
+| accuracy drop alone | property labels | +0.080 | 0.324 | 155 |
+| faithfulness drop alone | nothing | -0.006 | 0.940 | 155 |
+| excess (faithfulness beyond accuracy) | property labels | -0.070 | 0.387 | 155 |
+
+**None of the three predicts lost localisation.** The same holds under
+fractional changes (+0.060, +0.009, -0.035) and within every dataset
+separately.
+
+### Every label-free signal, corrected for having tried them all
+
+Fixing one faithfulness metric and reporting it would be a forking path --- the
+first pass here tried three by hand, found one significant, and that number
+would have been reported as a discovery. So all 13 label-free signals in the
+audit were tried: 26 tests, Bonferroni alpha = 0.00192.
+
+| signal | candidate | rho | p | survives |
+| --- | --- | --- | --- | --- |
+| `fidelity_ratio` | faithfulness drop | +0.247 | 0.00196 | no |
+| `fidelity_minus` | excess | -0.233 | 0.00351 | no |
+| `unfaithfulness` | excess | -0.247 | 0.00546 | no |
+| `fidelity_ratio` | excess | +0.190 | 0.01776 | no |
+
+**4 of 26 nominally significant; 0 of 26 survive correction.**
+
+The nearest miss is `fidelity_ratio`: rho=+0.247, p=0.00196 against
+alpha=0.00192 --- it fails a threshold fixed before the sweep by a margin
+smaller than the threshold itself, and is reported at that precision rather
+than rounded either way. Against over-reading the correction: the 26 tests are
+not independent, so Bonferroni is conservative, and the three fidelity-family
+signals move together rather than one lucky draw standing alone. Against
+over-reading the signal: rho=+0.247 is about 6% of rank variance, and it did
+not clear a bar set in advance. **The defensible statement is that
+`fidelity_ratio` is the candidate worth testing on data that has not been
+looked at, not a detector that works.**
+
+### What this does to the OpenADMET claim
+
+The OpenADMET measurement stands --- top-1 occlusion agreement really does
+fall from 0.841 to 0.151 on KSOL while r2 falls only 0.484 to 0.434. What
+fails is the *inference* from it. On 155 arms where the answer key is
+available, the same gap carries no information about whether attributions
+still point at the right atoms.
+
+So the gap detects that an explanation stopped tracking the model, not that it
+stopped being right. That is this paper's central finding --- faithfulness is
+not correctness --- recurring one level up: it holds for the *change* in
+faithfulness under shift, not only for its *level*. The audit tells a
+practitioner that something moved; it does not tell them the rationale is now
+wrong, and this arm is the measurement that forbids claiming otherwise.

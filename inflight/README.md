@@ -38,8 +38,16 @@ One `bb_<arm>/artifacts/audit/` tree per worker, as laid out in the scratchpad:
 `bb_{gcn,gat,attentivefp,mpnn,mpnn_benzene,mpnn_fluoride,mpnn_mmhard}`. The
 MPNN arm is split by dataset across four directories; see `TASKS.md`.
 
-At the time of writing: 495 `records.json` of a planned 720, GCN complete at
-180/180.
+Refreshed 2026-12-20: 564 `records.json` of a planned 720. GCN is complete at
+180/180, and MPNN's MUTAG and MolMotif partitions finished clean
+(`done: 36, failed: 0` each). Every arm's ledger reports **0 failed cells** —
+the 18 stale `error_*AttentiveFP__PGExplainer*.log` files in the scratchpad all
+predate the embedding fix, and each of those six cells now has a record.
+
+The snapshot is refreshed when enough new work accumulates to be worth a
+15 MB blob, not on every check: the scratchpad survived the one restart that
+has happened, so this insures against a wipe that has not yet occurred, and a
+snapshot per hour would bloat the repository for no gain.
 
 ## Delete it
 

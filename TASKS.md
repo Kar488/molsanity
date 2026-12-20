@@ -442,6 +442,28 @@ it is in flight.
       directory; land them by copying the four `artifacts/audit` trees into one
       root, then `scripts/land_arm.py --name selection_backbones`, which will
       refuse unless the comparability gate passes over the merged root.
+      **The merge is no longer a hand-run `cp -r`, 2026-12-20.**
+      `scripts/merge_sweep.py` does it, and refuses two things a hand merge
+      would have landed silently: partitions that are not disjoint (a cell
+      computed twice means the split was wrong, and picking one copy hides
+      that) and an incomplete merge (a sweep that stopped early leaves every
+      finished cell intact and simply has no directory for the rest, so
+      counting what is on disk cannot detect it). `--allow-partial` forgives
+      the second and never the first. The landing sequence is now:
+
+          python scripts/merge_sweep.py --out <merged> \
+              --config selection_backbones.yaml \
+              <scratch>/bb_{gcn,gat,attentivefp,mpnn,mpnn_benzene,mpnn_fluoride,mpnn_mmhard}
+          python scripts/land_arm.py --from <merged> \
+              --name selection_backbones --config selection_backbones.yaml
+
+      Dry-run against the live sweep at 674/720: **229 of 240 cell
+      directories present, zero overlaps**, the 11 absent being exactly the
+      tail still computing. A test asserts the eight partition configs tile
+      `selection_backbones.yaml` exactly --- the assumption the whole split
+      rests on --- and another asserts `merge_sweep.planned_cells` agrees with
+      `land_arm._planned_cells`, so a merge cannot pass one and be refused by
+      the other.
       **Correction, 2026-12-19: the attributor set as run is NOT uniform.**
       PGExplainer cannot be instantiated on AttentiveFP at all --- PyG's
       embedding hook returns AttentiveFP's post-readout graph-level row and

@@ -1,0 +1,79 @@
+# The audit's no-ground-truth axes, on real measured ADMET endpoints.
+#
+# Why this run exists. Peer review objected that every ground-truth arm in
+# this work labels a single substructure -- MolMotif, MolMotifHard, Benzene
+# and FluorideCarbonyl are substructure-detection tasks and MUTAG uses a
+# SMARTS nitro proxy -- so a paper arguing that answer keys fail to describe
+# models is itself resting on toy keys. One reviewer suggested OpenADMET.
+#
+# What OpenADMET can and cannot answer. Its releases are molecule-level assay
+# measurements; it publishes no per-atom rationales (checked against
+# openadmet.org/datasetsmodels, 2026-12-20). So it cannot replace the
+# exactly-labelled arms on the ground-truth axis -- there is nothing to grade
+# against. It can carry every axis that needs no key, which is most of the
+# audit: the coherence battery, cross-checkpoint stability, calibration
+# linkage, regime stratification and the abstention analysis. That is what
+# this config runs, and the manifest marks these arms has_ground_truth=False
+# as a fact about the data rather than a modelling choice.
+#
+# Three endpoints, chosen by coverage in the 5,326-row training split and not
+# by result: KSOL 96.3%, LogD 94.6%, MLM CLint 84.9%. Source is the
+# OpenADMET-ExpansionRx Blind Challenge release on HuggingFace, CC-BY-4.0,
+# public and ungated.
+#
+# Regression throughout, so the attributor set is the five that are defined
+# for a scalar output. PGExplainer and SubgraphX are omitted: the former is
+# trained against a classification objective in the wrapper and the latter
+# was 91% of the runtime of the comparable GINE sweep. A cell that fails is
+# logged and the run continues.
+#
+# The deleting occlusion operator is ON, so this arm is born with both
+# occlusion series rather than needing the re-run the older arms need.
+seed: 0
+seeds: [0, 1, 2]
+
+occlusion_deleting: true
+
+budget:
+  epochs: 150
+  ig_steps: 50
+  max_eval_molecules: 200
+  attribution_workers: 2
+
+split:
+  kind: scaffold
+  frac_train: 0.6
+  frac_val: 0.1
+
+model:
+  hidden_channels: 64
+  num_layers: 3
+  dropout: 0.5
+  pool: mean
+
+train:
+  lr: 0.001
+  weight_decay: 0.0005
+  batch_size: 64
+  class_weight: true
+
+extra_splits: [random]
+
+cells:
+  - {dataset: OpenADMET-LogD, backbone: GINE, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-LogD, backbone: GINE, attributor: Saliency}
+  - {dataset: OpenADMET-LogD, backbone: GINE, attributor: InputXGradient}
+  - {dataset: OpenADMET-LogD, backbone: GINE, attributor: GuidedBackprop}
+  - {dataset: OpenADMET-LogD, backbone: GINE, attributor: GNNExplainer}
+
+  - {dataset: OpenADMET-KSOL, backbone: GINE, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-KSOL, backbone: GINE, attributor: Saliency}
+  - {dataset: OpenADMET-KSOL, backbone: GINE, attributor: InputXGradient}
+  - {dataset: OpenADMET-KSOL, backbone: GINE, attributor: GuidedBackprop}
+  - {dataset: OpenADMET-KSOL, backbone: GINE, attributor: GNNExplainer}
+
+  - {dataset: OpenADMET-MLM, backbone: GINE, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-MLM, backbone: GINE, attributor: Saliency}
+  - {dataset: OpenADMET-MLM, backbone: GINE, attributor: InputXGradient}
+  - {dataset: OpenADMET-MLM, backbone: GINE, attributor: GuidedBackprop}
+  - {dataset: OpenADMET-MLM, backbone: GINE, attributor: GNNExplainer}

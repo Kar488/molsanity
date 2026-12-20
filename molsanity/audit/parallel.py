@@ -200,7 +200,8 @@ def _audit_one(index: int):
     decomp = decompose(graph)
     record = audit_molecule(ctx["model"], graph, attribution, ctx["dataset_name"],
                             temperature=ctx["temperature"], decomp=decomp,
-                            task=ctx["task"], occ_baseline=ctx["occ_baseline"])
+                            task=ctx["task"], occ_baseline=ctx["occ_baseline"],
+                            occ_deleting=ctx.get("occ_deleting", False))
     early = ctx.get("early_attr")
     if early is not None:
         try:
@@ -274,7 +275,8 @@ def _cache_write(cache_dir: Path | None, index: int, record) -> None:
 
 def parallel_audit(*, attributor, dataset, indices, workers: int, model,
                    dataset_name: str, temperature, task: str, occ_baseline,
-                   early_attr=None, cache_dir=None, cache_key=None):
+                   early_attr=None, cache_dir=None, cache_key=None,
+                   occ_deleting: bool = False):
     """Per-molecule records for ``indices``, in ``indices`` order.
 
     Returns ``(records, first_attribution)`` so the caller can still draw its
@@ -308,6 +310,7 @@ def parallel_audit(*, attributor, dataset, indices, workers: int, model,
     _CTX.update({"attributor": attributor, "dataset": dataset, "model": model,
                  "dataset_name": dataset_name, "temperature": temperature,
                  "task": task, "occ_baseline": occ_baseline,
+                 "occ_deleting": occ_deleting,
                  "early_attr": early_attr})
     cache_dir = Path(cache_dir) if cache_dir is not None else None
     cache_key = dict(cache_key or {})

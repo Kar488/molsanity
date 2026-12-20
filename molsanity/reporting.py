@@ -103,6 +103,19 @@ def _row_key(row: dict) -> tuple:
     return (row["dataset"], row["backbone"], row["attributor"], row["split"], seed)
 
 
+# The columns that make a markdown table in RESULTS.md an audit-matrix table.
+#
+# The parser used to adopt any table whose first column was headed "dataset",
+# which is a natural first column for a table that is not the matrix at all.
+# results/OCCLUSION_OPERATOR.md's summary was pasted into RESULTS.md with the
+# header "dataset | mean total movement | instrument", the parser took it as a
+# matrix header, and every subsequent `python -m molsanity.run_all` died with
+# `KeyError: 'backbone'` while writing its report -- after the whole audit had
+# been computed. Requiring the key columns makes a foreign table ignorable
+# rather than fatal.
+_REQUIRED_COLS = frozenset({"dataset", "backbone", "attributor", "split"})
+
+
 def _table(rows: list[dict], header: list[str]) -> list[str]:
     lines = ["| " + " | ".join(header) + " |",
              "| " + " | ".join(["---"] * len(header)) + " |"]
@@ -196,7 +209,7 @@ def _parse_existing_rows(path: Path) -> dict:
             header = None          # a non-table line ends the current table
             continue
         cells = [c.strip() for c in line.strip("|").split("|")]
-        if cells and cells[0] == "dataset":
+        if cells and cells[0] == "dataset" and _REQUIRED_COLS <= set(cells):
             header = cells
             task = ("graph-regression" if any(c in ("rmse", "mae", "r2")
                                               for c in cells)

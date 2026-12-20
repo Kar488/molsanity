@@ -80,6 +80,21 @@ class MoleculeAuditRecord:
     # takes the training-set mean feature vector instead of zeros). The gap
     # between the two bounds how much of the score is an off-manifold artefact.
     occ_spearman_imputed: float = float("nan")
+    # The same statistics under the DELETING occlusion operator, which severs a
+    # removed node's incident edges instead of only blanking its features.
+    # Recorded side by side rather than replacing the zeroing operator: every
+    # published number in this work was computed with zeroing, and the two
+    # answer different questions. Zeroing is close to inert on a benchmark
+    # whose label is carried by topology rather than by node features --
+    # measured at a factor of 5 on ShapeGGen in results/OCCLUSION_OPERATOR.md
+    # -- which is why the alternative exists and why both are kept.
+    occ_spearman_deleted: float = float("nan")
+    occ_top1_agreement_deleted: float = float("nan")
+    fidelity_plus_deleted: float = float("nan")
+    fidelity_minus_deleted: float = float("nan")
+    fidelity_ratio_deleted: float = float("nan")
+    sparsity_deleted: float = float("nan")
+    characterization_deleted: float = float("nan")
     # Does the model actually read the ground-truth substructure on THIS
     # molecule? Separates "the attribution is wrong" from "the model used a
     # different rationale", which is the Faber et al. objection.
@@ -98,7 +113,8 @@ class MoleculeAuditRecord:
 def audit_molecule(model, data, attribution, dataset_name: str,
                    temperature: float = 1.0, tau: float = 0.8,
                    decomp=None, task: str = "graph-classification",
-                   occ_baseline=None) -> MoleculeAuditRecord:
+                   occ_baseline=None,
+                   occ_deleting: bool = False) -> MoleculeAuditRecord:
     """Audit one molecule. ``decomp`` (an RDKit motif decomposition) may be
     passed in to avoid recomputing it — it depends only on the molecule.
 
@@ -156,6 +172,23 @@ def audit_molecule(model, data, attribution, dataset_name: str,
                                      target=int(target), task=task,
                                      baseline=occ_baseline)
         rec.occ_spearman_imputed = alt["spearman"]
+    if occ_deleting:
+        # One extra batch of forward passes per molecule. Negligible beside
+        # the attribution that produced node_attr, which is why this is worth
+        # computing in the same pass rather than leaving to a re-run: the
+        # attribution is not persisted, so a later re-analysis would have to
+        # recompute the expensive half to get the cheap half.
+        dele = occlusion_faithfulness(model, data, node_attr, decomp,
+                                      target=int(target), task=task,
+                                      removal="delete")
+        rec.occ_spearman_deleted = dele["spearman"]
+        rec.occ_top1_agreement_deleted = dele["top1_agreement"]
+        rec.fidelity_plus_deleted = dele["fidelity_plus"]
+        rec.fidelity_minus_deleted = dele["fidelity_minus"]
+        rec.fidelity_ratio_deleted = dele.get("fidelity_ratio", float("nan"))
+        rec.sparsity_deleted = dele["sparsity"]
+        rec.characterization_deleted = dele.get("characterization",
+                                                float("nan"))
     rec.occ_spearman = occ["spearman"]
     rec.occ_top1_agreement = occ["top1_agreement"]
     rec.fidelity_plus = occ["fidelity_plus"]
@@ -217,6 +250,13 @@ def aggregate_records(records: list[MoleculeAuditRecord], seed: int = 0) -> dict
         "fidelity_plus", "fidelity_minus", "fidelity_ratio",
         "occ_spearman_imputed", "rationale_reliance", "rationale_delta_gt",
         "sparsity", "characterization",
+        # The deleting operator's parallel series. All-NaN when the run did
+        # not request it, which `summarise` already handles the same way it
+        # handles a metric no cell could compute.
+        "occ_spearman_deleted", "occ_top1_agreement_deleted",
+        "fidelity_plus_deleted", "fidelity_minus_deleted",
+        "fidelity_ratio_deleted", "sparsity_deleted",
+        "characterization_deleted",
         "unfaithfulness", "stability", "confidence",
         "dir_sign_agreement", "dir_weighted_sign_agreement",
         "dir_signed_spearman", "dir_chance", "dir_weighted_chance",

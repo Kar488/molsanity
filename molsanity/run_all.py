@@ -176,7 +176,16 @@ SCAFFOLD_SPLIT_VERSION = 3
 #   distinguishes, and would have moved a published figure from 56% to 61% on
 #   regeneration. No committed record carries either field, so nothing
 #   published used the broken definition; the bump exists so that nothing can.
-AUDIT_SCHEMA_VERSION = 6
+#   7 (2026-12-20): the deleting-occlusion series -- occ_spearman_deleted,
+#   occ_top1_agreement_deleted, fidelity_{plus,minus,ratio}_deleted,
+#   sparsity_deleted, characterization_deleted. Seven statistics that no
+#   committed record carries, which is exactly the case this version number
+#   exists for: without the bump a resume would reuse every cell written
+#   before they existed, leave the columns NaN, and report the run complete.
+#   The fields are additive -- the zeroing series is untouched and remains the
+#   default -- so a cell re-run under version 7 reproduces its version-6
+#   numbers and adds to them. Nothing published moves.
+AUDIT_SCHEMA_VERSION = 7
 
 
 def stage_config(cell: dict, split_kind: str, cfg: dict, seed: int) -> dict:
@@ -200,6 +209,12 @@ def stage_config(cell: dict, split_kind: str, cfg: dict, seed: int) -> dict:
     out = {"cell": cell, "split": split_kind, "budget": hashable_budget(eff),
            "model": cfg["model"], "train": cfg["train"], "seed": seed,
            "audit_schema": AUDIT_SCHEMA_VERSION,
+           # Whether the deleting occlusion operator was computed. The schema
+           # version already invalidates every pre-version-7 cell, but that
+           # fires once; this fires every time the flag is flipped, so a run
+           # that turns the operator on does not reuse cells from a run that
+           # had it off and report their blank columns as computed.
+           "occlusion_deleting": bool(cfg.get("occlusion_deleting", False)),
            # The model-selection rule decides *which* trained model a cell
            # audits. Without it here, a resume reuses cells whose attributions
            # were computed against a model the current rule would not have
@@ -299,6 +314,17 @@ def run_cell(cell: dict, cfg: dict, split_kind: str, log, ts: str) -> dict:
 
     occ_baseline = dataset_feature_mean(dataset, split.train)
 
+    # The deleting occlusion operator, off by default. Zeroing a node's
+    # features leaves it passing messages and occupying a slot in the pooled
+    # readout, so on a benchmark whose label is carried by topology the
+    # operator barely moves the prediction and every metric derived from it is
+    # measuring almost nothing (results/OCCLUSION_OPERATOR.md). Deleting also
+    # severs the node's incident edges. It is recorded ALONGSIDE the zeroing
+    # series, never in place of it: every number published from this work was
+    # computed with zeroing, and a silent switch would make the committed
+    # records and the new ones incomparable without saying so.
+    occ_deleting = bool(cfg.get("occlusion_deleting", False))
+
     attributor = build_attributor(
         attributor_name, model, task=task, ig_steps=budget.get("ig_steps", 25),
         train_graphs=train_graphs, pg_epochs=budget.get("pg_epochs", 30),
@@ -380,7 +406,8 @@ def run_cell(cell: dict, cfg: dict, split_kind: str, log, ts: str) -> dict:
             decomp = decompose(g)
             rec = audit_molecule(model, g, attribution, dataset_name,
                                  temperature=temperature, decomp=decomp, task=task,
-                                 occ_baseline=occ_baseline)
+                                 occ_baseline=occ_baseline,
+                                 occ_deleting=occ_deleting)
             if early_attr is not None:
                 try:
                     rec.stability = cross_checkpoint_stability(
@@ -406,7 +433,7 @@ def run_cell(cell: dict, cfg: dict, split_kind: str, log, ts: str) -> dict:
                 attributor=attributor, dataset=dataset, indices=eval_idx,
                 workers=n_workers, model=model, dataset_name=dataset_name,
                 temperature=temperature, task=task, occ_baseline=occ_cpu,
-                early_attr=early_attr,
+                occ_deleting=occ_deleting, early_attr=early_attr,
                 cache_dir=audit_paths.cell_seed_dir(
                     cell_id, cfg["seed"]) / ".partial",
                 cache_key=_audit_cache_key(cell_id, cfg["seed"], attributor_name,

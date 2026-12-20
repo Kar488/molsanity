@@ -1,0 +1,229 @@
+"""The operator comparison must not be able to flatter either operator.
+
+The question is whether the manuscript's occlusion-derived headline is an
+artefact of an instrument that barely moves the prediction. Answering it badly
+is easy: compare different molecules, count a NaN as agreement, or let
+ground-truth localisation drift between the two series and read the drift as
+an operator effect.
+
+These tests pin the arithmetic that decides the answer, on fixtures with known
+answers, plus the control that would catch a confounded comparison.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parent.parent
+SCRIPT = REPO / "scripts" / "occlusion_operator_matrix.py"
+
+
+def _load():
+    spec = importlib.util.spec_from_file_location("_occ_matrix", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+M = _load()
+
+
+def _cell(root: Path, ds, bb, at, sp, seed, recs, agg=None):
+    d = root / f"{ds}__{bb}__{at}__{sp}" / f"seed-{seed}"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "records.json").write_text(json.dumps(recs))
+    (d / "aggregate.json").write_text(json.dumps(agg or {}))
+
+
+def _rec(z, d, **extra):
+    r = {M.ZERO: z, M.DELETE: d}
+    r.update(extra)
+    return r
+
+
+# --- reading ----------------------------------------------------------------
+
+def test_a_directory_that_is_not_a_cell_is_ignored(tmp_path):
+    _cell(tmp_path, "DS", "GINE", "A", "scaffold", 0, [_rec(0.1, 0.2)])
+    (tmp_path / "not_a_cell").mkdir()
+    (tmp_path / "RESULTS.md").write_text("x")
+    assert len(M.load(tmp_path)) == 1
+
+
+def test_a_summary_object_is_read_by_its_mean(tmp_path):
+    _cell(tmp_path, "DS", "GINE", "A", "scaffold", 0, [_rec(0.1, 0.2)],
+          agg={"gt_auroc": {"mean": 0.75}, M.ZERO: {"mean": 0.1},
+               M.DELETE: {"mean": 0.2}})
+    cells = M.load(tmp_path)
+    agg = next(iter(cells.values()))["aggregate"]
+    assert M._num(agg["gt_auroc"]) == pytest.approx(0.75)
+
+
+@pytest.mark.parametrize("bad", [None, float("nan"), "0.5", True,
+                                 {"mean": None}, {"mean": float("nan")}])
+def test_an_unusable_value_is_skipped_not_coerced(bad):
+    assert M._num(bad) is None
+
+
+# --- per-molecule movement ---------------------------------------------------
+
+def test_a_molecule_missing_either_series_is_not_counted(tmp_path):
+    """A molecule measured under one operator only cannot contribute to a
+    comparison of the two."""
+    _cell(tmp_path, "DS", "GINE", "A", "scaffold", 0, [
+        _rec(0.5, 0.5),
+        {M.ZERO: 0.5},                      # no deleting value
+        {M.DELETE: 0.5},                    # no zeroing value
+        _rec(float("nan"), 0.5),
+    ])
+    pm = M.per_molecule(M.load(tmp_path))
+    assert pm["n"] == 1
+
+
+def test_a_sign_flip_is_counted_and_a_rescale_is_not(tmp_path):
+    _cell(tmp_path, "DS", "GINE", "A", "scaffold", 0, [
+        _rec(0.8, -0.8),      # flip
+        _rec(-0.2, 0.9),      # flip
+        _rec(0.2, 0.9),       # same sign, bigger: not a flip
+        _rec(-0.5, -0.1),     # same sign: not a flip
+    ])
+    pm = M.per_molecule(M.load(tmp_path))
+    assert pm["n"] == 4
+    assert pm["n_sign_flips"] == 2
+    assert pm["pct_sign_flips"] == pytest.approx(50.0)
+
+
+def test_a_zero_score_is_not_treated_as_a_flip(tmp_path):
+    """Zero is not a claim about faithfulness in either direction, so a
+    molecule sitting at zero under one operator is not evidence that the two
+    disagree."""
+    _cell(tmp_path, "DS", "GINE", "A", "scaffold", 0, [
+        _rec(0.0, 0.5), _rec(0.5, 0.0), _rec(0.0, 0.0),
+    ])
+    assert M.per_molecule(M.load(tmp_path))["n_sign_flips"] == 0
+
+
+def test_the_mean_absolute_change_is_not_cancelled_by_sign(tmp_path):
+    """A mean of +0.5 and -0.5 is zero and would read as "the operator does
+    nothing", which is the opposite of what those two molecules show."""
+    _cell(tmp_path, "DS", "GINE", "A", "scaffold", 0, [
+        _rec(0.0, 0.5), _rec(0.0, -0.5),
+    ])
+    pm = M.per_molecule(M.load(tmp_path))
+    assert pm["mean_delta"] == pytest.approx(0.0)
+    assert pm["mean_abs_delta"] == pytest.approx(0.5)
+
+
+# --- the lead result ---------------------------------------------------------
+
+def _grid(root, pairs, split="scaffold"):
+    """pairs: (attributor, gt, zeroing, deleting)."""
+    for at, gt, z, d in pairs:
+        _cell(root, "DS", "GINE", at, split, 0, [_rec(z, d)],
+              agg={"gt_auroc": gt, M.ZERO: z, M.DELETE: d})
+
+
+def test_a_relationship_present_only_under_deleting_is_reported_as_such(tmp_path):
+    """The failure mode that would sink the paper: the headline holds only
+    because the instrument was inert."""
+    # zeroing is constant-ish noise against gt; deleting tracks gt exactly.
+    pairs = [("A", 0.1, 0.5, 0.1), ("B", 0.3, 0.2, 0.3), ("C", 0.5, 0.6, 0.5),
+             ("D", 0.7, 0.1, 0.7), ("E", 0.9, 0.4, 0.9),
+             ("F", 0.95, 0.3, 0.95)]
+    _grid(tmp_path, pairs)
+    lr = M.lead_result(M.load(tmp_path))["scaffold"]
+    assert lr["deleting_significant"] is True
+    assert lr["zeroing_significant"] is False
+    assert lr["rho_deleting"] > 0.9
+
+
+def test_a_headline_that_holds_under_both_is_reported_as_robust(tmp_path):
+    pairs = [("A", 0.1, 0.5, 0.4), ("B", 0.3, 0.2, 0.6), ("C", 0.5, 0.6, 0.1),
+             ("D", 0.7, 0.1, 0.5), ("E", 0.9, 0.4, 0.2),
+             ("F", 0.95, 0.3, 0.45)]
+    _grid(tmp_path, pairs)
+    lr = M.lead_result(M.load(tmp_path))["scaffold"]
+    assert lr["zeroing_significant"] is False
+    assert lr["deleting_significant"] is False
+
+
+def test_too_few_cells_reports_n_rather_than_a_coefficient(tmp_path):
+    """Three points produce a coefficient that means nothing. It must not be
+    printed as though it did."""
+    _grid(tmp_path, [("A", 0.1, 0.5, 0.4), ("B", 0.3, 0.2, 0.6),
+                     ("C", 0.5, 0.6, 0.1)])
+    lr = M.lead_result(M.load(tmp_path))["scaffold"]
+    assert lr["n"] == 3
+    assert "rho_zeroing" not in lr
+
+
+def test_the_splits_are_not_pooled_into_each_other(tmp_path):
+    _grid(tmp_path, [("A", 0.1, 0.5, 0.4), ("B", 0.3, 0.2, 0.6),
+                     ("C", 0.5, 0.6, 0.1), ("D", 0.7, 0.1, 0.5)],
+          split="scaffold")
+    _grid(tmp_path, [("A", 0.2, 0.1, 0.2), ("B", 0.4, 0.3, 0.4)],
+          split="random")
+    lr = M.lead_result(M.load(tmp_path))
+    assert lr["scaffold"]["n"] == 4
+    assert lr["random"]["n"] == 2
+    assert lr["both_splits"]["n"] == 6
+
+
+# --- the selection test ------------------------------------------------------
+
+def test_a_changed_pick_is_counted(tmp_path):
+    _grid(tmp_path, [("A", 0.9, 0.9, 0.1), ("B", 0.2, 0.1, 0.9)])
+    s = M.selection(M.load(tmp_path))
+    assert s["n"] == 1
+    row = s["rows"][0]
+    assert row["pick_zeroing"] == "A"
+    assert row["pick_deleting"] == "B"
+    assert row["changed"] is True
+    assert s["n_pick_changed"] == 1
+
+
+def test_the_pick_is_scored_against_the_ground_truth_best(tmp_path):
+    # A has the best gt AND the best zeroing faithfulness; B wins on deleting.
+    _grid(tmp_path, [("A", 0.9, 0.9, 0.1), ("B", 0.2, 0.1, 0.9)])
+    s = M.selection(M.load(tmp_path))
+    assert s["rows"][0]["gt_best"] == "A"
+    assert s["n_zeroing_correct"] == 1
+    assert s["n_deleting_correct"] == 0
+
+
+def test_a_family_with_one_arm_is_not_a_selection_test(tmp_path):
+    """Picking the best of one is not a choice."""
+    _grid(tmp_path, [("A", 0.9, 0.9, 0.1)])
+    assert M.selection(M.load(tmp_path)).get("n", 0) == 0
+
+
+def test_families_are_keyed_by_seed_as_well_as_cell(tmp_path):
+    """Two seeds of the same cell are two selection tests, not one -- pooling
+    them is the single-seed defect the per-seed re-runs exist to fix."""
+    for seed in (0, 1):
+        for at, gt, z, d in [("A", 0.9, 0.9, 0.1), ("B", 0.2, 0.1, 0.9)]:
+            _cell(tmp_path, "DS", "GINE", at, "scaffold", seed, [_rec(z, d)],
+                  agg={"gt_auroc": gt, M.ZERO: z, M.DELETE: d})
+    assert M.selection(M.load(tmp_path))["n"] == 2
+
+
+# --- the control -------------------------------------------------------------
+
+def test_the_control_exposes_ground_truth_per_cell(tmp_path):
+    """gt_auroc never touches the occlusion operator, so it must be checkable
+    against the committed zeroing-only root. If it moved, every comparison in
+    the report is confounded and the report has to say so."""
+    _grid(tmp_path, [("A", 0.9, 0.9, 0.1), ("B", 0.2, 0.1, 0.9)])
+    c = M.controls(M.load(tmp_path))
+    assert c["n_cells_with_gt"] == 2
+    assert set(c["gt_auroc_by_cell"].values()) == {0.9, 0.2}
+
+
+def test_the_report_renders_without_a_root_of_real_data(tmp_path):
+    _grid(tmp_path, [("A", 0.9, 0.9, 0.1), ("B", 0.2, 0.1, 0.9)])
+    txt = M.report(M.analyse(tmp_path))
+    assert "Does the occlusion operator change any conclusion?" in txt
+    assert "Control" in txt

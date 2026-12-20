@@ -270,3 +270,147 @@ def test_the_report_shows_both_poolings(tmp_path):
     txt = M.report(M.analyse(tmp_path))
     assert "seed-pooled" in txt
     assert "unpooled" in txt
+
+
+# --- the reference control ---------------------------------------------------
+
+def _ref_cell(root: Path, ds, at, seed, gt, z):
+    d = root / f"{ds}__GINE__{at}__scaffold" / f"seed-{seed}"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "records.json").write_text(json.dumps([_rec(z, z)]))
+    (d / "aggregate.json").write_text(json.dumps({"gt_auroc": gt, M.ZERO: z}))
+
+
+def test_a_faithful_rerun_reproduces_the_reference(tmp_path):
+    run, ref = tmp_path / "run", tmp_path / "ref"
+    for at in ("A", "B"):
+        _cell(run, "DS", "GINE", at, "scaffold", 0, [_rec(0.3, 0.7)],
+              agg={"gt_auroc": 0.8, M.ZERO: 0.3, M.DELETE: 0.7})
+        _ref_cell(ref, "DS", at, 0, 0.8, 0.3)
+    rc = M.reference_control(M.load(run), ref)
+    assert rc["n_comparable"] == 2
+    assert rc["fields"]["gt_auroc"]["reproduces"] is True
+    assert rc["fields"][M.ZERO]["reproduces"] is True
+    assert rc["confounded_datasets"] == []
+
+
+def test_a_retrained_checkpoint_shows_as_a_whole_dataset_differing(tmp_path):
+    """The signature that distinguishes a model difference from attributor
+    noise: every attributor of that dataset moves together, because the
+    attribution is a function of the checkpoint."""
+    run, ref = tmp_path / "run", tmp_path / "ref"
+    for at in ("A", "B", "C"):
+        # DS1 retrained: gt differs on every attributor.
+        _cell(run, "DS1", "GINE", at, "scaffold", 0, [_rec(0.3, 0.7)],
+              agg={"gt_auroc": 0.80, M.ZERO: 0.3, M.DELETE: 0.7})
+        _ref_cell(ref, "DS1", at, 0, 0.55, 0.3)
+        # DS2 reused its checkpoint.
+        _cell(run, "DS2", "GINE", at, "scaffold", 0, [_rec(0.4, 0.6)],
+              agg={"gt_auroc": 0.70, M.ZERO: 0.4, M.DELETE: 0.6})
+        _ref_cell(ref, "DS2", at, 0, 0.70, 0.4)
+    rc = M.reference_control(M.load(run), ref)
+    assert rc["confounded_datasets"] == ["DS1"]
+    assert rc["clean_datasets"] == ["DS2"]
+    assert rc["per_dataset_gt"]["DS1"]["all_cells_differ"] is True
+    assert rc["per_dataset_gt"]["DS2"]["n_diff"] == 0
+    assert "does NOT reproduce" in rc["verdict"]
+
+
+def test_the_control_checks_the_zeroing_series_too(tmp_path):
+    """gt_auroc agreeing is not enough. The re-run recomputes the zeroing
+    series unchanged, so if THAT moved, the occlusion pathway differs even
+    where the attribution does not."""
+    run, ref = tmp_path / "run", tmp_path / "ref"
+    for at in ("A", "B"):
+        _cell(run, "DS", "GINE", at, "scaffold", 0, [_rec(0.9, 0.7)],
+              agg={"gt_auroc": 0.8, M.ZERO: 0.9, M.DELETE: 0.7})
+        _ref_cell(ref, "DS", at, 0, 0.8, 0.3)      # same gt, different occ
+    rc = M.reference_control(M.load(run), ref)
+    assert rc["fields"]["gt_auroc"]["reproduces"] is True
+    assert rc["fields"][M.ZERO]["reproduces"] is False
+
+
+def test_a_missing_reference_is_reported_not_crashed(tmp_path):
+    run = tmp_path / "run"
+    _cell(run, "DS", "GINE", "A", "scaffold", 0, [_rec(0.3, 0.7)],
+          agg={"gt_auroc": 0.8, M.ZERO: 0.3, M.DELETE: 0.7})
+    rc = M.reference_control(M.load(run), tmp_path / "nope")
+    assert rc["n_comparable"] == 0
+    assert "could not be run" in rc["verdict"]
+
+
+def test_the_report_names_the_confounded_arms(tmp_path):
+    run, ref = tmp_path / "run", tmp_path / "ref"
+    for at in ("A", "B", "C", "D"):
+        _cell(run, "DS1", "GINE", at, "scaffold", 0, [_rec(0.3, 0.7)],
+              agg={"gt_auroc": 0.80, M.ZERO: 0.3, M.DELETE: 0.7})
+        _ref_cell(ref, "DS1", at, 0, 0.55, 0.3)
+    txt = M.report(M.analyse(run, reference=ref))
+    assert "does NOT reproduce" in txt
+    assert "DS1" in txt
+
+
+# --- the clean subset --------------------------------------------------------
+
+def test_the_clean_subset_drops_only_the_confounded_arms(tmp_path):
+    run, ref = tmp_path / "run", tmp_path / "ref"
+    for ds, gt_ref in (("DIRTY", 0.55), ("CLEAN", 0.70)):
+        for i, at in enumerate("ABCDEF"):
+            _cell(run, ds, "GINE", at, "scaffold", 0, [_rec(0.3, 0.7)],
+                  agg={"gt_auroc": 0.70 + i / 100, M.ZERO: 0.3 + i / 100,
+                       M.DELETE: 0.7})
+            _ref_cell(ref, ds, at, 0, gt_ref + i / 100, 0.3 + i / 100)
+    R = M.analyse(run, reference=ref)
+    assert R["reference_control"]["confounded_datasets"] == ["DIRTY"]
+    assert R["clean_subset"]["datasets"] == ["CLEAN"]
+    assert R["clean_subset"]["excluded"] == ["DIRTY"]
+    assert R["clean_subset"]["n_cell_runs"] == 6
+
+
+def test_no_clean_subset_is_computed_when_nothing_is_confounded(tmp_path):
+    run, ref = tmp_path / "run", tmp_path / "ref"
+    for at in ("A", "B"):
+        _cell(run, "DS", "GINE", at, "scaffold", 0, [_rec(0.3, 0.7)],
+              agg={"gt_auroc": 0.8, M.ZERO: 0.3, M.DELETE: 0.7})
+        _ref_cell(ref, "DS", at, 0, 0.8, 0.3)
+    assert "clean_subset" not in M.analyse(run, reference=ref)
+
+
+def test_the_operator_gap_is_what_the_subset_reports(tmp_path):
+    """The subset exists to show the two operators agree within it, not to
+    show it agrees with the full set."""
+    run, ref = tmp_path / "run", tmp_path / "ref"
+    for i, at in enumerate("ABCDEF"):
+        for ds, gt_ref in (("DIRTY", 0.55), ("CLEAN", 0.70 + i / 100)):
+            _cell(run, ds, "GINE", at, "scaffold", 0, [_rec(0.3, 0.7)],
+                  agg={"gt_auroc": 0.70 + i / 100, M.ZERO: 0.3 + i / 100,
+                       M.DELETE: 0.3 + i / 100})
+            _ref_cell(ref, ds, at, 0, gt_ref, 0.3 + i / 100)
+    cs = M.analyse(run, reference=ref)["clean_subset"]
+    # Identical series under both operators, so the gap must be exactly zero.
+    assert cs["max_operator_gap"] == 0.0
+    assert set(cs["operator_gap_by_split"]) >= {"both_splits"}
+
+
+def test_an_all_confounded_run_says_so_rather_than_subsetting(tmp_path):
+    run, ref = tmp_path / "run", tmp_path / "ref"
+    for at in ("A", "B", "C"):
+        _cell(run, "DS", "GINE", at, "scaffold", 0, [_rec(0.3, 0.7)],
+              agg={"gt_auroc": 0.80, M.ZERO: 0.3, M.DELETE: 0.7})
+        _ref_cell(ref, "DS", at, 0, 0.55, 0.3)
+    cs = M.analyse(run, reference=ref)["clean_subset"]
+    assert cs["n_cell_runs"] == 0
+    assert "nothing to subset" in cs["note"]
+
+
+def test_the_report_prints_the_subset_and_names_what_it_excluded(tmp_path):
+    run, ref = tmp_path / "run", tmp_path / "ref"
+    for i, at in enumerate("ABCDEF"):
+        for ds, gt_ref in (("DIRTY", 0.55), ("CLEAN", 0.70 + i / 100)):
+            _cell(run, ds, "GINE", at, "scaffold", 0, [_rec(0.3, 0.7)],
+                  agg={"gt_auroc": 0.70 + i / 100, M.ZERO: 0.3 + i / 100,
+                       M.DELETE: 0.3 + i / 100})
+            _ref_cell(ref, ds, at, 0, gt_ref, 0.3 + i / 100)
+    txt = M.report(M.analyse(run, reference=ref))
+    assert "without the confounded arms" in txt
+    assert "Excluding DIRTY" in txt

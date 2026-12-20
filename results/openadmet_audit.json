@@ -1,0 +1,307 @@
+{
+  "attributors": [
+    "GNNExplainer",
+    "GuidedBackprop",
+    "InputXGradient",
+    "IntegratedGradients",
+    "Saliency"
+  ],
+  "datasets": [
+    "OpenADMET-KSOL",
+    "OpenADMET-LogD",
+    "OpenADMET-MLM"
+  ],
+  "n_cell_runs": 90,
+  "n_with_performance": 90,
+  "no_answer_key": {
+    "answer_key_absent": true,
+    "gt_fields_checked": [
+      "gt_auroc",
+      "gt_auprc",
+      "gt_auroc_signed",
+      "gt_topk"
+    ],
+    "gt_fields_populated": {},
+    "keyless_axes_populated": {
+      "atom_gini": 90,
+      "fidelity_minus": 90,
+      "fidelity_plus": 90,
+      "motif_top1_share": 90,
+      "occ_spearman": 90,
+      "occ_top1_agreement": 90,
+      "salient_cc_frac": 90,
+      "sparsity": 90,
+      "stability": 90,
+      "top20_mass": 90
+    },
+    "n_cells": 90,
+    "verdict": "no cell carries a ground-truth score, as required"
+  },
+  "operator": {
+    "mean_abs_change": 0.19493538121446324,
+    "n_cells_with_both": 90,
+    "n_families": 6,
+    "n_pick_changes": 1,
+    "n_sign_flips": 5,
+    "per_family": [
+      {
+        "best_deleting": "GuidedBackprop",
+        "best_zeroing": "GuidedBackprop",
+        "dataset": "OpenADMET-KSOL",
+        "p": 1.4042654220543602e-24,
+        "pick_changes": false,
+        "rho": 0.9999999999999999,
+        "split": "random"
+      },
+      {
+        "best_deleting": "InputXGradient",
+        "best_zeroing": "InputXGradient",
+        "dataset": "OpenADMET-KSOL",
+        "p": 0.5046315754686912,
+        "pick_changes": false,
+        "rho": 0.39999999999999997,
+        "split": "scaffold"
+      },
+      {
+        "best_deleting": "IntegratedGradients",
+        "best_zeroing": "IntegratedGradients",
+        "dataset": "OpenADMET-LogD",
+        "p": 1.4042654220543602e-24,
+        "pick_changes": false,
+        "rho": 0.9999999999999999,
+        "split": "random"
+      },
+      {
+        "best_deleting": "IntegratedGradients",
+        "best_zeroing": "IntegratedGradients",
+        "dataset": "OpenADMET-LogD",
+        "p": 1.4042654220543602e-24,
+        "pick_changes": false,
+        "rho": 0.9999999999999999,
+        "split": "scaffold"
+      },
+      {
+        "best_deleting": "GuidedBackprop",
+        "best_zeroing": "GuidedBackprop",
+        "dataset": "OpenADMET-MLM",
+        "p": 1.4042654220543602e-24,
+        "pick_changes": false,
+        "rho": 0.9999999999999999,
+        "split": "random"
+      },
+      {
+        "best_deleting": "GuidedBackprop",
+        "best_zeroing": "IntegratedGradients",
+        "dataset": "OpenADMET-MLM",
+        "p": 0.8728885715695384,
+        "pick_changes": true,
+        "rho": 0.09999999999999999,
+        "split": "scaffold"
+      }
+    ]
+  },
+  "root": "results/artifacts/openadmet",
+  "shift": {
+    "OpenADMET-KSOL": {
+      "accuracy_loss_frac": 0.10261707988980721,
+      "faithfulness_falls_further": true,
+      "faithfulness_loss_frac": 0.8204518430439952,
+      "loss_ratio": 7.995275678522687,
+      "occ_spearman": {
+        "change": -0.3426917476879011,
+        "n_random": 15,
+        "n_scaffold": 15,
+        "random": 0.435555862308486,
+        "scaffold": 0.09286411462058486
+      },
+      "occ_top1_agreement": {
+        "change": -0.69,
+        "n_random": 15,
+        "n_scaffold": 15,
+        "random": 0.841,
+        "scaffold": 0.151
+      },
+      "r2": {
+        "change": -0.04966666666666669,
+        "n_random": 15,
+        "n_scaffold": 15,
+        "random": 0.484,
+        "scaffold": 0.4343333333333333
+      },
+      "rmse": {
+        "change": 0.03733333333333333,
+        "n_random": 15,
+        "n_scaffold": 15,
+        "random": 0.6033333333333333,
+        "scaffold": 0.6406666666666666
+      },
+      "stability": {
+        "change": 0.017564593643922488,
+        "n_random": 15,
+        "n_scaffold": 15,
+        "random": 0.6113521596217953,
+        "scaffold": 0.6289167532657178
+      }
+    },
+    "OpenADMET-LogD": {
+      "accuracy_loss_frac": 0.023083623693379716,
+      "faithfulness_falls_further": false,
+      "faithfulness_loss_frac": -0.01428571428571426,
+      "loss_ratio": -0.6188679245283027,
+      "occ_spearman": {
+        "change": -0.12001360592825766,
+        "n_random": 15,
+        "n_scaffold": 15,
+        "random": 0.5798318298458036,
+        "scaffold": 0.45981822391754595
+      },
+      "occ_top1_agreement": {
+        "change": 0.013333333333333308,
+        "n_random": 15,
+        "n_scaffold": 15,
+        "random": 0.9333333333333333,
+        "scaffold": 0.9466666666666667
+      },
+      "r2": {
+        "change": -0.01766666666666661,
+        "n_random": 15,
+        "n_scaffold": 15,
+        "random": 0.7653333333333333,
+        "scaffold": 0.7476666666666667
+      },
+      "rmse": {
+        "change": 0.08933333333333338,
+        "n_random": 15,
+        "n_scaffold": 15,
+        "random": 0.5683333333333334,
+        "scaffold": 0.6576666666666667
+      },
+      "stability": {
+        "change": -0.09746959794334886,
+        "n_random": 15,
+        "n_scaffold": 15,
+        "random": 0.7508860017381609,
+        "scaffold": 0.653416403794812
+      }
+    },
+    "OpenADMET-MLM": {
+      "accuracy_loss_frac": 0.09771754636233945,
+      "faithfulness_falls_further": true,
+      "faithfulness_loss_frac": 0.29175752289576956,
+      "loss_ratio": 2.985722971531892,
+      "occ_spearman": {
+        "change": -0.21451710826691942,
+        "n_random": 15,
+        "n_scaffold": 15,
+        "random": 0.45541238916385435,
+        "scaffold": 0.24089528089693493
+      },
+      "occ_top1_agreement": {
+        "change": -0.22299999999999986,
+        "n_random": 15,
+        "n_scaffold": 15,
+        "random": 0.7643333333333333,
+        "scaffold": 0.5413333333333334
+      },
+      "r2": {
+        "change": -0.04566666666666663,
+        "n_random": 15,
+        "n_scaffold": 15,
+        "random": 0.4673333333333333,
+        "scaffold": 0.4216666666666667
+      },
+      "rmse": {
+        "change": 0.06233333333333324,
+        "n_random": 15,
+        "n_scaffold": 15,
+        "random": 0.535,
+        "scaffold": 0.5973333333333333
+      },
+      "stability": {
+        "change": -0.028514720490080747,
+        "n_random": 15,
+        "n_scaffold": 15,
+        "random": 0.691209764918988,
+        "scaffold": 0.6626950444289073
+      }
+    }
+  },
+  "transport": {
+    "available": true,
+    "benchmark_gt_ranking": {
+      "GNNExplainer": 0.5771090688361473,
+      "GuidedBackprop": 0.7580585598800529,
+      "InputXGradient": 0.7731305710399357,
+      "IntegratedGradients": 0.8534607808252359,
+      "PGExplainer": 0.40928906823834826,
+      "Saliency": 0.7760890300943327,
+      "SubgraphX": 0.48136148292041103
+    },
+    "benchmark_root": "results/artifacts/selection",
+    "comparisons": [
+      {
+        "agree": false,
+        "best_on_benchmark": "IntegratedGradients",
+        "best_on_real": "GuidedBackprop",
+        "dataset": "OpenADMET-KSOL",
+        "n_attributors": 5,
+        "p": 1.0,
+        "rho": 0.0,
+        "split": "random"
+      },
+      {
+        "agree": false,
+        "best_on_benchmark": "IntegratedGradients",
+        "best_on_real": "InputXGradient",
+        "dataset": "OpenADMET-KSOL",
+        "n_attributors": 5,
+        "p": 0.7470600781046621,
+        "rho": 0.19999999999999998,
+        "split": "scaffold"
+      },
+      {
+        "agree": true,
+        "best_on_benchmark": "IntegratedGradients",
+        "best_on_real": "IntegratedGradients",
+        "dataset": "OpenADMET-LogD",
+        "n_attributors": 5,
+        "p": 1.4042654220543602e-24,
+        "rho": 0.9999999999999999,
+        "split": "random"
+      },
+      {
+        "agree": true,
+        "best_on_benchmark": "IntegratedGradients",
+        "best_on_real": "IntegratedGradients",
+        "dataset": "OpenADMET-LogD",
+        "n_attributors": 5,
+        "p": 0.8728885715695384,
+        "rho": 0.09999999999999999,
+        "split": "scaffold"
+      },
+      {
+        "agree": false,
+        "best_on_benchmark": "IntegratedGradients",
+        "best_on_real": "GuidedBackprop",
+        "dataset": "OpenADMET-MLM",
+        "n_attributors": 5,
+        "p": 0.5046315754686912,
+        "rho": 0.39999999999999997,
+        "split": "random"
+      },
+      {
+        "agree": true,
+        "best_on_benchmark": "IntegratedGradients",
+        "best_on_real": "IntegratedGradients",
+        "dataset": "OpenADMET-MLM",
+        "n_attributors": 5,
+        "p": 1.0,
+        "rho": 0.0,
+        "split": "scaffold"
+      }
+    ],
+    "mean_rho": 0.28333333333333327,
+    "n_comparisons": 6,
+    "n_top1_agree": 3
+  }
+}

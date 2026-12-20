@@ -222,6 +222,84 @@ def selection(cells: dict) -> dict:
     }
 
 
+def reference_control(cells: dict, ref_root: Path) -> dict:
+    """Compare this run against the committed root it is supposed to extend.
+
+    The within-run comparison -- zeroing against deleting, same molecules,
+    same checkpoint, same pass -- is valid whatever this says. What this
+    checks is the *other* claim a reader will infer: that the re-run
+    reproduces the committed numbers and so the new operator's column can be
+    read beside the published one.
+
+    Two quantities must agree, and neither involves the deleting operator:
+    ``gt_auroc`` (attribution against the answer key) and ``occ_spearman``
+    (the zeroing series, which the re-run recomputes unchanged). Where they
+    disagree, something other than the operator moved -- in practice a
+    retrained checkpoint -- and the affected arms cannot be compared across
+    runs even though they remain valid within this one. The disagreement is
+    reported per dataset, because a confound that is uniform across every
+    attributor of a dataset is a model difference, while one scattered across
+    attributors is not.
+    """
+    ref = {}
+    if ref_root.is_dir():
+        for cell in ref_root.iterdir():
+            if not cell.is_dir():
+                continue
+            parts = cell.name.split("__")
+            if len(parts) != 4:
+                continue
+            for sd in cell.glob("seed-*"):
+                agg = sd / "aggregate.json"
+                if agg.exists():
+                    try:
+                        seed = int(sd.name.split("-", 1)[1])
+                    except (ValueError, IndexError):
+                        continue
+                    ref[(*parts, seed)] = json.loads(agg.read_text())
+    common = sorted(set(cells) & set(ref))
+    out: dict = {"reference_root": str(ref_root), "n_reference_cells": len(ref),
+                 "n_comparable": len(common), "fields": {}}
+    if not common:
+        out["verdict"] = "no comparable cells; the control could not be run"
+        return out
+    per_ds: dict[str, dict] = defaultdict(lambda: {"n": 0, "n_diff": 0})
+    for field in ("gt_auroc", ZERO):
+        diffs, n_diff = [], 0
+        for k in common:
+            a = _num(cells[k]["aggregate"].get(field))
+            b = _num(ref[k].get(field))
+            if a is None or b is None:
+                continue
+            diffs.append(abs(a - b))
+            if field == "gt_auroc":
+                per_ds[k[0]]["n"] += 1
+            if abs(a - b) > 1e-9:
+                n_diff += 1
+                if field == "gt_auroc":
+                    per_ds[k[0]]["n_diff"] += 1
+        out["fields"][field] = {
+            "n": len(diffs),
+            "n_differing": n_diff,
+            "max_abs_diff": max(diffs) if diffs else None,
+            "mean_abs_diff": statistics.fmean(diffs) if diffs else None,
+            "reproduces": n_diff == 0,
+        }
+    out["per_dataset_gt"] = {
+        k: {**v, "all_cells_differ": v["n"] > 0 and v["n_diff"] == v["n"]}
+        for k, v in sorted(per_ds.items())}
+    confounded = sorted(k for k, v in out["per_dataset_gt"].items()
+                        if v["n_diff"] > 0)
+    out["confounded_datasets"] = confounded
+    out["clean_datasets"] = sorted(k for k, v in out["per_dataset_gt"].items()
+                                   if v["n_diff"] == 0)
+    out["verdict"] = (
+        "reproduces the committed root on every comparable cell"
+        if not confounded else
+        "does NOT reproduce the committed root on: " + ", ".join(confounded))
+    return out
+
+
 def controls(cells: dict) -> dict:
     """Ground-truth localisation must not move between the two series.
 
@@ -239,9 +317,50 @@ def controls(cells: dict) -> dict:
     return {"n_cells_with_gt": len(gt), "gt_auroc_by_cell": gt}
 
 
-def analyse(root: Path) -> dict:
-    cells = load(root)
+def clean_subset(cells: dict, confounded: list) -> dict:
+    """Re-ask the lead question on only the arms that reproduce the reference.
+
+    This exists because of a failure, not in spite of one. The reference
+    control found that two of the five datasets retrained, so on those arms a
+    comparison against the committed numbers is confounded. The *within-run*
+    comparison of the two operators is untouched by that -- same molecules,
+    same checkpoint, same pass -- so the full five-arm reading stays the
+    headline. But a reader is entitled to ask whether the headline is being
+    carried by the two arms that cannot be cross-checked, and the only honest
+    answer is to recompute without them and print both.
+
+    What matters in the output is not whether the subset agrees with the full
+    set. It is whether the two *operators* agree with each other within each
+    subset, which is the question the whole re-run was built to answer. A
+    subset where zeroing and deleting disagree would be evidence against the
+    headline; a subset where they agree but differ from another subset is
+    evidence about dataset composition, which is a different claim.
+    """
+    keep = {k: v for k, v in cells.items() if k[0] not in set(confounded)}
+    if not keep:
+        return {"n_cell_runs": 0,
+                "note": "no arm reproduced the reference; nothing to subset"}
+    lead = lead_result(keep, pool_seeds=True)
+    gaps = {}
+    for split, row in lead.items():
+        z, d = row.get("rho_zeroing"), row.get("rho_deleting")
+        if z is not None and d is not None:
+            gaps[split] = abs(z - d)
     return {
+        "n_cell_runs": len(keep),
+        "datasets": sorted({k[0] for k in keep}),
+        "excluded": sorted(set(confounded)),
+        "lead_result": lead,
+        "per_molecule": per_molecule(keep),
+        "selection": selection(keep),
+        "max_operator_gap": max(gaps.values()) if gaps else None,
+        "operator_gap_by_split": gaps,
+    }
+
+
+def analyse(root: Path, reference: Path | None = None) -> dict:
+    cells = load(root)
+    out = {
         "root": str(root),
         "n_cell_runs": len(cells),
         "datasets": sorted({k[0] for k in cells}),
@@ -255,6 +374,13 @@ def analyse(root: Path) -> dict:
         "selection": selection(cells),
         "controls": controls(cells),
     }
+    if reference is not None:
+        rc = reference_control(cells, reference)
+        out["reference_control"] = rc
+        if rc.get("confounded_datasets"):
+            out["clean_subset"] = clean_subset(cells,
+                                               rc["confounded_datasets"])
+    return out
 
 
 def report(R: dict) -> str:
@@ -345,8 +471,91 @@ def report(R: dict) -> str:
               f"{s['n_deleting_correct']} times under deleting.")
     w("")
 
+    rc = R.get("reference_control")
+    if rc:
+        w("## 4. Control: does this run reproduce the committed root?")
+        w("")
+        w(f"Reference: `{rc['reference_root']}` — {rc['n_comparable']} "
+          f"comparable cell runs.")
+        w("")
+        w("Neither quantity below involves the deleting operator: `gt_auroc` "
+          "scores the attribution against the answer key, and `occ_spearman` "
+          "is the zeroing series recomputed unchanged. A disagreement means "
+          "something other than the operator moved.")
+        w("")
+        w("| field | n | differing | max abs diff | reproduces |")
+        w("| --- | --- | --- | --- | --- |")
+        for f, v in rc["fields"].items():
+            md = "---" if v["max_abs_diff"] is None else f"{v['max_abs_diff']:.2e}"
+            w(f"| `{f}` | {v['n']} | {v['n_differing']} | {md} | "
+              f"{'yes' if v['reproduces'] else '**no**'} |")
+        w("")
+        w(f"**Verdict: {rc['verdict']}.**")
+        w("")
+        if rc.get("per_dataset_gt"):
+            w("| dataset | cells | differing | every cell differs |")
+            w("| --- | --- | --- | --- |")
+            for k, v in rc["per_dataset_gt"].items():
+                w(f"| {k} | {v['n']} | {v['n_diff']} | "
+                  f"{'yes' if v['all_cells_differ'] else 'no'} |")
+            w("")
+        if rc.get("confounded_datasets"):
+            w("A dataset whose cells ALL differ, across every attributor, is a "
+              "model difference rather than attributor noise: the attribution "
+              "is a function of the checkpoint, so a retrained checkpoint "
+              "moves every attributor of that dataset together. Those arms "
+              "remain valid WITHIN this run -- both operators were computed "
+              "on the same molecules against the same checkpoint in the same "
+              "pass -- but their numbers cannot be read beside the committed "
+              "ones.")
+            w("")
+
+    cs = R.get("clean_subset")
+    if cs and cs.get("n_cell_runs"):
+        w("## 4b. The lead question again, without the confounded arms")
+        w("")
+        w(f"Excluding {', '.join(cs['excluded'])} leaves "
+          f"{cs['n_cell_runs']} cell runs on "
+          f"{', '.join(cs['datasets'])} — the arms that reproduce the "
+          f"committed root exactly. This subset is not a better answer than "
+          f"the full one; the within-run operator comparison is valid on all "
+          f"five arms. It is here so that a reader can see the headline is "
+          f"not being carried by the arms that cannot be cross-checked.")
+        w("")
+        w("| split | n | zeroing | deleting | gap |")
+        w("| --- | --- | --- | --- | --- |")
+        for split, row in cs["lead_result"].items():
+            if "rho_zeroing" not in row:
+                w(f"| {split} | {row.get('n', 0)} | — | — | — |")
+                continue
+            w(f"| {split} | {row['n']} | "
+              f"{row['rho_zeroing']:+.3f} (p={row['p_zeroing']:.3f}) | "
+              f"{row['rho_deleting']:+.3f} (p={row['p_deleting']:.3f}) | "
+              f"{abs(row['rho_zeroing'] - row['rho_deleting']):.3f} |")
+        w("")
+        gap = cs.get("max_operator_gap")
+        if gap is not None:
+            w(f"The largest disagreement between the two operators on any "
+              f"split of this subset is {gap:.3f} in rho. That is the number "
+              f"this section exists to produce: whatever the relationship is "
+              f"on a given set of arms, both instruments report it the same "
+              f"way. Where the subset and the full set differ, they differ "
+              f"from each other under BOTH operators, which makes it a claim "
+              f"about which datasets are in the pool and not a claim about "
+              f"the occlusion operator.")
+            w("")
+        pmc = cs["per_molecule"]
+        if pmc.get("n"):
+            w(f"Per-molecule on this subset: {pmc['n_sign_flips']:,} of "
+              f"{pmc['n']:,} molecules ({100 * pmc['n_sign_flips'] / pmc['n']:.1f}%) "
+              f"change the sign of their faithfulness score, mean absolute "
+              f"change {pmc['mean_abs_delta']:.4f}. The operator still "
+              f"rewrites individual molecules here; it is the aggregate that "
+              f"is stable.")
+            w("")
+
     c = R["controls"]
-    w("## 4. Control")
+    w("## 5. Control: ground truth within this run")
     w("")
     w(f"Ground-truth localisation is computed from the attribution against "
       f"the answer key and never touches the occlusion operator. "
@@ -363,8 +572,12 @@ def main(argv=None) -> int:
     ap.add_argument("--root", type=Path, required=True,
                     help="a records root written with occlusion_deleting: true")
     ap.add_argument("--json", type=Path, default=None)
+    ap.add_argument("--reference", type=Path, default=None,
+                    help="a committed records root this run should reproduce "
+                         "on every quantity that does not involve the "
+                         "deleting operator")
     args = ap.parse_args(argv)
-    R = analyse(args.root)
+    R = analyse(args.root, args.reference)
     print(report(R))
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)

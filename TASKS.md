@@ -1393,6 +1393,36 @@ Open, in priority order:
       live; and a fresh release tag plus Zenodo deposit, keeping
       `v1.0.0-jcheminf` unrenamed because the existing deposit is keyed to it.
 
+- [!] **DECISION NEEDED: SubgraphX is unreproducible on this toolchain, and
+      it blocks replacing the MUTAG/MolMotif cells.** Opened 2026-12-20.
+      The committed numbers for those two arms are now *proven* irreproducible
+      (two independent runs under today's code agree 72/72 bit-for-bit; the
+      committed arm agrees with neither, max difference 0.498). The
+      replacement run is ready except for SubgraphX, which cannot run here:
+      DIG needs `torch_sparse`, whose wheels stop at torch 2.9.1 against this
+      environment's torch 2.11.0 / Python 3.13, and PyG has dropped the
+      dependency entirely. Patching DIG's import was rejected as it would
+      change what SubgraphX computes, unverifiably.
+
+      Three ways out, none of them free, and the choice is the author's:
+
+      1. **Pin an older toolchain** (torch <= 2.9) in a separate environment
+         and re-run only the SubgraphX cells there. Keeps all seven
+         attributors; costs a second environment and a cross-toolchain
+         comparability argument.
+      2. **Drop SubgraphX from every dataset**, making the arm six
+         attributors throughout. Internally clean and already matches
+         `selection_backbones` and `selection_delete`; costs a published
+         attributor and some rewriting.
+      3. **Report six attributors for these two arms with SubgraphX
+         disclosed as unreproducible.** Cheapest; leaves the arm internally
+         inconsistent, which `audit.consensus_gate` will keep flagging, and
+         `land_arm.py` currently refuses.
+
+      Until this is decided the MUTAG and MolMotif cells of
+      `results/artifacts/selection` stay provisional, and both the record and
+      the manuscript say so.
+
 - [~] **A label-free detector of degraded explanations — tested, not found.**
       Opened and closed on 2026-12-20. The OpenADMET arms suggested that the
       gap between accuracy loss and faithfulness loss under shift might warn

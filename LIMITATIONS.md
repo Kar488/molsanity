@@ -1687,3 +1687,67 @@ tracking its model; it does not show that the attribution became wrong, and on
 the arms where both can be measured the two are unrelated. This is the paper's
 own thesis applied to the paper's own proposal, which is the standard it should
 be held to.
+
+## The committed MUTAG/MolMotif numbers are proven irreproducible, and SubgraphX cannot be restored 2026-12-20
+
+The replacement run (`configs/selection_repro_mm.yaml`) settles the diagnosis
+and raises a second blocker.
+
+**Settled: today's code is self-consistent and the committed arm is the
+outlier.** The run produced 72 cell runs — MUTAG and MolMotif, six
+attributors, two splits, three seeds. Compared on ground-truth AUROC against
+the two existing roots:
+
+| comparison | identical | max absolute difference |
+| --- | --- | --- |
+| re-run vs `selection_delete` | **72 / 72** | **0.000e+00** |
+| re-run vs committed `selection` | 2 / 72 | 4.98e-01 |
+
+Two runs made independently under today's code agree bit for bit; the
+committed arm disagrees with both. Taken with the earlier findings — that
+training is byte-reproducible within a process, and that the committed
+checkpoint store matches no cell of any committed arm — the conclusion is no
+longer an inference. **The committed MUTAG and MolMotif numbers cannot be
+reproduced; the current ones can.**
+
+**New blocker: SubgraphX is unavailable on this toolchain.** All 12 SubgraphX
+cells failed with `No module named 'dig'`. DIG (dive-into-graphs) installs
+only with `--no-deps` — it pins a `typed-argument-parser` that no longer
+builds against modern setuptools — and then fails at import because it needs
+`torch_sparse`, for which no wheel exists: the PyG wheel index stops at torch
+2.9.1 and this environment runs torch 2.11.0 on Python 3.13. PyG itself has
+dropped the dependency (`WITH_TORCH_SPARSE = False`) and supplies its own
+`SparseTensor`.
+
+Patching DIG's import to use PyG's `SparseTensor` was considered and rejected:
+it would alter, unverifiably, what SubgraphX computes, and a repaired
+attributor that silently differs from the published one is worse than a
+missing one.
+
+**Consequence, stated plainly.** The committed `selection` arm carries
+SubgraphX results, so DIG was installable when that run was made and is not
+now. Those SubgraphX cells are therefore not reproducible on this toolchain
+either, and cannot be regenerated to sit beside the 72 that are. The arm was
+*not* landed: `scripts/land_arm.py` refuses it, correctly, because replacing
+six of seven attributors would leave SubgraphX in those blocks scored against
+the old weights while its siblings were scored against the new ones — the
+exact comparability defect `audit.consensus_gate` exists to catch.
+
+So the MUTAG and MolMotif cells of `results/artifacts/selection` remain
+**provisional**, and now for a reason that cannot be cleared by running
+longer. Resolving it requires one of: pinning a toolchain on which DIG
+installs (a torch ≤ 2.9 environment), dropping SubgraphX from the attributor
+set for every dataset rather than two, or reporting the arm as six
+attributors with SubgraphX disclosed as unreproducible. That is a decision
+about the paper's scope, not a defect to be fixed silently, and it is left
+open in `TASKS.md`.
+
+The 72 reproducible cell runs were not committed: they regenerate in roughly
+18 minutes from the committed config with
+
+    cd <empty dir> && ln -s <repo>/data data && ln -s <repo>/configs configs
+    PYTHONPATH=<graphxai>:<repo> python -m molsanity.run_all \
+        --config configs/selection_repro_mm.yaml
+
+which is cheaper than storing 15 MB of partial arm, and keeps the repository
+free of an arm our own landing checks reject.

@@ -100,3 +100,8 @@ rather than from the repo description.
 
 `xelatex` with TeX Gyre Pagella (+ Pagella Math; falls back to Latin Modern
 Math), plus `matplotlib`, `numpy` and `scipy`.
+
+On Debian/Ubuntu `xelatex` is in `texlive-xetex`, which is *not* pulled in by
+`texlive-latex-base`; without it `make` stops immediately on
+`xelatex: No such file or directory`. A container that has `pdflatex` and
+`lualatex` can still be missing it, which is how this was found.

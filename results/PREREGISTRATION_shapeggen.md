@@ -83,3 +83,62 @@ real one.
 
 The audit itself is unchanged for this run. No metric, threshold or guard was
 modified to accommodate ShapeGGen.
+
+---
+
+## Amendment 1 — the dataset changed, the prediction did not (before any data)
+
+**Committed before the replacement run was launched.** Same standard as the
+original: if this amendment's commit is not earlier than the commit adding the
+CrippenLogP out-of-sample artifacts, it is worthless.
+
+**ShapeGGen cannot serve as the test set.** Measured, not assumed: **100% of
+its 164 graphs carry no Bemis–Murcko scaffold** (0 distinct non-empty
+scaffolds), so this repository's own guard fires on it —
+
+> Scaffold split is DEGENERATE: only 0.0% of molecules share a scaffold with
+> another molecule, so this partition is deterministic but not a chemical
+> shift regime. Do not report it as scaffold shift.
+
+A prediction about what happens *under scaffold shift* cannot be tested with a
+random-versus-random contrast. BA-2Motifs, SynthMotifs and SynthMotifsXL are
+non-molecular and fail for exactly the same reason. The original document's
+claim that ShapeGGen was simply "never audited" was also wrong: it appears in
+a committed arm. What it was never part of is the signal search, which is the
+property that actually matters — but the scaffold defect is fatal regardless.
+
+**Replacement: CrippenLogP.** It is molecular, carries exact per-atom ground
+truth (Crippen contributions), admits a genuine scaffold split, and — the
+condition an out-of-sample test actually requires — **took no part in the
+13-signal search.** That search read only `results/artifacts/selection` and
+`results/artifacts/selection_backbones`. `fidelity_ratio` was therefore
+selected without reference to any CrippenLogP data.
+
+**What is weaker about this, stated plainly.** This is
+previously-generated-but-unused data, not never-seen data: `crippen` and
+`crippen_gps` exist as committed arms at 20 molecules and 2 seeds. I have not
+examined their shift behaviour and the signal was not chosen from them, so the
+forking path is closed — but "a dataset I never looked at for this question"
+is a weaker guarantee than "a dataset that did not exist", and the result
+should be read with that discount.
+
+**Unchanged from the original:** the signal (`fidelity_ratio` alone), the
+candidate (`faith_drop_only`), the target (absolute `gt_auroc` drop),
+seed-pooled arms, positive direction, one-tailed Spearman, p < 0.05
+uncorrected, 12-arm minimum, and what each outcome licenses. **No other
+signal will be substituted if this one fails.**
+
+**Powering.** The existing CrippenLogP arms give only 10 (5 attributors × 2
+backbones), below the pre-registered minimum of 12, so peeking at them would
+be underpowered by this document's own rule. `configs/crippen_oos.yaml`
+therefore runs 5 backbones × 6 attributors = **30 arms** at the selection
+sweep's budget (200 molecules, 3 seeds, 180 cell runs). The 30 arms are fixed
+here, before the run, so the arm count cannot be adjusted after seeing the
+coefficient.
+
+**One further deviation, declared now:** CrippenLogP is a regression task, so
+`accuracy` is undefined on it. This does not touch the pre-registered
+candidate — `faith_drop_only` needs no accuracy term — but it does mean the
+`excess` variant cannot be computed here at all. That variant was already
+excluded by the original document, and it stays excluded; it is not being
+dropped now because of anything seen in the data.

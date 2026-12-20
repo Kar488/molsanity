@@ -227,3 +227,46 @@ def test_the_report_renders_without_a_root_of_real_data(tmp_path):
     txt = M.report(M.analyse(tmp_path))
     assert "Does the occlusion operator change any conclusion?" in txt
     assert "Control" in txt
+
+
+# --- seed pooling ------------------------------------------------------------
+
+def test_pooling_collapses_a_cells_seeds_into_one_point(tmp_path):
+    """Three seeds of a cell are three measurements of one cell. Counting them
+    as three independent observations triples n without adding information and
+    makes the p-value optimistic by exactly that much."""
+    for seed in (0, 1, 2):
+        for at, gt, z, d in [("A", 0.9, 0.9, 0.1), ("B", 0.2, 0.1, 0.9),
+                             ("C", 0.5, 0.5, 0.5), ("D", 0.7, 0.3, 0.7)]:
+            _cell(tmp_path, "DS", "GINE", at, "scaffold", seed, [_rec(z, d)],
+                  agg={"gt_auroc": gt, M.ZERO: z, M.DELETE: d})
+    cells = M.load(tmp_path)
+    pooled = M.lead_result(cells, pool_seeds=True)["scaffold"]
+    unpooled = M.lead_result(cells, pool_seeds=False)["scaffold"]
+    assert pooled["n"] == 4, "pooling did not collapse the seeds"
+    assert unpooled["n"] == 12
+    # Same relationship, so the coefficient should agree; only n differs.
+    assert pooled["rho_zeroing"] == pytest.approx(unpooled["rho_zeroing"])
+    assert pooled["p_zeroing"] > unpooled["p_zeroing"], (
+        "the unpooled p-value must be the optimistic one")
+    assert pooled["n_cell_runs"] == 12
+
+
+def test_the_pooled_point_is_the_mean_over_that_cells_seeds(tmp_path):
+    for seed, z in [(0, 0.0), (1, 0.5), (2, 1.0)]:
+        _cell(tmp_path, "DS", "GINE", "A", "scaffold", seed, [_rec(z, z)],
+              agg={"gt_auroc": 0.5, M.ZERO: z, M.DELETE: z})
+    for at, v in [("B", 0.1), ("C", 0.2), ("D", 0.3)]:
+        _cell(tmp_path, "DS", "GINE", at, "scaffold", 0, [_rec(v, v)],
+              agg={"gt_auroc": v, M.ZERO: v, M.DELETE: v})
+    lr = M.lead_result(M.load(tmp_path), pool_seeds=True)["scaffold"]
+    assert lr["n"] == 4
+    assert lr["n_cell_runs"] == 6
+
+
+def test_the_report_shows_both_poolings(tmp_path):
+    _grid(tmp_path, [("A", 0.9, 0.9, 0.1), ("B", 0.2, 0.1, 0.9),
+                     ("C", 0.5, 0.5, 0.5), ("D", 0.7, 0.3, 0.7)])
+    txt = M.report(M.analyse(tmp_path))
+    assert "seed-pooled" in txt
+    assert "unpooled" in txt

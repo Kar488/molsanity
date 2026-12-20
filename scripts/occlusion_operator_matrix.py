@@ -116,17 +116,27 @@ def _spearman(a, b):
     return rho, p
 
 
-def lead_result(cells: dict) -> dict:
+def lead_result(cells: dict, pool_seeds: bool = True) -> dict:
     """The paper's headline, recomputed under each operator.
 
     Across cells, is occlusion faithfulness related to ground-truth
-    localisation? The manuscript reports a coefficient indistinguishable from
-    zero under the zeroing operator. If the deleting operator produces a
-    relationship, the headline was an artefact of the instrument.
+    localisation? If the two operators disagree about the answer, the headline
+    was a property of the instrument.
+
+    ``pool_seeds`` averages the three seeds of a cell into one point before
+    correlating, which is the unit the manuscript's lead figure uses. It
+    matters, and getting it wrong inflates significance: three seeds of the
+    same (dataset, backbone, attributor, split) are not three independent
+    observations of the relationship, they are three measurements of one cell.
+    Treating them separately triples n while adding no independent
+    information, and the p-value falls accordingly. Both are computed, because
+    the unpooled version is what a reader would get by counting rows in the
+    artifact tree and the difference between them should be visible rather
+    than chosen.
     """
     out = {}
     for split in (None, "scaffold", "random"):
-        rows = []
+        acc: dict[tuple, list[tuple[float, float, float]]] = defaultdict(list)
         for (ds, bb, at, sp, sd), blob in cells.items():
             if split is not None and sp != split:
                 continue
@@ -135,7 +145,13 @@ def lead_result(cells: dict) -> dict:
             z, d = _num(agg.get(ZERO)), _num(agg.get(DELETE))
             if gt is None or z is None or d is None:
                 continue
-            rows.append((gt, z, d, ds, bb, at, sp, sd))
+            key = (ds, bb, at, sp) if pool_seeds else (ds, bb, at, sp, sd)
+            acc[key].append((gt, z, d))
+        rows = [(statistics.fmean(v[0] for v in vs),
+                 statistics.fmean(v[1] for v in vs),
+                 statistics.fmean(v[2] for v in vs),
+                 len(vs))
+                for vs in acc.values()]
         key = split or "both_splits"
         if len(rows) < 4:
             out[key] = {"n": len(rows)}
@@ -145,6 +161,8 @@ def lead_result(cells: dict) -> dict:
         rd, pd_ = _spearman([r[2] for r in rows], gts)
         out[key] = {
             "n": len(rows),
+            "pooled_seeds": pool_seeds,
+            "n_cell_runs": sum(r[3] for r in rows),
             "rho_zeroing": rz, "p_zeroing": pz,
             "rho_deleting": rd, "p_deleting": pd_,
             "zeroing_significant": (pz is not None and pz < 0.05),
@@ -229,7 +247,11 @@ def analyse(root: Path) -> dict:
         "datasets": sorted({k[0] for k in cells}),
         "attributors": sorted({k[2] for k in cells}),
         "per_molecule": per_molecule(cells),
-        "lead_result": lead_result(cells),
+        # Pooled is the headline unit; unpooled is what counting rows in the
+        # artifact tree would give. Reported together so the inflation is
+        # visible rather than a choice made off-stage.
+        "lead_result": lead_result(cells, pool_seeds=True),
+        "lead_result_unpooled": lead_result(cells, pool_seeds=False),
         "selection": selection(cells),
         "controls": controls(cells),
     }
@@ -271,16 +293,27 @@ def report(R: dict) -> str:
       "localisation? The manuscript reports a coefficient indistinguishable "
       "from zero under zeroing.")
     w("")
-    w("| split | n | rho (zeroing) | p | rho (deleting) | p |")
-    w("| --- | --- | --- | --- | --- | --- |")
-    for k, v in R["lead_result"].items():
-        if v.get("n", 0) < 4 or v.get("rho_zeroing") is None:
-            w(f"| {k} | {v.get('n', 0)} | --- | --- | --- | --- |")
-            continue
-        w(f"| {k} | {v['n']} | {v['rho_zeroing']:+.3f} | "
-          f"{v['p_zeroing']:.3f} | {v['rho_deleting']:+.3f} | "
-          f"{v['p_deleting']:.3f} |")
+    w("Seeds of a cell are averaged into one point first: three seeds of the "
+      "same cell are three measurements of one cell, not three independent "
+      "observations, and treating them separately triples n without adding "
+      "information. The unpooled figures follow, so the difference is "
+      "visible.")
     w("")
+    for label, key in (("seed-pooled (the reportable unit)", "lead_result"),
+                       ("unpooled, one point per cell run",
+                        "lead_result_unpooled")):
+        w(f"**{label}**")
+        w("")
+        w("| split | n | rho (zeroing) | p | rho (deleting) | p |")
+        w("| --- | --- | --- | --- | --- | --- |")
+        for k, v in R[key].items():
+            if v.get("n", 0) < 4 or v.get("rho_zeroing") is None:
+                w(f"| {k} | {v.get('n', 0)} | --- | --- | --- | --- |")
+                continue
+            w(f"| {k} | {v['n']} | {v['rho_zeroing']:+.3f} | "
+              f"{v['p_zeroing']:.3f} | {v['rho_deleting']:+.3f} | "
+              f"{v['p_deleting']:.3f} |")
+        w("")
     for k, v in R["lead_result"].items():
         if v.get("rho_zeroing") is None:
             continue

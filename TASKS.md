@@ -1347,3 +1347,48 @@ Open, in priority order:
       downstream of one — a methodological decision, not a repair. If taken,
       it needs its own `MODEL_SELECTION_VERSION` bump, a full re-run, and a
       reproduction control against the committed numbers.
+
+- [x] **JCIM blocker 3b (back matter) was already done; the checklist was
+      stale. 2026-12-20.** `paper/SUBMISSION.md` listed `Corresponding
+      Authors`, `Author Contributions` and `Funding and Competing Interests` as
+      **missing from the manuscript** and `Data and code availability` as
+      sitting after Acknowledgements under the wrong heading. All four had been
+      fixed; nothing checked, so the list stayed wrong for three days. Verified
+      by reading the section order out of `body.tex` rather than by eye: the
+      five sections the accepted M-JEPA manuscript carries are all present and
+      in its order, with Acknowledgements inserted --- deliberately, since
+      M-JEPA has none and ours carries the generative-AI disclosure the
+      guidelines ask for.
+      **Pinned by `tests/test_back_matter_structure.py`** (10 tests) so the
+      structure cannot regress and the checklist cannot go stale again without
+      a test failing: each accepted section present, the order, ACS's heading
+      rather than ours, an ORCID and an email per author in the corresponding
+      block, funding and competing interests both covered, and the AI
+      disclosure protected against being "tidied" toward the exemplar by
+      someone reading only the comparison table.
+      **Blocker 3 (abstract length) is also resolved**: 248 words against the
+      239 JCIM accepted from this author, held by a test. Only the sentence
+      count remains over the "3--4 sentences" instruction, which M-JEPA's
+      accepted five-sentence abstract shows is not enforced literally.
+      **Reference style is the one structural difference left** --- ours is
+      initials-first, ACS is surname-first --- and is deliberately deferred,
+      as `SUBMISSION.md` recommends, because ACS typesets the version of
+      record itself.
+
+- [x] **The archive-gap sentence now accounts for the backbone extension.**
+      Landing `selection_backbones` took the arms outside tag
+      `v1.0.0-jcheminf` from 8 to 9. The count was already computed from
+      `git ls-tree` on each build so it could not go stale, but the prose
+      enumerating *what* those arms carry named only the crossed design, the
+      signed-oracle arm and the GraphMask revalidation. It now names the
+      cross-backbone gating extension too, guarded on
+      `\ifHasGateBackboneExtension`.
+
+- [ ] **Everything left on the JCIM checklist needs the author, not the
+      build.** Licence on the Journal Publishing Agreement (do not assume
+      CC BY); sign-off on the three TOC-graphic statistics --- confirmed
+      current 2026-12-20, `26 of 30`, `1 of 16`, `3 of 12`, none of which
+      reads from the new records root --- and on the originality declaration;
+      the ChemRxiv DOI and version; whether the institutional address is still
+      live; and a fresh release tag plus Zenodo deposit, keeping
+      `v1.0.0-jcheminf` unrenamed because the existing deposit is keyed to it.

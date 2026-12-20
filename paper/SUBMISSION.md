@@ -291,7 +291,15 @@ faithfulness with correctness.
 
 JCIM's general instruction is "An abstract of 3–4 sentences is required"
 **[verified]**, and the 75-word limit on the page belongs to Letters, not to
-Articles. The abstract above is ~350 words and well over four sentences.
+Articles.
+
+**Largely resolved 2026-12-20.** The abstract was ~350 words when this section
+was written. It is now **248 words**, asserted by
+`tests/test_paper_checks.py::test_the_rendered_abstract_fits_the_journal_word_limit`,
+which also refuses anything under 200 so that a macro block failing to expand
+cannot pass as a short abstract. That is within nine words of the 239 JCIM
+accepted from this author. What remains open is only the sentence count: ours
+is still well over four, as M-JEPA's accepted five-sentence abstract was.
 
 **What M-JEPA shows [established from the accepted manuscript, 2026-12-17].**
 The accepted-manuscript version of M-JEPA (same corresponding author, JCIM,
@@ -676,15 +684,19 @@ paragraph. See *The abstract length is an open decision* above.
 
 | M-JEPA (accepted) | MolSanity (current) |
 | --- | --- |
-| Data and Software Availability | `Data and code availability`, **after** Acknowledgements |
+| Data and Software Availability | present ✅ under that exact heading, **before** Supporting Information |
 | Supporting Information — nonsentence items ending `( docx)` | Supporting Information, nonsentence items ending `(PDF)` / `(CSV)` ✅ |
-| **Corresponding Authors** — name, affiliation, ORCID, email, per author | **missing** — ORCID is on the title page only |
-| **Author Contributions** | **missing from the manuscript** (paste-ready text exists in this file, for the form) |
-| **Funding and Competing Interests** | **missing** |
+| **Corresponding Authors** — name, affiliation, ORCID, email, per author | present ✅ (added since; `body.tex` `\section{Corresponding Authors}`) |
+| **Author Contributions** | present ✅ in the manuscript as well as on the form |
+| **Funding and Competing Interests** | present ✅ |
 | — (no Acknowledgements section) | Acknowledgements, carrying the generative-AI disclosure |
 | References, ACS style | References, numeric/initials-first style |
 
-**What to change, in order of how likely a desk check is to catch it:**
+**What to change, in order of how likely a desk check is to catch it.**
+**Items 1–4 are done as of 2026-12-20**; only the reference style remains, and
+this table's own "missing" entries above were stale until then. The structure
+is now pinned by `tests/test_back_matter_structure.py`, so it cannot regress
+and this list cannot go stale again without a test failing.
 
 1. **Add a `Corresponding Authors` block** before the references, in M-JEPA's
    shape: name — affiliation; ORCID URL; email, for each author. This is the
@@ -729,25 +741,35 @@ Ordered by what blocks the upload.
    page does not provide. Source archive stays built as a fallback.
 2. **Licence.** Read the Journal Publishing Agreement on the form. Do not
    assume CC BY.
-3. **Abstract length.** No longer a binary. JCIM accepted 203 words in 5
-   sentences plus a Scope paragraph from this author, so the "3–4 sentences"
-   instruction is not enforced literally — but ours is ~350 words, half as
-   long again as what was accepted. Decide between submitting as is and
-   trimming toward ~240 with a separate Scope paragraph. See *The abstract
-   length is an open decision*.
-3b. **Back matter structure.** The accepted M-JEPA manuscript carries
-   `Corresponding Authors`, `Author Contributions` and `Funding and Competing
-   Interests` sections that ours does not have at all, and puts availability
-   before Supporting Information under ACS's own heading. See *What JCIM
-   accepted from this author*. Mechanical, but it is the most visible
-   difference between our manuscript and one this journal has accepted.
+3. ~~**Abstract length.**~~ **Resolved 2026-12-20.** The abstract is now
+   **248 words**, against the 239 JCIM accepted from this author, and a test
+   holds it at or under 250. Only the sentence count is still over the "3–4
+   sentences" instruction, which M-JEPA's accepted five-sentence abstract
+   shows is not enforced literally. See *The abstract length is an open
+   decision*.
+3b. ~~**Back matter structure.**~~ **Resolved; it was already done and this
+   list was stale.** `Corresponding Authors`, `Author Contributions` and
+   `Funding and Competing Interests` are all present, and `Data and Software
+   Availability` sits under that exact ACS heading before Supporting
+   Information, which is M-JEPA's own order. Verified by reading the section
+   order out of `body.tex` rather than by eye, and pinned by
+   `tests/test_back_matter_structure.py`. The one remaining difference is the
+   **reference style** — ours is initials-first, M-JEPA's accepted references
+   are ACS surname-first. ACS typesets the version of record itself, so this
+   is the cheapest item here and is deliberately left until a revision is
+   requested.
 4. ~~**TOC graphic.** Establish whether an Article needs one, and to what
    spec.~~ **Resolved 2026-12-15.** The ACS specification document says a
    graphic must accompany every manuscript, with no article-type exception.
    One is built at the 3.25 × 1.75 in cap by `paper/figs/make_toc_graphic.py`
    (`fig_toc_graphic.{pdf,eps,tif}`) and placed in `main.tex`. **Still needs
    your sign-off** on the three statistics it displays and on the originality
-   declaration that accompanies it.
+   declaration that accompanies it. **Confirmed current 2026-12-20**: the
+   graphic was regenerated after the backbone sweep landed and its rendered
+   text is byte-identical in content — `26 of 30`, `1 of 16`, `3 of 12`. None
+   of the three reads from the new records root, so landing it did not move
+   them. The sign-off is on whether these are the three you want on the cover,
+   not on whether they are current.
 5. **ChemRxiv DOI and version.** Confirm both; the cover letter's difference
    list depends on which version is posted.
 6. **Corresponding address.** Confirm the institutional address is still live.

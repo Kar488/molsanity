@@ -1,15 +1,25 @@
 # Reviewer comments, J. Cheminformatics, and what has been done about each
 
 The manuscript was rejected by the Journal of Cheminformatics on 2026-12-12
-after review by two reviewers (editor: Gian Marco Ghiandoni). The decision
-letter cites the robustness and generalisability of the findings, benchmark
-coverage, experimental design and statistical analysis, and the framing,
-structure and presentation of the manuscript.
+after review by two reviewers. The decision letter cites the robustness and
+generalisability of the findings, benchmark coverage, experimental design and
+statistical analysis, and the framing, structure and presentation of the
+manuscript.
 
 Until 2026-12-17 the reviewer reports were not in this repository at all, so
 nothing had been checked against them: the revision work since the rejection
 was driven by the author's own reads and by adversarial reviewer *agents*, not
 by these comments. This file is the first audit against the real ones.
+
+**This file is deliberately a paraphrase.** Peer review is confidential by
+convention, this repository is public, and neither the reviewers nor the
+handling editor agreed to be quoted here. So the decision letter and the two
+reports are **not** committed anywhere in this repository, no reviewer or
+editor is named, and nothing below is a direct quotation of what they wrote.
+What is quoted is the *manuscript's own* text, where a comment is about a
+specific phrase in it. Every comment is restated in the author's words, which
+is enough to track what has been answered and is all this file is for. The
+reviewers' genders are not known, so they are referred to as *they*.
 
 **Status key.** `DONE` — the comment is answered in the current manuscript.
 `PARTLY` — something moved in that direction but the comment is not satisfied.
@@ -23,7 +33,7 @@ Line references are to `body.tex` at the commit that added this file.
 
 ## Reviewer 1
 
-### R1.1 — the empirical base is too thin (5 ground-truth arms, Q p=0.074, I²=53%, 0/5 LOO significant, dropping MUTAG flips the sign) — **REPORTED, not fixed**
+### R1.1 — too few ground-truth arms to generalise from (5 arms, Q p=0.074, I²=53%, 0/5 LOO significant, dropping MUTAG flips the sign) — **REPORTED, not fixed**
 
 Still 5 pooled ground-truth arms (`\nPooledArms` = 5). No arm was added to the
 pooled analysis; `CrippenLogP` is a sixth arm but answers a different question
@@ -37,11 +47,11 @@ MUTAG-drop sign reversal is in the lead **figure's own panel (c)**, not in the
 limitations — a deliberate choice so the claim and its scope are read
 together.
 
-That is an honest answer to "you cannot support general claims beyond those 5
-tasks": the general claims were withdrawn. It is not an answer to "the base is
-too thin", which needs more arms.
+That is an honest answer to the charge that the results cannot support general
+claims beyond those five tasks: the general claims were withdrawn. It is not an
+answer to the charge that the base is too small, which needs more arms.
 
-### R1.2 — no realistic multi-centre ADMET/toxicity rationales; ceiling effects make 7-point Spearman unstable — **PARTLY**
+### R1.2 — the five arms are single-substructure tasks, not realistic ADMET or toxicity rationales, and ceiling effects destabilise a 7-point Spearman — **PARTLY**
 
 Datasets unchanged. MolMotif/MolMotifHard/Benzene/FluorideCarbonyl still test
 single substructures, and MUTAG still uses the SMARTS nitro proxy.
@@ -87,33 +97,42 @@ report `seed=None` — so which seed produced 26/30 cannot now be recovered
 without a re-run. The manuscript discloses this (body ~2914) rather than
 implying the seed is known, and the table caption says the seed is unrecorded.
 
-Disclosure is not what the reviewer asked for. He asked for the test to be run
-per seed, which is a re-run of the selection arm with the seed in the records
-path. The writer now records it; the committed data predates that.
+Disclosure is not what the reviewer asked for. They asked for the test to be
+run per seed, which is a re-run of the selection arm with the seed in the
+records path. The writer now records it; the committed data predates that.
 
 The second half — only one Bemis–Murcko rule and ratio tested — is also OPEN,
 and overlaps R2's splitting comment.
 
-### R1.6 — include an AI usage declaration — **DONE**
+### R1.6 — include an AI usage declaration; and figures with detailed text inside them are a common tell for AI-generated plots — **PARTLY**
 
 `\section{Acknowledgements}` carries a `Generative AI disclosure` paragraph
 stating that an AI coding assistant was used in software development and
 manuscript preparation and was not used to generate, select or interpret
-results.
+results. **That half is DONE.**
 
 Note the tension with the venue: the accepted M-JEPA manuscript at JCIM has no
 Acknowledgements section and no such disclosure, although the ACS guidelines
 page asks for one. Ours keeps it.
 
+**The second half was not recorded here until 2026-12-20, and the entry read
+DONE on the declaration alone.** The comment also observes that an analysis
+figure carrying detailed text inside the panel is a common pattern in
+AI-generated plots. That converges with R2's Figure 6 panel B comment, which is
+fixed, so it may be answered in substance for that panel — but it was made
+about the figure set, not one panel, and no pass has been made over the others
+to check how much text sits inside panels rather than in captions. Until that
+pass happens this is PARTLY, not DONE.
+
 ---
 
 ## Reviewer 2
 
-Reviewer 2's framing — "the manuscript reads as largely AI-generated and
-minimally edited" — is the comment with the widest blast radius, because every
-specific example he gives is a symptom of the same thing: text about the
-*codebase* that survived into text about the *science*. All five examples are
-now addressed (2026-12-17).
+Reviewer 2's framing — that the manuscript reads as largely unedited model
+output — is the comment with the widest blast radius, because every specific
+example they give is a symptom of the same thing: text about the *codebase*
+that survived into text about the *science*. All five examples are now
+addressed (2026-12-17).
 
 ### Unreviewed AI content
 
@@ -121,7 +140,7 @@ now addressed (2026-12-17).
 | --- | --- |
 | Abstract's last sentence, "committed artifacts" | **DONE** — removed 2026-12-17 |
 | Table 1 caption says "the audit" rather than the name; a `seed_variance.md` note in a row | **DONE** — the `seed_variance.md` reference is gone and the caption reads "Where **MolSanity** sits relative to existing evaluation frameworks". Pinned by `test_the_related_work_table_is_named_after_the_method` |
-| Table 2 (the run ledger) "shows only that the experiments ran successfully... should be removed" | **DONE** — no longer typeset. Its counts are quoted from macros in the coverage paragraph; the ledger ships with the released artifacts. Declared unused with its reason in `test_every_generated_table_is_used_or_declared_unused` |
+| Table 2 (the run ledger) shows only that the experiments ran, makes no other point, and should be removed | **DONE** — no longer typeset. Its counts are quoted from macros in the coverage paragraph; the ledger ships with the released artifacts. Declared unused with its reason in `test_every_generated_table_is_used_or_declared_unused` |
 | Section 5.8, a benchmark's node labels / two dependencies harder to install | **DONE** — the dependency paragraph is cut to the fact and why it is worth recording (the install narrative is gone, and was out of date: GraphXAI installs from a source checkout). The BA-2Motifs passage keeps the structural verification and the refuse-rather-than-guess guard and loses the loader internals |
 | Section 9 device policy, CPU-only because of `fork` | **DONE** — condensed to its reproducibility consequence (GNNExplainer matches to two decimals, not more); the `fork` rationale is gone |
 
@@ -178,11 +197,15 @@ now addressed (2026-12-17).
 
 | | DONE | PARTLY | OPEN |
 | --- | --- | --- | --- |
-| Reviewer 1 (6) | 1 | 4 | 1 |
+| Reviewer 1 (6) | 0 | 5 | 1 |
 | Reviewer 2 major (12) | 8 | 2 | 2 |
 | Reviewer 2 figures (4) | 4 | 0 | 0 |
 | Reviewer 2 minor (12) | 11 | 1 | 0 |
-| **Total (34)** | **24** | **7** | **3** |
+| **Total (34)** | **23** | **8** | **3** |
+
+R1.6 moved from DONE to PARTLY on 2026-12-20; it had been counted done on the
+AI-usage declaration while the second half of the comment was not recorded at
+all. No other count has changed.
 
 Still open or partly done, and why:
 
@@ -203,6 +226,10 @@ Still open or partly done, and why:
   example has context), but the numbered contributions list with macro-driven
   statistics is still in the introduction.
 - **R2: one-sided tests** — explained rather than changed.
+- **R1.6: text inside figure panels** — the AI-usage declaration is in, but the
+  comment's second half, that detailed text inside an analysis panel is a tell
+  for AI-generated plots, has had no pass over the figure set. Figure 6 panel B
+  was fixed because R2 named it; the others have not been checked.
 
 ## What this means for the resubmission
 
@@ -212,11 +239,11 @@ performance as a confounder (R2) and the missing sign/direction analysis
 (R1.4) — and the second of those became a new section and a new headline
 result. It also withdrew the general claims R1.1 attacked.
 
-The presentation complaints, which is what the editor's letter led with
-("significant improvements are needed in the scientific framing, structure and
-presentation"), were then worked through on 2026-12-17. Reviewer 2's central
-charge is that the manuscript reads as unedited model output; all five of his
-examples are now addressed and eleven of his twelve minor points are done.
+The presentation complaints, which is what the decision letter led with — it
+asked for significant improvement in the scientific framing, structure and
+presentation — were then worked through on 2026-12-17. Reviewer 2's central
+charge is that the manuscript reads as unedited model output; all five of their
+examples are now addressed and eleven of their twelve minor points are done.
 
 What is left is of two kinds. Most of it is a decision, not a task: whether to
 replace the Tier 2/3 datasets with OpenADMET, whether the no-ground-truth
@@ -229,7 +256,9 @@ Two items are neither cheap nor decided:
 - **R1.5**, running the selection-consistency test per seed, needs the
   selection arm re-run so the records carry their seed. The headline 26-of-30
   rests on it. `configs/selection.yaml` is that re-run; it is in progress.
-- **R2's restructure**, which the editor explicitly called "beyond the scope of
-  a conventional revision". The forward references the comment named are
+- **R2's restructure.** The decision letter judged the work needed here to go
+  beyond what a conventional revision covers, and said so of the submission as
+  a whole, not of this comment alone — it also asked for the experimental
+  strategy to be reconsidered. The forward references the comment named are
   fixed, but the introduction still carries a numbered contributions list with
-  statistics in it, which is the shape he objected to.
+  statistics in it, which is the shape that was objected to.

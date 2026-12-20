@@ -885,6 +885,16 @@ not clear a bar set in advance. **The defensible statement is that
 `fidelity_ratio` is the candidate worth testing on data that has not been
 looked at, not a detector that works.**
 
+A pre-registered out-of-sample test of exactly that candidate is fixed in
+`results/PREREGISTRATION_shapeggen.md` and implemented by
+`scripts/preregistered_test.py`. Its power is stated here so the result is
+readable whichever way it falls: against the predicted rho=0.247, the 30
+arms CrippenLogP admits give power 0.37, and 80% power would need 101 arms,
+which no out-of-sample data this project holds can supply. A confirmation
+would therefore be informative and a null would **not** be evidence against
+the signal. See the 2026-12-20 entry in `LIMITATIONS.md` for the correction
+to the pre-registration's original, invalid, outcome rule.
+
 ### What this does to the OpenADMET claim
 
 The OpenADMET measurement stands --- top-1 occlusion agreement really does

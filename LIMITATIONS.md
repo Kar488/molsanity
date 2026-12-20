@@ -1688,6 +1688,64 @@ the arms where both can be measured the two are unrelated. This is the paper's
 own thesis applied to the paper's own proposal, which is the standard it should
 be held to.
 
+## My own pre-registration had an invalid inference rule 2026-12-20
+
+`results/PREREGISTRATION_shapeggen.md` fixed the out-of-sample test before
+any data existed, which is the right instinct and does not make the document
+correct. Two of its claims were wrong, and Amendment 2 corrects them before
+any score was produced. Both errors are mine and both are recorded because a
+pre-registration that quietly revises itself is worth less than none.
+
+**The outcome rule licensed a refutation the design cannot support.** The
+original said `p >= 0.05` would show the nearest miss "was the luckiest of 13
+draws" and that `fidelity_ratio` should be "explicitly withdrawn as a
+candidate". A power calculation says otherwise. For the effect actually
+predicted (rho = 0.247), a one-tailed Spearman test at alpha = 0.05 has:
+
+| arms | power |
+| --- | --- |
+| 12 (the document's own floor) | 0.19 |
+| 30 (the CrippenLogP run) | 0.37 |
+| 50 | 0.53 |
+| 101 | 0.80 |
+
+At 30 arms the test is likelier to miss a real effect of the predicted size
+than to find it, and the smallest effect it can detect at 80% power is
+rho = 0.445 — nearly twice what was predicted. A null is therefore equally
+consistent with "nothing is there" and "the predicted effect is there and we
+could not see it". **`refuted` is removed from this test's outcome space**;
+`scripts/preregistered_test.py` can now return only `confirmed`,
+`not_confirmed` or `inconclusive`, and a test enforces that. The null branch
+of the manuscript prose says the signal is neither withdrawn nor supported
+and prints the arm count that would settle it.
+
+The 12-arm floor was itself unjustified — chosen as a round number for
+"enough to compute a rank correlation", not from any power argument. It
+survives only as the point below which no coefficient is computed at all.
+Worth stating plainly: **no run reachable with this project's out-of-sample
+data can reach 80% power.** 101 arms are needed, CrippenLogP admits 30
+(5 backbones x 6 attributors on one dataset), and every other molecular
+ground-truth dataset is in-sample. That is a limit on the question, not a
+limit of this particular run.
+
+**The ShapeGGen audit is larger than Amendment 1 said.** Amendment 1 had
+already corrected the original "never audited" claim. Measured precisely:
+`results/artifacts/audit` holds 14 ShapeGGen cells (1 backbone x 7
+attributors x 2 nominal splits) at 50 molecules each. ShapeGGen had already
+been dropped as a test set over its degenerate scaffold split, so this does
+not change the design, but the record should be accurate about scale.
+
+**Disclosed peek.** Establishing the above meant reading `gt_auroc` on all 14
+of those ShapeGGen cells on both nominal splits. No `fidelity_ratio` was read
+on them and no correlation of any kind was computed. ShapeGGen is not the
+test set, so the CrippenLogP test is untouched — it is disclosed because a
+pre-registration that discloses only the harmless peeks is not one.
+
+**Credit where due:** the invalid outcome rule was caught by a reader of the
+pre-registration, not by this build, and it was caught before any
+out-of-sample score existed. Three earlier entries in this file record
+corrections that arrived only after a number had been published.
+
 ## The committed MUTAG/MolMotif numbers are proven irreproducible, and SubgraphX cannot be restored 2026-12-20
 
 The replacement run (`configs/selection_repro_mm.yaml`) settles the diagnosis

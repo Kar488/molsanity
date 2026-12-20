@@ -13,6 +13,16 @@
   threshold  p < 0.05, uncorrected
   minimum    12 arms, below which the result is inconclusive, not negative
 
+Amendment 2 (2026-12-20, before any score) corrects the inference rule the
+original document got wrong. At the 30 arms this project's out-of-sample data
+admits, a one-tailed test for rho = 0.247 has 0.37 power; at the 12-arm floor,
+0.19. A null is therefore consistent with both "no effect" and "the predicted
+effect, unseen", and nothing in it distinguishes them. So `refuted` is not an
+outcome this test can return. The two it can return are `confirmed` and
+`not_confirmed`, and the power achieved is computed here -- from the
+pre-registered effect size and the realised arm count -- so the reader of any
+null can see what it was capable of detecting.
+
 This is deliberately a separate script from `shift_detector.py`. That one
 searches; this one does not. It takes no `--signal` flag, no `--candidate`
 flag and no choice of scale, because every such flag is a degree of freedom
@@ -32,7 +42,7 @@ import json
 import math
 from pathlib import Path
 
-from scipy.stats import spearmanr
+from scipy.stats import norm, spearmanr
 
 import sys
 
@@ -48,6 +58,49 @@ TARGET = "gt_auroc"
 MIN_ARMS = 12
 #: The threshold, uncorrected because there is exactly one test.
 ALPHA = 0.05
+#: The effect the original sweep reported for this signal. Fixed here so the
+#: power of any null is computed against the size actually predicted rather
+#: than against whatever the data turns out to show.
+PREDICTED_RHO = 0.247
+
+
+def power(rho: float, n: int, alpha: float = ALPHA) -> float | None:
+    """Power of a one-tailed Spearman test for `rho` at `n` arms.
+
+    Fisher's z on the rank correlation. Approximate, and quoted to two
+    decimals for that reason -- the point it makes does not turn on the third.
+    """
+    if n is None or n < 5 or not 0 < abs(rho) < 1:
+        return None
+    z = math.atanh(rho)
+    se = 1.0 / math.sqrt(n - 3)
+    return float(1.0 - norm.cdf(norm.ppf(1.0 - alpha) - z / se))
+
+
+def arms_for_power(rho: float, target: float = 0.80,
+                   alpha: float = ALPHA) -> int | None:
+    """Smallest arm count reaching `target` power, for stating the shortfall."""
+    for n in range(5, 100001):
+        pw = power(rho, n, alpha)
+        if pw is not None and pw >= target:
+            return n
+    return None
+
+
+def detectable_rho(n: int, target: float = 0.80,
+                   alpha: float = ALPHA) -> float | None:
+    """Smallest effect `n` arms can detect at `target` power."""
+    if n is None or n < 5:
+        return None
+    lo, hi = 0.0, 0.999
+    for _ in range(200):
+        mid = (lo + hi) / 2.0
+        pw = power(mid, n, alpha)
+        if pw is None or pw < target:
+            lo = mid
+        else:
+            hi = mid
+    return float(hi)
 
 
 def one_tailed_greater(xs, ys) -> tuple[float | None, float | None, int]:
@@ -138,6 +191,10 @@ def run(roots: list[Path]) -> dict:
     r, p, n = one_tailed_greater(
         [x["faith_drop"] for x in usable], [x["gt_drop"] for x in usable])
     out["rho"], out["p_one_tailed"], out["n"] = r, p, n
+    out["predicted_rho"] = PREDICTED_RHO
+    out["power_achieved"] = power(PREDICTED_RHO, n)
+    out["arms_for_80pct_power"] = arms_for_power(PREDICTED_RHO)
+    out["detectable_rho_at_80pct"] = detectable_rho(n)
     if r is None or p is None:
         out["outcome"] = "inconclusive"
         out["verdict"] = "the coefficient is undefined on these arms"
@@ -150,12 +207,18 @@ def run(roots: list[Path]) -> dict:
             f"a decision rule: rho={r:+.3f} is {100 * r * r:.1f}% of rank "
             f"variance.")
     else:
-        out["outcome"] = "refuted"
+        out["outcome"] = "not_confirmed"
+        pw = out.get("power_achieved")
         out["verdict"] = (
-            f"{SIGNAL} did not predict lost ground-truth localisation out of "
-            f"sample (rho={r:+.3f}, one-tailed p={p:.4f}, n={n}). The nearest "
-            f"miss in the 13-signal sweep was the luckiest of 13 draws. The "
-            f"fidelity-family candidate is withdrawn.")
+            f"{SIGNAL} did not replicate out of sample (rho={r:+.3f}, "
+            f"one-tailed p={p:.4f}, n={n})"
+            + (f", in a test with {pw:.2f} power to detect the predicted "
+               f"rho={PREDICTED_RHO}" if pw is not None else "")
+            + ". No label-free detector is validated. This does not show the "
+              "earlier signal was a fluke: a null at this power is equally "
+              "consistent with the predicted effect being present and unseen, "
+              "so the candidate stands as an untested lead rather than a "
+              "withdrawn or supported one.")
     return out
 
 
@@ -188,6 +251,16 @@ def report(R: dict) -> str:
         L += [f"* Spearman rho: **{_f(R['rho'])}**",
               f"* One-tailed p: **{_f(R['p_one_tailed'], '.4f')}**",
               f"* n: **{R['n']}**"]
+        if R.get("power_achieved") is not None:
+            # Printed on every outcome, not only nulls, so it cannot look
+            # like an excuse produced after an unwelcome result.
+            L += [f"* Power to detect the predicted rho = "
+                  f"{R['predicted_rho']}: **{R['power_achieved']:.2f}**",
+                  f"* Smallest effect detectable at 80% power with "
+                  f"n = {R['n']}: **rho = "
+                  f"{_f(R['detectable_rho_at_80pct'], '.3f')}**",
+                  f"* Arms needed for 80% power at the predicted effect: "
+                  f"**{R['arms_for_80pct_power']}**"]
     L += ["", f"**Outcome: {R['outcome'].upper()}.** {R['verdict']}", "",
           "## Every arm", "",
           "| dataset | backbone | attributor | gt random | gt scaffold | "

@@ -3271,6 +3271,118 @@ def macros():
         print(f"  OpenADMET macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # --- the search for a label-free reliability signal ---------------------
+    # A negative result, and the arithmetic that makes it one: thirteen signals
+    # were tried, so the threshold that matters is the corrected one. Quoting
+    # the uncorrected nearest miss without the count of attempts is how a
+    # search gets published as a discovery.
+    try:
+        import json as _jsd
+        _sd = _jsd.loads(
+            (Path(__file__).resolve().parents[2] / "results"
+             / "shift_detector.json").read_text())
+        _v = _sd["validation"]
+        add("detArms", str(_v["n_arms_usable"]))
+        add("detCellRuns", str(_sd["n_cell_runs"]))
+        _sw = _sd["sweep"]
+        add("detSignals", str(len(_sw["signals_tried"])))
+        add("detTests", str(_sw["n_tests"]))
+        add("detAlphaCorrected", f"{_sw['alpha_bonferroni']:.5f}")
+        add("detNominal", str(_sw["n_nominally_significant"]))
+        add("detSurvivors", str(len(_sw["survivors"])))
+        add_flag("DetNoSurvivors", not _sw["survivors"])
+        add_flag("HasDetector", True)
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasDetector", False)
+        add_flag("DetNoSurvivors", False)
+        print(f"  shift-detector macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
+    # --- the one pre-registered out-of-sample test -------------------------
+    # The 13-signal search in results/SHIFT_DETECTOR.md found no label-free
+    # detector; its nearest miss, `fidelity_ratio`, cannot be cited from that
+    # search because the search chose it. results/PREREGISTRATION_shapeggen.md
+    # fixed the signal, candidate, target, direction, test, threshold and arm
+    # floor before any of this data existed, so exactly one of three outcomes
+    # can be reported and the prose for all three was written in advance.
+    try:
+        import importlib.util as _ilu
+        _repo = Path(__file__).resolve().parents[2]
+        _spec = _ilu.spec_from_file_location(
+            "_prereg", _repo / "scripts" / "preregistered_test.py")
+        _pg = _ilu.module_from_spec(_spec)
+        _spec.loader.exec_module(_pg)
+        _PR = _pg.run([_repo / "results" / "artifacts" / "crippen_oos"])
+        if not _PR["n_cell_runs"]:
+            raise FileNotFoundError(
+                "results/artifacts/crippen_oos holds no cell runs; the "
+                "out-of-sample run has not landed")
+
+        add("preregSignal", tex(_PR["signal"]))
+        add("preregTarget", tex(_PR["target"]))
+        add("preregMinArms", str(_PR["min_arms"]))
+        add("preregAlpha", f"{_PR['alpha']:g}")
+        add("preregCellRuns", str(_PR["n_cell_runs"]))
+        add("preregArms", str(_PR["n_arms_usable"]))
+        add("preregArmsFormed", str(_PR["n_arms_total"]))
+        add("preregOutcome", tex(_PR["outcome"]))
+        _ds = sorted({a["dataset"] for a in _PR["arms"]})
+        add("preregDatasets", _andlist([tex(d) for d in _ds]) or "none")
+        add("preregBackbones",
+            str(len({a["backbone"] for a in _PR["arms"]})))
+        add("preregAttributors",
+            str(len({a["attributor"] for a in _PR["arms"]})))
+        # The coefficient exists only above the arm floor: below it the script
+        # returns before computing one, so there is no number to quote and the
+        # flags must say so rather than leaving a stale macro behind.
+        _has_rho = _PR.get("rho") is not None
+        add_flag("HasPreregRho", _has_rho)
+        if _has_rho:
+            add("preregRho", f"{_PR['rho']:+.3f}")
+            add("preregP", f"{_PR['p_one_tailed']:.4f}")
+            add("preregRankVar", f"{100 * _PR['rho'] ** 2:.1f}")
+        add_flag("PreregConfirmed", _PR["outcome"] == "confirmed")
+        add_flag("PreregNotConfirmed", _PR["outcome"] == "not_confirmed")
+        add_flag("PreregInconclusive", _PR["outcome"] == "inconclusive")
+        # Amendment 2: a null at this power refutes nothing, so the power the
+        # test achieved is a required number beside it, not a footnote.
+        if _PR.get("power_achieved") is not None:
+            add("preregPredictedRho", f"{_PR['predicted_rho']:.3f}")
+            add("preregPower", f"{_PR['power_achieved']:.2f}")
+            add("preregArmsForPower", str(_PR["arms_for_80pct_power"]))
+            add("preregDetectableRho",
+                f"{_PR['detectable_rho_at_80pct']:.3f}")
+            add_flag("HasPreregPower", True)
+        else:
+            add_flag("HasPreregPower", False)
+        # The original sweep's nearest miss, quoted beside the out-of-sample
+        # coefficient so a reader can see whether it replicated or evaporated.
+        try:
+            import json as _jpr
+            _sdj = _jpr.loads(
+                (_repo / "results" / "shift_detector.json").read_text())
+            _best = (_sdj.get("sweep", {}).get("per_signal", {})
+                     .get(_PR["signal"], {}).get("faith_drop_only"))
+            if _best and _best.get("rho") is not None:
+                add("preregInSampleRho", f"{_best['rho']:+.3f}")
+                add("preregInSampleP", f"{_best['p']:.5f}")
+                add_flag("HasPreregInSample", True)
+            else:
+                add_flag("HasPreregInSample", False)
+        except Exception:  # noqa: BLE001
+            add_flag("HasPreregInSample", False)
+        add_flag("HasPrereg", True)
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasPrereg", False)
+        add_flag("HasPreregRho", False)
+        add_flag("HasPreregInSample", False)
+        add_flag("PreregConfirmed", False)
+        add_flag("PreregNotConfirmed", False)
+        add_flag("PreregInconclusive", False)
+        add_flag("HasPreregPower", False)
+        print(f"  pre-registered-test macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
     # Beat 2 of the argument: whether a benchmark's answer key is valid is a
     # property of the (model, benchmark) PAIR. These numbers lived only in
     # results/RESULTS.md, so the manuscript could not state the finding it now

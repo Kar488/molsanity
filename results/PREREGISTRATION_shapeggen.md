@@ -136,9 +136,101 @@ sweep's budget (200 molecules, 3 seeds, 180 cell runs). The 30 arms are fixed
 here, before the run, so the arm count cannot be adjusted after seeing the
 coefficient.
 
-**One further deviation, declared now:** CrippenLogP is a regression task, so
+**One deviation, declared now:** CrippenLogP is a regression task, so
 `accuracy` is undefined on it. This does not touch the pre-registered
 candidate — `faith_drop_only` needs no accuracy term — but it does mean the
 `excess` variant cannot be computed here at all. That variant was already
 excluded by the original document, and it stays excluded; it is not being
 dropped now because of anything seen in the data.
+
+---
+
+## Amendment 2 — the inference rule was wrong (2026-12-20, before any score)
+
+**Committed before the replacement run was launched and before any
+out-of-sample coefficient existed.** Same standard as Amendments 0 and 1.
+
+This amendment corrects **this document**, not the data. Two of its claims
+were wrong, and one of them would have let us publish an overclaim.
+
+### 2a. A nonsignificant result does not refute the signal
+
+The original "What each outcome licenses" said that `p ≥ 0.05` would show the
+nearest miss "was the luckiest of 13 draws" and that the fidelity-family
+result should be "explicitly withdrawn as a candidate". **That inference is
+invalid**, and the arithmetic says so plainly. For the effect actually
+predicted (ρ = 0.247), a one-tailed Spearman test at α = 0.05 has:
+
+| arms | power to detect ρ = 0.247 |
+|---|---|
+| 12 (this document's floor) | 0.19 |
+| 30 (the CrippenLogP run) | 0.37 |
+| 50 | 0.53 |
+| 101 | 0.80 |
+
+At 30 arms the test is **more likely to miss a real effect of that size than
+to find it**. The smallest effect this design can detect at 80% power is
+ρ = 0.445, nearly twice the effect predicted. A null here is therefore
+consistent with both "there is nothing" and "there is something of the
+predicted size and we could not see it", and nothing in the result
+distinguishes them.
+
+The 12-arm floor was itself badly calibrated: it was chosen as a round number
+for "enough to compute a rank correlation", not from any power argument, and
+19% power is not a floor worth having. It is retained only as the point below
+which no coefficient is computed at all.
+
+**The outcome space is corrected to two, not three:**
+
+* **p < 0.05, ρ positive — CONFIRMED.** Unchanged, and still meaningful: a
+  test can find an effect it was underpowered to guarantee finding. Reported
+  with its effect size (ρ² as rank variance) and as one dataset, not a tool.
+* **p ≥ 0.05 — NOT CONFIRMED.** The prediction did not replicate out of
+  sample *in a test underpowered to refute it*. The paper reports that no
+  label-free detector was **validated**, which is the claim the evidence
+  supports. The fidelity-family signal is **not** reported as a fluke, is
+  **not** withdrawn as false, and is **not** cited as support either. It
+  stands as an untested lead, with the power figure stated so a reader can
+  see why.
+* **Fewer than 12 arms — NOT TESTED.** Unchanged.
+
+"Refuted" is removed as an available outcome of this test. No run reachable
+with this project's out-of-sample data can supply it: 80% power needs 101
+arms, and CrippenLogP admits 30 (5 backbones × 6 attributors on one dataset).
+Every other molecular ground-truth dataset is in-sample. **We state that as a
+limit rather than hiding it behind a null**, and the power figure is computed
+by `scripts/preregistered_test.py` from the pre-registered effect size, not
+quoted from here.
+
+### 2b. The ShapeGGen audit is larger than Amendment 1 implied
+
+Amendment 1 corrected the original claim that ShapeGGen was "never audited".
+Measured precisely: `results/artifacts/audit` holds **14 ShapeGGen cells**
+(1 backbone × 7 attributors × 2 nominal splits) at **50 molecules each**, not
+a small spot check. ShapeGGen was never a candidate test set by the time of
+Amendment 1 and is not one now, so this does not change the design — but the
+record should be accurate about how much of it already exists.
+
+**Disclosed peek.** In the course of confirming the above I read `gt_auroc`
+on all 14 of those ShapeGGen cells, on both nominal splits. I did not read
+`fidelity_ratio` on them and computed no correlation of any kind. ShapeGGen
+is not the test set, so this does not touch the CrippenLogP test; it is
+recorded because a pre-registration that only discloses the peeks that turned
+out to be harmless is not a pre-registration.
+
+### 2c. What this test is, named correctly
+
+With CrippenLogP as the test set the term "scaffold shift" is literal, not a
+courtesy: CrippenLogP is molecular, its Bemis–Murcko scaffold split is
+genuine, and the repository's degeneracy guard does not fire on it. Had
+ShapeGGen been retained, the honest name would have been a **synthetic
+transfer test** and not a scaffold replication, because its splitter puts
+every graph in its own bucket. That alternative was abandoned for exactly
+that reason, not renamed.
+
+**Still unchanged from the original:** the signal (`fidelity_ratio` alone),
+the candidate (`faith_drop_only`), the target (absolute `gt_auroc` drop),
+seed-pooled arms, positive direction, one-tailed Spearman, p < 0.05
+uncorrected, the 12-arm floor, and the 30 arms fixed by
+`configs/crippen_oos.yaml`. **No other signal will be substituted if this one
+fails.**

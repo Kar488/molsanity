@@ -3008,6 +3008,105 @@ we expected.
 \fi
 \fi
 
+\ifHasDetector
+\paragraph{Looking for a reliability signal that needs no answer key, and not
+finding one}
+The ADMET arms raise the obvious question. If faithfulness can fall much
+faster than accuracy, and both are measurable without any rationales, then
+their gap might warn a practitioner that the attributions have stopped being
+trustworthy --- exactly the warning this paper otherwise has no way to give
+when there is no ground truth. We tested that directly. Over
+$\detCellRuns{}$ cell runs and $\detArms{}$ arms that carry a ground truth,
+we asked whether the change in an answer-key-free quantity under scaffold
+shift predicts the loss of ground-truth localisation on the same arm. The
+honest answer is no. Searching
+$\detSignals{}$ candidate signals produced $\detTests{}$ tests, of which
+$\detNominal{}$ were nominally significant at $0.05$ and
+$\detSurvivors{}$ survived correction for having looked
+$\detTests{}$ times ($\alpha = \detAlphaCorrected{}$).
+\ifHasPreregInSample
+The nearest miss was $\preregInSampleRho{}$ at $p = \preregInSampleP{}$ for
+the drop in \preregSignal{} --- a figure we report only to say that it cannot
+be used as evidence, because the signal was chosen \emph{by} that search.
+Grading a signal on the arms that selected it is marking its own homework,
+and with thirteen attempts the luckiest draw lands near the uncorrected
+threshold whether or not anything is there. That it cannot be used as
+evidence is not a claim that nothing is there.
+\fi
+
+\ifHasPrereg
+We therefore pre-registered the single test that could tell those two
+explanations apart. Before generating, auditing or inspecting any of the
+data, we fixed the signal (\preregSignal{}, alone, with no substitution
+permitted on failure), the candidate, the target (the absolute drop in
+\preregTarget{}), the direction, the test, the threshold
+($p < \preregAlpha{}$, uncorrected, because there is exactly one test), and a
+floor of $\preregMinArms{}$ arms below which no coefficient would be computed
+at all. A later amendment, also before any score existed, corrected that
+document's own inference rule: it had said a null would show the original
+signal to be a chance finding, which a power calculation shows it cannot, so
+the outcomes available to this test are confirmation and non-confirmation and
+not refutation. The pre-registration and the script that
+implements it were committed before the run was launched; the repository's
+history is the evidence, and the script exposes no option that would let the
+signal be changed afterwards. The test set was
+\preregDatasets{}: $\preregBackbones{}$ backbones $\times$
+$\preregAttributors{}$ attributors, $\preregArms{}$ arms over
+$\preregCellRuns{}$ cell runs, and --- the property that matters --- data
+that took no part in the thirteen-signal search.
+\ifPreregConfirmed
+It replicated. On data the signal was not selected from,
+$\rho = \preregRho{}$ with a one-tailed $p$ of $\preregP{}$. This is the one
+positive result we have for a reliability signal that needs no rationales,
+and it should be read at its actual size: $\rho = \preregRho{}$ is
+$\preregRankVar{}\%$ of rank variance, which is a weak indicator worth
+watching and not a decision rule worth acting on. We report it as a direction
+for future work rather than as a tool, and note that it was established on
+one dataset.
+\ifHasPreregPower
+It is worth adding that the test found this despite being underpowered for
+it: against the predicted $\rho = \preregPredictedRho{}$ the design carries
+power $\preregPower{}$ at $\preregArms{}$ arms, so the result survived a test
+likelier to miss such an effect than to find one.
+\fi
+\fi
+\ifPreregNotConfirmed
+It did not replicate: $\rho = \preregRho{}$ at a one-tailed $p$ of
+$\preregP{}$. We therefore report no validated label-free detector, which is
+the claim the evidence supports --- and stop there, because the stronger
+claim is not available to us.
+\ifHasPreregPower
+The reason is a limit of the test and not a rhetorical hedge. Against the
+effect actually predicted ($\rho = \preregPredictedRho{}$), this design has
+power $\preregPower{}$ at $\preregArms{}$ arms: it is likelier to miss a real
+effect of that size than to find one. The smallest effect it can detect at
+$80\%$ power is $\rho = \preregDetectableRho{}$, and reaching $80\%$ power at
+the predicted effect would need $\preregArmsForPower{}$ arms --- more than
+this project's out-of-sample data can supply, since
+$\preregBackbones{} \times \preregAttributors{}$ exhausts
+\preregDatasets{} and every other molecular ground-truth dataset we hold is
+in-sample. A null here is consistent both with there being nothing and with
+the predicted effect being present and unseen, and nothing in the result
+distinguishes them.
+\fi
+So the fidelity-family signal is not withdrawn as a fluke and not cited as
+support; it remains an untested lead, and we name the arm count that would
+settle it. The conclusion we do draw is the uncomfortable one: across every
+label-free quantity this framework computes, we have validated nothing that
+anticipates the loss of attribution reliability. That is a real limit on what
+an audit can offer where no ground truth exists, and we would rather state it
+than imply a warning system we cannot build.
+\fi
+\ifPreregInconclusive
+The run yielded $\preregArms{}$ usable arms against the pre-registered floor
+of $\preregMinArms{}$, so by that document's own rule the test is
+underpowered and we report it as not tested. No coefficient is quoted,
+because failing to detect an effect of this size at this $n$ would say
+nothing either way.
+\fi
+\fi
+\fi
+
 \subsection{Where attributions fail: regimes and calibration}
 
 \begin{figure*}[t]

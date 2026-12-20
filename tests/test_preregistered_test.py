@@ -1,10 +1,11 @@
 """The pre-registered out-of-sample test, and the guards on its honesty.
 
-This script decides whether a published claim is confirmed or withdrawn, so
-the dangerous failures are not crashes but silent licence: a one-tailed p that
-is really two-tailed, a sign that credits the wrong direction, an arm count
-that slips under the declared minimum without saying so, or a flag that lets
-the signal be swapped after the fact. Each of those has a test here.
+This script decides whether a published claim is confirmed or left as an
+untested lead, so the dangerous failures are not crashes but silent licence:
+a one-tailed p that is really two-tailed, a sign that credits the wrong
+direction, an arm count that slips under the declared minimum without saying
+so, a flag that lets the signal be swapped after the fact, or a null reported
+as a refutation when the test had 0.37 power. Each of those has a test here.
 """
 from __future__ import annotations
 
@@ -126,12 +127,80 @@ def test_a_planted_positive_signal_is_confirmed(tmp_path):
     assert R["p_one_tailed"] < 0.05
 
 
-def test_a_planted_negative_signal_is_refuted_not_confirmed(tmp_path):
+def test_a_planted_negative_signal_is_not_confirmed_rather_than_refuted(
+        tmp_path):
+    """Amendment 2: at the arm counts available this test has ~0.37 power, so
+    a null cannot distinguish 'no effect' from 'the predicted effect, unseen'.
+    Reporting one as a refutation is the overclaim this test exists to block."""
     _n_arms(tmp_path, 14, planted=False)
     R = P.run([tmp_path])
-    assert R["outcome"] == "refuted"
+    assert R["outcome"] == "not_confirmed"
     assert R["rho"] < 0
-    assert "withdrawn" in R["verdict"]
+
+
+def test_no_outcome_is_ever_reported_as_a_refutation(tmp_path):
+    """`refuted` is not in this test's outcome space at all. A future edit
+    that reintroduces it has to delete this test to do so."""
+    for planted in (True, False):
+        d = tmp_path / f"p{planted}"
+        d.mkdir()
+        _n_arms(d, 14, planted=planted)
+        R = P.run([d])
+        assert R["outcome"] in ("confirmed", "not_confirmed", "inconclusive")
+        assert "refut" not in R["verdict"].lower()
+
+
+def test_a_null_does_not_call_the_earlier_signal_a_fluke(tmp_path):
+    _n_arms(tmp_path, 14, planted=False)
+    v = P.run([tmp_path])["verdict"]
+    assert "fluke" in v and "does not show" in v
+    assert "untested lead" in v
+    # The verdict may say the candidate is NOT withdrawn; it must not say the
+    # candidate IS withdrawn, which is what the original document licensed.
+    assert "is withdrawn" not in v and "candidate is withdrawn" not in v
+
+
+# --- power, which is what makes a null readable -----------------------------
+
+def test_power_is_computed_for_the_predicted_effect_not_the_observed_one(
+        tmp_path):
+    """Computing power from the effect the data happened to show is the
+    circular version of this calculation and says nothing."""
+    _n_arms(tmp_path, 14, planted=True)   # observed rho is 1.0
+    R = P.run([tmp_path])
+    assert R["predicted_rho"] == P.PREDICTED_RHO
+    assert R["power_achieved"] == pytest.approx(
+        P.power(P.PREDICTED_RHO, R["n"]), rel=1e-9)
+    assert R["power_achieved"] < 0.5          # 14 arms is not much
+
+
+def test_power_rises_with_arms_and_with_effect_size():
+    assert P.power(0.247, 12) < P.power(0.247, 30) < P.power(0.247, 155)
+    assert P.power(0.2, 30) < P.power(0.6, 30)
+
+
+def test_the_pre_registered_design_is_underpowered_as_amendment_two_states():
+    """The numbers Amendment 2 publishes. If the formula drifts, the
+    amendment's table becomes a fabricated figure, which is the worst
+    failure available here."""
+    assert P.power(0.247, 12) == pytest.approx(0.19, abs=0.01)
+    assert P.power(0.247, 30) == pytest.approx(0.37, abs=0.01)
+    assert P.arms_for_power(0.247) == pytest.approx(101, abs=1)
+    assert P.detectable_rho(30) == pytest.approx(0.445, abs=0.005)
+
+
+def test_a_null_report_states_what_it_could_have_detected(tmp_path):
+    _n_arms(tmp_path, 14, planted=False)
+    text = P.report(P.run([tmp_path]))
+    assert "Power to detect the predicted" in text
+    assert "80% power" in text
+
+
+def test_a_confirmation_also_states_power(tmp_path):
+    """Printed on every outcome, so it cannot read as an excuse added after
+    an unwelcome one."""
+    _n_arms(tmp_path, 14, planted=True)
+    assert "Power to detect the predicted" in P.report(P.run([tmp_path]))
 
 
 def test_below_the_minimum_is_inconclusive_not_negative(tmp_path):

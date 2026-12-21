@@ -86,8 +86,22 @@ def test_every_author_has_an_orcid_and_an_email_in_the_corresponding_block():
         "every author in the block needs an ORCID")
     assert len(re.findall(r"mailto:", block)) >= len(names), (
         "every author in the block needs an email")
+    # One `in block` check passed however many authors the block held, so a
+    # second author with no affiliation line would not have been noticed.
+    # Check each author's own entry instead.
     for name in names:
-        assert "La Trobe University" in block, f"{name} has no affiliation"
+        entry = block.split(name, 1)[1].split("\\noindent", 1)[0]
+        assert "La Trobe University" in entry, (
+            f"{name}'s entry carries no affiliation")
+
+    # K.I. moved to UTS after the work was done, so La Trobe stays as the
+    # affiliation and UTS is a present address. Both must be there: dropping
+    # La Trobe misstates where the work happened, dropping UTS leaves the
+    # journal with an address that will stop forwarding.
+    ki = block.split("Karthik Iyer", 1)[1].split("\\noindent", 1)[0]
+    assert "Present address" in ki and "University of Technology Sydney" in ki, (
+        "Karthik Iyer's entry should carry La Trobe as the affiliation and "
+        "UTS as a present address")
 
 
 @pytest.mark.skipif(not BODY.is_file(), reason="manuscript body absent")

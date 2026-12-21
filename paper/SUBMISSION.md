@@ -57,6 +57,17 @@ Karthik Iyer (corresponding, ORCID 0009-0004-0593-1602), Nasser Sabar.
 Department of Computer Science and Information Technology, La Trobe
 University, Melbourne, Victoria 3086, Australia.
 
+K.I.'s **present address** is the University of Technology Sydney, Ultimo,
+New South Wales 2007, Australia. The work was done at La Trobe, which is why
+La Trobe remains the affiliation and UTS is entered as a present address
+rather than replacing it — the convention ACS and most journals expect. Give
+the submission system both: affiliation on the author record, present address
+in the field the form provides for it (or as an author footnote if it has
+none).
+
+> **Open.** No UTS department or faculty is recorded here, because none was
+> given. Add it before submitting if the form asks for one.
+
 Correspondence: 22557016@students.latrobe.edu.au (institutional);
 karthik.iyer@hotmail.com. Give the institutional address as the primary
 contact — several publishers verify affiliation against the domain, and a
@@ -254,14 +265,25 @@ faithfulness; benchmark; reproducibility
 
 ## Licence and copyright
 
-**[not established]** — the guidelines page names no open-access licences and
-states no default. All it says is that the "applicable Journal Publishing
-Agreement" is selected during submission, and it links to ACS's Journal
-Publishing Agreement and Open Access pages, **neither of which was fetched**.
+**Decision (author, 2026-12-21): take the same licence as M-JEPA.** M-JEPA is
+the same authors' accepted JCIM paper (DOI 10.1021/acs.jcim.6c00828), so
+matching it keeps both papers under one instrument and needs no new judgement
+call at the form.
 
-Do **not** assume CC BY. The ChemRxiv preprint's licence and whatever JCIM
-agreement is signed are separate instruments, and the earlier claim in this
-file that they match was unfounded. Read the agreement on the form.
+**Which licence that is, is not established here.** The ACS article page
+refuses automated requests (HTTP 403), and nothing in the M-JEPA repository
+records the agreement that was signed — an agreement signed on a publisher's
+form leaves no trace in a code repository. So this file does not name a
+licence, and must not be read as naming one.
+
+To settle it, open <https://doi.org/10.1021/acs.jcim.6c00828> in a browser and
+read the access badge and copyright line at the top of the article, or find the
+signed Journal Publishing Agreement in the ACS Paragon Plus submission record
+for M-JEPA. Then write the answer here.
+
+Until then: do **not** assume CC BY. The ChemRxiv preprint's licence and
+whatever JCIM agreement is signed are separate instruments, and an earlier
+claim in this file that they match was unfounded.
 
 ## Abstract (plain text)
 
@@ -460,20 +482,43 @@ policy, not optional courtesy.
 > Karthik Iyer and Nasser Sabar
 > Department of Computer Science and Information Technology, La Trobe
 > University, Melbourne, Australia
+> (K.I. present address: University of Technology Sydney, Ultimo, Australia)
 > 22557016@students.latrobe.edu.au
+
+### Order of operations: the preprint is updated first
+
+**Decision (author, 2026-12-21): update the preprint before submitting.** The
+cover letter has to state how the manuscript differs from the deposit, and the
+list of differences is long — a whole ADMET arm, a crossed design, a signed
+ground-truth arm, exact permutation tests, a repaired attributor. Posting the
+current version first makes that paragraph short and true instead of long and
+load-bearing. So the sequence is: post the new preprint version, take the DOI
+and version number it returns, write both into the cover letter, then submit.
+
+> **Discrepancy to settle before acting.** The author named **arXiv**. Every
+> record in this repository names **ChemRxiv** (DOI 10.26434/chemrxiv.15007184),
+> and no arXiv deposit for this work is recorded anywhere. Either the deposit
+> to update is the ChemRxiv one, or an arXiv deposit exists that this
+> repository does not know about, or a new arXiv posting is intended. Nothing
+> below should be executed until that is resolved, because the DOI that goes
+> in the cover letter depends on it.
+>
+> Note too that ACS journals accept preprints on ChemRxiv and arXiv alike, so
+> either is fine on policy — this is a question of *which deposit exists*, not
+> of which server is allowed.
 
 **Before sending, check four things in the letter:**
 
-1. **The ChemRxiv DOI.** The one above is the DOI this project has been using;
-   confirm it resolves to this work and name the version if more than one is
-   posted. The policy requires the deposit to be noted **[verified]**: "Please
-   note any use of a preprint server in the cover letter, and as appropriate,
-   state how the manuscript has been adjusted/updated between deposition and
-   submission."
+1. **The preprint DOI and version.** Must be the DOI of the version posted
+   *after* the update above, not the one this file currently carries. The
+   policy requires the deposit to be noted **[verified]**: "Please note any use
+   of a preprint server in the cover letter, and as appropriate, state how the
+   manuscript has been adjusted/updated between deposition and submission."
 2. **The list of differences from the deposit.** It is written from this
-   repository's own history. Read it against what is actually on ChemRxiv — if
-   the posted version is v2 rather than v1, some of those items may already be
-   in it.
+   repository's own history and describes the gap from the *old* deposit. Once
+   the preprint is updated this paragraph shrinks to almost nothing — rewrite
+   it against what is actually posted rather than deleting it, since the policy
+   asks for the statement either way.
 3. **Funding.** The letter and the manuscript both claim none.
 4. **Compute.** The manuscript says Google Colab; amend if any of the sweep ran
    elsewhere.
@@ -490,7 +535,8 @@ Acknowledgments section with a description of when and how the tools were
 used." It is there. "Artificial intelligence (AI) tools do not qualify for
 authorship" **[verified]** — no AI tool is listed as an author.
 
-> This work was carried out at La Trobe University. It builds directly on
+> This work was carried out at La Trobe University; K.I. has since moved to
+> the University of Technology Sydney. It builds directly on
 > open-source software and released benchmarks: PyTorch Geometric, Captum,
 > RDKit, DIG and GraphXAI, and the MUTAG, MoleculeNet and Therapeutics Data
 > Commons collections. MolSanity wraps the canonical implementations of the

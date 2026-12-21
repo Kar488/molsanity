@@ -88,6 +88,53 @@ docstring reword survives.
 Existing `.done` markers are unaffected: `attribution_workers` is already in
 `EXECUTION_ONLY_KEYS`, and the cache is not part of any stage config.
 
+## 2026-12-21 (synthetic transfer test)
+
+**The second pre-registered test ran and CONFIRMED.** 720 cell runs, 0 failed,
+120 arms exactly as fixed in advance, over 4 independently generated ShapeGGen
+parents x 5 backbones x 6 attributors. Registered one-tailed
+**rho = +0.286, p = 0.0008, n = 120, power 0.86** against the predicted 0.247.
+
+Amendment 1's measurability condition -- added mid-run, before any coefficient
+-- **passed**: 90 of 120 arms clear 0.60 gt_auroc on the unshifted control,
+best 0.873, median arm-half 0.705. On CrippenLogP that same count was 0 of 25.
+The registered target is the drop in that quantity, so here it is a drop in
+something that was being recovered.
+
+Post hoc (`results/POSTHOC_synthetic_transfer.md`), applying the same
+scepticism the null received: centring both quantities within each backbone
+leaves rho = +0.267, p = 0.0032, with 4 of 5 backbones carrying the
+association internally -- not a backbone artefact. Declared secondary,
+measurable arms only: rho = +0.239, p = 0.0115, n = 90, underpowered.
+
+**A generator bug found and fixed in the process.** `crippen_posthoc.report()`
+holds prose written for one specific result -- a chance-level target, a
+negative coefficient, a not-confirmed outcome -- over generic arithmetic. Run
+on the transfer result it printed "The target never rose above chance" over a
+median of 0.705 and "strongly negative" over rho = +0.286: correct tables,
+false sentences. That output was discarded, not committed. `report()` now
+refuses any result but the one it describes, `report_transfer()` derives each
+claim from the number it describes, and 9 tests pin that a direction or a
+survival is produced by a branch on the value rather than by prose.
+
+Also fixed: `land_arm` labelled a first landing "(merged by cell)" when there
+was nothing to merge with -- harmless to content, but a misdescription of the
+provenance of the one report every downstream table parses.
+
+Claim changes made to keep the record consistent: the OpenADMET inference
+paragraph in `RESULTS.md` said the gap "carries no information"; on the
+molecular arms the answer key was not recoverable, so that must read as no
+information *found*, not none existing -- and on the synthetic arms
+information *is* found. Both now stated, with the difference between them
+spelled out. `LIMITATIONS.md` carries a new entry on the three limits of the
+positive result, written because a positive result is where overstatement
+lives.
+
+Paper: 59 pages, 0 undefined control sequences, 2204 generated macros, all
+fonts embedded. New section "A powered test on planted ground truth", with
+every branch gated on the measurability flag so no confirmed claim can print
+without it.
+
 ## 2026-12-21 (later)
 
 **Amendment 1 to the synthetic transfer pre-registration, written mid-run.**

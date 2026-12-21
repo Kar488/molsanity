@@ -1,0 +1,66 @@
+{
+  "status": "POST HOC -- NOT PRE-REGISTERED",
+  "source": [
+    "results/artifacts/synthetic_transfer"
+  ],
+  "n_arms": 120,
+  "registered_outcome": "confirmed",
+  "registered_rho": 0.2860932855515737,
+  "registered_p_one_tailed": 0.0007683147454673208,
+  "preregistration": "results/PREREGISTRATION_synthetic_transfer.md",
+  "shift_split": "motif",
+  "target": {
+    "gt_auroc_min": 0.4639296246985096,
+    "gt_auroc_median": 0.7053838883273535,
+    "gt_auroc_max": 0.8729764874828533,
+    "n_arm_halves": 240,
+    "n_arms_above_weak_floor": 93,
+    "n_arms_above_chance_both_splits": 116,
+    "abs_gt_drop_median": 0.017961540267375287,
+    "abs_gt_drop_max": 0.11787224586125333,
+    "weak_floor": 0.6
+  },
+  "two_tailed": {
+    "rho": 0.2860932855515737,
+    "p": 0.0015366294909346415,
+    "n": 120,
+    "note": "Not the registered test. The registered test is one-tailed in the positive direction and its p is reported by preregistered_test.py."
+  },
+  "backbone": {
+    "per_backbone": {
+      "AttentiveFP": {
+        "n": 24,
+        "mean_gt_drop": -0.0028461041672251156,
+        "mean_faith_drop": -0.00421520086499974,
+        "within_rho": 0.4390243902439025
+      },
+      "GAT": {
+        "n": 24,
+        "mean_gt_drop": 0.013643370376753916,
+        "mean_faith_drop": 0.012325974533598226,
+        "within_rho": 0.23739130434782607
+      },
+      "GCN": {
+        "n": 24,
+        "mean_gt_drop": 0.015197285053151134,
+        "mean_faith_drop": -0.0007538375554563687,
+        "within_rho": -0.09826086956521737
+      },
+      "GINE": {
+        "n": 24,
+        "mean_gt_drop": 0.014659848215520377,
+        "mean_faith_drop": 0.038459112173985094,
+        "within_rho": 0.21913043478260866
+      },
+      "MPNN": {
+        "n": 24,
+        "mean_gt_drop": 0.017739573436356737,
+        "mean_faith_drop": 0.04328647692997037,
+        "within_rho": 0.6521739130434783
+      }
+    },
+    "centred_rho": 0.26680001111203705,
+    "centred_p": 0.003222816150608813,
+    "centred_n": 120
+  }
+}

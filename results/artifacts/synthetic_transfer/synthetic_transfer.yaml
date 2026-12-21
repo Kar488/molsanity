@@ -1,0 +1,421 @@
+# Powered synthetic transfer test of the pre-registered fidelity_ratio
+# prediction.
+#
+# See results/PREREGISTRATION_synthetic_transfer.md, committed at 817ac8d
+# BEFORE this data existed. That document fixes the generator settings, the
+# parent seeds, the motif-holdout definition, the boundary-drop rule, the
+# validity gate, the arm count (120), and the signal, candidate, target,
+# direction, test and threshold.
+#
+# Why this run exists: the molecular out-of-sample test (configs/crippen_oos.yaml)
+# yields 30 arms, which is 0.37 power against the predicted rho = 0.247. This
+# one yields 120 arms and 0.85 power, which is the difference between a null
+# that means nothing and a null that means something.
+#
+# What it cannot do: these are generated graphs, not molecules. It answers
+# whether the signal works on synthetic structure at all, not whether it works
+# on chemistry. It is a synthetic transfer test and must not be reported as a
+# scaffold replication.
+#
+# The split is `motif`, not `scaffold`: ShapeGGen carries no Bemis-Murcko
+# scaffold. Each planted motif is simultaneously the grouping variable and the
+# ground-truth rationale, so the holdout removes the answer key itself. The
+# loader drops instances whose rationale straddles the holdout boundary, so the
+# `random` control partitions the same retained pool.
+#
+# Three seeds, matching every other sweep in this project. Seeds are pooled
+# within an arm, so they reduce the noise that would otherwise attenuate the
+# correlation and cost real power -- the one thing this run is for.
+#
+# SubgraphX is excluded, as in the backbone, operator and Crippen sweeps.
+
+seed: 0
+seeds:
+- 0
+- 1
+- 2
+budget:
+  epochs: 150
+  ig_steps: 50
+  pg_epochs: 30
+  max_eval_molecules: 200
+  attribution_workers: auto
+  sgx_max_nodes: 8
+  sgx_rollouts: 20
+split:
+  kind: motif
+  frac_train: 0.6
+  frac_val: 0.1
+model:
+  hidden_channels: 64
+  num_layers: 3
+  dropout: 0.5
+  pool: mean
+train:
+  lr: 0.001
+  weight_decay: 0.0005
+  batch_size: 64
+  class_weight: true
+extra_splits:
+- random
+cells:
+- dataset: ShapeGGenT0
+  backbone: GINE
+  attributor: GNNExplainer
+- dataset: ShapeGGenT0
+  backbone: GINE
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT0
+  backbone: GINE
+  attributor: InputXGradient
+- dataset: ShapeGGenT0
+  backbone: GINE
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT0
+  backbone: GINE
+  attributor: PGExplainer
+- dataset: ShapeGGenT0
+  backbone: GINE
+  attributor: Saliency
+- dataset: ShapeGGenT0
+  backbone: GCN
+  attributor: GNNExplainer
+- dataset: ShapeGGenT0
+  backbone: GCN
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT0
+  backbone: GCN
+  attributor: InputXGradient
+- dataset: ShapeGGenT0
+  backbone: GCN
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT0
+  backbone: GCN
+  attributor: PGExplainer
+- dataset: ShapeGGenT0
+  backbone: GCN
+  attributor: Saliency
+- dataset: ShapeGGenT0
+  backbone: GAT
+  attributor: GNNExplainer
+- dataset: ShapeGGenT0
+  backbone: GAT
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT0
+  backbone: GAT
+  attributor: InputXGradient
+- dataset: ShapeGGenT0
+  backbone: GAT
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT0
+  backbone: GAT
+  attributor: PGExplainer
+- dataset: ShapeGGenT0
+  backbone: GAT
+  attributor: Saliency
+- dataset: ShapeGGenT0
+  backbone: MPNN
+  attributor: GNNExplainer
+- dataset: ShapeGGenT0
+  backbone: MPNN
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT0
+  backbone: MPNN
+  attributor: InputXGradient
+- dataset: ShapeGGenT0
+  backbone: MPNN
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT0
+  backbone: MPNN
+  attributor: PGExplainer
+- dataset: ShapeGGenT0
+  backbone: MPNN
+  attributor: Saliency
+- dataset: ShapeGGenT0
+  backbone: AttentiveFP
+  attributor: GNNExplainer
+- dataset: ShapeGGenT0
+  backbone: AttentiveFP
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT0
+  backbone: AttentiveFP
+  attributor: InputXGradient
+- dataset: ShapeGGenT0
+  backbone: AttentiveFP
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT0
+  backbone: AttentiveFP
+  attributor: PGExplainer
+- dataset: ShapeGGenT0
+  backbone: AttentiveFP
+  attributor: Saliency
+- dataset: ShapeGGenT1
+  backbone: GINE
+  attributor: GNNExplainer
+- dataset: ShapeGGenT1
+  backbone: GINE
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT1
+  backbone: GINE
+  attributor: InputXGradient
+- dataset: ShapeGGenT1
+  backbone: GINE
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT1
+  backbone: GINE
+  attributor: PGExplainer
+- dataset: ShapeGGenT1
+  backbone: GINE
+  attributor: Saliency
+- dataset: ShapeGGenT1
+  backbone: GCN
+  attributor: GNNExplainer
+- dataset: ShapeGGenT1
+  backbone: GCN
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT1
+  backbone: GCN
+  attributor: InputXGradient
+- dataset: ShapeGGenT1
+  backbone: GCN
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT1
+  backbone: GCN
+  attributor: PGExplainer
+- dataset: ShapeGGenT1
+  backbone: GCN
+  attributor: Saliency
+- dataset: ShapeGGenT1
+  backbone: GAT
+  attributor: GNNExplainer
+- dataset: ShapeGGenT1
+  backbone: GAT
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT1
+  backbone: GAT
+  attributor: InputXGradient
+- dataset: ShapeGGenT1
+  backbone: GAT
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT1
+  backbone: GAT
+  attributor: PGExplainer
+- dataset: ShapeGGenT1
+  backbone: GAT
+  attributor: Saliency
+- dataset: ShapeGGenT1
+  backbone: MPNN
+  attributor: GNNExplainer
+- dataset: ShapeGGenT1
+  backbone: MPNN
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT1
+  backbone: MPNN
+  attributor: InputXGradient
+- dataset: ShapeGGenT1
+  backbone: MPNN
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT1
+  backbone: MPNN
+  attributor: PGExplainer
+- dataset: ShapeGGenT1
+  backbone: MPNN
+  attributor: Saliency
+- dataset: ShapeGGenT1
+  backbone: AttentiveFP
+  attributor: GNNExplainer
+- dataset: ShapeGGenT1
+  backbone: AttentiveFP
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT1
+  backbone: AttentiveFP
+  attributor: InputXGradient
+- dataset: ShapeGGenT1
+  backbone: AttentiveFP
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT1
+  backbone: AttentiveFP
+  attributor: PGExplainer
+- dataset: ShapeGGenT1
+  backbone: AttentiveFP
+  attributor: Saliency
+- dataset: ShapeGGenT2
+  backbone: GINE
+  attributor: GNNExplainer
+- dataset: ShapeGGenT2
+  backbone: GINE
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT2
+  backbone: GINE
+  attributor: InputXGradient
+- dataset: ShapeGGenT2
+  backbone: GINE
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT2
+  backbone: GINE
+  attributor: PGExplainer
+- dataset: ShapeGGenT2
+  backbone: GINE
+  attributor: Saliency
+- dataset: ShapeGGenT2
+  backbone: GCN
+  attributor: GNNExplainer
+- dataset: ShapeGGenT2
+  backbone: GCN
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT2
+  backbone: GCN
+  attributor: InputXGradient
+- dataset: ShapeGGenT2
+  backbone: GCN
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT2
+  backbone: GCN
+  attributor: PGExplainer
+- dataset: ShapeGGenT2
+  backbone: GCN
+  attributor: Saliency
+- dataset: ShapeGGenT2
+  backbone: GAT
+  attributor: GNNExplainer
+- dataset: ShapeGGenT2
+  backbone: GAT
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT2
+  backbone: GAT
+  attributor: InputXGradient
+- dataset: ShapeGGenT2
+  backbone: GAT
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT2
+  backbone: GAT
+  attributor: PGExplainer
+- dataset: ShapeGGenT2
+  backbone: GAT
+  attributor: Saliency
+- dataset: ShapeGGenT2
+  backbone: MPNN
+  attributor: GNNExplainer
+- dataset: ShapeGGenT2
+  backbone: MPNN
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT2
+  backbone: MPNN
+  attributor: InputXGradient
+- dataset: ShapeGGenT2
+  backbone: MPNN
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT2
+  backbone: MPNN
+  attributor: PGExplainer
+- dataset: ShapeGGenT2
+  backbone: MPNN
+  attributor: Saliency
+- dataset: ShapeGGenT2
+  backbone: AttentiveFP
+  attributor: GNNExplainer
+- dataset: ShapeGGenT2
+  backbone: AttentiveFP
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT2
+  backbone: AttentiveFP
+  attributor: InputXGradient
+- dataset: ShapeGGenT2
+  backbone: AttentiveFP
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT2
+  backbone: AttentiveFP
+  attributor: PGExplainer
+- dataset: ShapeGGenT2
+  backbone: AttentiveFP
+  attributor: Saliency
+- dataset: ShapeGGenT3
+  backbone: GINE
+  attributor: GNNExplainer
+- dataset: ShapeGGenT3
+  backbone: GINE
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT3
+  backbone: GINE
+  attributor: InputXGradient
+- dataset: ShapeGGenT3
+  backbone: GINE
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT3
+  backbone: GINE
+  attributor: PGExplainer
+- dataset: ShapeGGenT3
+  backbone: GINE
+  attributor: Saliency
+- dataset: ShapeGGenT3
+  backbone: GCN
+  attributor: GNNExplainer
+- dataset: ShapeGGenT3
+  backbone: GCN
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT3
+  backbone: GCN
+  attributor: InputXGradient
+- dataset: ShapeGGenT3
+  backbone: GCN
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT3
+  backbone: GCN
+  attributor: PGExplainer
+- dataset: ShapeGGenT3
+  backbone: GCN
+  attributor: Saliency
+- dataset: ShapeGGenT3
+  backbone: GAT
+  attributor: GNNExplainer
+- dataset: ShapeGGenT3
+  backbone: GAT
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT3
+  backbone: GAT
+  attributor: InputXGradient
+- dataset: ShapeGGenT3
+  backbone: GAT
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT3
+  backbone: GAT
+  attributor: PGExplainer
+- dataset: ShapeGGenT3
+  backbone: GAT
+  attributor: Saliency
+- dataset: ShapeGGenT3
+  backbone: MPNN
+  attributor: GNNExplainer
+- dataset: ShapeGGenT3
+  backbone: MPNN
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT3
+  backbone: MPNN
+  attributor: InputXGradient
+- dataset: ShapeGGenT3
+  backbone: MPNN
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT3
+  backbone: MPNN
+  attributor: PGExplainer
+- dataset: ShapeGGenT3
+  backbone: MPNN
+  attributor: Saliency
+- dataset: ShapeGGenT3
+  backbone: AttentiveFP
+  attributor: GNNExplainer
+- dataset: ShapeGGenT3
+  backbone: AttentiveFP
+  attributor: GuidedBackprop
+- dataset: ShapeGGenT3
+  backbone: AttentiveFP
+  attributor: InputXGradient
+- dataset: ShapeGGenT3
+  backbone: AttentiveFP
+  attributor: IntegratedGradients
+- dataset: ShapeGGenT3
+  backbone: AttentiveFP
+  attributor: PGExplainer
+- dataset: ShapeGGenT3
+  backbone: AttentiveFP
+  attributor: Saliency

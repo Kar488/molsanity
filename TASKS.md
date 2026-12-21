@@ -1478,12 +1478,33 @@ Open, in priority order:
       which we report without interpreting, because two chance-level
       quantities from the same rankings can be coupled arithmetically.
 
-      **Still open.** The question is not answered; the answer is not in these
-      arms. The powered synthetic transfer test
-      (`results/PREREGISTRATION_synthetic_transfer.md`, 120 arms, power 0.85,
-      and a validity gate that voids rather than nulls) is running and is the
-      next real evidence. A matched-pair ground-truth dataset from R1.2 would
-      be the other.
+      **The powered synthetic transfer test CONFIRMED, 2026-12-21.** 720 cell
+      runs, 0 failed, 120 arms over 4 generated ShapeGGen parents: registered
+      one-tailed **rho = +0.286, p = 0.0008, power 0.86**, outcome
+      **CONFIRMED**. Amendment 1's measurability gate passed — 90 of 120 arms
+      clear 0.60 gt_auroc on the unshifted control, best 0.873, median
+      arm-half 0.705 — so unlike CrippenLogP the registered target is a drop
+      in something that was being recovered. Post hoc: centring within
+      backbone leaves rho = +0.267, p = 0.0032, with 4 of 5 backbones carrying
+      it internally, so it is not a backbone artefact. Declared secondary
+      (measurable arms only): rho = +0.239, p = 0.0115, n = 90, underpowered.
+      Reported in `RESULTS.md`, `results/PREREGISTERED_TEST_synthetic.md` and
+      `results/POSTHOC_synthetic_transfer.md`; paper Section "A powered test
+      on planted ground truth".
+
+      The observed +0.286 sits close to the +0.247 the original search
+      reported — the effect the search found is the effect that appeared on
+      data the search never saw.
+
+      **Still open, and this is the limit of the claim.** The effect is weak
+      (8.2% of rank variance: ranks arms, does not judge a molecule) and it is
+      on *planted graph structure, not chemistry*. Nothing establishes that it
+      transfers to a molecular benchmark, and the transport analysis shows a
+      signal's behaviour does not carry across attributor families. The
+      matched-molecular-pair ground-truth dataset from R1.2 is now the
+      critical path, not an extension: it is the only way to test this on real
+      molecules, and CrippenLogP's failure removed the one real-molecule
+      answer key we thought we had.
 
 - [~] **R1/R2 remediation programme, opened 2026-12-20.** The author's
       decision after a reviewer-style read: fix the first rejection's two

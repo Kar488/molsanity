@@ -33,6 +33,36 @@ current alongside RESULTS.md.
     SMILES gives 1025. `scaffold_split` now records `frac_grouped` and
     `degenerate` on the `Split` and warns when a partition is not a shift regime.
 
+## The one validated label-free signal is validated on synthetic graphs only 2026-12-21
+
+`fidelity_ratio` passed a pre-registered, powered out-of-sample test
+(rho = +0.286, one-tailed p = 0.0008, n = 120, power 0.86;
+`results/PREREGISTERED_TEST_synthetic.md`). Three limits on what that means,
+all of them load-bearing:
+
+1. **It is synthetic.** The arms are generated ShapeGGen graphs with planted
+   house motifs, chosen precisely because the answer key is known by
+   construction. Planted graph structure is not chemistry. Nothing in this
+   result establishes that the association survives on a molecular benchmark,
+   and the one real-molecule ground-truth set we pre-registered against
+   (CrippenLogP) turned out to carry no recoverable answer key at all.
+2. **It is weak.** rho = +0.286 is 8.2% of rank variance. It ranks arms; it
+   cannot judge whether a particular molecule's rationale is now wrong. Any
+   use of it as a per-molecule warning would be unsupported by this evidence.
+3. **It is not shown to transport.** The attributor-transport analysis in this
+   repository shows that which attributor ranks best does not carry across
+   attributor families. This test used one fixed set of six attributors, and
+   no claim is made about any other set.
+
+The honest statement is therefore: on data where ground-truth localisation is
+recoverable, a drop in occlusion fidelity under shift carries a weak but real
+statistical association with the loss of that localisation. Whether that holds
+on real molecules is open, and the matched-molecular-pair rationale dataset is
+the test that would answer it.
+
+Recorded also because the result is a positive one, and a positive result is
+where the temptation to overstate lives.
+
 ## Scope
 
 - **Three of the ground-truth datasets cannot support a shift contrast at all.**

@@ -20,7 +20,8 @@ every records root, by the code the manuscript's macros read.
 | `selection` | 210 | 30 | 0 | 0 | 0 |
 | `selection_backbones` | 720 | 120 | 0 | 0 | 0 |
 | `selection_delete` | 180 | 30 | 0 | 0 | 0 |
-| **total** | **1674** | **282** | 66 | 10 | **2** |
+| `synthetic_transfer` | 720 | 120 | 0 | 0 | 0 |
+| **total** | **2394** | **402** | 66 | 10 | **2** |
 
 ## Arms that are not comparable as published
 

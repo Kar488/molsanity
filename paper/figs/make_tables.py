@@ -3449,6 +3449,99 @@ def macros():
         print(f"  pre-registered-test macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # The SECOND pre-registered test, kept in its own block and under its own
+    # macro prefix so neither result can be quoted as the other. This one was
+    # powered (120 arms by design, 0.86 against the predicted effect) and ran
+    # on planted graph ground truth, which is why it could return a reading at
+    # all where the molecular test could not. Its own amendment added the
+    # condition the first test lacked -- that the target be recoverable on the
+    # unshifted control -- and the flags below expose whether that condition
+    # passed, so the prose can never assert a confirmed result without it.
+    try:
+        import importlib.util as _ilut
+        _repot = Path(__file__).resolve().parents[2]
+        _spt = _ilut.spec_from_file_location(
+            "_preregt", _repot / "scripts" / "preregistered_test.py")
+        _pgt = _ilut.module_from_spec(_spt)
+        _spt.loader.exec_module(_pgt)
+        _TR = _pgt.run([_repot / "results" / "artifacts" / "synthetic_transfer"],
+                       shift="motif")
+        if not _TR["n_cell_runs"]:
+            raise FileNotFoundError(
+                "results/artifacts/synthetic_transfer holds no cell runs; the "
+                "synthetic transfer run has not landed")
+        add("transferArms", str(_TR["n_arms_usable"]))
+        add("transferArmsFormed", str(_TR["n_arms_total"]))
+        add("transferCellRuns", str(_TR["n_cell_runs"]))
+        add("transferOutcome", tex(_TR["outcome"]))
+        add("transferParents",
+            str(len({a["dataset"] for a in _TR["arms"]})))
+        add("transferMeasurable", str(_TR["n_arms_target_measurable"]))
+        add("transferFloor", f"{_TR['target_measurable_floor']:.2f}")
+        add("transferGtMax", f"{_TR['gt_random_max']:.3f}")
+        _has_tr = _TR.get("rho") is not None
+        add_flag("HasTransferRho", _has_tr)
+        if _has_tr:
+            add("transferRho", f"{_TR['rho']:+.3f}")
+            add("transferP", f"{_TR['p_one_tailed']:.4f}")
+            add("transferRankVar", f"{100 * _TR['rho'] ** 2:.1f}")
+        if _TR.get("power_achieved") is not None:
+            add("transferPower", f"{_TR['power_achieved']:.2f}")
+            add("transferPredictedRho", f"{_TR['predicted_rho']:.3f}")
+            add("transferDetectableRho",
+                f"{_TR['detectable_rho_at_80pct']:.3f}")
+        add_flag("TransferConfirmed", _TR["outcome"] == "confirmed")
+        add_flag("TransferNotConfirmed", _TR["outcome"] == "not_confirmed")
+        # The one flag that must gate every claim drawn from this test: if the
+        # target was not measurable the outcome is void, whatever the
+        # coefficient says.
+        add_flag("TransferVoid", _TR["outcome"] == "void")
+        add_flag("TransferTargetMeasurable",
+                 _TR.get("validity") == "target_measurable")
+        _sec = _TR.get("secondary_target_measurable") or {}
+        if _sec.get("rho") is not None:
+            add("transferSecRho", f"{_sec['rho']:+.3f}")
+            add("transferSecP", f"{_sec['p_one_tailed']:.4f}")
+            add("transferSecN", str(_sec["n"]))
+            add_flag("HasTransferSecondary", True)
+            add_flag("TransferSecUnderpowered", bool(_sec.get("underpowered")))
+        else:
+            add_flag("HasTransferSecondary", False)
+            add_flag("TransferSecUnderpowered", False)
+        # Post hoc, and named so. A confirmed result is examined exactly as
+        # hard as the null one was.
+        _spth = _ilut.spec_from_file_location(
+            "_preregt_ph", _repot / "scripts" / "crippen_posthoc.py")
+        _pht = _ilut.module_from_spec(_spth)
+        _spth.loader.exec_module(_pht)
+        _TH = _pht.analyse(_TR)
+        add("transferGtMedian", f"{_TH['target']['gt_auroc_median']:.3f}")
+        add("transferGtMin", f"{_TH['target']['gt_auroc_min']:.3f}")
+        add("transferCentredRho", f"{_TH['backbone']['centred_rho']:+.3f}")
+        add("transferCentredP", f"{_TH['backbone']['centred_p']:.3g}")
+        _bb = _TH["backbone"]["per_backbone"]
+        add("transferBackbonesAgreeing", str(sum(
+            1 for v in _bb.values()
+            if v["within_rho"] is not None
+            and _has_tr and v["within_rho"] * _TR["rho"] > 0)))
+        add("transferBackbones", str(len(_bb)))
+        add_flag("TransferSurvivesCentring",
+                 _has_tr and _TH["backbone"]["centred_p"] < 0.05
+                 and _TH["backbone"]["centred_rho"] * _TR["rho"] > 0)
+        add_flag("HasTransfer", True)
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasTransfer", False)
+        add_flag("HasTransferRho", False)
+        add_flag("HasTransferSecondary", False)
+        add_flag("TransferConfirmed", False)
+        add_flag("TransferNotConfirmed", False)
+        add_flag("TransferVoid", False)
+        add_flag("TransferTargetMeasurable", False)
+        add_flag("TransferSurvivesCentring", False)
+        add_flag("TransferSecUnderpowered", False)
+        print(f"  synthetic-transfer macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
     # Beat 2 of the argument: whether a benchmark's answer key is valid is a
     # property of the (model, benchmark) PAIR. These numbers lived only in
     # results/RESULTS.md, so the manuscript could not state the finding it now

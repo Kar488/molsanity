@@ -401,7 +401,11 @@ def land(run: Path, name: str, config_name: str, dry: bool,
     for src, as_name in extras:
         if src.exists():
             merged = None
-            if as_name == "RESULTS.md":
+            # Only a landing onto an arm that already holds a report can merge.
+            # On a first landing there is nothing to merge with, and saying
+            # "merged by cell" there would misdescribe the provenance of the
+            # one file every downstream table parses.
+            if as_name == "RESULTS.md" and (dest / as_name).exists():
                 # A run that covers only part of the arm has a RESULTS.md
                 # covering only that part, and copying it over the arm's own
                 # report deletes the rows for every cell the run did not
@@ -413,10 +417,8 @@ def land(run: Path, name: str, config_name: str, dry: bool,
                 # anything was wrong. Merge by cell instead: the run's rows
                 # replace the arm's for the cells it landed, and the arm keeps
                 # the rest.
-                merged = _merge_matrix(
-                    (dest / as_name).read_text() if (dest / as_name).exists()
-                    else None,
-                    src.read_text())
+                merged = _merge_matrix((dest / as_name).read_text(),
+                                       src.read_text())
             print(f"  {'would copy' if dry else 'copy'} {as_name}"
                   + ("" if merged is None else " (merged by cell)"))
             if not dry:

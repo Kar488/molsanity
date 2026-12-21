@@ -3135,12 +3135,27 @@ gate for precisely this, written before we knew we needed one.
 \fi
 \fi
 So the fidelity-family signal is not withdrawn as a fluke and not cited as
-support; it remains an untested lead, and we name the arm count that would
-settle it. The conclusion we do draw is the uncomfortable one: across every
-label-free quantity this framework computes, we have validated nothing that
-anticipates the loss of attribution reliability. That is a real limit on what
-an audit can offer where no ground truth exists, and we would rather state it
-than imply a warning system we cannot build.
+support on this evidence; it remains an untested lead here, and we name the
+arm count that would settle it.
+\ifHasTransfer
+\ifTransferConfirmed
+It is settled elsewhere, which is why this section stops short of a verdict
+rather than delivering one: the second pre-registration tested the same
+signal on data where the answer key is planted and demonstrably recoverable,
+and there it held. We state that result in
+Section~\ref{sec:transfer} and do not borrow it here, because a confirmation
+on generated graphs is not a confirmation on molecules.
+\else
+On generated graphs with a recoverable answer key the same signal was tested
+again and did not hold there either; Section~\ref{sec:transfer} reports it.
+\fi
+\else
+The conclusion we draw is the uncomfortable one: across every label-free
+quantity this framework computes, we have validated nothing that anticipates
+the loss of attribution reliability. That is a real limit on what an audit can
+offer where no ground truth exists, and we would rather state it than imply a
+warning system we cannot build.
+\fi
 \fi
 \ifPreregInconclusive
 The run yielded $\preregArms{}$ usable arms against the pre-registered floor
@@ -3148,6 +3163,105 @@ of $\preregMinArms{}$, so by that document's own rule the test is
 underpowered and we report it as not tested. No coefficient is quoted,
 because failing to detect an effect of this size at this $n$ would say
 nothing either way.
+\fi
+\fi
+\fi
+
+\ifHasTransfer
+\subsection{A powered test on planted ground truth}
+\label{sec:transfer}
+
+The molecular test could not settle the question, and the reason it could not
+is specific: nothing recovered the answer key on that dataset, so the quantity
+the signal was meant to predict had no measurable variation to predict. The
+remedy is not a re-analysis of those arms but a dataset where recovery is
+demonstrable. We therefore pre-registered a second test on generated graphs
+with planted motifs, where the load-bearing substructure is known by
+construction, and fixed its design --- the same signal, the same candidate,
+the same target, the same direction, the same threshold --- before generating
+the data.
+
+Two things distinguish it from the first. It is \emph{powered}:
+$\transferArmsFormed{}$ arms were fixed in advance
+($\transferParents{}$ independently generated parent graphs
+$\times$ backbones $\times$ attributors), giving power $\transferPower{}$
+against the predicted effect $\rho = \transferPredictedRho{}$ where the
+molecular test had $\preregPower{}$. And its validity gate asks whether the
+target is measurable at all --- a condition the first pre-registration lacked,
+which is exactly how that test came to run on a dead target. We added that
+condition to the second document while its run was still in flight and before
+any coefficient from it had been computed, reusing a floor committed earlier
+for a different purpose so that it could not have been fitted to the data it
+gates; the amendment records what had and had not been read at the time.
+
+\ifTransferVoid
+That gate did not pass: only $\transferMeasurable{}$ of $\transferArms{}$ arms
+clear $\transferFloor{}$ ground-truth AUROC on the unshifted control. We
+therefore report this run as void for the same reason the first was
+unreadable, and draw no conclusion from its coefficient.
+\else
+\ifTransferTargetMeasurable
+The gate passed. Ground-truth AUROC reaches $\transferGtMax{}$ at best and
+$\transferGtMedian{}$ at the median arm-half, with $\transferMeasurable{}$ of
+$\transferArms{}$ arms clearing $\transferFloor{}$ on the unshifted control
+--- against $\preregGtAboveFloor{}$ of $\preregArms{}$ on the molecular test.
+The registered target is the \emph{drop} in that quantity, and here it is a
+drop in something that was being recovered.
+\fi
+
+\ifTransferConfirmed
+The registered test confirmed: $\rho = \transferRho{}$ at a one-tailed $p$ of
+$\transferP{}$ over $\transferArms{}$ arms. The coefficient sits close to the
+$\rho = \preregInSampleRho{}$ our original search reported, which is the
+comparison that matters: the effect the search found is the effect that
+appeared on data the search never saw.
+
+We examined this result as hard as we examined the null. Six attributors share
+each backbone, so an arm-level coefficient counts each backbone's behaviour
+six times; centring both quantities within each backbone leaves
+$\rho = \transferCentredRho{}$ at $p = \transferCentredP{}$, with
+\ifTransferSurvivesCentring
+$\transferBackbonesAgreeing{}$ of $\transferBackbones{}$ backbones carrying the
+association in the registered direction internally, so it is not an artefact
+of backbones differing from one another.
+\else
+the association not surviving that centring, so what the registered
+coefficient measures is largely how backbones differ from one another.
+\fi
+\ifHasTransferSecondary
+Restricted to target-measurable arms alone --- a secondary declared in the
+amendment, never a replacement for the coefficient above --- the test gives
+$\rho = \transferSecRho{}$ at $p = \transferSecP{}$ over $\transferSecN{}$
+arms\ifTransferSecUnderpowered, underpowered at that count\fi.
+\fi
+
+This is the one label-free indicator in this work that survives a
+pre-registered out-of-sample test, and we are deliberate about how little that
+licenses. The effect is \emph{weak}: $\rho = \transferRho{}$ is
+$\transferRankVar{}\%$ of rank variance, which ranks arms and does not judge a
+molecule. It is \emph{synthetic}: planted graph motifs are not chemistry, and
+nothing here establishes that a generated-graph result transfers to a
+molecular benchmark. And our own transport analysis shows that a signal's
+behaviour does not carry across attributor families, so we make no claim about
+attributor sets other than the one tested. What we claim is narrow and, we
+think, defensible: on data where ground-truth localisation is recoverable, a
+drop in occlusion fidelity under distribution shift carries a weak but real
+statistical association with the loss of that localisation. A matched test on
+real molecules with derived atom rationales is the necessary next step, and we
+report it as missing rather than implied.
+\else
+\ifTransferNotConfirmed
+The registered test did not confirm: $\rho = \transferRho{}$ at a one-tailed
+$p$ of $\transferP{}$ over $\transferArms{}$ arms. Unlike the molecular test
+this null is informative, which is the entire reason the run exists: at power
+$\transferPower{}$ against the predicted effect, and on a target the gate
+shows to be recoverable, an effect of the predicted size would probably have
+been seen. We therefore report that the fidelity-family signal is not merely
+unvalidated but probably not present at the size our search suggested, on this
+kind of data. We do not report that no label-free signal exists: $\transferPower{}$
+is not certainty, a smaller effect remains compatible with this null, and
+synthetic structure is not chemistry.
+\fi
 \fi
 \fi
 \fi

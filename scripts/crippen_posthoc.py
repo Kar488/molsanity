@@ -62,6 +62,11 @@ def analyse(result: dict) -> dict:
         "registered_outcome": result.get("outcome"),
         "registered_rho": result.get("rho"),
         "registered_p_one_tailed": result.get("p_one_tailed"),
+        # Which document the examined result belongs to. `analyse` is generic
+        # arithmetic and runs on either; `report` is an argument about one
+        # specific dataset's failure and must refuse the other.
+        "preregistration": result.get("preregistration"),
+        "shift_split": result.get("shift_split"),
     }
 
     # 1. Was the target measurable?
@@ -121,6 +126,26 @@ def analyse(result: dict) -> dict:
 
 
 def report(A: dict) -> str:
+    """The CrippenLogP narrative, and only that one.
+
+    Every paragraph below is an argument about one specific result: a target
+    that sat at chance on every arm, a coefficient that ran negative, and a
+    registered outcome of not-confirmed. Run on any other result the sentences
+    stay the same while the numbers change, which is how a generator comes to
+    print "the target never rose above chance" over a median of 0.705. That
+    happened once, on the synthetic transfer result, and the output was
+    discarded rather than committed. Hence the guard: `analyse` is generic,
+    `report` is not, and asking it to describe another test is an error rather
+    than a paragraph of confident fiction.
+    """
+    if A.get("shift_split") != "scaffold":
+        raise ValueError(
+            "report() states the CrippenLogP argument and must not be used on "
+            f"another test (shift_split={A.get('shift_split')!r}, "
+            f"preregistration={A.get('preregistration')!r}). Its prose asserts "
+            "a chance-level target, a negative coefficient and a not-confirmed "
+            "outcome regardless of the numbers it is handed. Use "
+            "report_transfer() for the motif test.")
     t = A["target"]
     b = A["backbone"]
     L: list[str] = []
@@ -220,6 +245,137 @@ def report(A: dict) -> str:
     return "\n".join(L)
 
 
+def _sign(rho: float) -> str:
+    return "positive" if rho > 0 else ("negative" if rho < 0 else "zero")
+
+
+def report_transfer(A: dict) -> str:
+    """The motif/synthetic narrative, written so each claim follows a number.
+
+    Deliberately not a copy of `report` with the adjectives swapped. Every
+    statement here is derived from the computed quantity it describes, so that
+    running it on a different result changes the sentences and not only the
+    figures. Where a direction or a survival is asserted, the assertion is
+    produced by a branch on the value, never by prose.
+    """
+    if A.get("shift_split") != "motif":
+        raise ValueError(
+            "report_transfer() describes the motif test; got "
+            f"shift_split={A.get('shift_split')!r}.")
+    t, b, tt = A["target"], A["backbone"], A["two_tailed"]
+    rho, n = A["registered_rho"], A["n_arms"]
+    floor = t["weak_floor"]
+    measurable = t["n_arms_above_weak_floor"]
+    centred, centred_p = b["centred_rho"], b["centred_p"]
+    survives = (centred_p < 0.05) and (centred * rho > 0)
+    within = {k: v["within_rho"] for k, v in b["per_backbone"].items()}
+    same_sign = [k for k, v in within.items() if v is not None and v * rho > 0]
+
+    L: list[str] = []
+    L.append("# Post-hoc examination of the pre-registered synthetic "
+             "transfer test")
+    L.append("")
+    L.append("> **Everything in this file is post hoc and was not "
+             "pre-registered.** It does not change the registered outcome, "
+             "which stands as `scripts/preregistered_test.py` reported it: "
+             f"**{A['registered_outcome']}**, rho = {rho:+.3f}, one-tailed "
+             f"p = {A['registered_p_one_tailed']:.4f}, n = {n}. A confirmed "
+             "result is examined as hard as a null one, and for the same "
+             "reason.")
+    L.append("")
+    L.append("## 1. Was the target measurable?")
+    L.append("")
+    L.append(f"Ground-truth AUROC over all {t['n_arm_halves']} arm-halves "
+             f"({n} arms x 2 splits):")
+    L.append("")
+    L.append("| quantity | value |")
+    L.append("|---|---|")
+    L.append(f"| minimum | {t['gt_auroc_min']:.3f} |")
+    L.append(f"| median | {t['gt_auroc_median']:.3f} |")
+    L.append(f"| maximum | {t['gt_auroc_max']:.3f} |")
+    L.append(f"| arms above {floor:.2f} on either split | "
+             f"**{measurable} of {n}** |")
+    L.append(f"| arms above chance on both splits | "
+             f"{t['n_arms_above_chance_both_splits']} of {n} |")
+    L.append(f"| median absolute drop under shift | "
+             f"{t['abs_gt_drop_median']:.4f} |")
+    L.append(f"| largest absolute drop under shift | "
+             f"{t['abs_gt_drop_max']:.4f} |")
+    L.append("")
+    L.append(
+        f"This is the question that voided the CrippenLogP test, where the "
+        f"same table read 0 of 25 above {floor:.2f} and a maximum of 0.562. "
+        f"Here the median arm-half reaches {t['gt_auroc_median']:.3f} and "
+        f"{measurable} of {n} arms clear {floor:.2f} on at least one split, so "
+        f"the registered target -- the *change* in this quantity -- is a change "
+        f"in something that was being recovered. "
+        + ("That is the difference between a result and a dead test."
+           if measurable >= 12 else
+           "That is still too few arms to read as a measurement."))
+    L.append("")
+    L.append("Note the two counts differ by definition and both are reported: "
+             "the registered test's measurability condition reads the "
+             "*control* split alone, so that the shift half cannot help decide "
+             "which arms test it, while the row above counts an arm measurable "
+             "on *either* split. The control-only count is the one that gates "
+             "the test.")
+    L.append("")
+    L.append(f"## 2. The association, two-tailed")
+    L.append("")
+    L.append(f"Two-tailed Spearman: rho = {tt['rho']:+.3f}, p = {tt['p']:.3g}, "
+             f"n = {tt['n']}. {tt['note']}")
+    L.append("")
+    L.append(
+        f"The registered direction was positive and the observed coefficient "
+        f"is {_sign(rho)}, so the one-tailed test is the one that applies and "
+        f"the two-tailed p is reported here only to size the association "
+        f"without the directional prior. The effect is small: rho = "
+        f"{rho:+.3f} is {100 * rho * rho:.1f}% of rank variance, which is a "
+        f"weak indicator and not a decision rule. It is also close to the "
+        f"effect the original 13-signal search reported (rho = +0.247) -- the "
+        f"quantity this test existed to check, on data the search never saw.")
+    L.append("")
+    L.append("## 3. Is it a backbone effect?")
+    L.append("")
+    L.append("| backbone | n | mean gt drop | mean faith drop | "
+             "within-backbone rho |")
+    L.append("|---|---|---|---|---|")
+    for name, row in b["per_backbone"].items():
+        wr = "n/a" if row["within_rho"] is None else f"{row['within_rho']:+.3f}"
+        L.append(f"| {name} | {row['n']} | {row['mean_gt_drop']:+.4f} | "
+                 f"{row['mean_faith_drop']:+.4f} | {wr} |")
+    L.append("")
+    L.append(
+        f"Six attributors share each backbone, so an arm-level coefficient "
+        f"counts each backbone's behaviour six times and the effective sample "
+        f"is smaller than {n}. Centring both quantities within each backbone "
+        f"and recomputing: rho = {centred:+.3f}, p = {centred_p:.3g}, "
+        f"n = {b['centred_n']}. "
+        + (f"The association survives centring with the same sign, so it is "
+           f"not an artefact of backbones differing from each other; "
+           f"{len(same_sign)} of {len(within)} backbones carry it in the "
+           f"registered direction internally."
+           if survives else
+           "The association does not survive centring, so what the registered "
+           "coefficient measures is largely how backbones differ from each "
+           "other rather than a within-backbone relationship."))
+    L.append("")
+    L.append("## What this licenses")
+    L.append("")
+    L.append(
+        "The registered outcome, and nothing beyond it. The signal predicted "
+        "lost ground-truth localisation on data it was not selected from, in a "
+        "test powered to detect the predicted effect, on a target demonstrably "
+        "recoverable. What it does **not** license: this is planted synthetic "
+        "structure, not chemistry; the effect is weak; and the transport "
+        "result elsewhere in this repository shows that a signal's behaviour "
+        "does not carry across attributor families. A matched test on real "
+        "molecules with derived atom rationales is the next requirement, not "
+        "an optional extension.")
+    L.append("")
+    return "\n".join(L)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("result", help="JSON written by preregistered_test.py")
@@ -228,7 +384,10 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     A = analyse(json.loads(Path(args.result).read_text()))
-    text = report(A)
+    # Dispatch on the document the result names, not on a flag: the narrative
+    # is a property of which test ran, and must not be selectable.
+    text = (report_transfer(A) if A.get("shift_split") == "motif"
+            else report(A))
     if args.markdown:
         Path(args.markdown).write_text(text + "\n")
     if args.json:

@@ -939,17 +939,89 @@ open, and the answer is not in these arms. The second pre-registration
 (`results/PREREGISTRATION_synthetic_transfer.md`) carries a validity gate for
 exactly this failure mode, written before this run existed.
 
+#### The second pre-registered test confirmed, on planted ground truth
+
+Run 2026-12-21 on `results/artifacts/synthetic_transfer`: 720 cell runs,
+0 failed, **120 arms** --- the count fixed in advance --- over four
+independently generated ShapeGGen parent graphs, five backbones and six
+attributors, split by motif holdout against a random control over the same
+retained pool.
+
+| quantity | value |
+|---|---|
+| Spearman rho (registered, one-tailed positive) | **+0.286** |
+| one-tailed p | **0.0008** |
+| arms | 120 |
+| power against the predicted rho=0.247 | **0.86** |
+| arms whose target is measurable (control split >= 0.60) | **90 of 120** |
+| best control-split `gt_auroc` on any arm | 0.873 |
+| outcome | **CONFIRMED** |
+
+The observed effect, rho = +0.286, sits close to the rho = +0.247 the
+original 13-signal search reported --- the quantity this test existed to
+check, measured on data the search never saw.
+
+**What makes this readable where the first test was not.** Amendment 1's
+measurability condition passed: ground-truth AUROC runs 0.464 to 0.873 across
+all 240 arm-halves, median 0.705, with 90 of 120 arms clearing 0.60 on the
+unshifted control and 116 of 120 above chance on both splits. The registered
+target is the *drop* in that quantity, and here it is a drop in something that
+was being recovered. On CrippenLogP the same table read 0 of 25 and a maximum
+of 0.562.
+
+Post hoc, in `results/POSTHOC_synthetic_transfer.md` and not pre-registered:
+centring both quantities within each backbone leaves rho = +0.267,
+p = 0.0032, with 4 of 5 backbones carrying the association in the registered
+direction internally. The effect is therefore not an artefact of backbones
+differing from one another. The declared secondary --- the same test
+restricted to target-measurable arms --- gives rho = +0.239, p = 0.0115,
+n = 90, and is reported as underpowered at that count.
+
+**What this licenses, and what it does not.** `fidelity_ratio` predicted lost
+ground-truth localisation on data it was not selected from, in a test powered
+to detect the predicted effect, on a target demonstrably recoverable. That is
+the first validated label-free indicator in this work. It is **weak**:
+rho = +0.286 is 8.2% of rank variance, an indicator and not a decision rule.
+It is **synthetic**: planted graph motifs, not chemistry. And the transport
+result below shows that a signal's behaviour does not carry across attributor
+families, so no claim is made that this transfers to a different attributor
+set. A matched test on real molecules with derived atom rationales is the next
+requirement, not an optional extension; it is open in `TASKS.md`.
+
 ### What this does to the OpenADMET claim
 
 The OpenADMET measurement stands --- top-1 occlusion agreement really does
 fall from 0.841 to 0.151 on KSOL while r2 falls only 0.484 to 0.434. What
-fails is the *inference* from it. On 155 arms where the answer key is
-available, the same gap carries no information about whether attributions
-still point at the right atoms.
+fails is the *inference* from it. On 155 molecular arms where an answer key is
+nominally available, the same gap shows no demonstrable information about
+whether attributions still point at the right atoms --- and, as the
+pre-registered tests below establish, on those arms the answer key was itself
+not recoverable, so "no information found" must not be read as "no
+information exists".
 
-So the gap detects that an explanation stopped tracking the model, not that it
-stopped being right. That is this paper's central finding --- faithfulness is
-not correctness --- recurring one level up: it holds for the *change* in
-faithfulness under shift, not only for its *level*. The audit tells a
-practitioner that something moved; it does not tell them the rationale is now
-wrong, and this arm is the measurement that forbids claiming otherwise.
+So on real molecules the gap detects that an explanation stopped tracking the
+model, not that it stopped being right. That is this paper's central finding
+--- faithfulness is not correctness --- recurring one level up: it holds for
+the *change* in faithfulness under shift, not only for its *level*.
+
+**This is now qualified, not overturned, by the synthetic transfer result
+above.** On 120 arms of planted graph ground truth the same family of signal
+*does* carry information about lost localisation (rho = +0.286, p = 0.0008).
+The two findings are not in conflict, and the difference between them is the
+honest result:
+
+* On the molecular arms the answer key itself was not recoverable --- 0 of 25
+  arms above 0.60 --- so those arms cannot show the gap carries no
+  information. They show the question could not be asked there.
+* On the synthetic arms the answer key was recoverable, the question could be
+  asked, and the answer was yes but weak.
+
+What survives for a practitioner is therefore narrower than either result
+alone. The audit tells them something moved. On data where ground-truth
+localisation is recoverable at all, that movement carries a weak statistical
+association with the rationale having degraded --- enough to rank arms, not
+enough to judge a single molecule. On the real-molecule benchmarks in this
+paper, no such association is demonstrated, because no attributor recovered
+the answer key well enough for the question to have a measurable answer. The
+claim this arm still forbids is the strong one: that the gap tells a
+practitioner a specific rationale is now wrong.

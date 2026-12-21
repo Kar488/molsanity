@@ -35,9 +35,21 @@ def _arm(bb, at, gt_r, gt_s, sig_r, sig_s):
     }
 
 
-def _result(arms, outcome="not_confirmed", rho=-0.5, p=1.0):
+def _result(arms, outcome="not_confirmed", rho=-0.5, p=1.0,
+            shift="scaffold"):
+    """A result as `preregistered_test.run` returns it.
+
+    `shift` is not decoration: `report` and `report_transfer` each refuse a
+    result from the other test, because each states an argument about one
+    specific dataset and would otherwise print it over any numbers handed to
+    it. Fixtures therefore have to say which test they stand in for.
+    """
     return {"arms": arms, "outcome": outcome, "rho": rho,
-            "p_one_tailed": p, "roots": ["x"]}
+            "p_one_tailed": p, "roots": ["x"], "shift_split": shift,
+            "preregistration": (
+                "results/PREREGISTRATION_synthetic_transfer.md"
+                if shift == "motif" else
+                "results/PREREGISTRATION_shapeggen.md")}
 
 
 def _spread(n, gt_base):
@@ -164,4 +176,103 @@ def test_the_committed_note_matches_the_committed_result():
         pytest.skip("the out-of-sample run has not landed")
     import json
     fresh = m.report(m.analyse(json.loads(res.read_text())))
+    assert fresh.strip() == note.read_text().strip()
+
+
+# --- the narrative must follow the numbers ----------------------------------
+#
+# `report` is an argument about one result: a chance-level target, a negative
+# coefficient, a not-confirmed outcome. Run on the synthetic transfer result it
+# printed "The target never rose above chance" over a median of 0.705 and "The
+# observed association is strongly negative" over rho = +0.286. The numbers in
+# the tables were right and every sentence around them was false. The output was
+# discarded rather than committed, and these tests exist so that a generator
+# cannot assert a conclusion its data does not support.
+
+def test_the_crippen_report_refuses_the_other_test():
+    m = _mod()
+    with pytest.raises(ValueError, match="CrippenLogP argument"):
+        m.report(m.analyse(_result(_spread(25, 0.70), shift="motif")))
+
+
+def test_the_transfer_report_refuses_the_crippen_test():
+    m = _mod()
+    with pytest.raises(ValueError, match="motif test"):
+        m.report_transfer(m.analyse(_result(_spread(25, 0.44))))
+
+
+def test_a_result_naming_neither_test_is_refused_by_both():
+    """An unlabelled result must not silently take either narrative."""
+    m = _mod()
+    A = m.analyse(_result(_spread(25, 0.70), shift=None))
+    for fn in (m.report, m.report_transfer):
+        with pytest.raises(ValueError):
+            fn(A)
+
+
+def test_the_transfer_report_calls_a_measurable_target_measurable():
+    m = _mod()
+    text = m.report_transfer(m.analyse(
+        _result(_spread(30, 0.70), shift="motif", outcome="confirmed",
+                rho=0.3, p=0.001)))
+    assert "difference between a result and a dead test" in text
+    assert "never rose above chance" not in text
+
+
+def test_the_transfer_report_does_not_call_a_dead_target_alive():
+    """Same generator, a target at chance: the sentence must change."""
+    m = _mod()
+    text = m.report_transfer(m.analyse(
+        _result(_spread(25, 0.44), shift="motif", outcome="confirmed",
+                rho=0.3, p=0.001)))
+    assert "difference between a result and a dead test" not in text
+    assert "too few arms to read as a measurement" in text
+
+
+def test_the_transfer_report_names_the_observed_direction():
+    m = _mod()
+    pos = m.report_transfer(m.analyse(
+        _result(_spread(30, 0.70), shift="motif", rho=0.3, p=0.001)))
+    neg = m.report_transfer(m.analyse(
+        _result(_spread(30, 0.70), shift="motif", rho=-0.3, p=1.0)))
+    assert "observed coefficient is positive" in pos
+    assert "observed coefficient is negative" in neg
+
+
+def test_the_transfer_report_only_claims_survival_when_centring_survives():
+    """The backbone verdict is a branch on the centred p and sign, not prose."""
+    m = _mod()
+    import json as _json
+    A = m.analyse(_json.loads(
+        (REPO / "results" / "preregistered_test_synthetic.json").read_text())
+    ) if (REPO / "results" / "preregistered_test_synthetic.json").exists() else None
+    if A is None:
+        pytest.skip("the synthetic transfer run has not landed")
+    text = m.report_transfer(A)
+    survives = (A["backbone"]["centred_p"] < 0.05
+                and A["backbone"]["centred_rho"] * A["registered_rho"] > 0)
+    if survives:
+        assert "survives centring with the same sign" in text
+    else:
+        assert "does not survive centring" in text
+
+
+def test_the_transfer_report_keeps_the_synthetic_caveat():
+    m = _mod()
+    text = m.report_transfer(m.analyse(
+        _result(_spread(30, 0.70), shift="motif", outcome="confirmed",
+                rho=0.3, p=0.001)))
+    assert "not chemistry" in text
+    assert "transport" in text
+    assert "weak" in text
+
+
+def test_the_committed_transfer_note_matches_the_committed_result():
+    import json as _json
+    m = _mod()
+    res = REPO / "results" / "preregistered_test_synthetic.json"
+    note = REPO / "results" / "POSTHOC_synthetic_transfer.md"
+    if not res.exists() or not note.exists():
+        pytest.skip("the synthetic transfer run has not landed")
+    fresh = m.report_transfer(m.analyse(_json.loads(res.read_text())))
     assert fresh.strip() == note.read_text().strip()

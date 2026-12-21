@@ -96,12 +96,21 @@ def test_the_audit_still_tracks_every_comment():
     assert re.search(r"R1\.\d", text), "Reviewer 1's comments are not tracked"
     assert "Reviewer 2" in text, "Reviewer 2's comments are not tracked"
     # The tally is what gets read first; it must still add up to the total.
-    row = re.search(r"\|\s*\*\*Total \((\d+)\)\*\*\s*\|\s*\*\*(\d+)\*\*\s*\|"
-                    r"\s*\*\*(\d+)\*\*\s*\|\s*\*\*(\d+)\*\*\s*\|", text)
+    # Four outcome columns since 2026-12-21: REPORTED joined DONE/PARTLY/OPEN
+    # so that R1.1 -- answered by withdrawing the claim rather than by
+    # producing evidence -- sits in a column instead of a footnote. Every
+    # comment belongs to exactly one column, which is what this check is for.
+    row = re.search(r"\|\s*\*\*Total \((\d+)\)\*\*\s*"
+                    + r"((?:\|\s*\*\*\d+\*\*\s*)+)\|", text)
     assert row, "the tally row is gone or no longer machine-readable"
-    total, done, partly, open_ = (int(g) for g in row.groups())
-    assert done + partly + open_ == total, (
-        f"the tally does not add up: {done}+{partly}+{open_} != {total}")
+    total = int(row.group(1))
+    cols = [int(n) for n in re.findall(r"\*\*(\d+)\*\*", row.group(2))]
+    assert len(cols) >= 3, (
+        f"the tally has only {len(cols)} outcome columns; DONE, PARTLY and "
+        "OPEN are the minimum")
+    assert sum(cols) == total, (
+        f"the tally does not add up: {'+'.join(map(str, cols))} != {total}. "
+        "Every reviewer comment must sit in exactly one outcome column.")
 
 
 @pytest.mark.parametrize("pronoun", ["he", "his", "him", "she", "her", "hers"])

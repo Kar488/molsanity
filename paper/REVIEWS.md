@@ -208,9 +208,14 @@ addressed (2026-12-17).
 
 - **Confusing overall structure; the introduction forward-references splits,
   cells and method terminology before defining them, then gives numerical
-  results — OPEN.** The introduction still carries a numbered contributions
-  list with results and macro-driven statistics in it. Nothing has been
-  restructured.
+  results — DONE** (2026-12-21). The forward references were fixed earlier
+  ("cell" is defined at first use, the Faber objection is answered early). The
+  numbered contributions list — nine items, each a paragraph of macro-driven
+  statistics — is now prose organised around the answer-key argument, with
+  section pointers instead of restated numbers. Every statistic removed was
+  checked macro-by-macro to appear later in the body first; all 20 sampled did,
+  which is itself the evidence for the objection. Intro macro count fell from
+  about 60 to 11.
 - **"None of this makes faithfulness metrics wrong" should be top of mind at
   the start of the introduction — DONE.** It is now at `body.tex:48`.
 
@@ -222,7 +227,7 @@ addressed (2026-12-17).
 | Why should we care that an underfit checkpoint makes a different chemistry decision? | **DONE** — a motivation paragraph now follows the Stability definition: it is a property of the explainer, never a judgement of the early model |
 | Replace Tier 2/3 datasets (MoleculeNet, SIDER, Tox21) with OpenADMET | **PARTLY** — three OpenADMET endpoints (LogD, KSOL, mouse liver microsomal clearance) were added on 2026-12-20, 90 cell runs, and are reported in `\subsection{What to do when there is no ground truth}`. They are *added*, not substituted: the MoleculeNet/Tox21 arms still appear, because removing them would delete the cross-task comparison the paper makes. OpenADMET publishes no per-atom rationales, so these arms cannot carry the ground-truth axis either — what they contribute is real, multi-centre, measured chemistry on every axis that does not need an answer key |
 | Why include datasets with no attribution ground truth? | **DONE** — the comment now has an answer rather than a defence. On the OpenADMET arms, which have no answer key by construction, the answer-key-free axes alone show that attribution faithfulness collapses under scaffold shift on 2 of 3 endpoints while predictive accuracy barely moves (8.0x and 3.0x loss ratios) — a failure a practitioner checking held-out error could not detect, established with no ground truth anywhere in the measurement. The reason to include such datasets is that they are the only place that claim can be made, and they are the data practitioners actually hold. LogD shows no such effect and is reported as the negative result |
-| Some datasets lack scaffolds to split on; try fingerprint clustering instead | **PARTLY** — the degenerate-split problem is disclosed and a guard refuses such arms, but no alternative splitting rule was added |
+| Some datasets lack scaffolds to split on; try fingerprint clustering instead | **DONE** (2026-12-21) — `fingerprint_split`, Taylor--Butina clustering of ECFP4 at Tanimoto distance 0.35, with whole clusters assigned by the same rule the scaffold split uses so a difference between them is a difference in grouping and nothing else. Implemented, tested (19 tests) and measured against scaffold and random on the 15 real-molecule datasets that load. **Its headline result did not survive its own validity check and is reported as not surviving**: the new rule leaves fewer test molecules with a close training analogue on 15 of 15 datasets under ECFP4 at 0.65 — the kernel and threshold it clusters on, so that comparison is circular — and on 8 of 15 under MACCS at 0.85, exact sign test p = 1.000. What may be claimed is that an alternative grouping not requiring a shared ring system exists, is wired in, and gives different folds on every dataset. No audit cell has yet been run across it. The byproduct is in LIMITATIONS.md: under the *scaffold* split a clear majority of OpenADMET test molecules still have a close training analogue, so "scaffold shift" overstates the regime |
 | **Check model performance as a confounder; it may wipe out the attributor effect** | **DONE** — this is exactly what the crossed design controls. Test AUC between the two backbones is reported with every comparison (within 0.018 on MUTAG), and where the gap is wider (MolMotifHard) the manuscript says so and says the preserved ranking there is measured across a *wider* gap in predictive quality, not a narrower one |
 
 ### Figures
@@ -255,18 +260,38 @@ addressed (2026-12-17).
 
 ## Tally
 
-| | DONE | PARTLY | OPEN |
-| --- | --- | --- | --- |
-| Reviewer 1 (6) | 1 | 4 | 1 |
-| Reviewer 2 major (12) | 9 | 3 | 0 |
-| Reviewer 2 figures (4) | 4 | 0 | 0 |
-| Reviewer 2 minor (12) | 11 | 1 | 0 |
-| **Total (34)** | **25** | **8** | **1** |
+Counted from the verdict markers in the sections above, by section as this
+document actually groups them rather than by the reviewer's own numbering.
+`tests/test_reviews_tally.py` recounts and fails if this table drifts from the
+rows it summarises, which it had done: before 2026-12-21 it still showed the
+introduction restructure as open and the fingerprint split as partly done,
+both of which had landed.
 
-R1.6 moved from DONE to PARTLY on 2026-12-20; it had been counted done on the
-AI-usage declaration while the second half of the comment was not recorded at
-all. R1.3 moved from PARTLY to DONE on 2026-12-20 when the fully crossed
-6-attributor × 5-backbone grid landed.
+| Section | DONE | PARTLY | OPEN | REPORTED |
+| --- | --- | --- | --- | --- |
+| Reviewer 1 (6) | 1 | 3 | 1 | 1 |
+| R2: unreviewed AI content (5) | 5 | 0 | 0 | 0 |
+| R2: structure (2) | 2 | 0 | 0 | 0 |
+| R2: scientific and methodological (6) | 5 | 1 | 0 | 0 |
+| R2: figures (4) | 4 | 0 | 0 | 0 |
+| R2: minor (12) | 12 | 0 | 0 | 0 |
+| **Total (35)** | **29** | **4** | **1** | **1** |
+
+REPORTED is a fourth outcome and not a softer DONE. It holds exactly one
+comment, R1.1, which the paper answered by *withdrawing* the claim the reviewer
+attacked rather than by producing the evidence they asked for. Counting that as
+done would say the generalisation was established; counting it as open would
+say nothing was done about it. Neither is true, so it has its own column.
+
+Movements recorded rather than silently applied. R1.6 moved DONE to PARTLY on
+2026-12-20; it had been counted done on the AI-usage declaration while the
+second half of the comment was not recorded at all. R1.3 moved PARTLY to DONE
+on 2026-12-20 when the fully crossed 6-attributor x 5-backbone grid landed. On
+2026-12-21 three moved to DONE --- the fingerprint-clustering split, the
+introduction restructure and the sidedness of the tests --- and R1.4's
+newer-explainers half moved OPEN to PARTLY with the attention attributor, while
+its edge-attributions half was corrected back to OPEN after an earlier entry
+overstated it.
 
 Also on 2026-12-20, with the OpenADMET arms: "replace Tier 2/3 with OpenADMET"
 moved OPEN → PARTLY (added, not substituted, and still without rationales) and
@@ -306,10 +331,25 @@ Still open or partly done, and why:
   2026-12-21: both sidednesses are now computed and published. See the row
   above; the finding worth noting is that the earlier *explanation* was itself
   wrong on one of its two claims.
-- **R1.6: text inside figure panels** — the AI-usage declaration is in, but the
-  comment's second half, that detailed text inside an analysis panel is a tell
-  for AI-generated plots, has had no pass over the figure set. Figure 6 panel B
-  was fixed because R2 named it; the others have not been checked.
+- **R1.6: text inside figure panels** — the figure set has now had that pass
+  (2026-12-21). Every figure's embedded text was extracted and measured:
+  `fig_dissociation` carries the most at 436 words, then `fig_heatmaps` at 286,
+  with the remaining thirteen between 27 and 88. One figure carried the defect
+  the comment names. `fig_heatmaps` had a six-line explanatory paragraph in its
+  note box — "Of the 18 datasets audited, 8 carry node-level labels...
+  Faithfulness is auditable everywhere; correctness only where a benchmark was
+  built for it" — which the caption already says in almost the same words. It
+  is removed; the counts stay as one line, since the caption does not carry
+  them and a reader comparing two panels of different height needs them. 286
+  words to 244.
+  **Two judgement calls were left to the author rather than taken.** (i)
+  `fig_dissociation` annotates each of its ten panels with three rank
+  correlations. That is data rather than editorial comment, and moving it to a
+  table would cost the panel-to-number adjacency that is the figure's point —
+  but ten such lines is undeniably busy. (ii) `fig_overview` is a schematic
+  whose text *is* its content, so the word count does not mean there what it
+  means in an analysis panel; its closing line is a result statement rather
+  than a label, which a reviewer could read either way.
 
 ## What this means for the resubmission
 

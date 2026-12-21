@@ -603,3 +603,43 @@ code supports, after the "halve every p" instruction and the unqualified "no
 leakage". The pattern is consistent: each was written while implementing the
 thing it describes, and each survived until something else forced a read of the
 surrounding code.
+
+## 2026-12-21 — the reviewer tally was stale, and one figure carried the defect R1.6 names
+
+Two bookkeeping jobs that turned out to be more than bookkeeping.
+
+**The tally in paper/REVIEWS.md did not match its own rows.** It still recorded
+the introduction restructure as OPEN ("Nothing has been restructured") and the
+fingerprint split as PARTLY ("no alternative splitting rule was added"), days
+and hours after each landed. That table is what a reader checks instead of
+reading 250 lines of per-comment rows, so a stale one is worse than none. Both
+rows are corrected, the table is recounted from the rows it summarises, and
+`tests/test_reviews_tally.py` (4 tests) now recounts and fails on drift --
+verified by perturbing the total and watching it fail, then restoring.
+
+The recount needed a fourth column. R1.1 is marked "REPORTED, not fixed": the
+paper answered it by *withdrawing* the claim the reviewer attacked rather than
+by producing the evidence they asked for. Counting it DONE would say the
+generalisation was established and counting it OPEN would say nothing was done,
+so REPORTED is now a column of its own and every comment sits in exactly one.
+The pre-existing guard in `test_reviews_redaction.py` that checks the columns
+sum to the total was generalised from three columns to any number rather than
+worked around, and it was checked to still bite.
+
+Current state: 29 DONE, 4 PARTLY, 1 OPEN, 1 REPORTED over 35 comments. The one
+OPEN is R1.5, the per-seed selection re-run.
+
+**R1.6's second half had never been acted on**: detailed text inside an
+analysis panel is a tell for a generated plot, and only the one panel R2 named
+by number had been fixed. Extracting and measuring every figure's embedded text
+found `fig_dissociation` at 436 words, `fig_heatmaps` at 286, and the other
+thirteen between 27 and 88. One figure carried the actual defect:
+`fig_heatmaps` had a six-line explanatory paragraph in its note box, which the
+caption already says in almost the same words -- duplication as well as
+clutter. Removed, counts kept as a single line, 286 words to 244.
+
+Two judgement calls were deliberately not taken, and are recorded in REVIEWS.md
+for the author: `fig_dissociation`'s ten per-panel correlation annotations are
+data rather than editorial comment but are undeniably busy, and `fig_overview`
+is a schematic where text is the content, though its closing line is a result
+statement rather than a label.

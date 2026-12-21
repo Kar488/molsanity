@@ -352,16 +352,20 @@ def fig_heatmaps(out: Path):
     note = fig.add_subplot(gs[1, 1]); note.axis("off")
     # Panel b's rotated tick labels hang below its axes into this one, so the
     # note starts well down rather than at the top of its box.
+    #
+    # R1.6's second half: detailed text inside an analysis panel is a tell for
+    # a generated plot. This box used to carry a six-line paragraph explaining
+    # why panel b is short -- which the caption already says, in the same
+    # words, so it was duplication as well as clutter. What stays is the
+    # counts, which the caption does not carry and which a reader needs while
+    # looking at two panels of different height. One line of data, not a
+    # paragraph of argument.
     note.text(0.0, 0.66, f"Panel b stops after {n_gt} rows.",
               transform=note.transAxes, ha="left", va="top", fontsize=7.0,
               color=INK, weight="bold")
     note.text(0.0, 0.53,
-              f"Of the {len(datasets)} datasets audited, {n_gt} carry node-level "
-              f"labels\nagainst which an attribution can be scored. The other "
-              f"{n_no}\nare the real molecular property datasets, for which no\n"
-              "such labels are published, so only panel a can be\ncomputed at "
-              "all. Faithfulness is auditable everywhere;\ncorrectness only "
-              "where a benchmark was built for it.",
+              f"{n_gt} of {len(datasets)} datasets carry node-level labels;\n"
+              f"the other {n_no} publish none.",
               transform=note.transAxes, ha="left", va="top", fontsize=6.6,
               color=INK, linespacing=1.5)
     panel_label(axA, "a", dx=-0.22, dy=1.06)

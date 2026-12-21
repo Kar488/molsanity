@@ -3542,6 +3542,118 @@ def macros():
         print(f"  synthetic-transfer macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # The third pre-registered test: the same prediction against an answer key
+    # made of laboratory measurements on real molecules, matched-molecular-pair
+    # rationales rather than planted graph motifs. Read from the JSON that
+    # scripts/mmp_shift_test.py writes, so the paper can quote it only once the
+    # test has actually run; until then every flag below is false and the prose
+    # gated on them disappears. The exclusions are macros too, because the
+    # pre-registration excluded an endpoint and an attributor on measured
+    # grounds and the manuscript must be able to say which and why.
+    try:
+        import json as _jmm
+        _repom = Path(__file__).resolve().parents[2]
+        _MM = _jmm.loads(
+            (_repom / "results" / "mmp_shift_test.json").read_text())
+        add("mmpArms", str(_MM["n_arms_usable"]))
+        add("mmpArmsFormed", str(_MM["n_arms_total"]))
+        add("mmpOutcome", tex(_MM["outcome"]))
+        add("mmpFloor", f"{_MM['floor']:.2f}")
+        add("mmpPairs", str(_MM["max_pairs_per_arm"]))
+        _eps = sorted(_MM["validity_gate"]["per_endpoint"])
+        add("mmpEndpoints", tex(", ".join(_eps)))
+        add("mmpEndpointCount", str(len(_eps)))
+        _meas = sum(v["n_target_measurable"]
+                    for v in _MM["validity_gate"]["per_endpoint"].values())
+        add("mmpMeasurable", str(_meas))
+        _has_mm_rho = "rho" in _MM
+        if _has_mm_rho:
+            add("mmpRho", f"{_MM['rho']:+.3f}")
+            add("mmpP", f"{_MM['p_one_tailed']:.4f}")
+            add("mmpN", str(_MM["n"]))
+            add("mmpRankVar", f"{100 * _MM['rank_variance_explained']:.1f}")
+        add_flag("HasMmpRho", _has_mm_rho)
+        add_flag("MmpConfirmed", _MM["outcome"] == "confirmed")
+        add_flag("MmpNotConfirmed", _MM["outcome"] == "not_confirmed")
+        add_flag("MmpVoid", _MM["outcome"] == "void")
+        add_flag("MmpUnderpowered",
+                 _MM["outcome"] == "underpowered_not_tested")
+        add_flag("MmpGatePassed", bool(_MM["validity_gate"]["passes"]))
+        add_flag("HasMmp", True)
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasMmp", False)
+        add_flag("HasMmpRho", False)
+        add_flag("MmpConfirmed", False)
+        add_flag("MmpNotConfirmed", False)
+        add_flag("MmpVoid", False)
+        add_flag("MmpUnderpowered", False)
+        add_flag("MmpGatePassed", False)
+        print(f"  matched-pair shift macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
+    # The measured exclusions behind that test's arm set. These come from the
+    # recoverability check, which exists whether or not the test has run, so
+    # they are emitted independently of the block above.
+    try:
+        import json as _jmr
+        import statistics as _stmr
+        _repor = Path(__file__).resolve().parents[2]
+        _MR = _jmr.loads(
+            (_repor / "results" / "mmp_recoverability.json").read_text())
+        _ra = [a for a in _MR["arms"] if a.get("mean_auroc") is not None]
+        _grad = [a for a in _ra if a["attributor"] != "GNNExplainer"]
+        _gnn = [a for a in _ra if a["attributor"] == "GNNExplainer"]
+        add("mmpRecArms", str(len(_ra)))
+        add("mmpRecFloor", f"{_MR['floor']:.2f}")
+        for _ep, _key in (("KSOL", "Ksol"), ("LogD", "Logd"),
+                          ("MLM CLint", "Mlm")):
+            _r = [a for a in _grad if a["endpoint"] == _ep]
+            if not _r:
+                continue
+            _l = [a["lift_over_control"] for a in _r]
+            add(f"mmpLift{_key}", f"{_stmr.median(_l):+.3f}")
+            add(f"mmpAuroc{_key}", f"{_stmr.median([a['mean_auroc'] for a in _r]):.3f}")
+            add(f"mmpPos{_key}", str(sum(1 for x in _l if x > 0)))
+            add(f"mmpArmsPer{_key}", str(len(_r)))
+        if _gnn:
+            _gl = [a["lift_over_control"] for a in _gnn]
+            add("mmpGnnLift", f"{_stmr.median(_gl):+.3f}")
+            add("mmpGnnArms", str(len(_gnn)))
+            add("mmpGnnAboveChance",
+                str(sum(1 for a in _gnn if a["mean_auroc"] > 0.5)))
+            add("mmpGnnAurocMin", f"{min(a['mean_auroc'] for a in _gnn):.3f}")
+            add("mmpGnnAurocMax", f"{max(a['mean_auroc'] for a in _gnn):.3f}")
+        add_flag("HasMmpRecoverability", True)
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasMmpRecoverability", False)
+        print(f"  matched-pair recoverability macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
+    # The key itself. Read from the small summary rather than the key, which is
+    # 45 MB expanded and would be paid on every build.
+    try:
+        import json as _jmk
+        _repok = Path(__file__).resolve().parents[2]
+        _MK = _jmk.loads(
+            (_repok / "results" / "mmp_key_summary.json").read_text())
+        add("mmpKeyEntries", f"{_MK['n_pair_key_total']:,}")
+        add("mmpKeyPairs", f"{_MK['n_matched_pairs']:,}")
+        add("mmpKeyMolecules", f"{_MK['n_molecules_total']:,}")
+        add("mmpKeyEndpoints", str(_MK["n_endpoints"]))
+        for _ep, _k in (("KSOL", "Ksol"), ("LogD", "Logd"),
+                        ("MLM CLint", "Mlm")):
+            _e = _MK["endpoints"].get(_ep)
+            if not _e:
+                continue
+            add(f"mmpKeyEntries{_k}", f"{_e['n_pair_key']:,}")
+            add(f"mmpKeyMolecules{_k}", f"{_e['n_molecules']:,}")
+            add(f"mmpKeyRationale{_k}", f"{_e['rationale_atoms_median']:.0f}")
+        add_flag("HasMmpKey", True)
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasMmpKey", False)
+        print(f"  matched-pair key macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
     # Beat 2 of the argument: whether a benchmark's answer key is valid is a
     # property of the (model, benchmark) PAIR. These numbers lived only in
     # results/RESULTS.md, so the manuscript could not state the finding it now

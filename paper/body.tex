@@ -3266,6 +3266,100 @@ synthetic structure is not chemistry.
 \fi
 \fi
 
+\subsection{A real-molecule answer key from matched molecular pairs}
+\label{sec:mmpkey}
+
+The confirmation in Section~\ref{sec:transfer} is on generated graphs. Planted
+motifs are not chemistry, and the only real-molecule key we had --- a computed
+physicochemical decomposition --- turned out not to be recoverable by any
+attributor we tested, which is why the test built on it was void rather than
+null. A real-molecule key has to come from somewhere else.
+
+\ifHasMmpKey
+We derive one from matched molecular pairs. Two molecules that differ by a
+single substituent, both measured on the same assay, isolate the measured
+effect of that substituent: the atoms that were swapped are the atoms that
+caused the measured difference. Fragmenting the OpenADMET set on one acyclic
+single bond, keeping the larger piece as a shared core and bounding the
+variable fragment to at most a third of the molecule, and keeping pairs whose
+endpoint difference falls in the upper quartile, yields
+\mmpKeyEntries{} pair-level entries over \mmpKeyEndpoints{} endpoints, from
+\mmpKeyPairs{} matched pairs and \mmpKeyMolecules{} distinct molecules.
+
+The unit is the \emph{pair}, not the molecule, and that is forced rather than
+chosen. Aggregating a molecule's pairs into a single per-atom mask --- the form
+every other key in this paper takes --- collapses the dataset, because a
+molecule that participates in many pairs has most of its atoms implicated by
+some pair and the mask degenerates. Two labelling rules were tried and
+discarded before the pair was kept as the unit; both are recorded with the key.
+What a pair-level key asks of an attributor is correspondingly narrower: for
+one molecule of one pair, does the attributor rank the swapped atoms above that
+molecule's other atoms? It does not assert that the shared core is unimportant.
+A conserved core may be essential to the property and merely constant across
+the pair.
+\fi
+
+\ifHasMmpRecoverability
+Before predicting anything with this key we ask what the previous test's
+amendment requires: whether it is recoverable at all. Each arm is scored
+against the key and, under the same attribution, against a same-size random
+fragment of the same molecule. That control is not optional. Every key
+rationale is a small peripheral fragment by construction, so an attributor
+whose magnitudes merely tracked atom centrality would score below chance
+without having found or missed anything; the control sits on chance across all
+\mmpRecArms{} arms, so the lifts below are differences the key explains.
+
+The key is recoverable on two endpoints of three. On KSOL the median arm
+reaches \mmpAurocKsol{} against the control, a lift of \mmpLiftKsol{} with
+\mmpPosKsol{} of \mmpArmsPerKsol{} arms positive; on LogD \mmpAurocLogd{} and
+\mmpLiftLogd{} with \mmpPosLogd{} of \mmpArmsPerLogd{}. On MLM CLint the
+attributors do the opposite: \mmpAurocMlm{} against a chance control, a median
+lift of \mmpLiftMlm{}, only \mmpPosMlm{} of \mmpArmsPerMlm{} arms positive.
+The key is the same construction on all three endpoints, so this is a statement
+about those models and attributors and not about the laboratory measurements.
+MLM CLint is therefore excluded from any test on this key, and excluded in
+advance rather than after seeing a coefficient --- including it would repeat
+the void test with the sign reversed.
+
+GNNExplainer is excluded on the same measured ground. It does not fail to rank;
+it ranks the experimentally implicated atoms \emph{below} the rest, on
+\mmpGnnArms{} of \mmpGnnArms{} arms, with \mmpGnnAboveChance{} above chance,
+AUROC between \mmpGnnAurocMin{} and \mmpGnnAurocMax{} and a median lift of
+\mmpGnnLift{}. An inversion that consistent is a finding about that explainer
+on these regression models rather than a missing measurement, and because the
+random-fragment control sits on chance it is not explained by peripheral atoms
+scoring low in general.
+\fi
+
+\ifHasMmp
+\ifMmpConfirmed
+The registered test confirmed on this key: $\rho = \mmpRho{}$ at a one-tailed
+$p$ of $\mmpP{}$ over $\mmpN{}$ arms, \mmpRankVar{}\% of rank variance. The
+prediction fixed before the run --- that a drop in occlusion fidelity under
+scaffold shift tracks the loss of ground-truth localisation --- therefore holds
+against an answer key made of laboratory measurements on real molecules, on the
+\mmpEndpointCount{} endpoints where that key is recoverable. We claim it for
+those endpoints and no further.
+\else
+\ifMmpNotConfirmed
+The registered test did not confirm on this key: $\rho = \mmpRho{}$ at a
+one-tailed $p$ of $\mmpP{}$ over $\mmpN{}$ arms. The pre-registration states in
+advance that \mmpN{} arms is underpowered against the effect size the original
+search reported, so this null is closer to a miss than to an absence: we report
+it as a failure to replicate on real molecules, not as evidence that the effect
+is absent, and it does not withdraw the result in Section~\ref{sec:transfer}.
+What it does establish is that the real-molecule test is now possible and has
+been run, which is the gap that section reported as missing.
+\else
+\ifMmpVoid
+The registered test on this key is void: its validity gate failed, so the
+coefficient it produced is uninformative in both directions and is reported
+only so that it cannot be computed again later and presented as new.
+\fi
+\fi
+\fi
+\fi
+
 \subsection{Where attributions fail: regimes and calibration}
 
 \begin{figure*}[t]

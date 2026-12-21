@@ -247,3 +247,47 @@ def test_the_committed_note_states_what_is_not_established():
         "the note must say the key being large is not the key being "
         "recoverable, which is the lesson of the first test")
     assert "measured and rejected" in t
+
+
+# --------------------------------------------------------------------------
+# The small summary the paper reads instead of the 45 MB key
+# --------------------------------------------------------------------------
+
+def test_the_key_summary_matches_the_committed_key():
+    """The manuscript quotes the summary, so it must not drift from the key.
+    Recomputing it from the committed key must reproduce the counts."""
+    import gzip
+    import json
+    from pathlib import Path
+
+    from scripts.mmp_key_summary import summarise
+
+    repo = Path(__file__).resolve().parents[1]
+    committed = json.loads((repo / "results" / "mmp_key_summary.json").read_text())
+    with gzip.open(repo / "results" / "mmp_key.json.gz", "rt",
+                   encoding="utf-8") as fh:
+        got = summarise(json.load(fh))
+    assert got["n_pair_key_total"] == committed["n_pair_key_total"]
+    assert got["n_endpoints"] == committed["n_endpoints"]
+    assert got["n_molecules_total"] == committed["n_molecules_total"]
+    for ep, v in got["endpoints"].items():
+        assert committed["endpoints"][ep]["n_pair_key"] == v["n_pair_key"]
+
+
+def test_the_summary_counts_every_endpoint_the_key_holds():
+    import json
+    from pathlib import Path
+    repo = Path(__file__).resolve().parents[1]
+    S = json.loads((repo / "results" / "mmp_key_summary.json").read_text())
+    assert S["n_endpoints"] == len(S["endpoints"]) == 9
+    assert sum(v["n_pair_key"] for v in S["endpoints"].values()) == \
+        S["n_pair_key_total"]
+
+
+def test_the_summary_decides_nothing():
+    """It is a count over a committed artifact, not a measurement. It must not
+    carry a floor, a threshold or a verdict."""
+    src = (__import__("pathlib").Path(__file__).resolve().parents[1]
+           / "scripts" / "mmp_key_summary.py").read_text()
+    for token in ("FLOOR", "recoverable", "outcome", "rho", "p_one_tailed"):
+        assert token not in src, f"{token} does not belong in a counting script"

@@ -69,15 +69,24 @@ where the temptation to overstate lives.
 experimentally swapped atoms above the molecule's other atoms, clearly above a
 same-size random fragment of the same molecule (median lifts +0.254 and
 +0.088, control on chance). On **MLM CLint they do the opposite**: median AUROC
-0.451 against a 0.501 control, median lift -0.050, 8 of 24 arms positive. The
+0.437 against a 0.501 control, median lift -0.063, 8 of 24 arms positive. The
 key is built identically on all three endpoints, so this is a statement about
 those models and attributors rather than about the measurements.
 
 Three limits follow. The check covers **one backbone** (GINE), because that is
 the only one the OpenADMET arm trained; nothing here says how other
-architectures behave. **GNNExplainer contributes nothing** --- its node mask is
-identically zero on these regression checkpoints, so it ranks nothing and is
-reported as undefined rather than as chance. And recoverability is **not** the
+architectures behave. **GNNExplainer inverts the key on every arm** --- 0 of 18
+above chance, AUROC 0.099 to 0.500, median lift -0.183, negative on all three
+endpoints. (The first version of this entry said its mask was identically zero
+and that it ranked nothing. That was an artefact of the measuring script, which
+passed no `task` to `build_attributor` and so ran the explainer in multiclass
+mode against a one-output regression head; corrected 2026-12-21, with the
+superseded numbers kept at `results/mmp_recoverability_precorrection.json`. No
+pipeline cell was affected.) A fourth limit, found in the same correction:
+**GuidedBackprop scores only 97 of 120 molecules per arm**, because its
+attribution is constant across the atoms of roughly one molecule in five, so its
+target is estimated from fewer pairs than the other attributors'. And
+recoverability is **not** the
 detector result: nothing here touches a shift split, `fidelity_ratio` or any
 coefficient. It establishes only that a target exists and can be found, which
 is what CrippenLogP lacked.

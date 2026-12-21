@@ -152,3 +152,86 @@ constant. One backbone family dominated the recoverability evidence. And a
 matched pair's rationale is always a small peripheral fragment, which is why the
 random-fragment control is part of the validity gate rather than a robustness
 check.
+
+---
+
+## Amendment 1 --- 2026-12-21: one stated exclusion reason was an artefact
+
+**Written while the run is still training. No cell of this test has been
+landed, no `fidelity_ratio` of any arm has been read, and no coefficient
+between the candidate and the target has been computed.** The git history of
+this amendment against the commit that adds `results/artifacts/mmp_shift/` is
+the evidence, as it is for the document above.
+
+### What was wrong
+
+The document above excludes GNNExplainer and gives a measurement as the reason:
+"on these regression checkpoints its node mask is identically zero, so it ranks
+nothing and produced 18 of 18 undefined arms in the recoverability check."
+
+That measurement was an artefact of the script that produced it.
+`build_attributor(name, model)` defaults `task="graph-classification"`, which
+sets the explainer's mode to `multiclass_classification`. Applied to a
+one-output regression head, GNNExplainer's objective is degenerate and the mask
+comes back identically zero. `scripts/mmp_recoverability.py` never passed the
+argument. The 18 undefined arms were undefined **by construction**, and the
+sentence above attributes to the checkpoints what belonged to the call. On
+`gine_01cf05febeb155e4.pt` the mask has one unique value in classification mode
+and 24 in regression mode.
+
+`run_all.run_cell` has always passed `task=task`, so no cell of this run, and no
+committed result anywhere in the repository, is affected.
+
+### What the corrected measurement says
+
+`results/MMP_RECOVERABILITY.md` was re-run with the task taken from each
+checkpoint's own payload and `ig_steps` from the run budget --- 90 arms in place
+of 72, because GNNExplainer now produces scores.
+
+**The four gradient attributors are materially unchanged.** Their per-attributor
+medians are identical to three decimals except IntegratedGradients, which moved
+by 0.001 because `ig_steps` is now 50 rather than the library default of 25.
+Restricted to the four attributors this test uses, the endpoint picture that
+justified every other decision in the document above is unchanged:
+
+| endpoint | arms | AUROC median | control | lift median | lift > 0 |
+| --- | --- | --- | --- | --- | --- |
+| KSOL | 24 | 0.748 | 0.500 | +0.254 | 22 of 24 |
+| LogD | 24 | 0.584 | 0.494 | +0.088 | 20 of 24 |
+| MLM CLint | 24 | 0.437 | 0.501 | **-0.063** | 8 of 24 |
+
+**MLM CLint's exclusion stands, on corrected numbers.** Its median lift over the
+four gradient attributors is -0.063 where the first measurement said -0.050;
+the sign, the magnitude and the 8-of-24 count are the same finding.
+
+**GNNExplainer's exclusion stands, for a different and now real reason.** It is
+not that it ranks nothing. It is that it ranks the experimentally implicated
+atoms *below* the rest, on every arm: 0 of 18 above chance, AUROC 0.099 to
+0.500, lift -0.417 to -0.006, median -0.183, negative on all three endpoints.
+That is the same condition MLM CLint fails, and the document above excludes on
+exactly that condition.
+
+### What changes, and what does not
+
+**The arm set does not change.** 2 endpoints x 5 backbones x 4 attributors = 40,
+as fixed above. The signal, the candidate, the target, the unit, the direction,
+the test, the threshold, the power table and the validity gate are all
+unchanged. Nothing in this amendment relaxes a condition or adds an arm.
+
+**What changes is a sentence of justification**, from a false one to a measured
+one, and the correction is recorded rather than applied silently. Had the
+corrected numbers put GNNExplainer or MLM CLint back inside the arm set, this
+amendment would have had to say so and the config would have had to grow; it is
+reported here that they did not, which is a weaker claim than it would have been
+had it gone the other way, and is stated in those terms deliberately.
+
+### One further disclosure
+
+**GuidedBackprop scores 97 of 120 molecules per arm, not 120**, because its
+attribution is constant across the atoms of roughly one molecule in five, which
+ranks nothing. This was visible in the corrected run and is disclosed now rather
+than discovered in the result. It does not change the arm set: an arm whose
+score rests on 97 molecules instead of 120 is still an arm, and the pre-registered
+unit is the arm. It does mean GuidedBackprop's target is estimated from fewer
+pairs than the other three attributors', which is a difference in precision
+between arms and not a difference in what is being measured.

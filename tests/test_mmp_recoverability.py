@@ -278,3 +278,68 @@ def test_the_shift_scorer_passes_the_task_too():
     sig = inspect.signature(M.score_split)
     assert sig.parameters["task"].default == "graph-regression"
     assert "task=task" in inspect.getsource(M.score_split)
+
+
+# --------------------------------------------------------------------------
+# The corrected result, and the amendment that records the correction
+# --------------------------------------------------------------------------
+
+def test_the_committed_result_is_the_corrected_one():
+    """90 arms, not 72: GNNExplainer produces scores once the task is passed."""
+    import json
+    R = json.loads((REPO / "results" / "mmp_recoverability.json").read_text())
+    assert R["n_arms_scored"] == 90
+    assert R["ig_steps"] == 50
+    assert any(a["attributor"] == "GNNExplainer" and a.get("mean_auroc") is not None
+               for a in R["arms"])
+
+
+def test_the_precorrection_result_is_kept_for_traceability():
+    import json
+    p = REPO / "results" / "mmp_recoverability_precorrection.json"
+    assert p.is_file(), "the superseded measurement must remain readable"
+    R = json.loads(p.read_text())
+    assert R["n_arms_scored"] == 72
+    assert all(a.get("mean_auroc") is None
+               for a in R["arms"] if a["attributor"] == "GNNExplainer")
+
+
+def test_gnnexplainer_is_excluded_for_inversion_not_for_silence():
+    """The exclusion's stated reason must match the committed measurement."""
+    import json
+    R = json.loads((REPO / "results" / "mmp_recoverability.json").read_text())
+    gnn = [a for a in R["arms"] if a["attributor"] == "GNNExplainer"
+           and a.get("mean_auroc") is not None]
+    assert len(gnn) == 18
+    assert all(a["mean_auroc"] <= 0.50 for a in gnn)
+    assert all(a["lift_over_control"] < 0 for a in gnn)
+    md = (REPO / "results" / "MMP_RECOVERABILITY.md").read_text()
+    assert "inverts the key" in md
+    assert "that was the bug" in md
+
+
+def test_the_mlm_exclusion_survives_the_correction():
+    """Four attributors, not five: the fifth inverts and would double-count the
+    reason the endpoint is excluded."""
+    import json
+    import statistics as st
+    R = json.loads((REPO / "results" / "mmp_recoverability.json").read_text())
+    grad = [a for a in R["arms"]
+            if a["attributor"] != "GNNExplainer" and a.get("mean_auroc") is not None]
+    mlm = [a["lift_over_control"] for a in grad if a["endpoint"] == "MLM CLint"]
+    assert len(mlm) == 24
+    assert st.median(mlm) < 0
+    for ep in ("KSOL", "LogD"):
+        lifts = [a["lift_over_control"] for a in grad if a["endpoint"] == ep]
+        assert st.median(lifts) > 0, f"{ep} must stay recoverable"
+
+
+def test_the_amendment_records_the_artefact_and_keeps_the_arm_set():
+    src = (REPO / "results" / "PREREGISTRATION_mmp_shift.md").read_text()
+    assert "Amendment 1" in src
+    assert "artefact" in src
+    assert "The arm set does not change" in src
+    # The amendment must state the correction went the weaker way, not claim
+    # credit for a change it did not have to make.
+    assert "weaker claim" in src
+    assert "97 of 120" in src

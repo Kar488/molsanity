@@ -475,3 +475,45 @@ MPNN or GINE is the better part of an hour, and the 60-training matrix is
 13-15 h, not the 4 h a casual look at the early cells suggested. Running the
 comparison sweep three times alongside it was the reason a single MPNN cell sat
 72 minutes without logging. Heavy jobs on this box must be serial.
+
+## 2026-12-21 — the sidedness of the tests, and a false claim in their defence
+
+The last cheap R2 item: the reviewer asked for the paired selection tests to be
+one-sided. The manuscript answered by keeping them two-sided, explaining that
+the one-sided alternative is defensible, telling the reader they could halve
+every $p$, and asserting that no conclusion turned on the difference. Both of
+those last two claims are now computed instead of asserted, and one of them was
+false.
+
+**Halving is not a general identity.** The one-sided $p$ equals $p/2$ only where
+the observed effect runs in the hypothesised direction; where it runs the other
+way it is $1 - p/2$ and rises toward 1. A reader following the instruction would
+invert the verdict in exactly the cases that matter most. `paired_wilcoxon` now
+asks scipy for the one-sided value directly, in both the package
+(`molsanity/audit/stats.py`) and the paper's generator (`paper/figs/msdata.py`),
+and a test asserts the source does not derive it by division.
+
+A first screen for reversed cases flagged three, using the sign of the paired
+median. That screen was wrong: all three have a median of exactly zero —
+Benzene/GINE under shift is 5 positive, 0 negative, 79 ties — and a tie-heavy
+sample still has a direction that the median cannot see. Computing the test
+instead of inferring it: the effect runs the hypothesised way in **26 of 26**
+tests, so halving would in fact have been correct throughout. That is a property
+of these data, not a licence, and the manuscript now says so in those words.
+
+**The claim that nothing turned on the choice was false.** At $q \le 0.05$ the
+two-sided family declares 25 of 26 selections significant; the one-sided family
+declares 26. The selection that moves is Fidelity+ on MolMotif$\cdot$GINE in
+distribution, $q = 0.091$ two-sided against $q_1 = 0.046$ one-sided — it crosses
+both raw and after Benjamini-Hochberg. The paper now reports the crossing and
+flags the result as borderline rather than promoting it: a finding that sits
+either side of a threshold depending on a modelling choice is a borderline
+finding, and the argument of the selection section rests on the 25 that are
+significant under either reading.
+
+The selection table gains a $q_1$ column, FDR-corrected over its own family
+rather than carried over from the two-sided one, so a reader needs no
+transformation at all. `tests/test_sidedness.py` (15 tests) pins the statistic,
+both implementations, the macro consistency, both prose branches and the
+rendered PDF. Paper: 59 pages, 2358 macros, `check_macros` clean, no incomplete
+conditionals, fonts embedded.

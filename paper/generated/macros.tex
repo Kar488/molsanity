@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{13}
 \newcommand{\archiveArmsNotInTag}{\texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{172}
+\newcommand{\archiveNCommitsSinceTag}{174}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -188,6 +188,18 @@
 \newcommand{\nLooTotal}{5}
 \newcommand{\nArmCells}{7--11}
 \newcommand{\nSelectionTests}{30}
+\newcommand{\nSidedTests}{26}
+\newcommand{\nSidedHalves}{26}
+\newif\ifSidedAllHalve
+\SidedAllHalvetrue
+\newcommand{\nSidedRawMoves}{1}
+\newcommand{\nSidedFdrMoves}{1}
+\newif\ifSidedChangesSomething
+\SidedChangesSomethingtrue
+\newcommand{\nSidedFdrSigTwo}{25}
+\newcommand{\nSidedFdrSigOne}{26}
+\newcommand{\sidedMoveQTwo}{0.091}
+\newcommand{\sidedMoveQOne}{0.046}
 \newcommand{\nSelMismatch}{26}
 \newcommand{\nSelMatch}{4}
 \newif\ifHasSelChance
@@ -244,6 +256,8 @@
 \HasmutIndPOccspearmantrue
 \newcommand{\mutIndPOccspearman}{\ensuremath{<}0.001}
 \newcommand{\mutIndQOccspearman}{\ensuremath{<}0.001}
+\newcommand{\mutIndPOneOccspearman}{\ensuremath{<}0.001}
+\newcommand{\mutIndQOneOccspearman}{\ensuremath{<}0.001}
 \newcommand{\mutIndGapOccspearman}{0.978}
 \newcommand{\mutIndNPairedOccspearman}{58}
 \newcommand{\mutIndPickFidelityplus}{IG}
@@ -252,6 +266,8 @@
 \HasmutIndPFidelityplustrue
 \newcommand{\mutIndPFidelityplus}{\ensuremath{<}0.001}
 \newcommand{\mutIndQFidelityplus}{\ensuremath{<}0.001}
+\newcommand{\mutIndPOneFidelityplus}{\ensuremath{<}0.001}
+\newcommand{\mutIndQOneFidelityplus}{\ensuremath{<}0.001}
 \newcommand{\mutIndGapFidelityplus}{0.500}
 \newcommand{\mutIndNPairedFidelityplus}{58}
 \newcommand{\mutIndPickCharacterization}{SubgraphX}
@@ -260,6 +276,8 @@
 \HasmutIndPCharacterizationtrue
 \newcommand{\mutIndPCharacterization}{\ensuremath{<}0.001}
 \newcommand{\mutIndQCharacterization}{\ensuremath{<}0.001}
+\newcommand{\mutIndPOneCharacterization}{\ensuremath{<}0.001}
+\newcommand{\mutIndQOneCharacterization}{\ensuremath{<}0.001}
 \newcommand{\mutIndGapCharacterization}{0.571}
 \newcommand{\mutIndNPairedCharacterization}{58}
 \newcommand{\mutIndRhoOccspearman}{0.143}
@@ -301,6 +319,8 @@
 \HasmutShiftPOccspearmantrue
 \newcommand{\mutShiftPOccspearman}{\ensuremath{<}0.001}
 \newcommand{\mutShiftQOccspearman}{\ensuremath{<}0.001}
+\newcommand{\mutShiftPOneOccspearman}{\ensuremath{<}0.001}
+\newcommand{\mutShiftQOneOccspearman}{\ensuremath{<}0.001}
 \newcommand{\mutShiftGapOccspearman}{0.967}
 \newcommand{\mutShiftNPairedOccspearman}{53}
 \newcommand{\mutShiftPickFidelityplus}{SubgraphX}
@@ -309,6 +329,8 @@
 \HasmutShiftPFidelityplustrue
 \newcommand{\mutShiftPFidelityplus}{\ensuremath{<}0.001}
 \newcommand{\mutShiftQFidelityplus}{\ensuremath{<}0.001}
+\newcommand{\mutShiftPOneFidelityplus}{\ensuremath{<}0.001}
+\newcommand{\mutShiftQOneFidelityplus}{\ensuremath{<}0.001}
 \newcommand{\mutShiftGapFidelityplus}{0.550}
 \newcommand{\mutShiftNPairedFidelityplus}{53}
 \newcommand{\mutShiftPickCharacterization}{SubgraphX}
@@ -317,6 +339,8 @@
 \HasmutShiftPCharacterizationtrue
 \newcommand{\mutShiftPCharacterization}{\ensuremath{<}0.001}
 \newcommand{\mutShiftQCharacterization}{\ensuremath{<}0.001}
+\newcommand{\mutShiftPOneCharacterization}{\ensuremath{<}0.001}
+\newcommand{\mutShiftQOneCharacterization}{\ensuremath{<}0.001}
 \newcommand{\mutShiftGapCharacterization}{0.550}
 \newcommand{\mutShiftNPairedCharacterization}{53}
 \newcommand{\mutShiftRhoOccspearman}{\ensuremath{-0.643}}
@@ -362,6 +386,8 @@
 \HashardIndPOccspearmantrue
 \newcommand{\hardIndPOccspearman}{\ensuremath{<}0.001}
 \newcommand{\hardIndQOccspearman}{\ensuremath{<}0.001}
+\newcommand{\hardIndPOneOccspearman}{\ensuremath{<}0.001}
+\newcommand{\hardIndQOneOccspearman}{\ensuremath{<}0.001}
 \newcommand{\hardIndGapOccspearman}{0.567}
 \newcommand{\hardIndNPairedOccspearman}{110}
 \newcommand{\hardIndPickFidelityplus}{SubgraphX}
@@ -370,6 +396,8 @@
 \HashardIndPFidelityplustrue
 \newcommand{\hardIndPFidelityplus}{\ensuremath{<}0.001}
 \newcommand{\hardIndQFidelityplus}{\ensuremath{<}0.001}
+\newcommand{\hardIndPOneFidelityplus}{\ensuremath{<}0.001}
+\newcommand{\hardIndQOneFidelityplus}{\ensuremath{<}0.001}
 \newcommand{\hardIndGapFidelityplus}{0.567}
 \newcommand{\hardIndNPairedFidelityplus}{110}
 \newcommand{\hardIndPickCharacterization}{SubgraphX}
@@ -378,6 +406,8 @@
 \HashardIndPCharacterizationtrue
 \newcommand{\hardIndPCharacterization}{\ensuremath{<}0.001}
 \newcommand{\hardIndQCharacterization}{\ensuremath{<}0.001}
+\newcommand{\hardIndPOneCharacterization}{\ensuremath{<}0.001}
+\newcommand{\hardIndQOneCharacterization}{\ensuremath{<}0.001}
 \newcommand{\hardIndGapCharacterization}{0.567}
 \newcommand{\hardIndNPairedCharacterization}{110}
 \newcommand{\hardIndRhoOccspearman}{\ensuremath{-0.286}}
@@ -419,6 +449,8 @@
 \HashardShiftPOccspearmantrue
 \newcommand{\hardShiftPOccspearman}{\ensuremath{<}0.001}
 \newcommand{\hardShiftQOccspearman}{\ensuremath{<}0.001}
+\newcommand{\hardShiftPOneOccspearman}{\ensuremath{<}0.001}
+\newcommand{\hardShiftQOneOccspearman}{\ensuremath{<}0.001}
 \newcommand{\hardShiftGapOccspearman}{0.409}
 \newcommand{\hardShiftNPairedOccspearman}{91}
 \newcommand{\hardShiftPickFidelityplus}{IG}
@@ -472,6 +504,8 @@
 \HasmolIndPOccspearmantrue
 \newcommand{\molIndPOccspearman}{\ensuremath{<}0.001}
 \newcommand{\molIndQOccspearman}{\ensuremath{<}0.001}
+\newcommand{\molIndPOneOccspearman}{\ensuremath{<}0.001}
+\newcommand{\molIndQOneOccspearman}{\ensuremath{<}0.001}
 \newcommand{\molIndGapOccspearman}{0.359}
 \newcommand{\molIndNPairedOccspearman}{102}
 \newcommand{\molIndPickFidelityplus}{GuidedBP}
@@ -480,6 +514,8 @@
 \HasmolIndPFidelityplustrue
 \newcommand{\molIndPFidelityplus}{0.091}
 \newcommand{\molIndQFidelityplus}{0.091}
+\newcommand{\molIndPOneFidelityplus}{0.046}
+\newcommand{\molIndQOneFidelityplus}{0.046}
 \newcommand{\molIndGapFidelityplus}{0.000}
 \newcommand{\molIndNPairedFidelityplus}{102}
 \newcommand{\molIndPickCharacterization}{SubgraphX}
@@ -488,6 +524,8 @@
 \HasmolIndPCharacterizationtrue
 \newcommand{\molIndPCharacterization}{\ensuremath{<}0.001}
 \newcommand{\molIndQCharacterization}{\ensuremath{<}0.001}
+\newcommand{\molIndPOneCharacterization}{\ensuremath{<}0.001}
+\newcommand{\molIndQOneCharacterization}{\ensuremath{<}0.001}
 \newcommand{\molIndGapCharacterization}{0.564}
 \newcommand{\molIndNPairedCharacterization}{102}
 \newcommand{\molIndRhoOccspearman}{\ensuremath{-0.571}}
@@ -529,6 +567,8 @@
 \HasmolShiftPOccspearmantrue
 \newcommand{\molShiftPOccspearman}{\ensuremath{<}0.001}
 \newcommand{\molShiftQOccspearman}{\ensuremath{<}0.001}
+\newcommand{\molShiftPOneOccspearman}{\ensuremath{<}0.001}
+\newcommand{\molShiftQOneOccspearman}{\ensuremath{<}0.001}
 \newcommand{\molShiftGapOccspearman}{0.043}
 \newcommand{\molShiftNPairedOccspearman}{89}
 \newcommand{\molShiftPickFidelityplus}{IG}
@@ -537,6 +577,8 @@
 \HasmolShiftPFidelityplustrue
 \newcommand{\molShiftPFidelityplus}{\ensuremath{<}0.001}
 \newcommand{\molShiftQFidelityplus}{\ensuremath{<}0.001}
+\newcommand{\molShiftPOneFidelityplus}{\ensuremath{<}0.001}
+\newcommand{\molShiftQOneFidelityplus}{\ensuremath{<}0.001}
 \newcommand{\molShiftGapFidelityplus}{0.043}
 \newcommand{\molShiftNPairedFidelityplus}{89}
 \newcommand{\molShiftPickCharacterization}{IG}
@@ -545,6 +587,8 @@
 \HasmolShiftPCharacterizationtrue
 \newcommand{\molShiftPCharacterization}{\ensuremath{<}0.001}
 \newcommand{\molShiftQCharacterization}{\ensuremath{<}0.001}
+\newcommand{\molShiftPOneCharacterization}{\ensuremath{<}0.001}
+\newcommand{\molShiftQOneCharacterization}{\ensuremath{<}0.001}
 \newcommand{\molShiftGapCharacterization}{0.043}
 \newcommand{\molShiftNPairedCharacterization}{89}
 \newcommand{\molShiftRhoOccspearman}{\ensuremath{-0.071}}
@@ -590,6 +634,8 @@
 \HasbenzIndPOccspearmantrue
 \newcommand{\benzIndPOccspearman}{\ensuremath{<}0.001}
 \newcommand{\benzIndQOccspearman}{\ensuremath{<}0.001}
+\newcommand{\benzIndPOneOccspearman}{\ensuremath{<}0.001}
+\newcommand{\benzIndQOneOccspearman}{\ensuremath{<}0.001}
 \newcommand{\benzIndGapOccspearman}{0.208}
 \newcommand{\benzIndNPairedOccspearman}{101}
 \newcommand{\benzIndPickFidelityplus}{SubgraphX}
@@ -598,6 +644,8 @@
 \HasbenzIndPFidelityplustrue
 \newcommand{\benzIndPFidelityplus}{\ensuremath{<}0.001}
 \newcommand{\benzIndQFidelityplus}{\ensuremath{<}0.001}
+\newcommand{\benzIndPOneFidelityplus}{\ensuremath{<}0.001}
+\newcommand{\benzIndQOneFidelityplus}{\ensuremath{<}0.001}
 \newcommand{\benzIndGapFidelityplus}{0.632}
 \newcommand{\benzIndNPairedFidelityplus}{101}
 \newcommand{\benzIndPickCharacterization}{SubgraphX}
@@ -606,6 +654,8 @@
 \HasbenzIndPCharacterizationtrue
 \newcommand{\benzIndPCharacterization}{\ensuremath{<}0.001}
 \newcommand{\benzIndQCharacterization}{\ensuremath{<}0.001}
+\newcommand{\benzIndPOneCharacterization}{\ensuremath{<}0.001}
+\newcommand{\benzIndQOneCharacterization}{\ensuremath{<}0.001}
 \newcommand{\benzIndGapCharacterization}{0.632}
 \newcommand{\benzIndNPairedCharacterization}{101}
 \newcommand{\benzIndRhoOccspearman}{\ensuremath{-0.054}}
@@ -647,6 +697,8 @@
 \HasbenzShiftPOccspearmantrue
 \newcommand{\benzShiftPOccspearman}{0.043}
 \newcommand{\benzShiftQOccspearman}{0.045}
+\newcommand{\benzShiftPOneOccspearman}{0.022}
+\newcommand{\benzShiftQOneOccspearman}{0.022}
 \newcommand{\benzShiftGapOccspearman}{0.000}
 \newcommand{\benzShiftNPairedOccspearman}{84}
 \newcommand{\benzShiftPickFidelityplus}{GuidedBP}
@@ -655,6 +707,8 @@
 \HasbenzShiftPFidelityplustrue
 \newcommand{\benzShiftPFidelityplus}{0.043}
 \newcommand{\benzShiftQFidelityplus}{0.045}
+\newcommand{\benzShiftPOneFidelityplus}{0.022}
+\newcommand{\benzShiftQOneFidelityplus}{0.022}
 \newcommand{\benzShiftGapFidelityplus}{0.000}
 \newcommand{\benzShiftNPairedFidelityplus}{84}
 \newcommand{\benzShiftPickCharacterization}{SubgraphX}
@@ -663,6 +717,8 @@
 \HasbenzShiftPCharacterizationtrue
 \newcommand{\benzShiftPCharacterization}{\ensuremath{<}0.001}
 \newcommand{\benzShiftQCharacterization}{\ensuremath{<}0.001}
+\newcommand{\benzShiftPOneCharacterization}{\ensuremath{<}0.001}
+\newcommand{\benzShiftQOneCharacterization}{\ensuremath{<}0.001}
 \newcommand{\benzShiftGapCharacterization}{0.169}
 \newcommand{\benzShiftNPairedCharacterization}{84}
 \newcommand{\benzShiftRhoOccspearman}{0.607}
@@ -712,6 +768,8 @@
 \HasfluorIndPFidelityplustrue
 \newcommand{\fluorIndPFidelityplus}{\ensuremath{<}0.001}
 \newcommand{\fluorIndQFidelityplus}{\ensuremath{<}0.001}
+\newcommand{\fluorIndPOneFidelityplus}{\ensuremath{<}0.001}
+\newcommand{\fluorIndQOneFidelityplus}{\ensuremath{<}0.001}
 \newcommand{\fluorIndGapFidelityplus}{0.364}
 \newcommand{\fluorIndNPairedFidelityplus}{24}
 \newcommand{\fluorIndPickCharacterization}{SubgraphX}
@@ -720,6 +778,8 @@
 \HasfluorIndPCharacterizationtrue
 \newcommand{\fluorIndPCharacterization}{\ensuremath{<}0.001}
 \newcommand{\fluorIndQCharacterization}{\ensuremath{<}0.001}
+\newcommand{\fluorIndPOneCharacterization}{\ensuremath{<}0.001}
+\newcommand{\fluorIndQOneCharacterization}{\ensuremath{<}0.001}
 \newcommand{\fluorIndGapCharacterization}{0.364}
 \newcommand{\fluorIndNPairedCharacterization}{24}
 \newcommand{\fluorIndRhoOccspearman}{0.786}
@@ -765,6 +825,8 @@
 \HasfluorShiftPFidelityplustrue
 \newcommand{\fluorShiftPFidelityplus}{\ensuremath{<}0.001}
 \newcommand{\fluorShiftQFidelityplus}{\ensuremath{<}0.001}
+\newcommand{\fluorShiftPOneFidelityplus}{\ensuremath{<}0.001}
+\newcommand{\fluorShiftQOneFidelityplus}{\ensuremath{<}0.001}
 \newcommand{\fluorShiftGapFidelityplus}{0.068}
 \newcommand{\fluorShiftNPairedFidelityplus}{80}
 \newcommand{\fluorShiftPickCharacterization}{IG}
@@ -773,6 +835,8 @@
 \HasfluorShiftPCharacterizationtrue
 \newcommand{\fluorShiftPCharacterization}{\ensuremath{<}0.001}
 \newcommand{\fluorShiftQCharacterization}{\ensuremath{<}0.001}
+\newcommand{\fluorShiftPOneCharacterization}{\ensuremath{<}0.001}
+\newcommand{\fluorShiftQOneCharacterization}{\ensuremath{<}0.001}
 \newcommand{\fluorShiftGapCharacterization}{0.068}
 \newcommand{\fluorShiftNPairedCharacterization}{80}
 \newcommand{\fluorShiftRhoOccspearman}{0.750}

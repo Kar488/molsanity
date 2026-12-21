@@ -765,15 +765,21 @@ def macros():
     # Benjamini-Hochberg over the whole family of selection tests, so the prose
     # can quote an FDR-controlled value rather than a raw one. Built here in the
     # same order tab_selection walks so the macro and the table agree.
-    _sel_cache, _pvals = {}, []
+    _sel_cache, _pvals, _p1vals = {}, [], []
     for ds, bb, arm in ARMS:
         for sp, half in (("random", "Ind"), ("scaffold", "Shift")):
             sel = D.selection_test(ds, bb, sp)
             _sel_cache[(ds, bb, sp)] = sel
             if sel is not None:
                 _pvals += [x["paired_gt_pvalue"] for x in sel["selections"]]
+                _p1vals += [x.get("paired_gt_pvalue_onesided")
+                            for x in sel["selections"]]
     _qvals = iter(D.benjamini_hochberg(_pvals))
-    _qmap = {}
+    # The same family, corrected the same way, under the one-sided test. R2
+    # asked for one-sided; the correction has to follow the test rather than be
+    # carried over from the two-sided family.
+    _q1vals = iter(D.benjamini_hochberg(_p1vals))
+    _qmap, _q1map = {}, {}
     for ds, bb, arm in ARMS:
         for sp, half in (("random", "Ind"), ("scaffold", "Shift")):
             sel = _sel_cache[(ds, bb, sp)]
@@ -781,7 +787,34 @@ def macros():
                 continue
             for x in sel["selections"]:
                 _qmap[(ds, bb, sp, x["faithfulness_metric"])] = next(_qvals)
+                _q1map[(ds, bb, sp, x["faithfulness_metric"])] = next(_q1vals)
     add("nSelectionTests", len(_pvals))
+
+    # --- what the sidedness of the test actually changes ----------------------
+    # The manuscript used to tell the reader to halve every p and assert that
+    # no conclusion turned on it. Both halves of that are now computed. The
+    # first is a property of the test: halving gives the one-sided value only
+    # where the observed effect runs in the hypothesised direction. The second
+    # is a property of these data: it is a count of verdicts that move.
+    _sided = [(p2, p1, q2, q1) for p2, p1, q2, q1 in zip(
+        _pvals, _p1vals, D.benjamini_hochberg(_pvals), D.benjamini_hochberg(_p1vals))
+        if p2 is not None and p2 == p2 and p1 is not None and p1 == p1]
+    add("nSidedTests", len(_sided))
+    _halves = sum(1 for p2, p1, _, _ in _sided
+                  if math.isclose(p1, p2 / 2, rel_tol=1e-6, abs_tol=1e-12))
+    add("nSidedHalves", _halves)
+    add_flag("SidedAllHalve", _halves == len(_sided))
+    _raw_moves = [(p2, p1) for p2, p1, _, _ in _sided if (p2 <= 0.05) != (p1 <= 0.05)]
+    _fdr_moves = [(q2, q1) for _, _, q2, q1 in _sided if (q2 <= 0.05) != (q1 <= 0.05)]
+    add("nSidedRawMoves", len(_raw_moves))
+    add("nSidedFdrMoves", len(_fdr_moves))
+    add_flag("SidedChangesSomething", bool(_fdr_moves))
+    add("nSidedFdrSigTwo", sum(1 for _, _, q2, _ in _sided if q2 <= 0.05))
+    add("nSidedFdrSigOne", sum(1 for _, _, _, q1 in _sided if q1 <= 0.05))
+    if len(_fdr_moves) == 1:
+        (q2, q1), = _fdr_moves
+        add("sidedMoveQTwo", f"{q2:.3f}")
+        add("sidedMoveQOne", f"{q1:.3f}")
 
     # --- how often the selection is wrong, and how much it costs ---------------
     # Counted over the same tests the table prints, per regime, because the
@@ -889,6 +922,18 @@ def macros():
                     if qv is not None and qv == qv:
                         add(f"{pre}Q{t}",
                             "\\ensuremath{<}0.001" if qv < 0.001 else f"{qv:.3f}")
+                    # The one-sided value in the hypothesised direction,
+                    # computed rather than obtained by halving the two-sided
+                    # one. R2 asked for a one-sided test; both are published
+                    # so the reader does not have to transform either.
+                    p1 = x.get("paired_gt_pvalue_onesided")
+                    if p1 is not None and p1 == p1:
+                        add(f"{pre}POne{t}",
+                            "\\ensuremath{<}0.001" if p1 < 0.001 else f"{p1:.3f}")
+                        q1 = _q1map.get((ds, bb, sp, x["faithfulness_metric"]))
+                        if q1 is not None and q1 == q1:
+                            add(f"{pre}QOne{t}",
+                                "\\ensuremath{<}0.001" if q1 < 0.001 else f"{q1:.3f}")
                     add(f"{pre}Gap{t}", num(x["paired_gt_gap_median"]))
                     add(f"{pre}NPaired{t}", x["n_paired"])
             for k, v in sel["rank_correlation"].items():
@@ -5131,7 +5176,11 @@ def tab_selection():
          "paired Wilcoxon test on per-molecule GT AUROC between the selected and "
          "the ground-truth-best attributor, over the molecules both audited, and "
          "$q$ its Benjamini--Hochberg adjustment over all "
-         + str(len(ARMS) * 2 * 3) + " selection tests in this table. Because a "
+         + str(len(ARMS) * 2 * 3) + " selection tests in this table. $p$ and $q$ "
+         "are two-sided; $q_{1}$ is the adjusted one-sided value under the "
+         "alternative that the ground-truth-best attributor localises better, "
+         "computed from the data rather than by halving $p$, and corrected over "
+         "the same family. Because a "
          "paired per-molecule test needs the same molecules on both sides and "
          "the split is a function of the seed, this table is computed within a "
          "single seed rather than across the three. Which seed is not "
@@ -5143,12 +5192,12 @@ def tab_selection():
          "\\small",
          "\\renewcommand{\\arraystretch}{1.3}",
          "\\resizebox{\\textwidth}{!}{%",
-         "\\begin{tabular}{llllrlrcrrr}",
+         "\\begin{tabular}{llllrlrcrrrr}",
          "\\toprule",
          "\\textbf{cell} & \\textbf{regime} & \\textbf{ranking metric} & "
          "\\textbf{its top pick} & \\textbf{pick GT} & \\textbf{GT-best} & "
          "\\textbf{GT-best} & \\textbf{mismatch} & \\textbf{Wilcoxon $p$} & "
-         "\\textbf{$q$} & \\textbf{$\\rho$(faith,GT)} \\\\",
+         "\\textbf{$q$} & \\textbf{$q_{1}$} & \\textbf{$\\rho$(faith,GT)} \\\\",
          "\\midrule"]
     names = {"occ_spearman": "occlusion $\\rho$", "fidelity_plus": "Fidelity+",
              "characterization": "characterisation"}
@@ -5231,6 +5280,13 @@ def tab_selection():
                                for _, _, _, _, sel in blocks
                                for x in sel["selections"]])
     qi = iter(qs)
+    # R2 asked for the test to be one-sided. Rather than tell the reader to
+    # halve the two-sided column -- which is only the right transformation when
+    # the effect runs the hypothesised way -- the one-sided value is computed
+    # and corrected over the same family, and printed beside it.
+    q1i = iter(D.benjamini_hochberg([x.get("paired_gt_pvalue_onesided")
+                                     for _, _, _, _, sel in blocks
+                                     for x in sel["selections"]]))
 
     first = True
     for ds, bb, sp, label, sel in blocks:
@@ -5248,7 +5304,8 @@ def tab_selection():
                 n(x["faithfulness_pick_gt_auroc"]),
                 SHORT.get(x["gt_best"], x["gt_best"]), n(x["gt_best_gt_auroc"]),
                 "\\textbf{yes}" if x["mismatch"] else "no",
-                pfmt(x["paired_gt_pvalue"]), pfmt(next(qi)), n(rho),
+                pfmt(x["paired_gt_pvalue"]), pfmt(next(qi)),
+                pfmt(next(q1i)), n(rho),
             ]) + " \\\\")
     L += ["\\bottomrule", "\\end{tabular}}", "\\end{table*}"]
     write("tab_selection.tex", "\n".join(L) + "\n")

@@ -218,14 +218,16 @@ def seed_selection_test(records_by_attr: dict[str, list[dict]],
                "faithfulness_pick_gt_auroc": gt[pick], "gt_best": gt_best,
                "gt_best_gt_auroc": gt[gt_best], "mismatch": pick != gt_best,
                "paired_gt_gap_median": None, "paired_gt_pvalue": None,
-               "n_paired": None}
+               "paired_gt_pvalue_onesided": None, "n_paired": None}
         if pick != gt_best:
             A, B = D.by_graph(cells[gt_best]), D.by_graph(cells[pick])
             shared = sorted(set(A) & set(B))
             w = D.paired_wilcoxon([A[g]["gt_auroc"] for g in shared],
                                   [B[g]["gt_auroc"] for g in shared])
             row.update(paired_gt_gap_median=w["median_delta"],
-                       paired_gt_pvalue=w["p"], n_paired=w["n"])
+                       paired_gt_pvalue=w["p"],
+                       paired_gt_pvalue_onesided=w["p_greater"],
+                       n_paired=w["n"])
         selections.append(row)
     return {"test_auc": test_auc, "attributors": attrs, "gt_best": gt_best,
             "selections": selections, "rank_correlation": rank_corr,

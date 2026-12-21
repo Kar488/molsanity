@@ -227,7 +227,7 @@ addressed (2026-12-17).
 | Figure 1 caption: "cell" defined too late | **DONE** — "cell" is defined at first use in the introduction as well as in the Figure 1 caption |
 | Cite the original SSSR paper | **DONE** — `\bibitem{figueras1996}` added and cited at the motif-cover definition |
 | Include the Δm symbol where the selection gap is defined | **DONE** — `\Delta_m`, the cell median of the per-molecule gap, is defined at Eq. (gapmed) and used where the gap is reported |
-| The two-sided t-test should be one-sided | **PARTLY** — `\paragraph{One- or two-sided}` added: it explains the conservative choice and tells the reader every p may be halved. The tests themselves remain two-sided |
+| The two-sided t-test should be one-sided | **DONE** — the one-sided paired Wilcoxon is computed and reported beside the two-sided one, each FDR-corrected over its own family, as a `q₁` column in the selection table. The earlier answer, which told the reader to halve every p, is withdrawn: halving is the right transformation only where the observed effect runs in the hypothesised direction, and the claim that no conclusion turned on the choice is now computed and was false — one of 26 selections crosses 0.05 (q 0.091 two-sided, 0.046 one-sided) and is reported as borderline rather than promoted |
 | "dissociate" is a poor word choice | **DONE** — replaced with "disconnect"/"come apart"/"are uncorrelated" in all five reader-visible places; only the internal figure label is unchanged |
 | Move the Section 5.4 misleading-attributions reference into the introduction | **DONE** — the Faber objection is stated and answered in summary in the introduction, guarded on `\ifHasFaberPartition` so it cannot claim a partition that was not evaluated |
 | Combine Tables 6–9 under one number, breaking across pages | **DONE** — `\ContinuedFloat` puts the four parts under one table number |
@@ -270,13 +270,24 @@ Still open or partly done, and why:
   manuscript says what they are for (the no-ground-truth axis and the
   abstention analysis) but the reviewer's question is whether that is worth
   the space.
-- **R2: fingerprint clustering as an alternative split** — the degenerate-split
-  problem is disclosed and guarded; no alternative splitting rule was added.
-- **R2: introduction restructure** — the forward references are fixed
+- ~~**R2: fingerprint clustering as an alternative split** — the degenerate-split
+  problem is disclosed and guarded; no alternative splitting rule was added.~~
+  Done 2026-12-21: `fingerprint_split` (Taylor--Butina on ECFP4) is implemented,
+  tested and measured against scaffold and random on all 15 real-molecule
+  datasets that load. Its headline result did not survive its own validity
+  check and is reported as not surviving. No audit cell has yet been run across
+  the new rule, which is the remaining work.
+- ~~**R2: introduction restructure** — the forward references are fixed
   ("cell" is defined at first use, the Faber objection is answered early, the
   example has context), but the numbered contributions list with macro-driven
-  statistics is still in the introduction.
-- **R2: one-sided tests** — explained rather than changed.
+  statistics is still in the introduction.~~ Done 2026-12-21: the nine-item
+  list is replaced by prose organised around the answer-key argument, with
+  section pointers in place of restated numbers. Every statistic removed was
+  checked to appear later in the body first.
+- ~~**R2: one-sided tests** — explained rather than changed.~~ Done
+  2026-12-21: both sidednesses are now computed and published. See the row
+  above; the finding worth noting is that the earlier *explanation* was itself
+  wrong on one of its two claims.
 - **R1.6: text inside figure panels** — the AI-usage declaration is in, but the
   comment's second half, that detailed text inside an analysis panel is a tell
   for AI-generated plots, has had no pass over the figure set. Figure 6 panel B
@@ -297,10 +308,15 @@ charge is that the manuscript reads as unedited model output; all five of their
 examples are now addressed and eleven of their twelve minor points are done.
 
 What is left is of two kinds. Most of it is a decision, not a task: whether to
-replace the Tier 2/3 datasets with OpenADMET, whether the no-ground-truth
-datasets earn their space, whether to add a fingerprint-clustering split, and
-whether to make the tests one-sided. Each is recorded above with what the
-manuscript currently says.
+replace the Tier 2/3 datasets with OpenADMET and whether the no-ground-truth
+datasets earn their space. Each is recorded above with what the manuscript
+currently says. Two items that were on this list — the fingerprint-clustering
+split and the sidedness of the tests — were resolved on 2026-12-21 by doing
+them rather than deciding about them, on the grounds that both were cheap
+enough that measuring was faster than arguing. Both turned up something the
+decision would have missed: the fingerprint rule's apparent advantage is
+circular, and the manuscript's own defence of the two-sided test contained a
+false claim.
 
 Two items are neither cheap nor decided:
 

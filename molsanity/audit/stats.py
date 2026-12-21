@@ -51,7 +51,17 @@ def wilcoxon_vs_zero(x) -> dict:
 
 
 def paired_wilcoxon(a, b) -> dict:
-    """Paired Wilcoxon signed-rank between two aligned samples a, b."""
+    """Paired Wilcoxon signed-rank between two aligned samples a, b.
+
+    Returns the two-sided ``pvalue`` and, alongside it, ``pvalue_greater``:
+    the one-sided probability under the alternative that ``a`` exceeds ``b``.
+    Both are asked of scipy directly rather than one being derived from the
+    other. Halving a two-sided p gives the one-sided value only when the
+    observed effect runs in the hypothesised direction; when it runs the other
+    way the one-sided p is ``1 - p/2`` and approaches 1. Callers that need a
+    directional claim must therefore read ``pvalue_greater`` and not halve
+    ``pvalue`` themselves.
+    """
     from scipy.stats import wilcoxon
 
     a = np.asarray(a, dtype=np.float64)
@@ -60,14 +70,24 @@ def paired_wilcoxon(a, b) -> dict:
     a, b = a[mask], b[mask]
     d = a - b
     if d.size < 5 or np.all(d == 0):
-        return {"stat": float("nan"), "pvalue": float("nan"), "n": int(d.size),
+        return {"stat": float("nan"), "pvalue": float("nan"),
+                "pvalue_greater": float("nan"), "n": int(d.size),
                 "median_diff": float(np.median(d)) if d.size else float("nan")}
     try:
         res = wilcoxon(a, b)
+        try:
+            one = float(wilcoxon(a, b, alternative="greater").pvalue)
+        except Exception:
+            # Older scipy without `alternative=` on this path. Leave it NaN
+            # rather than substituting pvalue/2, which would be the very
+            # shortcut this function exists to avoid.
+            one = float("nan")
         return {"stat": float(res.statistic), "pvalue": float(res.pvalue),
+                "pvalue_greater": one,
                 "n": int(d.size), "median_diff": float(np.median(d))}
     except Exception:
-        return {"stat": float("nan"), "pvalue": float("nan"), "n": int(d.size),
+        return {"stat": float("nan"), "pvalue": float("nan"),
+                "pvalue_greater": float("nan"), "n": int(d.size),
                 "median_diff": float(np.median(d))}
 
 

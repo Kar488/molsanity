@@ -116,6 +116,7 @@ def analyse(dataset: str, backbone: str = "GINE", split: str = "random",
             "mismatch": faith_best != gt_best,
             "paired_gt_gap_median": (test or {}).get("median_diff"),
             "paired_gt_pvalue": (test or {}).get("pvalue"),
+            "paired_gt_pvalue_onesided": (test or {}).get("pvalue_greater"),
             "n_paired": (test or {}).get("n"),
         })
 

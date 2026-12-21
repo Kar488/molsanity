@@ -544,15 +544,34 @@ dependence between cells, and it cannot rescue an estimate that only one arm
 supports: it is designed to \emph{expose} that case.
 
 \paragraph{One- or two-sided} The paired tests comparing a faithfulness
-metric's chosen attributor against the ground-truth-best one are two-sided
-throughout. A one-sided test is defensible --- the ground-truth-best
-attributor is best by construction, so the alternative in which the chosen one
-beats it is empty --- and would roughly halve the reported $p$-values. We keep
-the two-sided version because it is the conservative choice and because the
-comparison is also read in the other direction in \S\ref{sec:cell}, where the
-question is how close the two are rather than which wins. Readers who prefer
-the one-sided test can halve every $p$ in Table~\ref{tab:selection}; no
-conclusion in this paper turns on the difference.
+metric's chosen attributor against the ground-truth-best one admit a
+one-sided alternative: the ground-truth-best attributor is best by
+construction, so the direction in which the chosen one beats it is empty. We
+report both sidednesses rather than argue for one. Table~\ref{tab:selection}
+carries the two-sided $p$ and its Benjamini--Hochberg adjustment $q$ alongside
+$q_{1}$, the adjustment of the one-sided value, each corrected over its own
+family of \nSidedTests{} tests. The one-sided value is computed from the data,
+not obtained by halving: halving a two-sided $p$ gives the one-sided value only
+where the observed effect runs in the hypothesised direction, and where it runs
+the other way the one-sided $p$ rises toward 1 instead of falling. Here it
+happens that the effect runs the hypothesised way in all \nSidedHalves{} of the
+\nSidedTests{} tests, so halving would in fact have been correct throughout ---
+but that is a property of these data, established by computing the test, and
+not a general licence.\ifSidedChangesSomething{} The choice is not
+inconsequential. At $q \le 0.05$ the two-sided family declares
+\nSidedFdrSigTwo{} of \nSidedTests{} tests significant and the one-sided family
+\nSidedFdrSigOne{}: the selection that moves is Fidelity+ on
+MolMotif\,$\cdot$\,GINE in distribution, at $q=\sidedMoveQTwo{}$ two-sided
+against $q_{1}=\sidedMoveQOne{}$ one-sided. We flag it rather than promote it.
+That single result sits either side of a conventional threshold depending on a
+modelling choice, which is the definition of a borderline finding, and no claim
+in this paper rests on it; the \nSidedFdrSigTwo{} tests significant under
+either reading are what the argument of \S\ref{sec:selection} is built
+on.\else{} At $q \le 0.05$ both families declare the same
+\nSidedFdrSigTwo{} of \nSidedTests{} tests significant, so no conclusion here
+turns on the choice.\fi{} Both columns are published because the comparison is
+also read in the other direction in \S\ref{sec:cell}, where the question is how
+close the two attributors are rather than which of them wins.
 
 \subsection{Implementation}
 

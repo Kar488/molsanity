@@ -1967,3 +1967,39 @@ The 72 reproducible cell runs were not committed: they regenerate in roughly
 
 which is cheaper than storing 15 MB of partial arm, and keeps the repository
 free of an arm our own landing checks reject.
+
+## One selection result is significant one-sided and not two-sided 2026-12-21
+
+The paired selection tests are now reported both ways, each Benjamini-Hochberg
+corrected over its own family of 26 (`\nSidedFdrSigTwo`, `\nSidedFdrSigOne`,
+`\sidedMoveQTwo`, `\sidedMoveQOne` in `paper/generated/macros.tex`). Twenty-five
+of the 26 are significant at q <= 0.05 under either sidedness. One is not:
+**Fidelity+ on MolMotif/GINE in distribution**, at q = 0.091 two-sided against
+q_1 = 0.046 one-sided.
+
+A one-sided test is defensible here — the ground-truth-best attributor is best
+by construction, so the direction in which the metric's pick beats it is empty —
+but a result that crosses a conventional threshold on that modelling choice
+alone should not be read as established. The manuscript reports it and flags it;
+the selection argument is built on the 25 that do not depend on the choice.
+
+The related thing worth stating plainly is that the manuscript's **earlier**
+treatment of this question was wrong, not merely incomplete. It instructed the
+reader to halve every two-sided p. That is the correct transformation only where
+the observed effect runs in the hypothesised direction; where it does not, the
+one-sided p is 1 - p/2 and approaches 1, so the instruction would invert the
+verdict. On these data the effect does run in the hypothesised direction in all
+26 tests, so a reader who followed the instruction would have got the right
+answer — by luck, not by construction. The one-sided values are now computed
+rather than derived.
+
+## What the sidedness check does not cover 2026-12-21
+
+Only the selection tests — the paired per-molecule comparisons between a
+faithfulness metric's pick and the ground-truth-best attributor — were
+recomputed both ways. The other paired tests in the paper (attributor-versus-
+attributor contrasts, the independent-versus-shift comparisons, the occlusion
+contrasts) remain two-sided and have not been checked for the same thing. Their
+hypotheses are mostly non-directional, which is why they were two-sided to begin
+with, but "mostly" is an argument and not a measurement, and no count stands
+behind it.

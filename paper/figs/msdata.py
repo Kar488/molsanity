@@ -394,21 +394,35 @@ def spearman(a, b):
 
 
 def paired_wilcoxon(a, b):
-    """Paired Wilcoxon signed-rank over molecules present in both lists."""
+    """Paired Wilcoxon signed-rank over molecules present in both lists.
+
+    ``p`` is two-sided; ``p_greater`` is the one-sided probability under the
+    alternative that ``a`` exceeds ``b``, asked of scipy rather than obtained
+    by halving ``p``. The two coincide only when the observed effect runs in
+    the hypothesised direction, so any directional claim must read
+    ``p_greater``. See ``molsanity.audit.stats.paired_wilcoxon``, which carries
+    the same contract for the package-side tables.
+    """
     from scipy.stats import wilcoxon
     import numpy as np
     a, b = _finite_pairs(a, b)
     if len(a) < 5:
-        return {"n": len(a), "median_delta": float("nan"), "p": float("nan")}
+        return {"n": len(a), "median_delta": float("nan"), "p": float("nan"),
+                "p_greater": float("nan")}
     d = np.asarray(a) - np.asarray(b)
     med = float(np.median(d))
     if not d.any():
-        return {"n": len(a), "median_delta": med, "p": float("nan")}
+        return {"n": len(a), "median_delta": med, "p": float("nan"),
+                "p_greater": float("nan")}
     try:
         p = float(wilcoxon(a, b).pvalue)
     except Exception:
         p = float("nan")
-    return {"n": len(a), "median_delta": med, "p": p}
+    try:
+        p1 = float(wilcoxon(a, b, alternative="greater").pvalue)
+    except Exception:
+        p1 = float("nan")
+    return {"n": len(a), "median_delta": med, "p": p, "p_greater": p1}
 
 
 def benjamini_hochberg(pvalues) -> list[float]:
@@ -707,14 +721,18 @@ def selection_test(dataset: str, backbone: str, split: str,
                "faithfulness_pick_gt_auroc": gt[pick], "gt_best": gt_best,
                "gt_best_gt_auroc": gt[gt_best], "mismatch": pick != gt_best,
                "paired_gt_gap_median": None, "paired_gt_pvalue": None,
-               "n_paired": None}
+               "paired_gt_pvalue_onesided": None, "n_paired": None}
         if pick != gt_best:
             A, B = by_graph(cells[gt_best]), by_graph(cells[pick])
             shared = sorted(set(A) & set(B))
             w = paired_wilcoxon([A[g]["gt_auroc"] for g in shared],
                                 [B[g]["gt_auroc"] for g in shared])
+            # Both sidednesses travel together so the table can print either
+            # without a reader having to transform one into the other.
             row.update(paired_gt_gap_median=w["median_delta"],
-                       paired_gt_pvalue=w["p"], n_paired=w["n"])
+                       paired_gt_pvalue=w["p"],
+                       paired_gt_pvalue_onesided=w["p_greater"],
+                       n_paired=w["n"])
         selections.append(row)
     return {"dataset": dataset, "backbone": backbone, "split": split,
             "attributors": attrs, "gt_best": gt_best, "per_attributor": per_attr,

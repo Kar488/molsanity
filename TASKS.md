@@ -1759,8 +1759,28 @@ Open, in priority order:
       4. **[ ] R1.4, edge attributions and post-2021 explainers.** Eq.
          (motifscore) is node-only; no CF-GNNExplainer, RCExplainer, GSAT,
          GFlowExplainer or Myerson/MAGE.
-      5. **[ ] R2, one-sided tests.** Cheap: currently explained rather than
-         changed.
+      5. **[x] R2, one-sided tests** (2026-12-21). The one-sided paired
+         Wilcoxon is computed, FDR-corrected over its own family and printed as
+         a `q_1` column beside the two-sided one, in the package
+         (`molsanity/audit/stats.py`) and the generator
+         (`paper/figs/msdata.py`) alike; a test asserts neither derives it by
+         halving. **The manuscript's previous answer contained a false claim
+         and it has been withdrawn.** It told the reader to halve every p and
+         asserted that no conclusion turned on the choice. Halving is correct
+         only where the observed effect runs in the hypothesised direction --
+         where it runs the other way the one-sided p is 1 - p/2 and rises
+         toward 1 -- and on these data the effect does run that way in 26 of 26
+         tests, so halving happened to be right, which is a property of the data
+         and not a licence. The second claim was simply false: at q <= 0.05 the
+         two-sided family declares 25 of 26 selections significant and the
+         one-sided family 26. The one that moves is Fidelity+ on
+         MolMotif/GINE in distribution, q = 0.091 against q_1 = 0.046, crossing
+         both raw and after Benjamini-Hochberg. It is reported as borderline,
+         not promoted; the selection argument rests on the 25 significant under
+         either reading. A first screen using the sign of the paired median
+         flagged three reversed cases and was wrong -- all three have a median
+         of exactly zero with a one-directional signed-rank sum, so the median
+         cannot see the direction. `tests/test_sidedness.py`, 15 tests.
       6. **[x] R2, fingerprint-clustering split** (2026-12-21).
          `molsanity.data.splits.fingerprint_split`: Taylor-Butina on ECFP4 at
          Tanimoto distance 0.35, whole clusters assigned by the same rule the

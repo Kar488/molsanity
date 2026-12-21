@@ -234,3 +234,60 @@ seed-pooled arms, positive direction, one-tailed Spearman, p < 0.05
 uncorrected, the 12-arm floor, and the 30 arms fixed by
 `configs/crippen_oos.yaml`. **No other signal will be substituted if this one
 fails.**
+
+---
+
+## Amendment 3 — 2026-12-21: the design asked for an attributor the task cannot run
+
+Written after `configs/crippen_oos.yaml` finished and **before any correlation
+coefficient was computed**. The run's cell tally was read; no arm's
+`fidelity_ratio`, no arm's `gt_auroc`, and no relation between them was looked
+at before this amendment was committed.
+
+### 3a. What happened
+
+The run completed 150 of 180 cell-runs. All 30 failures share one cause,
+recorded identically in `logs/`:
+
+> `PGExplainer wrapper currently supports classification only.`
+
+CrippenLogP is a regression target. PGExplainer therefore cannot produce an
+attribution for it at all — 5 backbones × 1 attributor × 2 splits × 3 seeds =
+the 30 missing cell-runs exactly. Nothing failed intermittently, nothing
+failed for a reason that a re-run would fix, and no cell failed for any other
+reason.
+
+### 3b. This was my error, and it was discoverable without any data
+
+The limitation is a static property of the wrapper, visible by reading it. It
+was knowable when Amendment 1 fixed the design on CrippenLogP and I did not
+check. Fixing "30 arms (5 backbones × 6 attributors)" in a pre-registration
+for a regression dataset was asking for a number the task could never supply.
+
+### 3c. The corrected arm count, and what it costs
+
+The achievable count is **25 arms** (5 backbones × 5 attributors), not 30.
+Recomputed from the same pre-registered effect size ρ = 0.247, by the same
+function, with nothing else changed:
+
+| arms | power to detect ρ = 0.247 | smallest ρ detectable at 80% |
+|------|---------------------------|------------------------------|
+| 25 (achievable) | 0.32 | 0.485 |
+| 30 (registered) | 0.37 | 0.445 |
+| 101 | 0.80 | 0.246 |
+
+The test was already more likely to miss a real effect of the predicted size
+than to find it; it now misses slightly more often. The conclusion Amendment 2
+reached is unchanged and, if anything, firmer: **a null from this test is "not
+confirmed", never "refuted"**, and the arithmetic above is why.
+
+### 3d. What is NOT changed
+
+25 is above the pre-registered 12-arm floor, so the test proceeds as
+registered rather than being declared inconclusive. The signal
+(`fidelity_ratio` alone), the candidate (`faith_drop_only`), the target
+(absolute `gt_auroc` drop), seed-pooled arms, the positive direction, the
+one-tailed Spearman at p < 0.05 uncorrected, and the 12-arm floor are all
+unchanged. **No signal is substituted, and no attributor is added to make the
+count back up.** The honest report is 25 arms with power 0.32, not 30 arms
+obtained by relaxing something else.

@@ -40,12 +40,17 @@ pooled analysis; `CrippenLogP` is a sixth arm but answers a different question
 (sign) and is never pooled with these.
 
 What did change is that every one of the reviewer's own numbers is now in the
-manuscript rather than inferable from it. Cochran's *Q* and the power
-calculation are stated (body ~2123–2141), the abstract itself quotes the
-homogeneity power and an unaudited arm's prediction interval, and the
-MUTAG-drop sign reversal is in the lead **figure's own panel (c)**, not in the
-limitations — a deliberate choice so the claim and its scope are read
-together.
+manuscript rather than inferable from it. Cochran's *Q*, the power
+calculation (`\metaQPowerModest`–`\metaQPowerObserved`) and the prediction
+interval for an unaudited arm (`\metaPredLo`–`\metaPredHi`) are all stated in
+the body, and the MUTAG-drop sign reversal is in the lead **figure's own panel
+(c)**, not in the limitations — a deliberate choice so the claim and its scope
+are read together.
+
+An earlier version of this row said the *abstract* quotes the homogeneity power
+and the prediction interval. It did when written; the abstract was later
+restructured to lead with the answer-key validity result and carries neither
+now. Corrected 2026-12-21.
 
 That is an honest answer to the charge that the results cannot support general
 claims beyond those five tasks: the general claims were withdrawn. It is not an
@@ -79,9 +84,11 @@ this stays PARTLY.
 The ceiling half *is* now handled rather than denied: the arms near ceiling are
 identified as such in the text, the finer ordering there is described as a
 tie-break, and as of 2026-12-17 the flagship table marks every bolded leader
-whose margin is inside the across-seed spread — 14 of 16 blocks on GT AUROC,
-12 of 16 on occlusion ρ. That is the reviewer's instability, measured and
-printed.
+whose margin is inside the across-seed spread — 14 of 16 blocks on GT AUROC
+(`\tierOneNTiedGt` of `\tierOneNBlocksGt`) and 8 of 12 on occlusion ρ
+(`\tierOneNTiedOcc` of `\tierOneNBlocksOcc`). That is the reviewer's
+instability, measured and printed. The occlusion pair read "12 of 16" here
+until 2026-12-21; the macros had moved and this file had not.
 
 ### R1.3 — the 7-attributor comparison runs only on GINE; most non-GINE, non-IG combinations are untested — **DONE, and it cost us a claim**
 
@@ -97,17 +104,34 @@ the table caption.
 
 The reviewer was right to ask, and the answer is not the comfortable one.
 Ranking the attributors on GINE and transporting that ranking to another
-backbone picks the same leader 22 times of 120 (18.3%) — **indistinguishable
-from the 16.7% of choosing at random** among six (exact binomial p = 0.624).
+backbone picks the same leader 25 times of 120 — 20.8%, **indistinguishable
+from the 16.7% of choosing at random** among six (exact binomial p = 0.221).
 Four different attributors lead on the five backbones. The control that makes
 this a backbone effect rather than seed noise: holding the backbone fixed and
-varying only the seed, the leader agrees 58.7% of the time. It survives
+varying only the seed, the leader agrees 62.0% of the time. It survives
 dropping any one attributor.
+
+(`\transportGtTopOneAgree` of `\nTransportGtComparisons`,
+`\transportGtTopOnePct`, `\transportGtChancePct`, `\transportGtChanceP`,
+`\transportGtCtrlTopOnePct`, `\nTransportGtDistinctLeaders`. This paragraph
+read 22 of 120, 18.3%, p = 0.624 and 58.7% until 2026-12-21 — the numbers the
+grid gave before the third seeds and the GraphMask revalidation landed.)
 
 So the GINE-only tables were not merely incomplete — read as general guidance
 they would have steered a reader away from PGExplainer, which ranks last of six
-on GINE (0.409) and **first on AttentiveFP** (0.798). The manuscript now says
-so in those words.
+on GINE (0.409) and **first on AttentiveFP** (0.798). The manuscript now says so
+in those words, from `\transportSwingWorstBackbone`,
+`\transportSwingWorstValue`, `\transportSwingBestBackbone` and
+`\transportSwingBestValue`.
+
+This row was briefly "corrected" to GAT (0.441) on 2026-12-21 and then changed
+back, because the macro it was being checked against was the thing at fault.
+PGExplainer ranks sixth of six on GINE, GAT *and* MPNN; the generator broke
+that three-way tie with `max()`, which returns whichever backbone the dict
+happened to list first. The manuscript therefore named GAT while PGExplainer's
+genuinely lowest score, 0.409, sat on GINE — the one backbone the argument is
+about. The tie is now broken on the score, so the named cell is the extreme one
+and does not move when a dict is reordered.
 
 Two residuals, both disclosed in `LIMITATIONS.md` and in the paper's
 limitations section: all five backbones in the grid are message-passing
@@ -251,7 +275,7 @@ addressed (2026-12-17).
 | Replace Tier 2/3 datasets (MoleculeNet, SIDER, Tox21) with OpenADMET | **PARTLY** — three OpenADMET endpoints (LogD, KSOL, mouse liver microsomal clearance) were added on 2026-12-20, 90 cell runs, and are reported in `\subsection{What to do when there is no ground truth}`. They are *added*, not substituted: the MoleculeNet/Tox21 arms still appear, because removing them would delete the cross-task comparison the paper makes. OpenADMET publishes no per-atom rationales, so these arms cannot carry the ground-truth axis either — what they contribute is real, multi-centre, measured chemistry on every axis that does not need an answer key |
 | Why include datasets with no attribution ground truth? | **DONE** — the comment now has an answer rather than a defence. On the OpenADMET arms, which have no answer key by construction, the answer-key-free axes alone show that attribution faithfulness collapses under scaffold shift on 2 of 3 endpoints while predictive accuracy barely moves (8.0x and 3.0x loss ratios) — a failure a practitioner checking held-out error could not detect, established with no ground truth anywhere in the measurement. The reason to include such datasets is that they are the only place that claim can be made, and they are the data practitioners actually hold. LogD shows no such effect and is reported as the negative result |
 | Some datasets lack scaffolds to split on; try fingerprint clustering instead | **DONE** (2026-12-21) — `fingerprint_split`, Taylor--Butina clustering of ECFP4 at Tanimoto distance 0.35, with whole clusters assigned by the same rule the scaffold split uses so a difference between them is a difference in grouping and nothing else. Implemented, tested (19 tests) and measured against scaffold and random on the 15 real-molecule datasets that load. **Its headline result did not survive its own validity check and is reported as not surviving**: the new rule leaves fewer test molecules with a close training analogue on 15 of 15 datasets under ECFP4 at 0.65 — the kernel and threshold it clusters on, so that comparison is circular — and on 8 of 15 under MACCS at 0.85, exact sign test p = 1.000. What may be claimed is that an alternative grouping not requiring a shared ring system exists, is wired in, and gives different folds on every dataset. No audit cell has yet been run across it. The byproduct is in LIMITATIONS.md: under the *scaffold* split a clear majority of OpenADMET test molecules still have a close training analogue, so "scaffold shift" overstates the regime |
-| **Check model performance as a confounder; it may wipe out the attributor effect** | **DONE** — this is exactly what the crossed design controls. Test AUC between the two backbones is reported with every comparison (within 0.018 on MUTAG), and where the gap is wider (MolMotifHard) the manuscript says so and says the preserved ranking there is measured across a *wider* gap in predictive quality, not a narrower one |
+| **Check model performance as a confounder; it may wipe out the attributor effect** | **DONE** — this is exactly what the crossed design controls. Test AUC between the two backbones is reported with every comparison (within 0.020 on MUTAG, `\crossAucSpread`; this row said 0.018 until 2026-12-21, the spread before the third seed landed), and where the gap is wider (MolMotifHard) the manuscript says so and says the preserved ranking there is measured across a *wider* gap in predictive quality, not a narrower one |
 
 ### Figures
 

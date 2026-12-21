@@ -2192,3 +2192,51 @@ records roots, and the pooled test averages localisation across seeds before
 selecting rather than selecting within each seed, so they could have differed.
 The paper reports the agreement behind an `\ifSeedRateMatchesPooled` flag
 computed from the counts, not as a sentence that would quietly become false.
+
+## The response letter had drifted from the manuscript 2026-12-21
+
+`paper/body.tex` may not carry a hand-typed statistic: a literal expands
+cleanly forever and goes stale in silence, and `tests/test_paper_checks.py`
+enforces that. `paper/REVIEWS.md` — the file an editor reads beside the
+manuscript — was never held to the same rule. Swept against the generated
+macros, seven of its numbers no longer matched:
+
+| claim in the letter | what the macros say |
+| --- | --- |
+| transport agreement 22 of 120 (18.3%) | 25 of 120 (20.8%) |
+| exact binomial p = 0.624 | p = 0.221 |
+| seed control 58.7% | 62.0% |
+| flagship ties 12 of 16 on occlusion | 8 of 12 |
+| test AUC within 0.018 on MUTAG | 0.020 |
+| the abstract quotes the homogeneity power | it does not, since the rewrite |
+| R1.5 "still not run per seed" | run on 2026-12-21, reported in §5.3 |
+
+Every one had been right when written. The crossed grid gained a third seed,
+GraphMask was revalidated, the abstract was restructured, the per-seed arm
+landed; the manuscript followed each time because it reads macros, and this
+file did not because it reads nothing.
+
+`tests/test_reviews_numbers.py` ports the rule: every decimal literal in
+`REVIEWS.md` must be a value some macro holds or be allowlisted with a reason,
+the counted claims are asserted individually against their macros, and the
+claim about what the abstract contains is checked against `abstract.tex`.
+
+### And one of the seven was not stale at all
+
+The letter said PGExplainer "ranks last of six on GINE (0.409)". That was
+corrected to GAT (0.441) to match `\transportSwingWorstBackbone`, and then
+changed back, because the macro was the thing at fault.
+
+PGExplainer ranks sixth of six on GINE, GAT *and* MPNN. `make_tables.py` broke
+that three-way tie with `max(rank, key=rank.get)`, which returns whichever
+backbone the dict listed first — GAT, the backbones being sorted
+alphabetically. So the manuscript named GAT as the attributor's worst cell
+while its genuinely lowest score, 0.409, sat on GINE: the one backbone the
+surrounding argument is about, and the one whose ordering a reader was supposed
+to be misled by. The tie is now broken on the score. The published sentence
+reads "6 of 6 on GINE (0.409)", which is both the extreme case and the one that
+carries the point.
+
+The lesson is narrower than "check the letter against the paper". Checking a
+summary against a generator finds disagreements; it does not say which of the
+two is wrong.

@@ -762,3 +762,39 @@ Three changes beyond the verdict:
 Paper rebuilds: 59 pages, 2367 macros, no undefined control sequences, no
 incomplete conditionals. Three more tests in `tests/test_paper_checks.py` (43
 pass), both tally guards still green.
+
+### Sweeping the response letter: seven mismatches, and one of them was the paper's
+
+Having found one stale verdict in `REVIEWS.md`, the obvious next move was to
+check the rest of it the same way — against the artifacts, not against itself.
+Six more numbers did not match the generated macros: the transport agreement
+(22 of 120 at 18.3% against 25 at 20.8%), its exact binomial p (0.624 against
+0.221), the seed control (58.7% against 62.0%), the flagship table's occlusion
+tie marks (12 of 16 against 8 of 12), the MUTAG test-AUC spread (0.018 against
+0.020), and a claim that the abstract quotes the homogeneity power, which it
+did until the abstract was restructured to lead with the gate.
+
+All had been right when typed. The manuscript tracked each change because it
+reads macros; the letter did not because it reads nothing. So the rule body.tex
+lives under is now ported to `REVIEWS.md` in `tests/test_reviews_numbers.py`:
+every decimal must be a macro's value or allowlisted with a reason, the counted
+claims are checked individually, and the claim about the abstract's contents is
+checked against `abstract.tex`.
+
+**The seventh was not stale — the macro was wrong.** The letter said
+PGExplainer "ranks last of six on GINE (0.409)". I changed it to GAT (0.441) to
+match `\transportSwingWorstBackbone`, then changed it back: PGExplainer ranks
+sixth of six on GINE, GAT *and* MPNN, and the generator broke the three-way tie
+with `max()`, which hands back whichever backbone the dict listed first. The
+manuscript had been naming GAT while the attributor's lowest score sat on GINE
+— the backbone the whole argument is about. Tie now broken on the score;
+the published sentence reads "6 of 6 on GINE (0.409)" and a test checks the
+named cell against the transport report rather than against the generator.
+
+Worth recording as a correction to yesterday's lesson. "Check the summary
+against the artifact" finds the disagreement. It does not tell you which side
+is wrong, and this time it was the side I was treating as ground truth.
+
+Paper rebuilds: 59 pages, 2367 macros, no undefined control sequences, no
+incomplete conditionals. 14 tests in `tests/test_reviews_numbers.py`; the paper
+checks, both tally guards and the transport suite all pass.

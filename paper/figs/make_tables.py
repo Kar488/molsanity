@@ -3208,8 +3208,21 @@ def macros():
                 _rank.setdefault(at, {})[bb] = i + 1
         _swing = max(_rank, key=lambda a: max(_rank[a].values())
                      - min(_rank[a].values()))
-        _best_bb = min(_rank[_swing], key=_rank[_swing].get)
-        _worst_bb = max(_rank[_swing], key=_rank[_swing].get)
+        # Ranks tie. PGExplainer sits last of six on three of the five
+        # backbones, and ``max`` would have handed back whichever came first
+        # in the dict -- GAT, because the backbones are sorted alphabetically.
+        # The manuscript then named GAT as the attributor's worst cell while
+        # its genuinely lowest score sat on GINE, which is the backbone the
+        # whole argument is about. Break the tie on the score, so the named
+        # cell is the extreme one and does not move if a dict is reordered.
+        def _pick(worst: bool):
+            tied_rank = (max if worst else min)(_rank[_swing].values())
+            tied = [bb for bb, r in _rank[_swing].items() if r == tied_rank]
+            return (min if worst else max)(
+                tied, key=lambda bb: (_pg["cell"][_swing][bb]["mean"], bb))
+
+        _best_bb = _pick(worst=False)
+        _worst_bb = _pick(worst=True)
         add("transportSwingAttributor", SHORT.get(_swing, tex(_swing)))
         add("transportSwingBestBackbone", tex(_best_bb))
         add("transportSwingBestRank", str(_rank[_swing][_best_bb]))

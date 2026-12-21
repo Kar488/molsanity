@@ -1683,21 +1683,31 @@ Open, in priority order:
 
            **RECOVERABILITY MEASURED 2026-12-21,
            `results/MMP_RECOVERABILITY.md`. The key IS recoverable on 2 of 3
-           endpoints.** 72 arms (GINE, 6 checkpoints x 3 endpoints x 4 scoring
-           attributors, 60 pairs each): 36 clear the 0.60 floor and 49 beat a
-           same-size random fragment of the same molecule, median lift +0.105,
-           best arm 0.993 (KSOL/GuidedBackprop). The control sits at 0.50
-           median across all 72 arms, so the lifts are real and not an artefact
-           of the key's rationales always being small peripheral fragments ---
-           a control without which an inverted AUROC cannot be read at all.
+           endpoints.** 90 arms (GINE, 6 checkpoints x 3 endpoints x 5
+           attributors, 60 pairs each): 36 clear the 0.60 floor and 50 beat a
+           same-size random fragment of the same molecule, best arm 0.993
+           (KSOL/GuidedBackprop). The control sits at 0.50 median across all 90
+           arms, so the lifts are real and not an artefact of the key's
+           rationales always being small peripheral fragments --- a control
+           without which an inverted AUROC cannot be read at all.
 
-           Per endpoint: KSOL median AUROC 0.748, lift +0.254, 21/24 positive.
-           LogD 0.584, +0.088, 20/24. **MLM CLint 0.451 against a 0.501
-           control, lift -0.050, only 8/24** --- there the attributors rank the
+           Per endpoint, over the four attributors a test on this key would
+           use: KSOL median AUROC 0.748, lift +0.254, 22/24 positive. LogD
+           0.584, +0.088, 20/24. **MLM CLint 0.437 against a 0.501 control,
+           lift -0.063, only 8/24** --- there the attributors rank the
            experimentally implicated atoms BELOW the molecule's other atoms,
            consistently. A pre-registered test may be written for KSOL and
            LogD; writing one for MLM CLint would repeat the CrippenLogP mistake
            with the sign reversed.
+
+           (The first version of this entry read 72 arms, median lift +0.105
+           and MLM CLint -0.050, because the measuring script passed no `task`
+           to `build_attributor` and so ran every explainer in multiclass mode
+           against a one-output regression head. That is corrected above; the
+           superseded numbers are at
+           `results/mmp_recoverability_precorrection.json` and the correction
+           is recorded in Amendment 1 of
+           `results/PREREGISTRATION_mmp_shift.md`.)
 
          - **[x] Does the all-zero GNNExplainer node mask affect the committed
            `openadmet` arm? No --- and the zero mask was never a property of

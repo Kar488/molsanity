@@ -82,3 +82,13 @@ recoverability condition Amendment 1 added after CrippenLogP, it remains
 unmeasured, and no pre-registered test should be written against this key until
 it is. The key being large is not the key being recoverable --- CrippenLogP was
 large too.
+
+## Since measured (appended 2026-12-21)
+
+The recoverability condition above has since been measured, in
+`results/MMP_RECOVERABILITY.md`: over 90 arms on GINE, the key is recoverable
+on **KSOL** (median AUROC 0.748, lift +0.254 over a same-size random fragment,
+22 of 24 arms positive) and **LogD** (0.584, +0.088, 20 of 24), and **inverted
+on MLM CLint** (0.437 against a 0.501 control, lift -0.063, 8 of 24). The
+section above is left as written because the sequence matters: the condition
+was stated before it was measured, not after the answer was known.

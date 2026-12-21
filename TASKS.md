@@ -1650,6 +1650,37 @@ Open, in priority order:
            framework's ground-truth axis is a ranking metric for which an MMP
            gives a binary atom mask directly.
 
+           **KEY BUILT 2026-12-21, `results/MMP_KEY.md`,
+           `results/mmp_key.json.gz`.** 74,129 pair-level key entries across
+           all 9 endpoints, from 65,074 matched pairs. Each entry is two
+           molecules, the atom indices whose swap moved the endpoint on each
+           side, and the measured delta.
+
+           **The unit is the pair, not the molecule, and that was measured
+           rather than assumed.** Three labelling rules were tried. (1)
+           "implicated by any large-change pair wins" degenerates --- roughly
+           18 conflicted atoms per keyed molecule on LogD, more atoms than
+           these molecules have. (2) A rate rule with an explicit ambiguous
+           class is the honest version and collapses the key to **72**
+           molecule-endpoint keys against 12,865 ambiguous atoms on LogD alone.
+           That collapse is structural, not a threshold to tune: the atoms of a
+           swapped fragment vary together and so are indistinguishable within a
+           pair, while the same atom appears in many fragments across cuts so
+           its large-change rate averages to the base rate. (3) Keeping the
+           pair as the unit works, and is what MolLedger's evaluation also
+           does.
+
+           **Cost, stated plainly: this does not drop into the existing
+           harness.** `gt_auroc` scores one molecule against one atom mask. A
+           pair-level key needs a new scoring path --- does the attributor rank
+           the changed atoms above the unchanged ones *for this pair* --- not
+           just a new dataset behind the old axis.
+
+           **Still open: recoverability.** Nothing yet shows any attributor
+           recovers this key, and Amendment 1's condition forbids writing a
+           pre-registered test until that is measured. The key being large is
+           not the key being recoverable; CrippenLogP was large too.
+
       4. **[ ] R1.4, edge attributions and post-2021 explainers.** Eq.
          (motifscore) is node-only; no CF-GNNExplainer, RCExplainer, GSAT,
          GFlowExplainer or Myerson/MAGE.

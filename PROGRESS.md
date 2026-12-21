@@ -88,6 +88,51 @@ docstring reword survives.
 Existing `.done` markers are unaffected: `attribution_workers` is already in
 `EXECUTION_ONLY_KEYS`, and the cache is not part of any stage config.
 
+## 2026-12-21 (matched-pair key built)
+
+**The real-molecule answer key exists: 74,129 pair-level entries across all 9
+endpoints**, from 65,074 matched pairs. `scripts/mmp_key.py`,
+`results/MMP_KEY.md`, `results/mmp_key.json.gz` (1.1 MB gzipped; 45 MB plain,
+not committed at that size). Each entry is two molecules, the atom indices
+whose swap moved the endpoint on each side, and the measured delta. Atom
+indices are computed by breaking the bonds directly rather than by matching
+`rdMMPA` fragment SMILES, which carry no indices and are ambiguous when a
+fragment repeats.
+
+**Two bugs, both caught only because the number was impossible.**
+
+1. `FragmentOnBonds` isotope-labels one attachment dummy from the atom index it
+   replaced, so the core SMILES of molecules that genuinely share a core differ
+   (`[1*]C` against `[7*]C`) and the cores never match. First run found 24,460
+   pairs where the scope had measured 72,527. Fixed with
+   `dummyLabels=[(0, 0)]`; the count rose to 65,074.
+2. The conflict count was `positives & (tested - positives)`, empty by
+   construction, so every endpoint reported 0 conflicts. The true figure is
+   roughly 18 per keyed molecule --- which is what condemned the first
+   labelling rule.
+
+**The unit is the pair, and that was measured, not assumed.** Three rules were
+tried. "Implicated by any large-change pair wins" degenerates: an atom varied
+across dozens of pairs almost always hits one large-change pair, so nearly
+everything becomes positive. A rate rule with an explicit ambiguous class is
+the honest version and collapses the key to 72 molecule-endpoint keys against
+12,865 ambiguous atoms on LogD alone. That collapse is structural rather than a
+threshold to tune: atoms of a swapped fragment vary together and so are
+indistinguishable within a pair, and the same atom appears in many fragments
+across cuts so its rate averages to the base rate. Keeping the pair as the unit
+works. Both rejected rules stay documented in the file that replaced them, and
+a test enforces that.
+
+**Cost stated rather than glossed:** `gt_auroc` scores one molecule against one
+atom mask, so a pair-level key needs a new scoring path, not a new dataset
+behind the old axis. MolLedger's evaluation uses the same unit, which is mild
+independent evidence the unit is right.
+
+**Not established: recoverability.** Nothing shows any attributor recovers this
+key. Amendment 1's condition forbids a pre-registered test until that is
+measured. The key being large is not the key being recoverable --- CrippenLogP
+was large too.
+
 ## 2026-12-21 (matched-pair scope)
 
 **Scoped the real-molecule answer key before committing compute to it.**

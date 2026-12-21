@@ -1734,6 +1734,28 @@ Open, in priority order:
            `results/PREREGISTRATION_mmp_shift.md` rests on a faulty
            measurement and needs an amendment --- see the item below.
 
+      3b. **[~] The matched-pair shift test is running, and may come back
+         void.** `configs/mmp_shift.yaml`, 40 arms, executed by
+         `scripts/mmp_shift_test.py` against
+         `results/PREREGISTRATION_mmp_shift.md`. Amendment 2 records the
+         forecast: on the control split GINE clears the 0.60 floor on 7 of 12
+         LogD checkpoint-arms, so roughly 12 of LogD's 20 registered arms would
+         be target-measurable against a gate requiring at least 12. KSOL's gate
+         is safe at 12 of 12.
+
+         **Contingency, planned rather than improvised.** If LogD voids the run,
+         the answer is NOT to lower the floor --- that is the degree of freedom
+         the document exists to prevent, and Amendment 2 says so with the
+         control-split values already in hand. The answer is a **fourth
+         pre-registration restricted to KSOL**, where the key is recoverable by
+         a wide margin, buying back the lost power with more arms rather than a
+         looser gate: additional attributors (the gradient family is only four
+         of the ones the package wraps) and, if needed, additional endpoints
+         from the nine the key covers whose recoverability has not yet been
+         measured --- HLM CLint, both Caco-2 endpoints, MPPB, MBPB, MGMB. The
+         recoverability check must come first on any such endpoint, as it did
+         here. Do not write that document until this one has resolved.
+
       4. **[ ] R1.4, edge attributions and post-2021 explainers.** Eq.
          (motifscore) is node-only; no CF-GNNExplainer, RCExplainer, GSAT,
          GFlowExplainer or Myerson/MAGE.

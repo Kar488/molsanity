@@ -2032,13 +2032,21 @@ reported as findings.
 Two parts of R1.4 remain open after adding this attributor. First, attention
 says where a model looked and never in which direction what it found pushed the
 prediction, so the attributor contributes nothing to the signed-attribution
-axis and is recorded with `node_attr_signed=None`. Second, although the
-attributor is edge-native and its edge mask is persisted, equation (motifscore)
-still scores node attributions only; the edge mask reaches the audit by being
-summed onto its endpoint atoms, the same projection the GraphMask and
-PGExplainer adapters use. An edge-level motif score is not implemented, so
-"edge attributions are supported" means they are computed and stored, not that
-any published metric consumes them as edges.
+axis and is recorded with `node_attr_signed=None`.
+
+Second, and more bluntly than an earlier version of this section put it, **the
+edge half of R1.4 is still open**. The three edge-native adapters -- attention,
+GraphMask and PGExplainer -- each compute an edge mask, and each immediately
+sums it onto its endpoint atoms to produce the node attributions the audit
+consumes. The edge vector is carried on the `Attribution` object and then read
+by nothing: a search of the package finds no consumer of
+`Attribution.edge_attr` outside `molsanity/attributors/` itself, and the
+persisted per-molecule records carry only derived metrics -- no `edge_attr` and
+no `node_attr` field exists in them. So equation (motifscore) is node-only, no
+published metric consumes an edge attribution as an edge, and the masks are not
+even retained for a later offline analysis. Adding them to the records would
+bump `AUDIT_SCHEMA_VERSION` and invalidate every cached cell, which is why it
+has not been done mid-run rather than why it should not be done.
 
 The post-2021 explainers R1 named individually -- CF-GNNExplainer, RCExplainer,
 GSAT, GFlowExplainer, Myerson/MAGE -- are still absent. None ships with PyG, so

@@ -1778,11 +1778,18 @@ Open, in priority order:
          cell (`hash_config(stage_config(...))` = `e1a48ee568d62d46` for a
          completed GAT cell under both the old and the new config) and so to
          cost no training, and is waiting on the matched-pair run.
-         **Still open:** eq. (motifscore) remains node-only -- the edge mask is
-         computed and stored but reaches the metric only by being summed onto
-         endpoint atoms -- and CF-GNNExplainer, RCExplainer, GSAT,
-         GFlowExplainer and Myerson/MAGE are all still absent, none of them
-         shipping with PyG.
+         **Still open, and the edge half more than the first write-up of this
+         item said.** Eq. (motifscore) is node-only, and the edge mask is not
+         stored either: each edge-native adapter projects it onto endpoint
+         atoms and the edge vector is then read by nothing -- no consumer of
+         `Attribution.edge_attr` exists outside `molsanity/attributors/`, and
+         `MoleculeAuditRecord` has no attribution field at all. Persisting it
+         would bump `AUDIT_SCHEMA_VERSION` and invalidate every cached cell, so
+         it waits for the in-flight run. `tests/test_edge_attribution_scope.py`
+         pins the current state in both directions so the claim and the code
+         cannot drift apart again.
+         CF-GNNExplainer, RCExplainer, GSAT, GFlowExplainer and Myerson/MAGE
+         are all still absent, none of them shipping with PyG.
       5. **[x] R2, one-sided tests** (2026-12-21). The one-sided paired
          Wilcoxon is computed, FDR-corrected over its own family and printed as
          a `q_1` column beside the two-sided one, in the package

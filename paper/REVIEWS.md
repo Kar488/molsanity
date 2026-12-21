@@ -138,12 +138,15 @@ reason the leave-one-attributor-out check exists.
   CF-GNNExplainer, RCExplainer, GSAT, GFlowExplainer and Myerson-value/MAGE are
   still absent; none ships with PyG, so each needs a third-party implementation
   wrapped rather than a one-line adapter.
-- **Edge attributions: PARTLY** (2026-12-21). Edge attributions are computed and
-  persisted by the three edge-native adapters, attention included. But eq.
-  (motifscore) is still node-only: an edge mask reaches the metric by being
-  summed onto its endpoint atoms, so "supported" means computed and stored, not
-  consumed as edges by any published metric. An edge-level motif score is not
-  implemented.
+- **Edge attributions: OPEN.** Corrected 2026-12-21, having first been written
+  up here as "partly" done: that was wrong. The three edge-native adapters
+  compute an edge mask and immediately project it onto endpoint atoms; the edge
+  vector is then read by nothing. No consumer of `Attribution.edge_attr` exists
+  outside `molsanity/attributors/`, and the persisted records carry only derived
+  metrics, with no edge or node attribution field at all. Eq. (motifscore) is
+  node-only and the masks are not retained for offline analysis either.
+  Persisting them would bump `AUDIT_SCHEMA_VERSION` and invalidate every cached
+  cell, so it waits for the in-flight run rather than being ruled out.
 
 ### R1.5 — the headline 26-of-30 result is single-seed; run the selection-consistency test separately per seed — **OPEN, and the position is now worse**
 

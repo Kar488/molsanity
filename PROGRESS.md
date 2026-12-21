@@ -576,3 +576,30 @@ without `edge_attr`, which failed inside PyG's forward pass before the guard was
 reached -- testing PyG rather than this adapter. The alignment rule is now a
 separate function tested directly, with a second test asserting the adapter
 calls it.
+
+### Correction, same day: the edge half of R1.4 was written up as partly done
+
+The commit above recorded edge attributions as "computed and persisted by the
+three edge-native adapters". That was checked afterwards against the code and is
+wrong, in the direction that flatters the work. What the adapters do is compute
+an edge mask and immediately sum it onto endpoint atoms; the edge vector is
+carried on the `Attribution` object and read by nothing. A search of the package
+finds no consumer of `Attribution.edge_attr` outside `molsanity/attributors/`
+itself, and `MoleculeAuditRecord` has no attribution field of any kind -- the
+persisted records carry derived metrics only, which is also why the pending
+"persist node_attr" task exists.
+
+So the edge half of R1.4 is open, not partly done, and LIMITATIONS.md and the
+R1.4 row in paper/REVIEWS.md now say so. `tests/test_edge_attribution_scope.py`
+pins it in both directions: if an edge attribution ever does reach a metric or a
+record the test fails and names the document that then overstates the opposite,
+so the claim and the code cannot drift apart again. It also pins that all three
+edge-native adapters use the same endpoint projection, since a difference
+between them is only interpretable as a difference in coefficients while that
+holds.
+
+This is the third claim in two days found to be stated more strongly than the
+code supports, after the "halve every p" instruction and the unqualified "no
+leakage". The pattern is consistent: each was written while implementing the
+thing it describes, and each survived until something else forced a read of the
+surrounding code.

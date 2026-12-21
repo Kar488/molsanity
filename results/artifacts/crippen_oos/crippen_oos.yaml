@@ -1,0 +1,152 @@
+# Out-of-sample test of the pre-registered fidelity_ratio prediction.
+#
+# See results/PREREGISTRATION_shapeggen.md, committed at a3a5a5a BEFORE any of
+# this data existed. That document fixes the signal (fidelity_ratio), the
+# candidate (faith_drop_only), the target (absolute gt_auroc drop), the
+# direction (positive), the test (one-tailed Spearman, p < 0.05 uncorrected)
+# and a minimum of 12 arms.
+#
+# Why CrippenLogP and not ShapeGGen. The pre-registration named ShapeGGen as
+# the untouched set. It cannot serve: 100% of its graphs carry no Bemis-Murcko
+# scaffold, so the repository's own guard declares its scaffold split
+# degenerate and refuses to call it a shift regime. A random-vs-random
+# contrast cannot test a prediction about shift. BA-2Motifs, SynthMotifs and
+# SynthMotifsXL are non-molecular and fail identically.
+#
+# CrippenLogP is molecular, carries exact per-atom ground truth (Crippen
+# contributions), admits a real scaffold split, and -- the property that
+# matters -- took NO part in the 13-signal search that selected
+# fidelity_ratio. That search read only results/artifacts/selection and
+# results/artifacts/selection_backbones. The signal was therefore chosen
+# without reference to this data, which is the condition an out-of-sample test
+# requires.
+#
+# It is weaker than fresh data, and that is stated rather than glossed: the
+# committed crippen/crippen_gps arms exist, at 20 molecules and 2 seeds, so
+# this is previously-generated-but-unused data rather than never-seen data.
+# This run supersedes them at the selection sweep's budget (200 molecules,
+# 3 seeds) to reach the pre-registered 12-arm minimum: 5 backbones x 6
+# attributors = 30 arms.
+#
+# SubgraphX is excluded, as in the backbone sweep and the operator sweep.
+
+seed: 0
+seeds:
+- 0
+- 1
+- 2
+budget:
+  epochs: 150
+  ig_steps: 50
+  pg_epochs: 30
+  max_eval_molecules: 200
+  attribution_workers: auto
+  sgx_max_nodes: 8
+  sgx_rollouts: 20
+split:
+  kind: scaffold
+  frac_train: 0.6
+  frac_val: 0.1
+model:
+  hidden_channels: 64
+  num_layers: 3
+  dropout: 0.5
+  pool: mean
+train:
+  lr: 0.001
+  weight_decay: 0.0005
+  batch_size: 64
+  class_weight: true
+extra_splits:
+- random
+cells:
+- dataset: CrippenLogP
+  backbone: GINE
+  attributor: GNNExplainer
+- dataset: CrippenLogP
+  backbone: GINE
+  attributor: GuidedBackprop
+- dataset: CrippenLogP
+  backbone: GINE
+  attributor: InputXGradient
+- dataset: CrippenLogP
+  backbone: GINE
+  attributor: IntegratedGradients
+- dataset: CrippenLogP
+  backbone: GINE
+  attributor: PGExplainer
+- dataset: CrippenLogP
+  backbone: GINE
+  attributor: Saliency
+- dataset: CrippenLogP
+  backbone: GCN
+  attributor: GNNExplainer
+- dataset: CrippenLogP
+  backbone: GCN
+  attributor: GuidedBackprop
+- dataset: CrippenLogP
+  backbone: GCN
+  attributor: InputXGradient
+- dataset: CrippenLogP
+  backbone: GCN
+  attributor: IntegratedGradients
+- dataset: CrippenLogP
+  backbone: GCN
+  attributor: PGExplainer
+- dataset: CrippenLogP
+  backbone: GCN
+  attributor: Saliency
+- dataset: CrippenLogP
+  backbone: GAT
+  attributor: GNNExplainer
+- dataset: CrippenLogP
+  backbone: GAT
+  attributor: GuidedBackprop
+- dataset: CrippenLogP
+  backbone: GAT
+  attributor: InputXGradient
+- dataset: CrippenLogP
+  backbone: GAT
+  attributor: IntegratedGradients
+- dataset: CrippenLogP
+  backbone: GAT
+  attributor: PGExplainer
+- dataset: CrippenLogP
+  backbone: GAT
+  attributor: Saliency
+- dataset: CrippenLogP
+  backbone: MPNN
+  attributor: GNNExplainer
+- dataset: CrippenLogP
+  backbone: MPNN
+  attributor: GuidedBackprop
+- dataset: CrippenLogP
+  backbone: MPNN
+  attributor: InputXGradient
+- dataset: CrippenLogP
+  backbone: MPNN
+  attributor: IntegratedGradients
+- dataset: CrippenLogP
+  backbone: MPNN
+  attributor: PGExplainer
+- dataset: CrippenLogP
+  backbone: MPNN
+  attributor: Saliency
+- dataset: CrippenLogP
+  backbone: AttentiveFP
+  attributor: GNNExplainer
+- dataset: CrippenLogP
+  backbone: AttentiveFP
+  attributor: GuidedBackprop
+- dataset: CrippenLogP
+  backbone: AttentiveFP
+  attributor: InputXGradient
+- dataset: CrippenLogP
+  backbone: AttentiveFP
+  attributor: IntegratedGradients
+- dataset: CrippenLogP
+  backbone: AttentiveFP
+  attributor: PGExplainer
+- dataset: CrippenLogP
+  backbone: AttentiveFP
+  attributor: Saliency

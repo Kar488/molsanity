@@ -1688,6 +1688,46 @@ the arms where both can be measured the two are unrelated. This is the paper's
 own thesis applied to the paper's own proposal, which is the standard it should
 be held to.
 
+## The pre-registered test ran on a dataset where its target is unmeasurable 2026-12-21
+
+The out-of-sample test of `fidelity_ratio` completed on CrippenLogP and
+returned NOT CONFIRMED. The registered outcome stands, but the more useful
+limitation is what the run revealed about the test set, found afterwards and
+recorded in `results/POSTHOC_crippen_test.md`.
+
+**Ground-truth AUROC never rose above chance on any arm.** Over 25 arms and
+both splits it runs 0.357 to 0.562, median 0.438; **0 of 25 arms** clear 0.60
+on either split. The pre-registered target is the *drop* in that quantity
+under scaffold shift, so the test correlated its signal against a median
+movement of 0.022 in a quantity that sits at chance throughout. A correlation
+against noise can neither validate nor refute anything.
+
+This is my omission, not a property of the data that could not be known. The
+pre-registration asserted that CrippenLogP "carries exact per-atom ground
+truth" — true of the labels — and never asked whether any attributor on any
+backbone could recover them. It set a 12-arm floor and a power table, and no
+gate on whether the target was measurable at all. **A pre-registration can be
+rigorous about everything except the one assumption that matters.**
+
+Two consequences, both stated rather than worked around:
+
+* The honest reading of this test is **narrower than a null**: the question is
+  not answered, and the answer is not in these arms. Reporting it as "we
+  tested and found nothing" would overstate it in the direction that flatters
+  the framework's pessimism.
+* The coefficient is strongly negative (two-tailed rho = -0.749,
+  p = 1.6e-05; rho = -0.545, p = 0.0048 after centring within backbone). We
+  do not interpret it, because section 1 above applies to it too: two
+  chance-level quantities computed from the same attribution rankings can be
+  coupled by arithmetic rather than by anything about reliability. It is
+  recorded because omitting an inconvenient large coefficient is worse than
+  reporting one we cannot explain.
+
+`results/PREREGISTRATION_synthetic_transfer.md` carries a validity gate whose
+failure makes a run VOID rather than a null. It was written on 2026-12-20,
+before this run existed, for a different reason — leakage — and it happens to
+cover this failure mode as well. That is luck, not foresight.
+
 ## My own pre-registration had an invalid inference rule 2026-12-20
 
 `results/PREREGISTRATION_shapeggen.md` fixed the out-of-sample test before

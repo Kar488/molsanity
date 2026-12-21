@@ -1,0 +1,64 @@
+{
+  "status": "POST HOC -- NOT PRE-REGISTERED",
+  "source": [
+    "results/artifacts/crippen_oos"
+  ],
+  "n_arms": 25,
+  "registered_outcome": "not_confirmed",
+  "registered_rho": -0.749134282416314,
+  "registered_p_one_tailed": 0.9999917948676612,
+  "target": {
+    "gt_auroc_min": 0.35661688645651135,
+    "gt_auroc_median": 0.4379583318752026,
+    "gt_auroc_max": 0.5615903649621415,
+    "n_arm_halves": 50,
+    "n_arms_above_weak_floor": 0,
+    "n_arms_above_chance_both_splits": 2,
+    "abs_gt_drop_median": 0.022096188723298493,
+    "abs_gt_drop_max": 0.09632449309442542,
+    "weak_floor": 0.6
+  },
+  "two_tailed": {
+    "rho": -0.749134282416314,
+    "p": 1.6410264677505794e-05,
+    "n": 25,
+    "note": "Not the registered test. The registered test is one-tailed in the positive direction and its p is reported by preregistered_test.py."
+  },
+  "backbone": {
+    "per_backbone": {
+      "AttentiveFP": {
+        "n": 5,
+        "mean_gt_drop": 0.008244406142181648,
+        "mean_faith_drop": -0.006913004480994733,
+        "within_rho": -1.0
+      },
+      "GAT": {
+        "n": 5,
+        "mean_gt_drop": 0.04543574090765255,
+        "mean_faith_drop": -0.05879234222243239,
+        "within_rho": -0.9999999999999999
+      },
+      "GCN": {
+        "n": 5,
+        "mean_gt_drop": -0.03786741323812519,
+        "mean_faith_drop": 0.05969499112105479,
+        "within_rho": -0.3
+      },
+      "GINE": {
+        "n": 5,
+        "mean_gt_drop": -0.007841515140105082,
+        "mean_faith_drop": -0.020236820184300702,
+        "within_rho": -0.19999999999999998
+      },
+      "MPNN": {
+        "n": 5,
+        "mean_gt_drop": 0.007274199500518397,
+        "mean_faith_drop": 0.0007593006137285474,
+        "within_rho": -0.6
+      }
+    },
+    "centred_rho": -0.5452096960369373,
+    "centred_p": 0.004824146528406659,
+    "centred_n": 25
+  }
+}

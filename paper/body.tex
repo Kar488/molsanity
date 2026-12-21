@@ -2104,6 +2104,20 @@ architectures, and nothing in a single-backbone comparison warns you.
 Neither statement rests on one arm: with each attributor dropped in turn, the
 control exceeds the crossed comparison in every subset and the crossed
 agreement stays indistinguishable from chance in every subset.
+\else
+\ifTransportGtLooPartial
+Neither statement rests on one arm, though the second holds less cleanly than
+the first. With each attributor dropped in turn, the control exceeds the
+crossed comparison in all \transportGtLooSubsets{} subsets; the crossed
+agreement stays indistinguishable from chance in \transportGtLooAtChance{} of
+them, and in the remaining \transportGtLooBreaking{} --- the subsets that drop
+\transportGtLooDroppedBreaking{} --- it rises to
+\transportGtLooBreakPct{}\% against a \transportGtLooChancePct{}\% chance
+rate. We report that rather than the
+cleaner claim: dropping the attributors that transport worst naturally leaves
+a set that transports better, so the exceptions are where one would expect
+them, but they are exceptions and the invariant as stated does not hold.
+\fi
 \fi\fi
 Three limits belong with the result. The comparison is restricted to the
 \nTransportAttributors{} attributors common to all \nTransportBackbones{}
@@ -3085,9 +3099,40 @@ the predicted effect would need $\preregArmsForPower{}$ arms --- more than
 this project's out-of-sample data can supply, since
 $\preregBackbones{} \times \preregAttributors{}$ exhausts
 \preregDatasets{} and every other molecular ground-truth dataset we hold is
-in-sample. A null here is consistent both with there being nothing and with
-the predicted effect being present and unseen, and nothing in the result
-distinguishes them.
+in-sample.
+\fi
+\ifHasPreregPostHoc
+Two things about this null are worth stating, both established after the fact
+and neither part of the registered test.
+\ifPreregReversed
+The first is that the association is not absent. The registered test is
+one-tailed in the predicted direction, so it returns $p = \preregP{}$ as soon
+as the coefficient has the other sign, and says nothing about its size; the
+two-tailed coefficient is $\rho = \preregPostHocRho{}$ at $p =
+\preregPostHocP{}$. Much of this is carried by the backbone rather than the
+attributor --- five attributors share each backbone, and the backbones whose
+ground-truth localisation falls under shift are the ones whose fidelity
+signal rises --- but centring both quantities within each backbone leaves
+$\rho = \preregCentredRho{}$ at $p = \preregCentredP{}$, so it does not reduce
+to that. We report the registered outcome, not this one: a one-tailed test
+whose coefficient points the wrong way has failed, and reporting the
+two-tailed $p$ as though it were the result would be the exact flexibility
+pre-registration exists to remove.
+\fi
+\ifPreregTargetAtChance
+The second is the more serious, and it limits what either coefficient can
+mean. The registered target is the drop in ground-truth AUROC under shift,
+and on this dataset ground-truth AUROC never rises above chance:
+\preregGtMin{} to \preregGtMax{} across all arms and both splits, median
+\preregGtMedian{}, with \preregGtAboveFloor{} of \preregArms{} arms clearing
+even $\preregGtFloor{}$ on either split. The test therefore correlated its signal against
+a median movement of \preregGtDropMedian{} in a quantity that sits at chance
+throughout. Our pre-registration asserted that this dataset carries exact
+per-atom ground truth and never asked whether any attributor could recover
+it; that was our omission, and it means this test set cannot settle the
+question in either direction. The second pre-registration carries a validity
+gate for precisely this, written before we knew we needed one.
+\fi
 \fi
 So the fidelity-family signal is not withdrawn as a fluke and not cited as
 support; it remains an untested lead, and we name the arm count that would

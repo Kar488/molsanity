@@ -3090,6 +3090,28 @@ def macros():
                      _l["invariant_control_exceeds_cross"])
             add_flag(f"Transport{tag}CrossAtChanceInvariant",
                      _l["invariant_cross_at_chance"])
+            # When the at-chance invariant does not hold in every subset, the
+            # guarded sentence disappears and the paper says nothing about the
+            # leave-one-out at all. Silence is safe but wasteful: the weaker
+            # statement is still true and still answers the reader's "is this
+            # one arm?" question. These name how many subsets hold and which
+            # attributors break it, so the \else branch can say so.
+            _lo_runs = _l["runs"]
+            _at_chance = [r for r in _lo_runs if r["cross_at_chance"]]
+            _not = [r for r in _lo_runs if not r["cross_at_chance"]]
+            add(f"{pre}LooSubsets", str(len(_lo_runs)))
+            add(f"{pre}LooAtChance", str(len(_at_chance)))
+            add(f"{pre}LooBreaking", str(len(_not)))
+            add(f"{pre}LooDroppedBreaking",
+                _andlist([SHORT.get(r["dropped"], tex(r["dropped"]))
+                          for r in _not]) or "none")
+            if _not:
+                add(f"{pre}LooBreakPct",
+                    f"{max(r['cross_pct_top1'] for r in _not):.1f}")
+                add(f"{pre}LooChancePct",
+                    f"{100.0 / _not[0]['n_attributors']:.1f}")
+            add_flag(f"Transport{tag}LooPartial",
+                     bool(_not) and bool(_at_chance))
 
         # The single most reversing arm, named rather than left for a reader
         # to find: it is the one that decides whether a GINE-only ranking
@@ -3343,6 +3365,47 @@ def macros():
             add("preregRankVar", f"{100 * _PR['rho'] ** 2:.1f}")
         add_flag("PreregConfirmed", _PR["outcome"] == "confirmed")
         add_flag("PreregNotConfirmed", _PR["outcome"] == "not_confirmed")
+
+        # Post-hoc, and named so in every macro. The registered test is
+        # one-tailed in the predicted direction, so it reports p = 1 whenever
+        # the association runs the other way and says nothing about how large
+        # that association is. The prose written in advance assumed a null
+        # would be uninformative; if it is not, saying so is a correction of
+        # fact, not a second bite at the test. These macros exist so the
+        # paper can state the reversal and the chance-level target without
+        # either being mistaken for the pre-registered result.
+        _spec_ph = _ilu.spec_from_file_location(
+            "_prereg_ph", _repo / "scripts" / "crippen_posthoc.py")
+        _ph_mod = _ilu.module_from_spec(_spec_ph)
+        _spec_ph.loader.exec_module(_ph_mod)
+        _PH = _ph_mod.analyse(_PR)
+        add("preregPostHocRho", f"{_PH['two_tailed']['rho']:+.3f}")
+        # "1.6e-05" renders verbatim in math mode, exponent and all, so the
+        # exponent is turned into LaTeX here rather than in the prose.
+        _php = _PH["two_tailed"]["p"]
+        if _php and _php < 1e-3:
+            _m, _e = f"{_php:.1e}".split("e")
+            add("preregPostHocP", f"{_m}\\times 10^{{{int(_e)}}}")
+        else:
+            add("preregPostHocP", f"{_php:.3g}")
+        add("preregGtMin", f"{_PH['target']['gt_auroc_min']:.3f}")
+        add("preregGtMedian", f"{_PH['target']['gt_auroc_median']:.3f}")
+        add("preregGtMax", f"{_PH['target']['gt_auroc_max']:.3f}")
+        add("preregGtFloor", f"{_PH['target']['weak_floor']:.2f}")
+        add("preregGtAboveFloor",
+            str(_PH["target"]["n_arms_above_weak_floor"]))
+        add("preregGtDropMedian",
+            f"{_PH['target']['abs_gt_drop_median']:.3f}")
+        add("preregCentredRho", f"{_PH['backbone']['centred_rho']:+.3f}")
+        add("preregCentredP", f"{_PH['backbone']['centred_p']:.3g}")
+        # The whole point of section 1 of the post-hoc note: if no arm clears
+        # the floor, the target was not measurable and a null cannot be read
+        # as evidence of absence.
+        add_flag("PreregTargetAtChance",
+                 _PH["target"]["n_arms_above_weak_floor"] == 0)
+        add_flag("PreregReversed",
+                 _has_rho and _PR["rho"] < 0 and _PH["two_tailed"]["p"] < 0.05)
+        add_flag("HasPreregPostHoc", True)
         add_flag("PreregInconclusive", _PR["outcome"] == "inconclusive")
         # Amendment 2: a null at this power refutes nothing, so the power the
         # test achieved is a required number beside it, not a footnote.
@@ -3380,6 +3443,9 @@ def macros():
         add_flag("PreregNotConfirmed", False)
         add_flag("PreregInconclusive", False)
         add_flag("HasPreregPower", False)
+        add_flag("HasPreregPostHoc", False)
+        add_flag("PreregTargetAtChance", False)
+        add_flag("PreregReversed", False)
         print(f"  pre-registered-test macros unavailable "
               f"({type(exc).__name__}: {exc})")
 

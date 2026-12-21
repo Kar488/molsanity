@@ -1,0 +1,137 @@
+{
+  "what": "Pre-registered validity gate of results/PREREGISTRATION_synthetic_transfer.md, evaluated on the dataset BUILD alone. It depends on no model, no attribution and no coefficient, so it is computed and recorded while the run is still in flight -- which is the order the pre-registration demands: a gate read after a coefficient is not a gate.",
+  "gate": {
+    "leakage_pct_must_be": 0.0,
+    "boundary_drop_max": 0.35,
+    "both_classes_required": true,
+    "min_multi_member_frac": 0.1
+  },
+  "evaluated": "2026-12-21",
+  "git_head": "570605b2b73f36e93cd034b88413ea723c75741c",
+  "python": "3.13.18",
+  "torch": "2.11.0+cpu",
+  "datasets": [
+    {
+      "dataset": "ShapeGGenT0",
+      "n_instances": 426,
+      "n_motifs": 50,
+      "frac_straddled": 0.1744186046511628,
+      "leaked_test_instances": 0,
+      "frac_leaked": 0.0,
+      "frac_grouped": 0.9460093896713615,
+      "degenerate": false,
+      "split_sizes": [
+        237,
+        32,
+        157
+      ],
+      "train_labels": {
+        "0": 190,
+        "1": 47
+      },
+      "test_labels": {
+        "0": 144,
+        "1": 13
+      },
+      "conditions": {
+        "leakage_exactly_zero": true,
+        "boundary_drop_under_35pct": true,
+        "both_classes_in_train_and_test": true,
+        "multi_member_groups_at_least_10pct": true
+      },
+      "passed": true
+    },
+    {
+      "dataset": "ShapeGGenT1",
+      "n_instances": 404,
+      "n_motifs": 50,
+      "frac_straddled": 0.1952191235059761,
+      "leaked_test_instances": 0,
+      "frac_leaked": 0.0,
+      "frac_grouped": 0.9183168316831684,
+      "degenerate": false,
+      "split_sizes": [
+        237,
+        39,
+        128
+      ],
+      "train_labels": {
+        "0": 205,
+        "1": 32
+      },
+      "test_labels": {
+        "0": 98,
+        "1": 30
+      },
+      "conditions": {
+        "leakage_exactly_zero": true,
+        "boundary_drop_under_35pct": true,
+        "both_classes_in_train_and_test": true,
+        "multi_member_groups_at_least_10pct": true
+      },
+      "passed": true
+    },
+    {
+      "dataset": "ShapeGGenT2",
+      "n_instances": 396,
+      "n_motifs": 50,
+      "frac_straddled": 0.2,
+      "leaked_test_instances": 0,
+      "frac_leaked": 0.0,
+      "frac_grouped": 0.9191919191919192,
+      "degenerate": false,
+      "split_sizes": [
+        227,
+        30,
+        139
+      ],
+      "train_labels": {
+        "0": 171,
+        "1": 56
+      },
+      "test_labels": {
+        "1": 17,
+        "0": 122
+      },
+      "conditions": {
+        "leakage_exactly_zero": true,
+        "boundary_drop_under_35pct": true,
+        "both_classes_in_train_and_test": true,
+        "multi_member_groups_at_least_10pct": true
+      },
+      "passed": true
+    },
+    {
+      "dataset": "ShapeGGenT3",
+      "n_instances": 423,
+      "n_motifs": 50,
+      "frac_straddled": 0.17058823529411765,
+      "leaked_test_instances": 0,
+      "frac_leaked": 0.0,
+      "frac_grouped": 0.9267139479905437,
+      "degenerate": false,
+      "split_sizes": [
+        237,
+        39,
+        147
+      ],
+      "train_labels": {
+        "0": 182,
+        "1": 55
+      },
+      "test_labels": {
+        "0": 132,
+        "1": 15
+      },
+      "conditions": {
+        "leakage_exactly_zero": true,
+        "boundary_drop_under_35pct": true,
+        "both_classes_in_train_and_test": true,
+        "multi_member_groups_at_least_10pct": true
+      },
+      "passed": true
+    }
+  ],
+  "verdict": "PASS",
+  "meaning": "PASS: the motif holdout is a valid shift regime, so whatever the run returns is a real confirmation or a real null. FAIL would make the run VOID as a shift regime and it would be reported as void, never as a null."
+}

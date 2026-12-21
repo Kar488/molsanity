@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{The attributor that localises best is a property of the backbone, not of the attributor.} Mean ground-truth AUROC for each of the 6 attributors common to all 5 backbones, over 30 cell runs apiece (5 molecular ground-truth datasets $\times$ 2 splits $\times$ 3 seeds); the same grid for every entry, so columns are comparable. SubgraphX ran on GINE alone and is excluded rather than compared across unequal pools. The leader is bold per column. Ranking the attributors on one backbone and transporting that ranking to another gives mean Spearman $\rho=0.480$ over 120 comparisons, and picks the same leader 22 times of 120 (18.3\%) --- indistinguishable from the 16.7\% expected by choosing at random among 6 (exact binomial $p=0.624$). The control holds the backbone fixed and varies only the seed: there the leader agrees 88 of 150 times (58.7\%, mean $\rho=0.753$), so the disagreement across backbones is not seed noise. Dropping any one attributor leaves both statements standing (\S\ref{sec:limits}).}
+\caption{\textbf{The attributor that localises best is a property of the backbone, not of the attributor.} Mean ground-truth AUROC for each of the 6 attributors common to all 5 backbones, over 30 cell runs apiece (5 molecular ground-truth datasets $\times$ 2 splits $\times$ 3 seeds); the same grid for every entry, so columns are comparable. SubgraphX ran on GINE alone and is excluded rather than compared across unequal pools. The leader is bold per column. Ranking the attributors on one backbone and transporting that ranking to another gives mean Spearman $\rho=0.458$ over 120 comparisons, and picks the same leader 25 times of 120 (20.8\%) --- indistinguishable from the 16.7\% expected by choosing at random among 6 (exact binomial $p=0.221$). The control holds the backbone fixed and varies only the seed: there the leader agrees 93 of 150 times (62.0\%, mean $\rho=0.755$), so the disagreement across backbones is not seed noise. Dropping any one attributor leaves both statements standing (\S\ref{sec:limits}).}
 \label{tab:transport}
 \small
 \renewcommand{\arraystretch}{1.2}
@@ -8,12 +8,12 @@
 \toprule
 \textbf{attributor} & \textbf{AttentiveFP} & \textbf{GAT} & \textbf{GCN} & \textbf{GINE} & \textbf{MPNN} \\
 \midrule
-GNNExpl. & 0.604 & 0.490 & 0.501 & 0.577 & 0.563 \\
-GuidedBP & 0.653 & \textbf{0.751} & 0.737 & 0.758 & 0.746 \\
-Input$\times$Grad & 0.642 & 0.683 & 0.715 & 0.773 & 0.748 \\
-IG & 0.720 & 0.717 & 0.658 & \textbf{0.853} & \textbf{0.755} \\
+GNNExpl. & 0.604 & 0.490 & 0.501 & 0.578 & 0.563 \\
+GuidedBP & 0.653 & \textbf{0.751} & 0.737 & 0.763 & 0.746 \\
+Input$\times$Grad & 0.642 & 0.683 & 0.715 & 0.777 & 0.748 \\
+IG & 0.720 & 0.717 & 0.658 & \textbf{0.857} & \textbf{0.755} \\
 PGExpl. & \textbf{0.798} & 0.441 & 0.521 & 0.409 & 0.435 \\
-Saliency & 0.653 & 0.749 & \textbf{0.756} & 0.776 & 0.751 \\
+Saliency & 0.653 & 0.749 & \textbf{0.756} & 0.777 & 0.751 \\
 \midrule
 \textbf{leader} & PGExpl. & GuidedBP & Saliency & IG & IG \\
 \bottomrule

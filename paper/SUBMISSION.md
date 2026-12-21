@@ -278,7 +278,7 @@ not of the benchmark: over the 903 molecules all 5 backbones share it spans
 0.0-99.0%, 3 backbones each lead some benchmark, and per-benchmark orderings
 are mutually uncorrelated (rho=-0.017). Nor is it a property of the trained
 architecture: re-training one backbone at 3 seeds and asking per checkpoint, 0
-of 10 cells repeat their verdict and only 2 agree on which attributor the
+of 10 cells repeat their verdict and only 4 agree on which attributor the
 ground truth ranks best. Restricting to molecules whose key the model
 demonstrably reads raises that to 6 of 8, a direction this design cannot power
 (p=0.219); on 4 other backbones it improves 0 of 29, so the repair is specific

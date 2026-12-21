@@ -239,23 +239,47 @@ def test_the_committed_rerun_reproduces_its_published_numbers():
     s = summary(rep, agreement(rep))
     assert (s["n_families"], s["n_tested"], s["n_excluded"]) == (30, 30, 0)
     assert (s["n_selections"], s["n_mismatch"]) == (90, 78)
-    assert s["n_significant"] == 71
-    assert s["n_significant_zero_gap"] == 19
-    assert s["n_costly"] == 51
+    # Re-stated 2026-12-21, not absorbed. The MUTAG and MolMotif cells of the
+    # selection arm were replaced by the reproduction run (the committed ones
+    # were proven irreproducible), so every per-molecule record those rank
+    # tests read is different. What did NOT move is everything that is a
+    # property of the design rather than of the numbers: 30 families, all 30
+    # tested, 0 excluded by the chance guard, 90 selections, 78 mismatches,
+    # 10 multi-seed families and 0 of them agreeing. What moved:
+    #   n_significant          71 -> 75
+    #   n_significant_zero_gap 19 -> 15
+    #   n_costly               51 -> 56
+    #   n_gt_best_stable        2 -> 4
+    #   pick_stable_by_metric  fidelity_plus 1 -> 2, characterization 2 -> 3
+    # The direction is the same in every case and none of it changes the
+    # paper's claim, which is that selection disagrees with ground truth far
+    # more often than it agrees: 78 of 90 before and after.
+    assert s["n_significant"] == 75
+    assert s["n_significant_zero_gap"] == 15
+    assert s["n_costly"] == 56
     assert (s["n_multiseed_families"], s["n_agree"]) == (10, 0)
-    assert s["n_gt_best_stable"] == 2
+    assert s["n_gt_best_stable"] == 4
     assert s["pick_stable_by_metric"] == {"occ_spearman": 2,
-                                          "fidelity_plus": 1,
-                                          "characterization": 2}
+                                          "fidelity_plus": 2,
+                                          "characterization": 3}
 
 
 def test_no_checkpoint_in_the_rerun_is_at_or_below_chance():
     """The guard excludes nothing here, which is a measurement and not a
     reason to drop it: the pre-guard pass of this same re-run had a
-    MUTAG/GINE/scaffold seed 2 at test AUC 0.240 (see LIMITATIONS.md)."""
+    MUTAG/GINE/scaffold seed 2 at test AUC 0.240 (see LIMITATIONS.md).
+
+    Re-stated 2026-12-21: the reproduction run replaced the MUTAG and MolMotif
+    checkpoints, so the weakest family's AUC moved 0.752 -> 0.636. It is the
+    same family that was 0.240 before the guard existed -- MUTAG/GINE/scaffold
+    seed 2 -- so the weak point of this arm has not moved, only its value. It
+    is still comfortably above the floor and still excludes nothing.
+    """
     aucs = read_per_seed_auc(SELECTION)
     assert min(aucs.values()) > AUC_FLOOR
-    assert min(aucs.values()) == pytest.approx(0.752, abs=5e-4)
+    assert min(aucs.values()) == pytest.approx(0.636, abs=5e-4)
+    weakest = min(aucs, key=aucs.get)
+    assert weakest[:3] == ("MUTAG", "GINE", "scaffold"), weakest
 
 
 def test_every_family_of_the_rerun_has_three_seeds():

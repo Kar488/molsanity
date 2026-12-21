@@ -11,6 +11,7 @@ every records root, by the code the manuscript's macros read.
 | `audit` | 116 | 18 | 66 | 2 | 2 |
 | `crippen` | 20 | 4 | 0 | 0 | 0 |
 | `crippen_gps` | 20 | 4 | 0 | 0 | 0 |
+| `crippen_oos` | 150 | 30 | 0 | 0 | 0 |
 | `crossed` | 48 | 8 | 0 | 4 | 0 |
 | `crossed_hard` | 48 | 8 | 0 | 4 | 0 |
 | `crossed_mm` | 48 | 8 | 0 | 0 | 0 |
@@ -19,7 +20,7 @@ every records root, by the code the manuscript's macros read.
 | `selection` | 210 | 30 | 0 | 0 | 0 |
 | `selection_backbones` | 720 | 120 | 0 | 0 | 0 |
 | `selection_delete` | 180 | 30 | 0 | 0 | 0 |
-| **total** | **1524** | **252** | 66 | 10 | **2** |
+| **total** | **1674** | **282** | 66 | 10 | **2** |
 
 ## Arms that are not comparable as published
 

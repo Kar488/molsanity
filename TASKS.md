@@ -1393,8 +1393,34 @@ Open, in priority order:
       live; and a fresh release tag plus Zenodo deposit, keeping
       `v1.0.0-jcheminf` unrenamed because the existing deposit is keyed to it.
 
-- [!] **DECISION NEEDED: SubgraphX is unreproducible on this toolchain, and
-      it blocks replacing the MUTAG/MolMotif cells.** Opened 2026-12-20.
+- [x] **RESOLVED 2026-12-21 by option 1: the arm is landed, 84 cell-runs, 0
+      failed.** The author chose the pinned toolchain. SubgraphX ran in
+      `/home/user/msdeps/sgx-venv` (torch 2.9.1, PyG 2.8.1, captum 0.2.0,
+      dive-into-graphs 1.1.0) and **loaded** the main run's checkpoints rather
+      than training its own: `Saved checkpoint` appears 0 times in its log,
+      and the two checkpoints it loaded are among the twelve the main run
+      used. The cross-toolchain comparability argument the option required is
+      not an argument — `land_arm.py` ran `audit.consensus_gate` over the
+      merged block and raised nothing, which is the check that the SubgraphX
+      cells audited the same molecules against the same predictor as their six
+      siblings.
+
+      Landed with a reproduction control at
+      `results/artifacts/selection/reproduction_control_mm.json`, recording
+      both halves: the committed cells do **not** reproduce (84 cells, 10,731
+      records, 139,846 differing field-molecules, every cell affected), and
+      the replacement **does** (10 of 84 cell-runs re-run from the same
+      checkpoints under today's code: 555 records, 43 fields, **0**
+      differing). The determinism half is scoped — MUTAG × GINE × five
+      gradient/mask attributors at seed 0, not SubgraphX, not PGExplainer, not
+      MolMotif. The earlier "two independent runs agree 72/72 bit-for-bit"
+      line had no artifact behind it and is not relied on; this measured
+      subset replaces it. The MUTAG and MolMotif cells of
+      `results/artifacts/selection` are **no longer provisional**.
+
+- [x] ~~**DECISION NEEDED: SubgraphX is unreproducible on this toolchain, and
+      it blocks replacing the MUTAG/MolMotif cells.**~~ Opened 2026-12-20,
+      closed 2026-12-21 (see above).
       The committed numbers for those two arms are now *proven* irreproducible
       (two independent runs under today's code agree 72/72 bit-for-bit; the
       committed arm agrees with neither, max difference 0.498). The
@@ -1436,12 +1462,28 @@ Open, in priority order:
       Nearest miss `fidelity_ratio`: rho = +0.247, p = 0.00196 against
       alpha = 0.00192.
 
-      **Still open, and the only honest way to settle it:** test
-      `fidelity_ratio` on arms that have not been looked at. Everything above
-      is in-sample with respect to the signal search, so a positive result
-      there would be the first real evidence. Candidates are the two
-      GraphXAI arms once their graphs are cached, and any new ground-truth
-      dataset from the R1.2 matched-pair work.
+      **The out-of-sample test ran 2026-12-21 and did not confirm.** 25 arms
+      on CrippenLogP, 150 cell runs: registered one-tailed rho = -0.749,
+      p = 1.0000, power 0.32 against the predicted 0.247. Outcome **NOT
+      CONFIRMED**, which by Amendment 2's rule is not a refutation. Reported
+      in `RESULTS.md` and `results/PREREGISTERED_TEST_crippen.md`.
+
+      **But the test set cannot settle it either way**, found afterwards and
+      recorded in `results/POSTHOC_crippen_test.md`: ground-truth AUROC never
+      rises above chance on CrippenLogP — 0.357 to 0.562, median 0.438, 0 of
+      25 arms clearing 0.60 — so the registered target is a 0.022 wobble in
+      noise. The pre-registration set no gate on whether its target was
+      measurable. Also recorded there: the coefficient is large and negative
+      (two-tailed p = 1.6e-05, rho = -0.545 after centring within backbone),
+      which we report without interpreting, because two chance-level
+      quantities from the same rankings can be coupled arithmetically.
+
+      **Still open.** The question is not answered; the answer is not in these
+      arms. The powered synthetic transfer test
+      (`results/PREREGISTRATION_synthetic_transfer.md`, 120 arms, power 0.85,
+      and a validity gate that voids rather than nulls) is running and is the
+      next real evidence. A matched-pair ground-truth dataset from R1.2 would
+      be the other.
 
 - [~] **R1/R2 remediation programme, opened 2026-12-20.** The author's
       decision after a reviewer-style read: fix the first rejection's two

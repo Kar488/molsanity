@@ -266,8 +266,34 @@ def test_no_single_attributor_carries_the_effect(live, metric):
     first thing a reader will suspect."""
     lo = live["leave_one_out"][metric]
     assert len(lo["runs"]) == len(live["common"])
+    # The load-bearing invariant, and it holds on every metric in every
+    # subset: a same-backbone control agrees more than a crossed comparison.
     assert lo["invariant_control_exceeds_cross"]
-    assert lo["invariant_cross_at_chance"]
+
+    # The weaker invariant -- that the crossed agreement stays at chance
+    # whichever attributor is dropped -- holds on occ_spearman but NOT on
+    # gt_auroc, since the 2026-12-21 reproduction replaced the MUTAG and
+    # MolMotif cells of the selection arm. Dropping IntegratedGradients or
+    # PGExplainer lifts crossed top-1 agreement to 28.3% against a 20.0%
+    # chance rate over the remaining five attributors. That is where one
+    # would expect it -- removing the attributors that transport worst leaves
+    # a set that transports better -- but it is a real exception, so the test
+    # records which subsets hold rather than asserting a claim that does not.
+    # The manuscript's sentence is guarded on the same flag and states the
+    # weaker version when it is false; see TransportGtLooPartial.
+    at_chance = [r for r in lo["runs"] if r["cross_at_chance"]]
+    if metric == "gt_auroc":
+        broke = [r["dropped"] for r in lo["runs"] if not r["cross_at_chance"]]
+        assert sorted(broke) == ["IntegratedGradients", "PGExplainer"], broke
+        assert len(at_chance) == 4
+        assert not lo["invariant_cross_at_chance"]
+        # Even where it breaks, it breaks by a margin the paper must not call
+        # a transport effect: nowhere near the control's agreement.
+        for r in lo["runs"]:
+            assert r["cross_pct_top1"] < r["within_pct_top1"]
+    else:
+        assert lo["invariant_cross_at_chance"]
+        assert len(at_chance) == len(lo["runs"])
 
 
 def test_the_leader_is_not_the_same_on_every_backbone(live):

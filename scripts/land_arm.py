@@ -154,6 +154,77 @@ def uncomparable_arms(run: Path) -> list[str]:
     return out
 
 
+_MATRIX_KEY = ("dataset", "backbone", "attributor", "split", "seed")
+
+
+def _row_cells(line: str) -> list[str]:
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def _merge_matrix(existing: str | None, incoming: str) -> str:
+    """The incoming report's rows, over the existing report's other rows.
+
+    Both files are a ``run_all`` report: prose, then one or more markdown
+    tables, then a legend. Only rows of a table carrying the full cell key are
+    merged; everything else — headings, legend, any table without that key —
+    is taken from ``incoming``, because those parts describe the format rather
+    than the cells.
+
+    A row is replaced when its (dataset, backbone, attributor, split, seed)
+    matches one the incoming report carries. Rows for cells the incoming
+    report does not mention are kept verbatim from ``existing``, in their
+    original order, so a partial landing adds to the arm's matrix instead of
+    truncating it. With no existing report there is nothing to preserve and
+    ``incoming`` is returned unchanged.
+    """
+    if existing is None:
+        return incoming
+
+    def keyed_rows(text: str) -> tuple[dict[tuple, str], list[str]]:
+        """Row key -> row text, plus the key order seen."""
+        rows: dict[tuple, str] = {}
+        order: list[str] = []
+        header: list[str] | None = None
+        for line in text.splitlines():
+            if not line.startswith("|"):
+                header = None
+                continue
+            cells = _row_cells(line)
+            low = [c.lower() for c in cells]
+            if set(_MATRIX_KEY) <= set(low):
+                header = low
+                continue
+            if header is None or all(set(c) <= set("-: ") for c in cells):
+                continue
+            if len(cells) != len(header):
+                continue
+            try:
+                key = tuple(cells[header.index(k)] for k in _MATRIX_KEY)
+            except ValueError:  # pragma: no cover - header lacks a key column
+                continue
+            rows[key] = line
+            order.append(key)
+        return rows, order
+
+    new_rows, _ = keyed_rows(incoming)
+    old_rows, old_order = keyed_rows(existing)
+    if not new_rows or not old_rows:
+        return incoming
+    # Rows the arm holds for cells this run did not land. Order preserved.
+    kept = [old_rows[k] for k in old_order if k not in new_rows]
+    if not kept:
+        return incoming
+
+    # Splice them in after the incoming report's last matrix row, so the
+    # table stays one table and the legend stays below it.
+    lines = incoming.splitlines()
+    last = max(i for i, ln in enumerate(lines)
+               if ln.startswith("|") and _row_cells(ln) and
+               tuple(_row_cells(ln)) and ln in set(new_rows.values()))
+    out = lines[:last + 1] + kept + lines[last + 1:]
+    return "\n".join(out) + ("\n" if incoming.endswith("\n") else "")
+
+
 def ledger_failures(run: Path) -> list[str]:
     """Cells the run's own ledger marks failed, if it kept one."""
     out: list[str] = []
@@ -329,10 +400,31 @@ def land(run: Path, name: str, config_name: str, dry: bool,
               (run / config_name, config_as or config_name)]
     for src, as_name in extras:
         if src.exists():
-            print(f"  {'would copy' if dry else 'copy'} {as_name}")
+            merged = None
+            if as_name == "RESULTS.md":
+                # A run that covers only part of the arm has a RESULTS.md
+                # covering only that part, and copying it over the arm's own
+                # report deletes the rows for every cell the run did not
+                # touch. That happened once: landing a 28-cell MUTAG/MolMotif
+                # reproduction onto the 70-cell selection arm cut its matrix
+                # from 212 rows to 74 and took Benzene, FluorideCarbonyl and
+                # MolMotifHard out of every downstream table that parses it.
+                # The records were intact, so nothing but this report said
+                # anything was wrong. Merge by cell instead: the run's rows
+                # replace the arm's for the cells it landed, and the arm keeps
+                # the rest.
+                merged = _merge_matrix(
+                    (dest / as_name).read_text() if (dest / as_name).exists()
+                    else None,
+                    src.read_text())
+            print(f"  {'would copy' if dry else 'copy'} {as_name}"
+                  + ("" if merged is None else " (merged by cell)"))
             if not dry:
                 dest.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(src, dest / as_name)
+                if merged is None:
+                    shutil.copy2(src, dest / as_name)
+                else:
+                    (dest / as_name).write_text(merged)
     return moved
 
 

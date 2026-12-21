@@ -462,3 +462,112 @@ def test_the_override_is_separate_from_force(tmp_path, capsys):
     main(["--from", str(run), "--name", "x", "--config", "run.yaml",
           "--uncomparable", "--dry-run"])
     assert "--uncomparable given" in capsys.readouterr().out
+
+
+# --- the arm's matrix must survive a partial landing -------------------------
+#
+# This section exists because of a real loss, not a hypothetical one. Landing a
+# 28-cell MUTAG/MolMotif reproduction onto the 70-cell `selection` arm copied
+# the run's RESULTS.md over the arm's own and cut its matrix from 212 rows to
+# 74, removing every Benzene, FluorideCarbonyl and MolMotifHard row from the
+# one file that several downstream tables parse for per-checkpoint test AUC.
+# The records on disk were untouched, so nothing else in the repository
+# noticed. These tests pin the merge that replaced the copy.
+
+from land_arm import _merge_matrix, _row_cells, _MATRIX_KEY  # noqa: E402
+
+_HEAD = ("| dataset | backbone | attributor | split | seed | auc | gt_auroc |\n"
+         "| --- | --- | --- | --- | --- | --- | --- |")
+
+
+def _matrix(rows, note="## Classification audit matrix"):
+    body = "\n".join(
+        f"| {d} | {b} | {a} | {s} | {seed} | {auc} | {gt} |"
+        for d, b, a, s, seed, auc, gt in rows)
+    return f"# RESULTS.md\n\n{note}\n\n{_HEAD}\n{body}\n\n### Metric legend\n"
+
+
+def _keys(text):
+    out, hdr = [], None
+    for ln in text.splitlines():
+        if not ln.startswith("|"):
+            hdr = None
+            continue
+        c = _row_cells(ln)
+        low = [x.lower() for x in c]
+        if set(_MATRIX_KEY) <= set(low):
+            hdr = low
+            continue
+        if hdr is None or all(set(x) <= set("-: ") for x in c):
+            continue
+        out.append(tuple(c[hdr.index(k)] for k in _MATRIX_KEY))
+    return out
+
+
+ARM = [("MUTAG", "GINE", "IG", "scaffold", "0", "0.90", "0.70"),
+       ("Benzene", "GINE", "IG", "scaffold", "0", "0.95", "0.60"),
+       ("MolMotifHard", "GINE", "IG", "scaffold", "0", "0.80", "0.55")]
+RUN = [("MUTAG", "GINE", "IG", "scaffold", "0", "0.91", "0.71")]
+
+
+def test_a_partial_landing_keeps_the_arms_other_rows():
+    merged = _merge_matrix(_matrix(ARM), _matrix(RUN))
+    keys = _keys(merged)
+    assert len(keys) == 3
+    assert ("Benzene", "GINE", "IG", "scaffold", "0") in keys
+    assert ("MolMotifHard", "GINE", "IG", "scaffold", "0") in keys
+
+
+def test_the_landed_cells_take_the_runs_values():
+    merged = _merge_matrix(_matrix(ARM), _matrix(RUN))
+    row = [ln for ln in merged.splitlines()
+           if ln.startswith("| MUTAG ")]
+    assert len(row) == 1, row
+    assert "0.91" in row[0] and "0.90" not in row[0]
+
+
+def test_an_untouched_row_is_byte_identical():
+    merged = _merge_matrix(_matrix(ARM), _matrix(RUN))
+    kept = [ln for ln in merged.splitlines() if ln.startswith("| Benzene ")]
+    orig = [ln for ln in _matrix(ARM).splitlines()
+            if ln.startswith("| Benzene ")]
+    assert kept == orig
+
+
+def test_a_full_landing_is_left_alone():
+    """When the run covers every cell the arm holds there is nothing to keep,
+    and the run's report must land verbatim rather than through the merge."""
+    full = _matrix(ARM)
+    assert _merge_matrix(_matrix(ARM), full) == full
+
+
+def test_a_first_landing_has_no_arm_to_merge_with():
+    assert _merge_matrix(None, _matrix(RUN)) == _matrix(RUN)
+
+
+def test_the_legend_stays_below_the_table():
+    merged = _merge_matrix(_matrix(ARM), _matrix(RUN))
+    last_row = max(i for i, ln in enumerate(merged.splitlines())
+                   if ln.startswith("| ") and "---" not in ln
+                   and "dataset" not in ln)
+    legend = next(i for i, ln in enumerate(merged.splitlines())
+                  if ln.startswith("### Metric legend"))
+    assert last_row < legend
+
+
+def test_a_seed_is_part_of_the_key():
+    """Two seeds of one cell are different rows; landing one must not drop
+    the other."""
+    arm = _matrix(ARM + [("MUTAG", "GINE", "IG", "scaffold", "1",
+                          "0.88", "0.68")])
+    merged = _merge_matrix(arm, _matrix(RUN))
+    keys = _keys(merged)
+    assert ("MUTAG", "GINE", "IG", "scaffold", "1") in keys
+    assert len(keys) == 4
+
+
+def test_a_report_with_no_matrix_is_passed_through():
+    """A report whose tables carry no cell key has nothing to merge on, and
+    guessing would be worse than copying."""
+    plain = "# RESULTS.md\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n"
+    assert _merge_matrix(_matrix(ARM), plain) == plain

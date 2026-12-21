@@ -1,0 +1,32 @@
+{
+  "what": "Reproduction control for replacing the MUTAG and MolMotif cells of results/artifacts/selection wholesale. This landing is not a new seed placed beside older ones: it replaces seeds 0, 1 and 2 together, so no committed number survives next to a new one. Two diffs are recorded, because they answer different questions and only the pair licenses the replacement.",
+  "git_head": "6f76eb1b06b71981b397a13a06e55a7790e7cc58",
+  "python": "3.13.18",
+  "torch": "2.11.0+cpu",
+  "date": "2026-12-21",
+  "vs_committed": {
+    "question": "Do the committed cells reproduce under today's code? They do not. This is the defect the replacement exists to fix, and it is why the committed numbers are withdrawn rather than kept alongside.",
+    "n_cells": 84,
+    "n_records": 10731,
+    "n_shared_fields": 36,
+    "n_differing": 139846,
+    "n_cells_with_any_difference": 84,
+    "missing": []
+  },
+  "determinism": {
+    "question": "Are the replacement numbers themselves reproducible? On the cells this control covers, yes, exactly. repro_mm was re-run from the same configuration and the same checkpoints under today's code, and diffed molecule by molecule.",
+    "n_cells": 10,
+    "n_records": 555,
+    "n_shared_fields": 43,
+    "n_differing": 0,
+    "missing": [],
+    "run": "/home/user/msruns/det_control (ephemeral; config and log quoted below)",
+    "checkpoints_saved": 0,
+    "scope": "MUTAG x GINE x {Saliency, InputXGradient, GuidedBackprop, IntegratedGradients, GNNExplainer}, both splits, seed 0: 10 of the arm's 84 cell-runs. It does NOT cover SubgraphX, PGExplainer, or any MolMotif cell. The earlier claim in TASKS.md that two runs agreed '72/72 bit-for-bit' had no artifact behind it and is not relied on here; this measured 10 of 84 replaces it."
+  },
+  "subgraphx_provenance": {
+    "note": "The 12 SubgraphX cell-runs of this arm were computed in an isolated torch 2.9.1 environment (/home/user/msdeps/sgx-venv), because DIG needs torch_sparse and no wheel exists for this project's torch 2.11 / Python 3.13. That run LOADED the checkpoints the main-environment run trained and saved none: 'Saved checkpoint' appears 0 times in its log, and the two checkpoints it loaded are among the twelve the main run used.",
+    "config": "configs/selection_repro_mm_sgx.yaml",
+    "sgx_checkpoints_saved": 0
+  }
+}

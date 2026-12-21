@@ -1,0 +1,55 @@
+# The SubgraphX half of configs/selection_repro_mm.yaml, run in an
+# isolated torch 2.9 environment.
+#
+# Why separate. SubgraphX comes from DIG, which needs torch_sparse; no wheel
+# exists for this project's torch 2.11 / Python 3.13, and PyG has dropped the
+# dependency outright. DIG also pins captum 0.2.0, which SubgraphX itself does
+# not use -- only DIG's unrelated DeepLIFT module imports it -- but which must
+# be present for DIG to import at all. So the six gradient and mask
+# attributors run in the main environment and SubgraphX runs in
+# /home/user/msdeps/sgx-venv.
+#
+# Comparability. The block is only comparable if every attributor scored the
+# same molecules against the same model. The checkpoints from the main-
+# environment run are therefore copied into this run's artifacts root, and the
+# cross-version load was verified byte-identical before launching: the same
+# file read under torch 2.9.1 and torch 2.11.0 gives state-dict SHA-256
+# cb28e8626919a901 either way. This run must LOAD those weights, never train
+# its own; a "Saved checkpoint" line in its log invalidates it.
+
+seed: 0
+seeds:
+- 0
+- 1
+- 2
+budget:
+  epochs: 150
+  ig_steps: 50
+  pg_epochs: 30
+  max_eval_molecules: 200
+  attribution_workers: auto
+  sgx_max_nodes: 8
+  sgx_rollouts: 20
+split:
+  kind: scaffold
+  frac_train: 0.6
+  frac_val: 0.1
+model:
+  hidden_channels: 64
+  num_layers: 3
+  dropout: 0.5
+  pool: mean
+train:
+  lr: 0.001
+  weight_decay: 0.0005
+  batch_size: 64
+  class_weight: true
+extra_splits:
+- random
+cells:
+- dataset: MUTAG
+  backbone: GINE
+  attributor: SubgraphX
+- dataset: MolMotif
+  backbone: GINE
+  attributor: SubgraphX

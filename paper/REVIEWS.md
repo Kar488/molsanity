@@ -148,21 +148,44 @@ reason the leave-one-attributor-out check exists.
   Persisting them would bump `AUDIT_SCHEMA_VERSION` and invalidate every cached
   cell, so it waits for the in-flight run rather than being ruled out.
 
-### R1.5 — the headline 26-of-30 result is single-seed; run the selection-consistency test separately per seed — **OPEN, and the position is now worse**
+### R1.5 — the headline 26-of-30 result is single-seed; run the selection-consistency test separately per seed — **PARTLY**
 
-Still 26 of 30 (`\nSelMismatch`, `\nSelectionTests`), still not run per seed.
-Worse: the committed per-molecule records that the selection tests read are in
-the old flat layout with **no seed recorded at all** — all 186 record files
-report `seed=None` — so which seed produced 26/30 cannot now be recovered
-without a re-run. The manuscript discloses this (body ~2914) rather than
-implying the seed is known, and the table caption says the seed is unrecorded.
+**This row read OPEN, "still not run per seed", until 2026-12-21. That was
+wrong.** The re-run landed on 2026-12-21 at 02:44 (`a33f6d1`) and the row was
+not revisited, including during a recount of this file's tally later the same
+day — that recount checked the verdicts against each other, not against the
+artifacts.
 
-Disclosure is not what the reviewer asked for. They asked for the test to be
-run per seed, which is a re-run of the selection arm with the seed in the
-records path. The writer now records it; the committed data predates that.
+What has been run. `results/artifacts/selection/` holds three seeds for each of
+the ten GINE cells behind Table 5 — the same five datasets, both splits, the
+same seven attributors, the same three ranking metrics — with the seed in the
+records path, 200 molecules per cell, and the comparability gate passing on all
+210 arms. `scripts/selection_rerun.py` asks the selection test once per
+checkpoint over that root: **78 of 90 per-seed selections are mismatches, and 0
+of the 10 families with more than one tested seed reach the same verdict at
+every tested seed.** The manuscript
+reports it in §5.3 with generated macros (`\nSeedMismatch`, `\nSeedSelections`,
+`\nSeedAgree`, `\nSeedGtBestStable`), and §5.3 now says in its opening sentence
+that it *is* the headline test asked per checkpoint, which it previously left
+the reader to infer.
 
-The second half — only one Bemis–Murcko rule and ratio tested — is also OPEN,
-and overlaps R2's splitting comment.
+The per-seed rate is 87%, the same as the pooled 26 of 30. That is not forced —
+the two use different records roots, and the pooled test averages localisation
+across seeds before selecting — so the paper now reports the agreement behind
+an `\ifSeedRateMatchesPooled` flag rather than as a sentence that would quietly
+become false.
+
+What is still not done, and why this is PARTLY rather than DONE. Table 5 itself
+is still computed from the old flat root, where all 186 record files report
+`seed=None`, so *which* seed produced 26 of 30 cannot be recovered. Recomputing
+the headline table on the seeded root is a decision about what the paper leads
+with, not a missing measurement, and is left to the author (see the two items
+marked "For the user" below).
+
+The second half — only one Bemis–Murcko rule and ratio tested — is addressed on
+the rule (Taylor–Butina fingerprint clustering, `\S` on split rules; see the R2
+splitting row) and still open on the ratio: one 80/10/10 partition per regime,
+with no interval over the choice.
 
 ### R1.6 — include an AI usage declaration; and figures with detailed text inside them are a common tell for AI-generated plots — **PARTLY**
 
@@ -267,15 +290,23 @@ rows it summarises, which it had done: before 2026-12-21 it still showed the
 introduction restructure as open and the fingerprint split as partly done,
 both of which had landed.
 
+Recounted a second time later on 2026-12-21, after R1.5 was checked against the
+artifacts rather than against its own row. The first recount compared the
+verdicts with each other and found them consistent; they were consistently
+stale. R1.5 moved OPEN to PARTLY, which leaves **no OPEN comment**. That is not
+the same as finished: five comments are PARTLY, one is answered by withdrawing
+the claim rather than by evidence, and two of the PARTLY rows turn on decisions
+that are the author's to take, not measurements that are missing.
+
 | Section | DONE | PARTLY | OPEN | REPORTED |
 | --- | --- | --- | --- | --- |
-| Reviewer 1 (6) | 1 | 3 | 1 | 1 |
+| Reviewer 1 (6) | 1 | 4 | 0 | 1 |
 | R2: unreviewed AI content (5) | 5 | 0 | 0 | 0 |
 | R2: structure (2) | 2 | 0 | 0 | 0 |
 | R2: scientific and methodological (6) | 5 | 1 | 0 | 0 |
 | R2: figures (4) | 4 | 0 | 0 | 0 |
 | R2: minor (12) | 12 | 0 | 0 | 0 |
-| **Total (35)** | **29** | **4** | **1** | **1** |
+| **Total (35)** | **29** | **5** | **0** | **1** |
 
 REPORTED is a fourth outcome and not a softer DONE. It holds exactly one
 comment, R1.1, which the paper answered by *withdrawing* the claim the reviewer
@@ -297,16 +328,22 @@ Also on 2026-12-20, with the OpenADMET arms: "replace Tier 2/3 with OpenADMET"
 moved OPEN → PARTLY (added, not substituted, and still without rationales) and
 "why include datasets with no attribution ground truth" moved OPEN → DONE (the
 no-answer-key axes alone now carry a result the ground-truth axes cannot
-produce). That leaves **one** OPEN comment in the whole set: R1.5, the
-per-seed selection-consistency test, whose position the honest reading makes
-worse rather than better.
+produce). R1.5 then moved OPEN → PARTLY when its row was checked against the
+artifacts, which leaves **no** OPEN comment in the set — five PARTLY, one
+REPORTED, and two of the five turning on an author's decision rather than on a
+measurement.
 
 Still open or partly done, and why:
 
-- **R1.5 / the per-seed selection re-run** — 26 of 30 selection tests rest on
-  one seed whose number is not recorded in the audit records. `configs/selection.yaml`
-  re-runs the five arms at seeds 0–2; it is queued behind the fourth seeds and
-  has not landed.
+- **R1.5 / the per-seed selection re-run** — *the re-run itself has landed.*
+  `results/artifacts/selection/` carries three seeds per cell with the seed in
+  the records path, and §5.3 reports the selection test asked once per
+  checkpoint over it: 78 of 90 mismatches, 0 of 10 families stable across
+  seeds, the same 87% rate as the pooled table. What has not changed is Table 5
+  itself, still computed from the old flat root in which every record reports
+  `seed=None`, so which seed produced 26 of 30 remains unrecoverable.
+  Recomputing the headline on the seeded root is a decision about what the
+  paper leads with, not a missing measurement.
 - **R2: replace Tier 2/3 datasets with OpenADMET** — not done. This is a new
   experimental programme, not an edit.
 - **R2: why include datasets with no attribution ground truth?** — the
@@ -378,9 +415,10 @@ false claim.
 
 Two items are neither cheap nor decided:
 
-- **R1.5**, running the selection-consistency test per seed, needs the
-  selection arm re-run so the records carry their seed. The headline 26-of-30
-  rests on it. `configs/selection.yaml` is that re-run; it is in progress.
+- **R1.5's remainder.** The per-seed test is run and reported; what is left is
+  whether Table 5 and the abstract should lead with the seeded root's numbers
+  instead of the pooled ones. That changes the paper's headline, so it is the
+  author's call and not a measurement anyone still owes.
 - **R2's restructure.** The decision letter judged the work needed here to go
   beyond what a conventional revision covers, and said so of the submission as
   a whole, not of this comment alone — it also asked for the experimental

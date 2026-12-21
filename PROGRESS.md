@@ -719,3 +719,46 @@ The remaining 230 claims read as supported, but "read as supported" is what was
 true of these three a week ago. Re-run `scripts/claim_sweep.py` after any
 substantial rewrite; it reports candidates, not defects, and the reading is the
 work.
+
+### The sweep's fifth finding ran the other way: the paper was under-claiming
+
+Extending the claim sweep from the manuscript to the reviewer-response file
+turned up the opposite of the previous four. `paper/REVIEWS.md` carried
+Reviewer 1's fifth comment --- run the headline selection test per seed --- as
+the single OPEN item in the whole set, in the words "still not run per seed".
+
+It had been run, sixteen hours earlier. `results/artifacts/selection/` holds
+three seeds for each of the ten GINE cells behind the headline table, seeded in
+the records path, 200 molecules a cell, comparability gate passing on all 210
+arms; `scripts/selection_rerun.py` asks the selection test once per checkpoint
+over it and the manuscript reports the result. The row was written before that
+landed and never revisited --- including through yesterday's recount of this
+very file's tally, which compared the verdicts with each other, found them
+consistent, and missed that they were consistently stale.
+
+Checking a summary against itself is not checking it. The guard added for the
+tally counted rows; the guard added now reads the row's own claim and fails if
+it describes the re-run as pending.
+
+Three changes beyond the verdict:
+
+* **The paper now says what §5.3 is.** It reported the per-seed numbers without
+  ever stating that they are the headline test asked per checkpoint on the same
+  ten cells, the same seven attributors and the same three metrics. A reader
+  checking the response letter against the manuscript had to infer it from a
+  matching cell list. It is now the subsection's opening sentence.
+* **The two rates agree, and that is now reported.** The per-seed mismatch rate
+  is 87%, which is the pooled 26 of 30. Not forced: different records roots, and
+  the pooled test averages localisation across seeds *before* selecting. So the
+  headline is not an artefact of pooling --- what pooling hides is the
+  instability underneath, not the rate. Behind a generated
+  `\ifSeedRateMatchesPooled` computed from the counts, with both branches
+  written.
+* **The tally is 29 DONE / 5 PARTLY / 0 OPEN / 1 REPORTED of 35.** No OPEN
+  comment left, which is worth stating carefully rather than celebrating: five
+  are PARTLY, one was answered by withdrawing the claim, and two of the five
+  turn on decisions that are the author's to take.
+
+Paper rebuilds: 59 pages, 2367 macros, no undefined control sequences, no
+incomplete conditionals. Three more tests in `tests/test_paper_checks.py` (43
+pass), both tally guards still green.

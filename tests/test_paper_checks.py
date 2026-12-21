@@ -1349,3 +1349,76 @@ def test_the_transcription_claim_names_its_own_exception():
         "the number of measured-but-hand-typed literals changed; the "
         "data-availability statement names one source of them and would need "
         f"updating. Found: {measured}")
+
+
+def test_the_per_seed_section_says_it_is_the_headline_test():
+    """R1.5 asked for the selection test per seed. It was run, and reported --
+    but the section never said it was the same test, so a reader checking the
+    response against the paper had to infer it. REVIEWS.md meanwhile carried
+    the comment as OPEN for most of a day after the re-run landed.
+    """
+    import re
+
+    root = Path(__file__).resolve().parents[1] / "paper"
+    body = (root / "body.tex").read_text()
+    sec = body.split("\\label{sec:perseed}", 1)
+    assert len(sec) == 2, "the per-seed subsection lost its label"
+    sec = sec[1].split("\\subsection", 1)[0]
+
+    assert "headline selection test" in sec, (
+        "the per-seed section no longer identifies itself as the headline "
+        "test asked per checkpoint")
+    assert "\\ref{sec:selection}" in sec, \
+        "the per-seed section should point at the test it re-asks"
+    assert "\\ifSeedRateMatchesPooled" in sec, \
+        "the rate comparison is asserted rather than branched on"
+    for macro in ("\\pctSeedMismatch{}", "\\pctPooledMismatch{}"):
+        assert macro in sec, f"the per-seed section no longer quotes {macro}"
+
+
+def test_the_rate_comparison_flag_follows_the_two_rates():
+    import re
+
+    gen = Path(__file__).resolve().parents[1] / "paper" / "generated"
+    macros = (gen / "macros.tex").read_text()
+
+    def val(name):
+        m = re.search(r"\\newcommand\{\\" + name + r"\}\{([^}]*)\}", macros)
+        assert m, f"{name} is not generated"
+        return m.group(1)
+
+    on = "\\SeedRateMatchesPooledtrue" in macros
+    seed_pct, pooled_pct = val("pctSeedMismatch"), val("pctPooledMismatch")
+    if on:
+        assert seed_pct == pooled_pct, (
+            "SeedRateMatchesPooled is set but the two percentages differ "
+            f"({seed_pct} vs {pooled_pct}); the flag compares exact ratios, "
+            "so a disagreement here means one of them is mis-rounded")
+    # The ratio test itself, from the counts rather than the rounded percents.
+    exact = (int(val("nSelMismatch")) * int(val("nSeedSelections"))
+             == int(val("nSeedMismatch")) * int(val("nSelectionTests")))
+    assert on == exact, (
+        "the flag disagrees with the ratio it is supposed to report")
+
+
+def test_reviews_does_not_call_the_per_seed_rerun_unrun():
+    """The row said "still not run per seed" for 15 hours after it was run."""
+    import re
+
+    reviews = (Path(__file__).resolve().parents[1] / "paper"
+               / "REVIEWS.md").read_text()
+    # The first sentinel is the old row's own opening sentence. The bare
+    # phrase "still not run per seed" survives deliberately, inside quotation
+    # marks, as the record of what this row used to say.
+    for stale in ("`\\nSelectionTests`), still not run per seed",
+                  "it is queued behind the fourth seeds",
+                  "`configs/selection.yaml` is that re-run; it is in progress"):
+        assert stale not in reviews, (
+            f"REVIEWS.md is back to describing the per-seed re-run as pending: "
+            f"{stale!r}")
+    row = reviews.split("### R1.5", 1)
+    assert len(row) == 2, "the R1.5 row was renamed"
+    row = row[1].split("\n### ", 1)[0]
+    assert "**PARTLY**" in row, "R1.5's verdict changed without this test"
+    assert "results/artifacts/selection/" in row, \
+        "the R1.5 row should name the root that holds the per-seed records"

@@ -2153,3 +2153,42 @@ Both were true when written and neither was enforced.
   rule was introduced, so the manuscript contradicted the repository's own test.
   The statement now discloses the exception and the test checks that it does,
   and that there is still exactly one source of such values.
+
+## A reviewer comment was carried as unaddressed after it had been addressed 2026-12-21
+
+Reviewer 1's fifth comment asked for the headline selection test --- a
+faithfulness-only ranking picks the wrong attributor in 26 of 30 tests --- to be
+run separately per seed, on the grounds that the result rests on one seed.
+
+That re-run landed on 2026-12-21 at 02:44. `results/artifacts/selection/` holds
+three seeds for each of the ten GINE cells behind the headline table, with the
+seed in the records path, and `scripts/selection_rerun.py` asks the selection
+test once per checkpoint over it: 78 of 90 per-seed selections are mismatches,
+and none of the ten families reaches the same verdict at every tested seed. The
+manuscript has reported those numbers since.
+
+`paper/REVIEWS.md` nonetheless carried the comment as OPEN, with the words
+"still not run per seed", for fifteen hours afterwards --- including through a
+recount of that file's tally the same afternoon. The recount compared the
+verdicts with each other and found them consistent. They were consistently
+stale. Checking a summary against the thing it summarises is a different
+operation from checking it against itself, and only the first would have caught
+this.
+
+Two consequences, both now fixed. The row reads PARTLY and names the root that
+holds the records. And the per-seed section of the manuscript now says in its
+first sentence that it *is* the headline test asked per checkpoint, which it
+previously left the reader to work out from the matching cell list.
+
+What remains open in that comment is narrower than the row implied: the
+headline table is still computed from the old flat root, where all 186 record
+files report `seed=None`, so which seed produced 26 of 30 cannot be recovered.
+Recomputing the table on the seeded root would change what the paper leads
+with, which is a decision for the author rather than a missing measurement.
+
+One fact worth stating because it was not forced: the per-seed mismatch rate is
+87%, which is the pooled table's 26 of 30. The two are computed on different
+records roots, and the pooled test averages localisation across seeds before
+selecting rather than selecting within each seed, so they could have differed.
+The paper reports the agreement behind an `\ifSeedRateMatchesPooled` flag
+computed from the counts, not as a sentence that would quietly become false.

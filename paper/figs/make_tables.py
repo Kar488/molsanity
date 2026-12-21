@@ -3002,6 +3002,32 @@ def macros():
         add("nSeedZeroGap", str(_s["n_significant_zero_gap"]))
         add("nSeedCostly", str(_s["n_costly"]))
 
+        # Reviewer 1 asked for the headline selection test to be run per seed.
+        # It was -- this is that run, on the same ten GINE cells, the same
+        # seven attributors and the same three ranking metrics. Whether it
+        # lands on the same mismatch rate as the pooled table is a fact about
+        # these two roots, not something the design forces, so the comparison
+        # is computed rather than asserted and the prose branches on it.
+        def _emitted(name, default=None):
+            for line in m:
+                if line.startswith(f"\\newcommand{{\\{name}}}{{"):
+                    return line.split("{", 2)[2].rsplit("}", 1)[0]
+            return default
+
+        try:
+            _pool_m = int(_emitted("nSelMismatch"))
+            _pool_n = int(_emitted("nSelectionTests"))
+            _ps_m, _ps_n = int(_s["n_mismatch"]), int(_s["n_selections"])
+            _same = (_pool_n and _ps_n
+                     and _pool_m * _ps_n == _ps_m * _pool_n)
+            add_flag("SeedRateMatchesPooled", bool(_same))
+            add("pctSeedMismatch", f"{100.0 * _ps_m / _ps_n:.0f}")
+            add("pctPooledMismatch", f"{100.0 * _pool_m / _pool_n:.0f}")
+        except (TypeError, ValueError, ZeroDivisionError):
+            add_flag("SeedRateMatchesPooled", False)
+            add("pctSeedMismatch", "--")
+            add("pctPooledMismatch", "--")
+
         _c = _sr.gating_comparison()
         add("nGatePaired", str(_c["n_paired"]))
         add("nGateStableBefore", str(_c["n_stable_ungated"]))

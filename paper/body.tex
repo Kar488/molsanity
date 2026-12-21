@@ -924,6 +924,13 @@ therefore the question the method is actually used to answer, and the three-seed
 re-run makes it askable: every arm of a (cell, seed) audited the same molecules
 against the same frozen predictor, verified arm by arm (\S\ref{sec:cell}).
 
+This is the headline selection test of \S\ref{sec:selection} asked per
+checkpoint: the same \nSeedFamilies{} cells, the same \mutShiftNAttr{}
+attributors and the same three ranking metrics, on a records root that carries
+the seed in its path. Table~\ref{tab:selection} cannot be recomputed this way,
+because the records behind it predate that layout and record no seed at all
+(\S\ref{sec:limits}); this arm was re-run so that the question could be put.
+
 The answer is negative, and it is negative about our own instrument as much as
 anyone's. Of the \nSeedFamilies{} cells with more than one testable seed,
 \nSeedAgree{} reach the same verdict at every seed --- not one cell answers the
@@ -936,6 +943,17 @@ quote that figure as the cost, because \nSeedZeroGap{} of the
 rejects while the median molecule shows no difference at all. The defensible
 count is \nSeedCostly{} of \nSeedSelections{}, those both significant and at
 least $\gateGapFloor{}$ AUROC worse on the median shared molecule.
+\ifSeedRateMatchesPooled{} The mismatch rate is the one
+Table~\ref{tab:selection} reports --- $\pctSeedMismatch{}\%$ here against
+$\pctPooledMismatch{}\%$ pooled --- which the design does not force, since the
+two are computed on different records roots and the pooled test averages
+localisation across seeds before selecting rather than selecting within each.
+The headline is therefore not an artefact of pooling; what pooling hides is not
+the rate but the instability below it.\else{} The rate differs from the
+$\pctPooledMismatch{}\%$ Table~\ref{tab:selection} reports, at
+$\pctSeedMismatch{}\%$ here, and the two are not directly comparable: they are
+computed on different records roots, and the pooled test averages localisation
+across seeds before selecting rather than selecting within each.\fi{}
 
 What makes this more than seed noise is \emph{which} quantity moves. Only
 \nSeedGtBestStable{} of \nSeedFamilies{} cells agree on which attributor the

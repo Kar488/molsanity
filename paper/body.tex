@@ -500,8 +500,9 @@ which is the quantity quoted as the \emph{median paired gap} throughout
 \S\ref{sec:selection}: $\Delta_m>0$ means the faithfulness-selected attributor
 is less correct than the ground-truth-selected one on the typical molecule, and
 $\Delta_m=0$ means the choice of selector costs nothing. It is tested against
-$H_0:\Delta_m=0$ with a two-sided Wilcoxon
-signed-rank test on the molecules both attributors audited. The
+$H_0:\Delta_m=0$ with a Wilcoxon signed-rank test on the molecules both
+attributors audited, reported at both sidednesses for the reason given below.
+The
 \emph{selection-consistency coefficient} is the rank correlation between the
 two orderings over $\mathcal{A}$,
 \begin{equation}
@@ -524,7 +525,10 @@ dataset or model.
 Cell means are reported with $95\%$ percentile bootstrap intervals over
 molecules ($2000$ resamples, fixed seed). Attributor comparisons within a cell
 are paired on molecule identity and tested with the two-sided Wilcoxon
-signed-rank test; correlations are Spearman throughout, as all statistics here
+signed-rank test --- two-sided because neither attributor in such a contrast is
+better than the other by construction, which is what makes the selection
+comparison in the next paragraph a different case; correlations are Spearman
+throughout, as all statistics here
 are ordinal in nature and several are heavy-tailed. Sample sizes are the
 audited molecules per cell ($\nMolMin{}$--$\nMolMax{}$), which is small enough that we treat
 individual $p$-values as descriptive and report them unadjusted for
@@ -637,8 +641,14 @@ not a reduced-budget approximation.
 \paragraph{Splits} The primary split is a deterministic, class-aware
 Bemis--Murcko scaffold split~\cite{murcko}, the protocol used to evaluate
 molecular property models under realistic generalisation~\cite{mjepa} (whole scaffold groups move together,
-so there is no leakage, but every fold is guaranteed to contain every class),
-with a random split as the in-distribution reference. Imbalanced classification
+so no ring system is shared between folds, but every fold is guaranteed to
+contain every class), with a random split as the in-distribution reference.
+Sharing no ring system is not the same as sharing no
+chemistry.\ifHasSplitRules{} On the OpenADMET endpoints a majority of test
+molecules still have a close training analogue; \S\ref{sec:splitrules} measures
+how much, and says what the regime should therefore be
+called.\else{} How much residual similarity survives the grouping is not
+measured here.\fi{} Imbalanced classification
 uses inverse-frequency class weighting and AUC-based model selection. Every
 comparison in this paper that is labelled ``shift'' versus ``in-distribution''
 is these two splits on the same dataset.
@@ -3654,7 +3664,9 @@ is the gap that remains.
 
 \ifHasSplitRules
 \paragraph{An alternative split rule whose headline result did not survive its
-own validity check} The Bemis--Murcko rule is the only grouped shift regime in
+own validity check}
+\label{sec:splitrules}
+The Bemis--Murcko rule is the only grouped shift regime in
 the main sweep, and it has a disclosed failure mode: on a dataset where almost
 every molecule carries its own scaffold, grouping by scaffold is deterministic
 but separates no chemistry. We added an alternative --- Taylor--Butina

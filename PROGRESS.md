@@ -88,6 +88,61 @@ docstring reword survives.
 Existing `.done` markers are unaffected: `attribution_workers` is already in
 `EXECUTION_ONLY_KEYS`, and the cache is not part of any stage config.
 
+## 2026-12-21 (matched-pair scope)
+
+**Scoped the real-molecule answer key before committing compute to it.**
+`scripts/mmp_scope.py`, `results/MMP_SCOPE.md`, `results/mmp_scope.json`.
+
+Yield: **72,527 matched molecular pairs over 5,971 distinct molecules** from
+the already-cached OpenADMET expansion set (7,608 molecules, 9 measured
+endpoints). One acyclic cut; variable part bounded at 1/3 of its own molecule
+and 13 heavy atoms; shared core at least 8 heavy atoms, median 21. All 9
+endpoints carry over 1,000 pairs whose measured change exceeds one endpoint
+standard deviation, 70,165 such pairs in total. 9 endpoints x 5 backbones x 6
+attributors gives 270 candidate arms against the 101 that reached 80% power
+synthetically. RDKit's own `rdMMPA` does the fragmentation, so there is no new
+dependency, no download and no GPU. Neither data nor power blocks this.
+
+**Three bugs found and fixed while measuring it, all caught because the number
+was impossible rather than merely surprising.**
+
+1. Run 1 reported **0 pairs over 7,608 lead-optimisation molecules**.
+   `rdMMPA.FragmentMol` with one cut returns an empty core and both pieces in
+   the chains string; the code read the empty core as the variable part and
+   discarded every fragmentation.
+2. Run 2 reported an **identical count before and after** the variable-fraction
+   bound. Taking the larger piece as core makes the variable part at most half
+   by construction, so a 50% bound excludes nothing -- and with no effective
+   bound a lone benzene ring is a shared "core", making "both of these contain
+   a phenyl" a matched pair. Replaced with a per-molecule fraction bound, an
+   absolute fragment cap and a core floor.
+3. A pair sharing several cores was recorded under whichever core was visited
+   first, so the bound's effect depended on dict iteration order. Now the best
+   (smallest-variable-fraction) cut is kept, which is the MMP convention and is
+   deterministic. This raised the measured yield from 37,524 to 72,527.
+
+13 tests pin all three.
+
+**What the scope does not settle, recorded on the page rather than glossed.**
+What an MMP delta licenses as an atom label: the changed atoms caused the
+measured difference, but it does not follow that the constant core is
+irrelevant, so the key labels "atoms that caused this difference" and not
+"atoms that matter". Defending that is the contribution. And the cheap
+recoverability pre-check -- the condition Amendment 1 added after CrippenLogP
+-- cannot be run, because `node_attr` is not persisted and the `openadmet` arm
+computed no ground-truth axis, which puts that deferred task on the critical
+path.
+
+**MolLedger (arXiv:2608.30636) read.** It evaluates attributions against
+matched pairs and reports its additive architecture aligning with MMP changes
+where other methods do not, so the chemical premise is argued in the
+literature. Its metric is not reusable as a key: it checks whether attribution
+magnitudes on changed atoms track the measured delta, suiting an architecture
+whose atom scores sum to the prediction, where this framework's ground-truth
+axis is a ranking metric for which an MMP gives a binary atom mask directly.
+
+970 tests pass.
+
 ## 2026-12-21 (synthetic transfer test)
 
 **The second pre-registered test ran and CONFIRMED.** 720 cell runs, 0 failed,

@@ -1615,20 +1615,41 @@ Open, in priority order:
            to begin with, so an attribution wrong on both splits would not
            show up. That is the expensive half below.
 
-         - **[ ] Expensive and genuinely novel: matched-pair-derived atom
-           rationales.** MolLedger (Ji, arXiv:2608.30636, Sep 2026, listed on
-           OpenADMET's publications page) trains an additive GNN on these data
-           and evaluates its attributions *on matched molecular pairs* — which
-           is a route to an atom-level key that is **measured rather than
-           assumed**: where two molecules differ by one substituent and the
-           endpoint moves, the changed atoms are a causal rationale, and MMP
-           rationales are multi-centre by construction. That is a direct answer
-           to R1.2's "single substructure" complaint and it is a contribution
-           in its own right, not a dataset swap. It is also a new experimental
-           programme: MMP enumeration, a rationale definition nobody has
-           standardised, and a defence of why an MMP delta licenses an atom
-           label. Read the MolLedger preprint before costing it — do not assume
-           its evaluation is reusable as a key.
+         - **[~] Expensive and genuinely novel: matched-pair-derived atom
+           rationales. SCOPED 2026-12-21, see `results/MMP_SCOPE.md`.**
+           Yield measured before any compute was committed: 72,527 matched
+           pairs over 5,971 distinct molecules (one acyclic cut, variable part
+           bounded at 1/3 of its own molecule and 13 heavy atoms, core >= 8
+           heavy atoms, median core 21). All 9 endpoints carry over 1,000 pairs
+           whose measured change exceeds one endpoint SD; 70,165 such pairs in
+           total. 9 endpoints x 5 backbones x 6 attributors = 270 candidate
+           arms against the 101 that gave 80% power synthetically. RDKit's own
+           `rdMMPA` does the fragmentation, the measurements are the already
+           cached OpenADMET expansion set, so there is no new dependency, no
+           download and no GPU. **Neither data nor power is a reason not to
+           build this.**
+
+           Two things the scope does NOT settle, both recorded on the page.
+           First, what an MMP delta licenses as an atom label: the changed
+           atoms caused the measured difference, but it does not follow that
+           the constant core is irrelevant, so the key labels "atoms that
+           caused this difference" rather than "atoms that matter". Defending
+           that is the contribution. Second, recoverability --- the condition
+           Amendment 1 added after CrippenLogP --- cannot be pre-checked
+           cheaply because `node_attr` is not persisted and the `openadmet`
+           arm computed no ground-truth axis, which puts that deferred task on
+           the critical path.
+
+           MolLedger (arXiv:2608.30636) read 2026-12-21: it evaluates
+           attributions against matched pairs and reports its additive
+           architecture aligning with MMP changes where other methods do not,
+           so the chemical premise is already argued in the literature. Its
+           metric is not reusable as a key --- it checks whether attribution
+           magnitudes on the changed atoms track the measured delta, suiting an
+           architecture whose atom scores sum to the prediction, where this
+           framework's ground-truth axis is a ranking metric for which an MMP
+           gives a binary atom mask directly.
+
       4. **[ ] R1.4, edge attributions and post-2021 explainers.** Eq.
          (motifscore) is node-only; no CF-GNNExplainer, RCExplainer, GSAT,
          GFlowExplainer or Myerson/MAGE.

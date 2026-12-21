@@ -2273,3 +2273,30 @@ hand. `tests/test_readme_numbers.py` is the next best thing: every value the
 headline section quotes is checked against the macro that generated the
 manuscript's copy of it, and the superseded phrasings are pinned so they cannot
 return.
+
+## What the pooled selection result does and does not cover 2026-12-21
+
+§5.6 now leads with 348 of 450 per-seed selections pooled over five backbones.
+Four things that figure does not say.
+
+* **It is not five backbones per dataset at full depth.** The two roots were run
+  for different purposes and the pool is their union, not a crossed design. Each
+  (dataset, backbone, split) cell carries three seeds, but SubgraphX was dropped
+  from the GINE root to level the attributor pool, so the pooled result tests a
+  six-way choice that the GINE root alone could have tested seven ways. The
+  seven-way GINE figure (78 of 90) is still the one Table 5 is built from.
+* **It is a rate over families, not over molecules.** A family that mismatches
+  on all three ranking metrics contributes three, and the metrics are correlated
+  within a family. Benjamini--Hochberg over the pooled 450 controls the false
+  discovery rate, not that dependence.
+* **The seed count is three, and 0 of the 50 multi-seed families agree across
+  them.** That is the paper's point, but it also means a per-family verdict from
+  this evidence is not reportable --- only the rate is.
+* **Table 5 and Figure 5 remain on a root whose seed is not recorded.**
+  Recomputing them on the seeded root is still open (R1.5 in `paper/REVIEWS.md`)
+  and is the author's call, because it would change the numbers in a published
+  table rather than add to them.
+
+The widening lowered the headline from 86.7% to 77.3%. It is recorded here as
+well as in `PROGRESS.md` so the change is visible as a weakening of the claim,
+which is what it is.

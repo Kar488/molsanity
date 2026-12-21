@@ -59,13 +59,26 @@ In practice the consequence takes the form of a selection problem. With no
 ground truth available --- the situation on every real molecular dataset in this
 study --- an attributor must be chosen using a faithfulness or fidelity metric,
 and on the arms that do carry a ground truth we can check whether that choice
-is the right one. It usually is not: across $\nSelectionTests{}$ selection tests
+is the right one. It usually is not.\ifHasSelPooled{} Asked once per trained
+checkpoint over every seeded family this study holds ---
+$\nSelPooledDatasets{}$ ground-truth datasets on $\nSelPooledBackbones{}$
+backbones, both splits, $\nSelPooledSeeds{}$ seeds --- the metric's top pick
+differs from the ground-truth-best attributor in $\nSelPooledMismatch{}$ of
+$\nSelPooledSelections{}$ selections, $\pctSelPooledMismatch{}\%$, of which
+$\nSelPooledCostly{}$ are both significant after correction and cost at least
+$\gateGapFloor{}$ AUROC on the median shared molecule
+(\S\ref{sec:selection}).\else{} Across $\nSelectionTests{}$ selection tests
 over $\nArms{}$ molecular ground-truth cell families, the metric's top pick
 differs from the ground-truth-best attributor in $\nSelMismatch{}$
-(\S\ref{sec:selection}). Nor is this an artefact of distribution shift, which
-would at least be avoidable by testing in distribution: the mismatch rate is
-$\nSelMismatchInd{}$ of $\nSelTestsInd{}$ in distribution, so an
-in-distribution benchmark offers no protection.
+(\S\ref{sec:selection}).\fi{} Nor is this an artefact of distribution shift, which
+would at least be avoidable by testing in distribution.\ifHasSelPooled{} On
+the same families the in-distribution rate is $\nSelPooledMismatchInd{}$ of
+$\nSelPooledTestsInd{}$ against $\nSelPooledMismatchShift{}$ of
+$\nSelPooledTestsShift{}$ under scaffold shift\ifSelPooledIndNoSafer{} ---
+no lower, and in fact slightly higher\fi{}, so an in-distribution benchmark
+offers no protection.\else{} The mismatch rate is $\nSelMismatchInd{}$ of
+$\nSelTestsInd{}$ in distribution, so an in-distribution benchmark offers no
+protection.\fi{}
 
 None of this makes faithfulness metrics wrong. They answer a different question
 from the one a chemist is asking. But the relationship between the two is not
@@ -1258,6 +1271,47 @@ Bemis--Murcko scaffold and takes no part in the shift contrast
 \subsection{A fidelity-only ranking picks the wrong attributor, in both
 regimes}
 \label{sec:selection}
+
+\ifHasSelPooled
+\paragraph{The result at its widest} Asked over every (dataset, backbone,
+split, seed) family for which this project holds seeded records ---
+$\nSelPooledDatasets{}$ ground-truth datasets on $\nSelPooledBackbones{}$
+backbones (\selPooledBackboneList{}), both splits, $\nSelPooledSeeds{}$ seeds,
+$\nSelPooledFamilies{}$ families and $\nSelPooledSelections{}$ selections in
+all --- a faithfulness-only ranking selects an attributor other than the
+ground-truth-best one $\nSelPooledMismatch{}$ times, $\pctSelPooledMismatch{}\%$.
+$\nSelPooledSignificant{}$ survive Benjamini--Hochberg at $0.05$ on the paired
+per-molecule gap, and $\nSelPooledCostly{}$ are both significant and cost at
+least $\gateGapFloor{}$ AUROC on the median shared molecule. The remaining
+$\nSelPooledZeroGap{}$ significant ones have a median paired gap of exactly
+zero --- the rank test rejects while the median molecule shows no difference
+--- and we do not count them as costs.
+
+Two things make this the form of the result to read first. It is asked once per
+\emph{checkpoint}, which is the object a practitioner actually holds, rather
+than once per cell with the seeds averaged away first. And it spans every
+backbone the test has been run on, where the detailed tables below span one.
+\ifSelPooledNoFamilyAgrees{} It also carries the finding that no single-seed
+design can reach: of the $\nSelPooledMultiseed{}$ families with more than one
+tested seed, \emph{not one} returns the same verdict at every seed, and only
+$\nSelPooledGtBestStable{}$ agree even on which attributor the ground truth
+ranks best (\S\ref{sec:perseed}).\fi{}
+
+The attributor pool is levelled to $\nSelPooledAttributors{}$ before pooling:
+the two records roots that carry these families do not share one, and
+\selPooledDropped{} is dropped from the root that had it. A seven-way choice
+misses more often than a six-way one for arithmetic reasons that have nothing
+to do with the finding, so pooling the two as they stand would have inflated
+the rate.
+
+What follows works through a single backbone in detail, because that is the
+scale at which every row can be shown with its own $p$ and $q$ and its own
+molecule count. Table~\ref{tab:selection} and
+Figure~\ref{fig:dissociation} are that view, not a smaller version of the
+number above: they are computed on the main sweep's records, which predate the
+layout that puts the seed in their path, so they report one seed and cannot say
+which (\S\ref{sec:limits}).
+\fi
 
 \begin{figure*}[t]
 \centering
@@ -3997,12 +4051,20 @@ difference, not evidence of none.
 Molecular GNN attributions are audited today for whether they describe the
 model. Across the audit matrix we find that this is not the same
 question as whether they describe the chemistry, and that answering the first
-tells you very little about the second. On the $\nArms{}$ cell families where
+tells you very little about the second.\ifHasSelPooled{} Asked once per trained
+checkpoint across $\nSelPooledDatasets{}$ ground-truth datasets,
+$\nSelPooledBackbones{}$ backbones, both splits and $\nSelPooledSeeds{}$ seeds,
+a faithfulness-only ranking selects an attributor other than the
+ground-truth-best one in $\nSelPooledMismatch{}$ of
+$\nSelPooledSelections{}$ selections, in distribution as readily as under
+scaffold shift, $\nSelPooledCostly{}$ of them significantly and at a cost of at
+least $\gateGapFloor{}$ AUROC on the median shared molecule.\else{} On the
+$\nArms{}$ cell families where
 node-level ground truth, $\mutShiftNAttr{}$ attributors and both splits
 coexist, a faithfulness-only ranking selects an attributor other than the
 ground-truth-best one in $\nSelMismatch{}$ of $\nSelectionTests{}$ tests, in
 distribution as readily as under scaffold shift, at a cost ranging from
-$\selGapMin{}$ to $\selGapMax{}$ AUROC. MolSanity's own faithfulness metric is
+$\selGapMin{}$ to $\selGapMax{}$ AUROC.\fi{} MolSanity's own faithfulness metric is
 no exception, and we do not offer it as a better selector.
 
 Three further findings do different jobs and should not be merged. First, on

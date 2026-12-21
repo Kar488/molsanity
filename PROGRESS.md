@@ -837,3 +837,55 @@ Three documents swept now — manuscript, response letter, front page — and th
 pattern is the same in each: prose that quotes a generated number but reads
 nothing. The manuscript was mostly clean because a test already forbade it
 there. The two that had no such test were not.
+
+## The headline selection result, asked at its widest 2026-12-21
+
+The author's instruction was that the result the paper leads with "should be the
+most recent, accurate and comprehensive one". The paper led with 26 of 30: one
+backbone (GINE), one seed whose number the records do not carry, seven
+attributors.
+
+Two seeded roots between them hold the same test much wider.
+`results/artifacts/selection/` is GINE with seven attributors; the new
+`results/artifacts/selection_backbones/` is AttentiveFP, GAT, GCN and MPNN with
+six. Pooled, that is **5 datasets x 5 backbones x 2 splits x 3 seeds = 150
+families and 450 per-seed selections**. `scripts/selection_rerun.py` gained
+`pooled_report` and `pooled_summary` to compute over both at once, and
+`paper/figs/make_tables.py` emits the result as macros, so §5.6, the
+introduction and the conclusion now open on it.
+
+**The number goes down, not up: 348 of 450, 77.3%, against the old 86.7%.**
+Two reasons, both arithmetic rather than evidence:
+
+* **Five backbones, not one.** GINE is the hardest cell in the matrix for
+  faithfulness-based selection. The other four are not as bad.
+* **A six-way choice, not a seven-way one.** SubgraphX is in the GINE root and
+  in none of the others. Pooling the roots as they stand would have mixed a
+  seven-way and a six-way choice and reported the difference as a finding, so
+  the pool is levelled to the common six before anything is counted.
+  Measured: the same GINE families give 78/90 (86.7%) on seven attributors and
+  74/90 (82.2%) on six. `test_pooling_without_levelling_gives_a_higher_rate`
+  pins that the un-levelled rate is the higher one, so the levelling cannot be
+  dropped quietly.
+
+Benjamini--Hochberg is applied over the pooled family of 450, not per root: two
+batches of the same test are one family. 271 survive correction, 49 of those
+have a median paired gap of exactly zero, leaving **159 that are both
+significant and cost at least the 0.02 floor**. Of the 50 families with more
+than one tested seed, **0 reach the same verdict at every seed**, and 24 agree
+even on which attributor the ground truth prefers.
+
+The split breakdown is the one the paper argues from, and it survives the
+widening: in distribution 178 of 225 (79.1%), under scaffold shift 170 of 225
+(75.6%). Shift is **not** where selection gets worse.
+
+Table 5 and Figure 5 stay on the single-backbone root. They are the worked
+example, not a smaller version of the headline, and §5.6 now says so in the same
+breath as the pooled figure --- a reader who misses that sees two numbers that
+look like a contradiction.
+
+`tests/test_selection_pooled.py` (29 tests) pins the roots not overlapping, the
+levelling, every macro against a live `pooled_summary()`, the split breakdown
+adding up, the three conditional flags following their counts, and the
+introduction, §5.6 and the conclusion each quoting the pooled macros. Guard
+verified to bite by deleting one macro from the opening paragraph.

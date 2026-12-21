@@ -1,0 +1,196 @@
+"""The headline selection result, asked at its widest.
+
+The paper used to lead with 26 of 30: one backbone, one seed whose number the
+records do not carry, seven attributors. Two seeded roots between them hold the
+same test on five backbones at three recorded seeds, and the author's
+instruction was to lead with the most recent, accurate and comprehensive form
+of the result. That is `pooled_summary`, and this file pins what pooling is
+allowed to mean.
+
+The thing most likely to go quietly wrong here is the attributor pool.
+`selection/` carries SubgraphX and `selection_backbones/` does not, and a
+seven-way choice misses more often than a six-way one by arithmetic alone --- on
+these records, 86.7% against 82.2% for the same GINE families. Pooling the
+roots as they stand would therefore have reported a mismatch rate inflated by a
+coverage difference and called it a finding.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+MACROS = ROOT / "paper" / "generated" / "macros.tex"
+
+
+def _sr():
+    spec = importlib.util.spec_from_file_location(
+        "_selrerun_pooled", ROOT / "scripts" / "selection_rerun.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _macro(name: str) -> str:
+    m = re.search(r"\\newcommand\{\\" + name + r"\}\{(.*?)\}\s*$",
+                  MACROS.read_text(), re.M)
+    assert m, f"{name} is not generated"
+    return m.group(1)
+
+
+@pytest.fixture(scope="module")
+def pooled():
+    sr = _sr()
+    if not sr.BACKBONES.is_dir():
+        pytest.skip("the backbone selection root is not in this tree")
+    return sr.pooled_summary()
+
+
+# --------------------------------------------------------------------------- #
+# What pooling required
+# --------------------------------------------------------------------------- #
+def test_the_pools_are_levelled_before_pooling(pooled):
+    assert pooled["dropped_for_common_pool"], (
+        "nothing was dropped, so either the two roots now share an attributor "
+        "pool -- in which case this test should assert that instead -- or the "
+        "levelling stopped happening")
+    assert pooled["n_attributors"] == 6
+
+
+def test_pooling_without_levelling_gives_a_higher_rate(pooled):
+    """The reason levelling is not cosmetic, measured rather than asserted."""
+    sr = _sr()
+    raw, dropped = sr.pooled_report(common_pool=False)
+    sel = [s for v in raw.values() for s in v["selections"]]
+    mis = sum(1 for s in sel if s["mismatch"])
+    assert not dropped
+    raw_rate = mis / len(sel)
+    pooled_rate = pooled["n_mismatch"] / pooled["n_selections"]
+    assert raw_rate > pooled_rate, (
+        f"un-levelled pooling gives {raw_rate:.3f} and levelled gives "
+        f"{pooled_rate:.3f}; if that ordering has reversed, the comment in "
+        "pooled_report explaining why levelling matters needs re-deriving")
+
+
+def test_the_roots_do_not_overlap(pooled):
+    """A collision would silently halve a family rather than raise."""
+    sr = _sr()
+    report, _ = sr.pooled_report()           # asserts internally
+    gine = {k for k in report if k[1] == "GINE"}
+    other = {k for k in report if k[1] != "GINE"}
+    assert gine and other
+    assert len(report) == len(gine) + len(other)
+
+
+def test_every_backbone_and_dataset_is_represented(pooled):
+    assert pooled["n_backbones"] == 5
+    assert pooled["n_datasets"] == 5
+    assert pooled["n_seeds"] == 3
+    assert sorted(pooled["backbones"]) == [
+        "AttentiveFP", "GAT", "GCN", "GINE", "MPNN"]
+
+
+def test_the_family_is_every_selection_not_every_root(pooled):
+    """BH is applied over the pooled family: two batches are not two families."""
+    assert pooled["n_selections"] == 3 * pooled["n_families"], (
+        "three ranking metrics per family; if that changed, the counts below "
+        "mean something different")
+    assert 0 < pooled["bh_threshold"] <= 0.05
+
+
+# --------------------------------------------------------------------------- #
+# The counts the manuscript quotes
+# --------------------------------------------------------------------------- #
+@pytest.mark.parametrize("macro,key", [
+    ("nSelPooledBackbones", "n_backbones"),
+    ("nSelPooledDatasets", "n_datasets"),
+    ("nSelPooledSeeds", "n_seeds"),
+    ("nSelPooledAttributors", "n_attributors"),
+    ("nSelPooledFamilies", "n_families"),
+    ("nSelPooledSelections", "n_selections"),
+    ("nSelPooledMismatch", "n_mismatch"),
+    ("nSelPooledSignificant", "n_significant"),
+    ("nSelPooledZeroGap", "n_significant_zero_gap"),
+    ("nSelPooledCostly", "n_costly"),
+    ("nSelPooledMultiseed", "n_multiseed_families"),
+    ("nSelPooledAgree", "n_agree"),
+    ("nSelPooledGtBestStable", "n_gt_best_stable"),
+    ("nSelPooledMismatchInd", "n_mismatch_ind"),
+    ("nSelPooledTestsInd", "n_selections_ind"),
+    ("nSelPooledMismatchShift", "n_mismatch_shift"),
+    ("nSelPooledTestsShift", "n_selections_shift"),
+])
+def test_the_macro_matches_the_computation(pooled, macro, key):
+    assert _macro(macro) == str(pooled[key])
+
+
+def test_the_costly_count_excludes_the_zero_gap_ones(pooled):
+    """The paper reports `costly` as the defensible figure; it must not
+    include selections whose median molecule shows no difference at all."""
+    assert pooled["n_costly"] + pooled["n_significant_zero_gap"] \
+        <= pooled["n_significant"]
+
+
+def test_the_split_breakdown_adds_up(pooled):
+    assert (pooled["n_selections_ind"] + pooled["n_selections_shift"]
+            == pooled["n_selections"])
+    assert (pooled["n_mismatch_ind"] + pooled["n_mismatch_shift"]
+            == pooled["n_mismatch"])
+
+
+# --------------------------------------------------------------------------- #
+# The prose, and the flags it branches on
+# --------------------------------------------------------------------------- #
+def _body() -> str:
+    return (ROOT / "paper" / "body.tex").read_text()
+
+
+def test_the_flags_follow_the_numbers(pooled):
+    macros = MACROS.read_text()
+    assert ("\\SelPooledStillMajoritytrue" in macros) == \
+        (pooled["n_mismatch"] * 2 > pooled["n_selections"])
+    assert ("\\SelPooledNoFamilyAgreestrue" in macros) == \
+        (pooled["n_agree"] == 0)
+    ind_no_safer = (pooled["n_mismatch_ind"] * pooled["n_selections_shift"]
+                    >= pooled["n_mismatch_shift"] * pooled["n_selections_ind"])
+    assert ("\\SelPooledIndNoSafertrue" in macros) == ind_no_safer
+
+
+def test_the_introduction_leads_with_the_pooled_result():
+    intro = _body().split("\\section{Introduction}", 1)[1][:6000]
+    assert "\\nSelPooledMismatch{}" in intro, (
+        "the introduction no longer leads with the pooled selection result")
+    assert "\\ifHasSelPooled" in intro, \
+        "the pooled claim is asserted rather than branched on"
+
+
+def test_the_selection_section_opens_on_the_widest_form():
+    sec = _body().split("\\label{sec:selection}", 1)[1].split("\\subsection", 1)[0]
+    assert "The result at its widest" in sec
+    for macro in ("\\nSelPooledSelections{}", "\\nSelPooledCostly{}",
+                  "\\nSelPooledAttributors{}", "\\selPooledDropped{}"):
+        assert macro in sec, f"the opening paragraph no longer quotes {macro}"
+    assert "\\ref{sec:perseed}" in sec
+
+
+def test_the_section_says_the_detailed_table_is_single_seed():
+    """Table 5 is the worked example, not a smaller version of the headline.
+    A reader who misses that will think the two numbers disagree."""
+    sec = _body().split("\\label{sec:selection}", 1)[1].split("\\subsection", 1)[0]
+    assert "one seed and cannot say" in sec, (
+        "the opening should say that the detailed table reports one "
+        "unrecorded seed, or the two figures look like a contradiction")
+
+
+def test_the_conclusion_restates_the_pooled_figure():
+    body = _body()
+    assert "\\section{Conclusion}" in body
+    concl = body.split("\\section{Conclusion}", 1)[1]
+    concl = concl.split("\\begin{thebibliography}", 1)[0]
+    assert "\\nSelPooledSelections{}" in concl, \
+        "the conclusion still restates only the single-backbone figure"
+    assert "\\nSelPooledMismatch{}" in concl

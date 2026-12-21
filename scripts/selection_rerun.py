@@ -356,6 +356,77 @@ def summary(report: dict, rows: list[dict], alpha: float = 0.05) -> dict:
     }
 
 
+#: The two roots that between them carry every backbone the selection test has
+#: been asked on at three seeds. They are separate runs, landed a day apart,
+#: and they do not share an attributor pool: ``selection`` has SubgraphX,
+#: ``selection_backbones`` omitted it for cost. Pooling them without saying so
+#: would compare a 7-way choice against a 6-way one, and a 7-way choice is
+#: likelier to miss by arithmetic alone.
+BACKBONES = REPO / "results" / "artifacts" / "selection_backbones"
+
+
+def pooled_report(roots=None, common_pool: bool = True) -> tuple[dict, list]:
+    """Every per-seed family across both roots, on one attributor pool.
+
+    Returns ``(report, dropped)``: the merged report keyed as the per-root ones
+    are, and the sorted list of attributors removed to make the pools match.
+    With ``common_pool`` false the roots are merged as they stand, which is
+    only useful for showing what the heterogeneity costs.
+
+    Keys collide across roots only if the same (dataset, backbone, split, seed)
+    were run in both. They are not -- ``selection`` is GINE and
+    ``selection_backbones`` is the other four -- and this asserts it rather
+    than letting a silent overwrite shrink the denominator.
+    """
+    roots = list(roots or (SELECTION, BACKBONES))
+    raw = {r: per_seed_report(r) for r in roots}
+
+    pools = {frozenset(v["attributors"]) for rep in raw.values()
+             for v in rep.values() if "excluded" not in v}
+    dropped: list[str] = []
+    if common_pool and len(pools) > 1:
+        keep = frozenset.intersection(*pools)
+        dropped = sorted(set().union(*pools) - keep)
+        raw = {r: per_seed_report(r, drop=frozenset(dropped)) for r in roots}
+
+    merged: dict = {}
+    for rep in raw.values():
+        for k, v in rep.items():
+            assert k not in merged, (
+                f"the roots overlap at {k}; pooling them would count one "
+                "family twice or drop one silently")
+            merged[k] = v
+    return merged, dropped
+
+
+def pooled_summary(roots=None, common_pool: bool = True) -> dict:
+    """``summary`` over both roots, plus what pooling them required.
+
+    The Benjamini--Hochberg correction is applied over the pooled family, not
+    per root: the family is the set of tests actually performed, and running
+    them in two batches a day apart does not make them two families.
+    """
+    report, dropped = pooled_report(roots, common_pool=common_pool)
+    out = summary(report, agreement(report))
+    out["dropped_for_common_pool"] = dropped
+    out["n_backbones"] = len({k[1] for k in report})
+    out["backbones"] = sorted({k[1] for k in report})
+    out["n_datasets"] = len({k[0] for k in report})
+    out["n_seeds"] = len({k[3] for k in report})
+    out["n_attributors"] = len(next(
+        v["attributors"] for v in report.values() if "excluded" not in v))
+
+    # Split breakdown, so the "in distribution is no safer" claim can be made
+    # on the same pooled family rather than on a different one a paragraph
+    # earlier. The key's third element is the split.
+    for split, label in (("random", "ind"), ("scaffold", "shift")):
+        sels = [sel for k, v in report.items() if k[2] == split
+                and "excluded" not in v for sel in v["selections"]]
+        out[f"n_selections_{label}"] = len(sels)
+        out[f"n_mismatch_{label}"] = sum(1 for sel in sels if sel["mismatch"])
+    return out
+
+
 def emptied_survival(root: Path = SELECTION) -> dict[str, float]:
     """``{"dataset/backbone/split": fraction of molecules passing the gate}``
     for the cells the gate leaves too thin to rank.

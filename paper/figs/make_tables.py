@@ -3028,6 +3028,49 @@ def macros():
             add("pctSeedMismatch", "--")
             add("pctPooledMismatch", "--")
 
+        # The same test over BOTH seeded roots, which between them carry every
+        # backbone it has been asked on. This is the most comprehensive form of
+        # the selection result the project has: 5 backbones against Table 5's
+        # one, 3 recorded seeds against one unrecorded. The attributor pool is
+        # levelled first -- selection/ has SubgraphX and selection_backbones/
+        # does not -- because a 7-way choice misses more often than a 6-way one
+        # for arithmetic reasons that have nothing to do with the finding.
+        _pool = _sr.pooled_summary()
+        add("nSelPooledBackbones", str(_pool["n_backbones"]))
+        add("selPooledBackboneList", tex(", ".join(_pool["backbones"])))
+        add("nSelPooledDatasets", str(_pool["n_datasets"]))
+        add("nSelPooledSeeds", str(_pool["n_seeds"]))
+        add("nSelPooledAttributors", str(_pool["n_attributors"]))
+        add("selPooledDropped", tex(", ".join(_pool["dropped_for_common_pool"])
+                                    or "none"))
+        add("nSelPooledFamilies", str(_pool["n_families"]))
+        add("nSelPooledSelections", str(_pool["n_selections"]))
+        add("nSelPooledMismatch", str(_pool["n_mismatch"]))
+        add("pctSelPooledMismatch",
+            f"{100.0 * _pool['n_mismatch'] / _pool['n_selections']:.0f}")
+        add("nSelPooledSignificant", str(_pool["n_significant"]))
+        add("nSelPooledZeroGap", str(_pool["n_significant_zero_gap"]))
+        add("nSelPooledCostly", str(_pool["n_costly"]))
+        add("nSelPooledMultiseed", str(_pool["n_multiseed_families"]))
+        add("nSelPooledAgree", str(_pool["n_agree"]))
+        add("nSelPooledGtBestStable", str(_pool["n_gt_best_stable"]))
+        add_flag("HasSelPooled", True)
+        # Does the headline survive being asked this way? The rate may move;
+        # whether it stays a majority is the thing the prose leans on.
+        add_flag("SelPooledStillMajority",
+                 _pool["n_mismatch"] * 2 > _pool["n_selections"])
+        add_flag("SelPooledNoFamilyAgrees", _pool["n_agree"] == 0)
+        add("nSelPooledTestsInd", str(_pool["n_selections_ind"]))
+        add("nSelPooledMismatchInd", str(_pool["n_mismatch_ind"]))
+        add("nSelPooledTestsShift", str(_pool["n_selections_shift"]))
+        add("nSelPooledMismatchShift", str(_pool["n_mismatch_shift"]))
+        # The paper's claim is that testing in distribution buys no safety.
+        # On this family it is not merely no safer but worse, so the prose
+        # branches rather than asserting a direction that could turn over.
+        add_flag("SelPooledIndNoSafer",
+                 _pool["n_mismatch_ind"] * _pool["n_selections_shift"]
+                 >= _pool["n_mismatch_shift"] * _pool["n_selections_ind"])
+
         _c = _sr.gating_comparison()
         add("nGatePaired", str(_c["n_paired"]))
         add("nGateStableBefore", str(_c["n_stable_ungated"]))

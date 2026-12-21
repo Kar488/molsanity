@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{13}
 \newcommand{\archiveArmsNotInTag}{\texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{185}
+\newcommand{\archiveNCommitsSinceTag}{186}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -1838,6 +1838,34 @@
 \SeedRateMatchesPooledtrue
 \newcommand{\pctSeedMismatch}{87}
 \newcommand{\pctPooledMismatch}{87}
+\newcommand{\nSelPooledBackbones}{5}
+\newcommand{\selPooledBackboneList}{AttentiveFP, GAT, GCN, GINE, MPNN}
+\newcommand{\nSelPooledDatasets}{5}
+\newcommand{\nSelPooledSeeds}{3}
+\newcommand{\nSelPooledAttributors}{6}
+\newcommand{\selPooledDropped}{SubgraphX}
+\newcommand{\nSelPooledFamilies}{150}
+\newcommand{\nSelPooledSelections}{450}
+\newcommand{\nSelPooledMismatch}{348}
+\newcommand{\pctSelPooledMismatch}{77}
+\newcommand{\nSelPooledSignificant}{271}
+\newcommand{\nSelPooledZeroGap}{49}
+\newcommand{\nSelPooledCostly}{159}
+\newcommand{\nSelPooledMultiseed}{50}
+\newcommand{\nSelPooledAgree}{0}
+\newcommand{\nSelPooledGtBestStable}{24}
+\newif\ifHasSelPooled
+\HasSelPooledtrue
+\newif\ifSelPooledStillMajority
+\SelPooledStillMajoritytrue
+\newif\ifSelPooledNoFamilyAgrees
+\SelPooledNoFamilyAgreestrue
+\newcommand{\nSelPooledTestsInd}{225}
+\newcommand{\nSelPooledMismatchInd}{178}
+\newcommand{\nSelPooledTestsShift}{225}
+\newcommand{\nSelPooledMismatchShift}{170}
+\newif\ifSelPooledIndNoSafer
+\SelPooledIndNoSafertrue
 \newcommand{\nGatePaired}{8}
 \newcommand{\nGateStableBefore}{2}
 \newcommand{\nGateStableAfter}{6}

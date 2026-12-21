@@ -835,8 +835,10 @@ it is in flight.
 - [x] Regression datasets (ESOL/FreeSolv/Lipophilicity) + regression audit path
       (RMSE/MAE/R2 head, output-space occlusion; ESOL R2≈0.67–0.69 across
       GINE/GCN/GAT, FreeSolv≈0.61, Lipophilicity≈0.40)
-- [x] Class-aware scaffold split: guarantees every fold has every class (moves
-      whole scaffold groups, no leakage) — fixes degenerate imbalanced Tier-2
+- [x] Class-aware scaffold split: repairs towards every fold having every class
+      (moves whole scaffold groups, no leakage) — fixes degenerate imbalanced
+      Tier-2. Described here and in the paper as a *guarantee* until 2026-12-21;
+      it is best-effort and can fail silently, see `_ensure_class_coverage`.
 - [x] Multi-task datasets (Tox21, SIDER): single-task views (task 0), NaN-filtered,
       SMILES-retained; loadable via MoleculeNet (no TDC needed)
 - [x] PGExplainer (parametric) wired; SubgraphX still needs DIG (blocked)

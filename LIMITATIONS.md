@@ -2097,3 +2097,59 @@ family size and finds they do not reconcile. All three now quote
 This was found while reporting the one-sided tests, not by a review of the
 multiplicity section: counting the tests that had both sidednesses computed
 gave 26, which did not match the 30 the prose claimed.
+
+## The class-aware split was described as a guarantee 2026-12-21
+
+The Bemis--Murcko scaffold split is called "class-aware" because, after whole
+scaffold groups have been assigned to folds, a deterministic pass moves groups
+out of train until the validation and test folds each carry every class. That
+pass is what keeps AUC defined on the imbalanced classification arms.
+
+The manuscript, `scaffold_split`'s docstring, the comment above the `make_split`
+call in `run_all.py`, `paper/OUTLINE.md` and a line in `TASKS.md` all called it a
+guarantee: "every fold is guaranteed to contain every class". It is not one. It
+is best-effort, and it fails in two ways on the same input:
+
+- A class whose every member sits inside one scaffold group cannot be spread
+  across folds without splitting the group. `_ensure_class_coverage` declines to
+  split it, `continue`s, and returns a fold still missing that class. Nothing is
+  raised and nothing is logged at warning level.
+- Only `val` and `test` are repaired, and the groups they receive come out of
+  `train`. Moving the last group of a class out of train leaves *train* short of
+  a class it had before the pass ran.
+
+`tests/test_split_class_coverage.py` constructs a ten-molecule input that
+triggers both at once: the single minority group moves to val, train is left
+single-class, and test is left single-class as well.
+
+What is true of this study is the weaker, checkable statement, and that is what
+the paper now makes: on the nine classification arms reachable in this
+environment (BACE, BBBP, ClinTox, MUTAG, MolMotif, MolMotifHard, SIDER,
+SynthMotifs, Tox21), over both split rules and all three seeds, every one of the
+162 folds carries every class. BA-2Motifs, Benzene, FluorideCarbonyl and
+ShapeGGen could not be loaded here and were not checked. The two smallest arms
+are re-checked in CI; the full sweep was run once by hand, on 2026-12-21, and is
+recorded here rather than repeated on every commit.
+
+The guarantee is not *made* true, deliberately. A post-condition that raised, or
+a repair that also fixed train, would change the realised partitions and
+invalidate the cached splits and every checkpoint content-addressed against
+them. The claim is corrected to match the code; the code is left alone.
+
+## Two completion claims that the macros could have falsified 2026-12-21
+
+Both were true when written and neither was enforced.
+
+- The coverage paragraph read "\nDone done, none failed, none skipped" with
+  `\nFailed` and `\nSkipped` generated, equal to zero, and used nowhere. On the
+  first sweep with a failed cell the sentence would have been word-for-word
+  identical and wrong. It now quotes both macros, and the "every combination
+  completed" verdict branches on a new `\ifSweepComplete` flag computed from the
+  same ledger.
+- The data-availability statement read "no value in this manuscript is
+  transcribed by hand". Two values are: the GPU-versus-CPU GNNExplainer drift of
+  0.003--0.012 under Device policy, measured once off-pipeline and recorded in
+  `TASKS.md`. `tests/test_paper_checks.py` has allowed them by name since the
+  rule was introduced, so the manuscript contradicted the repository's own test.
+  The statement now discloses the exception and the test checks that it does,
+  and that there is still exactly one source of such values.

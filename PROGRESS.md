@@ -664,3 +664,58 @@ old formulation returns.
 Fourth claim in two days found stated more strongly or more loosely than the
 code supports. This one was found as a side effect of an unrelated task, which
 is how the previous three were found as well.
+
+### Stopped finding these by accident: a swept audit of the paper's absolute claims
+
+Four claims in two days had been found stated more strongly than the code
+supports, every one of them as a side effect of unrelated work. That is a
+sampling method with no coverage, so the claims were swept systematically
+instead: every sentence of `body.tex` and `abstract.tex` carrying an absolute
+quantifier (no, none, never, every, all, always, cannot, ensures, guarantees,
+identical, exactly, only, persisted, stored, impossible, proves, entire) was
+extracted -- 494 of 1395 sentences at the revision swept -- and narrowed to
+the 233 that also name something the pipeline does, which is where a claim can
+be checked against code rather than argued about. The sweep is committed as
+`scripts/claim_sweep.py` (`--impl` applies the narrowing) rather than left in a
+scratch directory, so it can be re-run when the prose moves.
+
+Three defects in that 233, one substantive:
+
+**The class-aware split is a repair, not a guarantee.** The paper, the
+splitter's own docstring, the comment at the call site in `run_all.py`,
+`OUTLINE.md` and `TASKS.md` all said "every fold is guaranteed to contain every
+class". `_ensure_class_coverage` does not guarantee it: a class living entirely
+inside one scaffold group cannot be spread across folds without breaking the
+group, and the function declines to break it and silently `continue`s. It also
+repairs only val and test, taking the groups out of train, so it can leave
+*train* missing a class it had before. A ten-molecule input triggering both at
+once is now in `tests/test_split_class_coverage.py`.
+
+Whether it bites here was then measured rather than assumed: over the nine
+classification arms loadable in this environment, both split rules and all three
+seeds, all 162 folds carry every class. So the outcome the paper wants is true
+of this study -- it was the mechanism that was misdescribed. The paper now
+states the outcome and says where it is checked; the code is deliberately left
+alone, since a post-condition that raised would change the realised partitions
+and invalidate every cached split and checkpoint keyed to them.
+
+**Two completion claims sat next to the macros that measure them.** "none
+failed, none skipped" was hand-typed while `\nFailed` and `\nSkipped` were
+generated, both zero, and used nowhere -- the sentence would have read
+identically on the first sweep with a failure. It now quotes both, and the
+verdict branches on a new `\ifSweepComplete` computed from the same ledger.
+"no value in this manuscript is transcribed by hand" had two exceptions, the
+GPU-versus-CPU drift under Device policy, which `tests/test_paper_checks.py`
+has allowed by name since the rule was written -- so the manuscript contradicted
+the repository's own test. It now discloses the exception, and a test checks
+that it does and that there is still only one source of such values.
+
+Paper rebuilt: 59 pages, 2362 macros, no undefined control sequences, no
+incomplete conditionals, fonts all embedded. 22 new tests in
+`tests/test_split_class_coverage.py`, three added to `tests/test_paper_checks.py`
+(40 pass).
+
+The remaining 230 claims read as supported, but "read as supported" is what was
+true of these three a week ago. Re-run `scripts/claim_sweep.py` after any
+substantial rewrite; it reports candidates, not defects, and the reading is the
+work.

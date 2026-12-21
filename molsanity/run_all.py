@@ -292,8 +292,10 @@ def run_cell(cell: dict, cfg: dict, split_kind: str, log, ts: str) -> dict:
     task = loaded.spec.task
     n_out = 1 if task == "graph-regression" else int(loaded.spec.extras.get("num_classes", 2))
 
-    # For classification, pass labels so the scaffold split guarantees every fold
-    # contains every class (imbalanced datasets otherwise yield single-class folds).
+    # For classification, pass labels so the scaffold split runs its class-coverage
+    # repair (imbalanced datasets otherwise yield single-class folds). The repair is
+    # best-effort, not a guarantee -- see _ensure_class_coverage for the two cases it
+    # cannot fix, and tests/test_split_class_coverage.py for what holds on this sweep.
     labels = None
     if task == "graph-classification":
         labels = [int(dataset[i].y.view(-1)[0]) for i in range(len(dataset))]

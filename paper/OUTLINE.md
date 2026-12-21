@@ -48,8 +48,10 @@ confidence/correctness regime stratification, across backbones and datasets.
 - Backbones: GINE, GCN, GAT, MPNN, AttentiveFP (shared head/calibration/splits).
 - Attributors: IG, Saliency, InputXGradient, GuidedBackprop, GNNExplainer,
   **PGExplainer** (SubgraphX needs DIG, unavailable here).
-- Splits: **class-aware** Bemis–Murcko scaffold (primary; guarantees every fold
-  has every class without scaffold leakage) + random (in-distribution reference).
+- Splits: **class-aware** Bemis–Murcko scaffold (primary; a best-effort repair
+  towards every fold having every class, without scaffold leakage — it holds on
+  every classification arm of this sweep, but it is not guaranteed in general)
+  + random (in-distribution reference).
   Imbalanced classification uses inverse-frequency class weighting + AUC model
   selection.
 - Reproducibility: global seed; per-attribution seeding for stochastic explainers

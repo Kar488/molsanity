@@ -1269,3 +1269,83 @@ def test_the_rendered_abstract_fits_the_journal_word_limit():
     # shorten the abstract rather than lengthen it, and would pass a bare
     # upper bound.
     assert len(words) > 200
+
+
+# --------------------------------------------------------------------------- #
+# Claims the generated macros could have falsified, but which were hand-typed
+# --------------------------------------------------------------------------- #
+def test_the_coverage_sentence_reads_its_verdict_off_the_ledger():
+    """"none failed, none skipped" sat next to the two macros that measure it.
+
+    Both were 0, so the sentence was true -- and would have stayed word for
+    word identical on the first sweep where it was not. The completion verdict
+    is now a flag and the two counts are macros, so a failure changes the
+    sentence instead of hiding behind it.
+    """
+    import re
+    root = Path(__file__).resolve().parents[1] / "paper"
+    body = (root / "body.tex").read_text()
+    para = body.split("\\paragraph{Coverage, and what it does not support}", 1)
+    assert len(para) == 2, "the Coverage paragraph was renamed"
+    para = para[1].split("\\paragraph", 1)[0]
+
+    assert "none failed" not in para and "none skipped" not in para, \
+        "the hand-typed completion claim is back in the Coverage paragraph"
+    for macro in ("\\nFailed{}", "\\nSkipped{}", "\\ifSweepComplete"):
+        assert macro in para, f"the Coverage paragraph no longer uses {macro}"
+
+    macros = (root / "generated" / "macros.tex").read_text()
+    assert "\\newif\\ifSweepComplete" in macros, \
+        "make_tables.py no longer emits the SweepComplete flag"
+
+
+def test_the_sweep_complete_flag_agrees_with_the_two_counts():
+    import re
+    root = Path(__file__).resolve().parents[1] / "paper" / "generated"
+    macros = (root / "macros.tex").read_text()
+
+    def count(name):
+        m = re.search(r"\\newcommand\{\\" + name + r"\}\{(\d+)\}", macros)
+        assert m, f"{name} is not generated"
+        return int(m.group(1))
+
+    on = "\\SweepCompletetrue" in macros
+    assert on == (count("nFailed") == 0 and count("nSkipped") == 0), (
+        "SweepComplete disagrees with nFailed/nSkipped — the flag and the "
+        "counts come from the same ledger and cannot differ")
+
+
+def test_the_transcription_claim_names_its_own_exception():
+    """"no value ... transcribed by hand" had two, listed in this very file.
+
+    The GPU-versus-CPU drift under Device policy is measured off-pipeline and
+    typed into the manuscript; test_no_hand_typed_statistics_in_the_prose
+    allows it by name. A blanket claim in the data-availability statement that
+    contradicts the repository's own test is the kind of thing a reviewer
+    checks, so the statement now discloses the exception.
+    """
+    import re
+    root = Path(__file__).resolve().parents[1] / "paper"
+    body = (root / "body.tex").read_text()
+
+    assert "no value in this manuscript is transcribed by hand" not in body, \
+        "the unqualified transcription claim is back"
+    m = re.search(r"no statistic in this manuscript is transcribed by hand[^.]*",
+                  body)
+    assert m, "the data-availability statement lost the transcription claim"
+    assert "exception" in m.group(0), \
+        "the transcription claim no longer discloses its exception"
+    assert "Device policy" in m.group(0), \
+        "the disclosed exception should name where the hand-typed value appears"
+
+    # And the exception must still be the only one of its kind: a *result*
+    # allowed through as a literal. Thresholds and figure widths are
+    # definitions, not values read off this run.
+    src = Path(__file__).read_text()
+    allowed = re.search(r"ALLOWED = \{(.*?)\n    \}", src, re.S).group(1)
+    measured = [ln for ln in allowed.splitlines()
+                if "measured" in ln or "drift" in ln]
+    assert len(measured) == 2, (
+        "the number of measured-but-hand-typed literals changed; the "
+        "data-availability statement names one source of them and would need "
+        f"updating. Found: {measured}")

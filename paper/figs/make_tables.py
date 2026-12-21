@@ -273,6 +273,11 @@ def macros():
     add("nFailed", led["failed"])
     add("nSkipped", led["skipped"])
     add("nAttempted", sum(led.values()))
+    # "Every planned combination completed" was hand-typed prose for several
+    # drafts, sitting next to the two macros that could have falsified it. A
+    # future sweep with one failed cell would have left the sentence reading
+    # the same. The flag makes the claim follow the ledger instead.
+    add_flag("SweepComplete", not led["failed"] and not led["skipped"])
     add("nPlanned", COV["n_planned"])
     add("nCurrentInPlan", COV["n_current_in_plan"])
     add("nCarried", COV["n_carried"])

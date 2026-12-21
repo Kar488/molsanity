@@ -100,8 +100,10 @@ def scaffold_split(
     Largest scaffold groups are placed first (standard MoleculeNet behaviour) so
     the test set is dominated by rarer, unseen scaffolds — the shift regime. When
     ``labels`` are provided (classification), a deterministic post-hoc pass moves
-    whole scaffold groups from train so every fold contains every class (no
-    scaffold leakage) — otherwise imbalanced datasets yield single-class folds.
+    whole scaffold groups from train towards covering every class in every fold
+    (no scaffold leakage) — otherwise imbalanced datasets yield single-class
+    folds. That pass is best-effort, not a guarantee; see
+    ``_ensure_class_coverage`` for the two cases where it cannot succeed.
     """
     scaffold_to_idx: dict[str, list[int]] = defaultdict(list)
     n_scaffoldless = 0
@@ -171,9 +173,28 @@ def scaffold_split(
 
 
 def _ensure_class_coverage(train, val, test, groups, labels):
-    """Guarantee every fold contains every class, moving *whole* scaffold groups
-    from train (no scaffold leakage). Deterministic. For imbalanced classification
-    under scaffold split, folds can otherwise be single-class (AUC undefined)."""
+    """Best-effort repair: move *whole* scaffold groups out of train until the
+    val and test folds each carry every class. Deterministic, and it never
+    splits a group, so no scaffold leaks across folds. For imbalanced
+    classification under a scaffold split, folds can otherwise be single-class
+    and AUC undefined.
+
+    This is NOT a guarantee, and was described as one here and in the paper for
+    several drafts. Two ways it does not hold:
+
+    * If every member of a class sits in one scaffold group, that group can go
+      to val or to test but not both, and the ``continue`` below leaves the
+      other fold short rather than breaking the group. No exception is raised.
+    * Only val and test are repaired. Moving a group out of train can take the
+      last member of a class with it, so train can come out of this function
+      *less* covered than it went in.
+
+    Both are reachable; ``tests/test_split_class_coverage.py`` constructs an
+    input that triggers them together. The same test checks the outcome that
+    actually matters for this study -- that on its own classification arms,
+    every fold does carry every class -- because that is a fact about these
+    datasets and not a property of this function.
+    """
     labels = {i: int(labels[i]) for i in range(len(labels))}
     classes = sorted(set(labels.values()))
     if len(classes) < 2:

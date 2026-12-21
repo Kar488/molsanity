@@ -641,8 +641,17 @@ not a reduced-budget approximation.
 \paragraph{Splits} The primary split is a deterministic, class-aware
 Bemis--Murcko scaffold split~\cite{murcko}, the protocol used to evaluate
 molecular property models under realistic generalisation~\cite{mjepa} (whole scaffold groups move together,
-so no ring system is shared between folds, but every fold is guaranteed to
-contain every class), with a random split as the in-distribution reference.
+so no ring system is shared between folds), with a random split as the
+in-distribution reference. ``Class-aware'' names a repair rather than a
+guarantee: after the groups are assigned, a deterministic pass moves whole
+groups out of train until the validation and test folds each carry every class,
+which is what keeps AUC defined on the imbalanced arms. The pass is
+best-effort by construction --- a class whose every member sits in one scaffold
+group cannot be spread across folds without breaking the grouping, and the pass
+declines to break it --- so we state the outcome rather than the intention: on
+the classification arms of this sweep, at both splits and all
+$\nPooledSeeds{}$ seeds, every fold does carry every class, which is checked in
+the test suite rather than assumed here.
 Sharing no ring system is not the same as sharing no
 chemistry.\ifHasSplitRules{} On the OpenADMET endpoints a majority of test
 molecules still have a close training analogue; \S\ref{sec:splitrules} measures
@@ -663,8 +672,10 @@ per-combination outcome ledger are recorded with the released artifacts
 
 \input{generated/tab_coverage}
 
-\paragraph{Coverage, and what it does not support} Every combination the sweep
-planned completed --- \nDone{} done, none failed, none skipped, as the released
+\paragraph{Coverage, and what it does not support} \ifSweepComplete Every
+combination the sweep planned completed\else{} The sweep did not complete every
+combination it planned\fi{} --- \nDone{} done, \nFailed{} failed, \nSkipped{}
+skipped, as the released
 per-combination ledger records --- and earlier sweeps carried rows forward from a
 reduced-budget CPU run where a cell had failed, where this one carries
 \nCarried{}, so every number in this paper comes from the single run reported
@@ -4162,7 +4173,11 @@ each change, so a divergence between the two fails the build.
 Every figure and table in this paper is generated from those artifacts by
 \texttt{paper/figs/make\_\-figures.py} and
 \texttt{paper/figs/make\_\-tables.py}, which read the released results
-directly; no value in this manuscript is transcribed by hand. Re-running them
+directly; no statistic in this manuscript is transcribed by hand, with one
+disclosed exception --- the GPU-versus-CPU drift quoted under Device policy,
+which was measured once off-pipeline and is recorded in the repository rather
+than regenerated on each build, and which the test that enforces this rule
+names for that reason. Re-running them
 after a new sweep updates every number, figure and table in place. Dataset
 licences and provenance are recorded in the repository's dataset manifest; the
 credential-gated resources referenced in Section~\nameref{sec:setup} are out of

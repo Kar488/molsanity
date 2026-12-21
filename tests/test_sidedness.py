@@ -293,3 +293,59 @@ def test_the_selection_table_prints_the_one_sided_column():
     assert len(spec.group(1)) == header[0].count("&") + 1, (
         "the column spec and the header row disagree on the column count"
     )
+
+
+# --- the family the correction is actually applied over --------------------
+
+
+def test_the_fdr_family_is_the_tested_rows_not_every_row():
+    """A selection with no p-value is not a test, and must not enlarge the family.
+
+    `benjamini_hochberg` already excluded such rows -- its docstring says a test
+    that could not be computed is not a test that was performed -- but the
+    caption and two body passages described the family as every selection in
+    the table. The q-values were right and their description was wrong, which
+    inflates nothing in the arithmetic and misstates the correction to a reader
+    checking it.
+    """
+    mac = _macros()
+    assert "nSelFamily" in mac, "the real FDR family size is not generated"
+    family = int(mac["nSelFamily"])
+    total = int(mac["nSelectionTests"])
+    assert 0 < family <= total, (
+        f"the FDR family ({family}) must be a subset of the selections ({total})"
+    )
+    # Every selection with a p-value is a mismatch, so the two must agree.
+    assert family == int(mac["nSelMismatch"]), (
+        f"the FDR family is {family} but {mac['nSelMismatch']} selections are "
+        "mismatches; a p-value is computed exactly on the mismatches, so a "
+        "divergence means one of the two counts is wrong"
+    )
+
+
+def test_no_passage_claims_the_family_is_every_selection():
+    """The wrong formulation must not come back in either place it lived."""
+    src = BODY.read_text()
+    for bad in (r"false discovery rate over all $\nSelectionTests{}$",
+                r"over the family of $\nSelectionTests{}$ tests"):
+        assert bad not in src, (
+            f"a passage again describes the FDR family as {bad!r}; the family "
+            "is \\nSelFamily{}, the selections that were actually tested"
+        )
+
+
+@pytest.mark.skipif(not PDF.exists(), reason="main.pdf not built")
+def test_the_caption_says_why_the_family_is_smaller_than_the_table():
+    gen = ROOT / "paper" / "generated" / "tab_selection.tex"
+    if not gen.exists():
+        pytest.skip("tab_selection.tex not generated")
+    cap = gen.read_text()
+    assert "FAMILYSIZE" not in cap, (
+        "the caption's family-size placeholder was never substituted"
+    )
+    assert "that were tested at all" in cap, (
+        "the caption no longer distinguishes the tested rows from all rows"
+    )
+    assert "nothing to compare" in cap, (
+        "the caption no longer says why some rows carry no p-value"
+    )

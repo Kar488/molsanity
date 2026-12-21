@@ -643,3 +643,24 @@ for the author: `fig_dissociation`'s ten per-panel correlation annotations are
 data rather than editorial comment but are undeniably busy, and `fig_overview`
 is a schematic where text is the content, though its closing line is a result
 statement rather than a label.
+
+### The sidedness count exposed a mis-described FDR family
+
+Counting the selection tests that had both sidednesses computed gave 26, where
+the prose claimed the false discovery rate was controlled over 30. Checked
+against the code: `benjamini_hochberg` excludes a selection with no $p$-value
+-- one whose chosen attributor already is the ground-truth-best, so nothing is
+compared -- on the grounds stated in its own docstring that a test which could
+not be computed is not a test that was performed. So every published $q$ was
+correct, computed over a family of 26, while the caption and two body passages
+described a family of 30.
+
+A reader reconciling a $q$ against its $p$ and the stated family size would not
+have been able to. All three places now quote a generated `\nSelFamily` and say
+why the family is smaller than the table; `tests/test_sidedness.py` gained three
+tests pinning the count, its agreement with the mismatch count, and that neither
+old formulation returns.
+
+Fourth claim in two days found stated more strongly or more loosely than the
+code supports. This one was found as a side effect of an unrelated task, which
+is how the previous three were found as well.

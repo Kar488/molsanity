@@ -2077,3 +2077,23 @@ is 15 of 17 and is reported as such rather than as "all datasets".
 
 Anyone reproducing this on a Debian-derived image will likely find PyTDC builds
 and the comparison covers 17.
+
+## The FDR family was described as larger than it was 2026-12-21
+
+The selection tests' Benjamini--Hochberg correction is applied over the
+selections that carry a $p$-value: 26 of the 30 rows of the selection table.
+The other four are selections whose chosen attributor already *is* the
+ground-truth-best one, so there is nothing to compare and no test was
+performed. `benjamini_hochberg` has always excluded them, on the grounds stated
+in its own docstring, so every published $q$-value was computed over a family
+of 26.
+
+The table caption and two passages of the manuscript nonetheless described the
+family as all 30 selections. The arithmetic was right and its description was
+wrong, which matters to a reader who checks a $q$ against the $p$ and the
+family size and finds they do not reconcile. All three now quote
+`\nSelFamily`, and say why the family is smaller than the table.
+
+This was found while reporting the one-sided tests, not by a review of the
+multiplicity section: counting the tests that had both sidednesses computed
+gave 26, which did not match the 30 the prose claimed.

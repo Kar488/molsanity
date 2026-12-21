@@ -1272,8 +1272,8 @@ per-molecule GT AUROC over the $\mutShiftNPairedOccspearman{}$ shared molecules
 the median gap for the occlusion pick is
 $\Delta_{\rho_{\mathrm{occ}}}=\mutShiftGapOccspearman{}$ with
 $p\mutShiftPOccspearman{}$, and $q\mutShiftQOccspearman{}$ after controlling
-the false discovery rate over all $\nSelectionTests{}$ selection tests, so this
-contrast is not an artefact of testing many of them. The
+the false discovery rate over the $\nSelFamily{}$ selection tests that were
+performed, so this contrast is not an artefact of testing many of them. The
 faithfulness--truth rank correlations on this cell are
 $\mutShiftRhoOccspearman{}$ for occlusion $\rho$,
 $\mutShiftRhoFidelityplus{}$ for Fidelity+ and
@@ -3951,9 +3951,14 @@ pressure --- expensive attributors get benchmarked less --- that the audit is
 meant to make visible rather than inherit silently.
 
 \paragraph{Multiplicity} The selection tests carry Benjamini--Hochberg
-adjusted $q$ values over the family of $\nSelectionTests{}$ tests, and the
-attributor contrasts carry them over the family within each cell block, so the
-headline mismatches are false-discovery-rate controlled rather than descriptive.
+adjusted $q$ values over a family of $\nSelFamily{}$, and the attributor
+contrasts carry them over the family within each cell block, so the headline
+mismatches are false-discovery-rate controlled rather than descriptive. The
+family is $\nSelFamily{}$ rather than all $\nSelectionTests{}$ selections
+because a selection whose chosen attributor already \emph{is} the
+ground-truth-best one has nothing to compare and yields no $p$: a test that
+could not be performed does not enlarge the family, and counting it would
+inflate every $q$ by a constant that corresponds to no test.
 What the adjustment cannot repair is power: at $n=\mutShiftNMol{}$ molecules per
 arm a contrast that fails to reach significance is weak evidence of no
 difference, not evidence of none.

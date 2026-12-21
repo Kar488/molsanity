@@ -789,6 +789,14 @@ def macros():
                 _qmap[(ds, bb, sp, x["faithfulness_metric"])] = next(_qvals)
                 _q1map[(ds, bb, sp, x["faithfulness_metric"])] = next(_q1vals)
     add("nSelectionTests", len(_pvals))
+    # The FDR family is smaller than the table. benjamini_hochberg drops a
+    # selection with no p-value -- one whose chosen attributor already is the
+    # ground-truth-best, so there is nothing to compare -- on the stated
+    # grounds that a test which could not be computed is not a test that was
+    # performed. Prose that described the family as every selection therefore
+    # overstated it and did not match the arithmetic behind its own q-values.
+    add("nSelFamily", sum(1 for p in _pvals
+                          if p is not None and p == p))
 
     # --- what the sidedness of the test actually changes ----------------------
     # The manuscript used to tell the reader to halve every p and assert that
@@ -5175,8 +5183,7 @@ def tab_selection():
          "whether its top choice is the one the ground truth ranks best. $p$ is a "
          "paired Wilcoxon test on per-molecule GT AUROC between the selected and "
          "the ground-truth-best attributor, over the molecules both audited, and "
-         "$q$ its Benjamini--Hochberg adjustment over all "
-         + str(len(ARMS) * 2 * 3) + " selection tests in this table. $p$ and $q$ "
+         "$q$ its Benjamini--Hochberg adjustment over FAMILYSIZE. $p$ and $q$ "
          "are two-sided; $q_{1}$ is the adjusted one-sided value under the "
          "alternative that the ground-truth-best attributor localises better, "
          "computed from the data rather than by halving $p$, and corrected over "
@@ -5238,8 +5245,24 @@ def tab_selection():
     # literal wrong, and a caption that overstates its own denominator is the
     # same error as a silently shrunken one. Both are corrected from the data.
     n_tests = sum(len(sel["selections"]) for _, _, _, _, sel in blocks)
-    L[2] = L[2].replace(str(len(ARMS) * 2 * 3) + " selection tests",
-                        str(n_tests) + " selection tests")
+    # The FDR family is NOT every row. A selection whose pick already IS the
+    # ground-truth-best attributor has nothing to compare and carries no
+    # p-value, and benjamini_hochberg excludes it from the family size on the
+    # stated grounds that a test which could not be computed is not a test that
+    # was performed. The q-values printed below were therefore corrected over
+    # the tested rows only; the caption used to describe the family as every
+    # row, which overstated it and did not match the arithmetic behind its own
+    # numbers.
+    n_family = sum(1 for _, _, _, _, sel in blocks for x in sel["selections"]
+                   if x["paired_gt_pvalue"] is not None
+                   and x["paired_gt_pvalue"] == x["paired_gt_pvalue"])
+    assert "FAMILYSIZE" in L[2], "the caption's family-size placeholder is gone"
+    L[2] = L[2].replace(
+        "FAMILYSIZE",
+        f"the {n_family} of this table's {n_tests} selections that were tested "
+        "at all --- a row whose chosen attributor already \\emph{is} the "
+        "ground-truth-best one has nothing to compare and carries no $p$, so "
+        "it is not in the family")
     assert L[2].endswith("}"), "caption no longer ends where this appends"
     if excluded:
         names_ex = ", ".join(

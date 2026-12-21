@@ -235,3 +235,77 @@ score rests on 97 molecules instead of 120 is still an arm, and the pre-register
 unit is the arm. It does mean GuidedBackprop's target is estimated from fewer
 pairs than the other three attributors', which is a difference in precision
 between arms and not a difference in what is being measured.
+
+---
+
+## Amendment 2 --- 2026-12-21: a partial look at the target, disclosed in full
+
+**Still written before any cell of this test has landed and before any
+`fidelity_ratio` of any arm has been read.** No coefficient between the
+candidate and the target exists.
+
+### What was looked at, and why
+
+The document above makes the validity gate turn on key AUROC **on the random
+(control) split**. `results/MMP_RECOVERABILITY.md` measures key AUROC on GINE
+but mixes the random and scaffold checkpoints, as Amendment 1 and the
+disclosures above both state. To forecast whether the gate can pass at all ---
+LogD's pooled median is 0.584, *below* the 0.60 floor, so a gate failure was
+foreseeable --- the committed recoverability arms were split by which
+checkpoint belongs to which split, using the pipeline's own checkpoint
+identity.
+
+That computation cannot produce the control column alone. Separating the
+checkpoints produces both, so **the target's value on both splits, for GINE, on
+all three endpoints, has now been seen.** Stating it plainly rather than
+describing it:
+
+| endpoint | split | checkpoint-arms | >= 0.60 | AUROC median | lift median |
+| --- | --- | --- | --- | --- | --- |
+| KSOL | random | 12 | 12 | 0.829 | +0.334 |
+| KSOL | scaffold | 12 | 7 | 0.662 | +0.148 |
+| LogD | random | 12 | 7 | 0.615 | +0.120 |
+| LogD | scaffold | 12 | 4 | 0.518 | +0.031 |
+| MLM CLint | random | 12 | 3 | 0.416 | -0.085 |
+| MLM CLint | scaffold | 12 | 3 | 0.508 | -0.013 |
+
+Four attributors, three seeds, 60 pairs each. GINE contributes 4 of each
+endpoint's 20 registered arms once seeds are pooled, so this is a look at the
+target for **8 of the 40 arms**, on one backbone of five.
+
+### What this does and does not compromise
+
+It does **not** touch the candidate. No `fidelity_ratio` has been read for any
+arm of this test, on either split, so no pair of quantities has been put
+side by side and no coefficient could have been computed from what was seen.
+The test's coefficient is a rank correlation between the two, and only one of
+them has been looked at.
+
+It does mean the target's **direction** on GINE is known in advance: key AUROC
+falls from the random split to the scaffold split on both recoverable
+endpoints. That is the sign the document predicts, and a reader is entitled to
+know it was visible before the result. It is a property of the target alone and
+says nothing about whether the signal tracks it, which is the entire question.
+
+### What is NOT changed
+
+Nothing. Not the arm set, not the signal, not the candidate, not the target,
+not the unit, not the direction, not the threshold, not the power table, not
+the validity gate, not the floor. In particular the floor stays at 0.60 **even
+though the forecast below says LogD may fail the gate at that floor.** Lowering
+it now, with the target's control-split values in hand, is exactly the
+researcher degree of freedom this document exists to prevent.
+
+### The forecast, recorded so it cannot be claimed afterwards
+
+On the control split GINE clears the floor on 7 of 12 LogD checkpoint-arms.
+If the other four backbones behave similarly, roughly 12 of LogD's 20
+registered arms would be target-measurable --- against a gate that requires at
+least 12. **LogD's gate is therefore at genuine risk, and the run may be VOID
+rather than null or confirmed.** KSOL's is not: 12 of 12.
+
+This is written down now so that a void outcome reads as something that was
+foreseen and accepted at the stated floor, and a passing outcome reads as
+something that was not assumed. If the gate fails, the pre-registered
+consequence applies unchanged: void, with the coefficient reported only so it
+cannot be computed again later and presented as new.

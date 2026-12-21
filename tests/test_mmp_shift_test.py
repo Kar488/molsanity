@@ -384,3 +384,41 @@ def test_the_gnnexplainer_sentence_is_also_conditional():
         a["attributor"] = "GNNExplainer"
     md = M.report(M.analyse(arms, _meta()))
     assert "GNNExplainer is absent" not in md
+
+
+# --------------------------------------------------------------------------
+# Amendment 2: the partial look at the target is disclosed, and changes nothing
+# --------------------------------------------------------------------------
+
+def _prereg() -> str:
+    return PREREG.read_text()
+
+
+def test_the_partial_look_at_the_target_is_disclosed():
+    src = _prereg()
+    assert "Amendment 2" in src
+    assert "8 of the 40 arms" in src
+    # The values seen must be in the document, not merely described.
+    for v in ("0.829", "0.662", "0.615", "0.518", "0.416", "0.508"):
+        assert v in src, f"the disclosure must state {v}, not paraphrase it"
+
+
+def test_the_disclosure_states_the_candidate_was_not_read():
+    src = _prereg()
+    assert "does **not** touch the candidate" in src
+    assert "no coefficient could have been computed" in src
+
+
+def test_the_floor_is_not_lowered_after_seeing_the_control_split():
+    """The whole point. The forecast says LogD may fail the gate at 0.60, and
+    the floor stays at 0.60 regardless."""
+    assert M.FLOOR == 0.60
+    src = _prereg()
+    assert "the floor stays at 0.60" in src
+    assert "researcher degree of freedom" in src
+
+
+def test_the_void_forecast_is_recorded_before_the_result():
+    src = _prereg()
+    assert "may be VOID" in src
+    assert "foreseen and accepted at the stated floor" in src

@@ -9,11 +9,16 @@
 # KSOL and LogD only. MLM CLint is excluded because the recoverability check
 # (results/MMP_RECOVERABILITY.md) measured its attributors ranking the
 # experimentally implicated atoms BELOW the molecule's other atoms -- median
-# lift -0.050, 8 of 24 arms positive. Including it would repeat the CrippenLogP
-# failure with the sign reversed.
+# lift -0.063 over the four attributors used here, 8 of 24 arms positive.
+# Including it would repeat the CrippenLogP failure with the sign reversed.
 #
-# GNNExplainer is excluded because its node mask is identically zero on these
-# regression checkpoints, so it ranks nothing: 18 of 18 undefined arms.
+# GNNExplainer is excluded because it INVERTS the key on every arm: 0 of 18
+# above chance, AUROC 0.099 to 0.500, median lift -0.183, negative on all three
+# endpoints. (An earlier version of this header said its node mask was
+# identically zero and it ranked nothing. That was an artefact of the measuring
+# script, which passed no `task` and so ran the explainer in multiclass mode
+# against a one-output regression head; see Amendment 1 of
+# results/PREREGISTRATION_mmp_shift.md. The exclusion is unchanged.)
 # PGExplainer's wrapper supports classification only. SubgraphX is excluded as
 # in every other sweep.
 #

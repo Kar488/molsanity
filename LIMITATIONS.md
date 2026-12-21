@@ -2240,3 +2240,36 @@ carries the point.
 The lesson is narrower than "check the letter against the paper". Checking a
 summary against a generator finds disagreements; it does not say which of the
 two is wrong.
+
+## The repository's front page quoted a run the paper disowns 2026-12-21
+
+`README.md`'s headline section took its numbers from `configs/matrix.yaml`, an
+early reduced-budget run. A parenthetical said so, which was honest as far as it
+went. But that is the run earlier sweeps carried failed rows forward from, and
+the manuscript's coverage paragraph exists partly to say that no number in the
+paper comes from it. A reader landing on the repository therefore met figures
+that contradict the manuscript, with one clause of explanation.
+
+Some had drifted a long way. On MUTAG · GINE in distribution the README gave
+GNNExplainer's ground-truth localisation as 0.49 where the sweep gives 0.858,
+and described Saliency and InputXGradient as *faithful* at occlusion 0.38 and
+0.40 where both are anti-faithful at about −0.2 — a sign error in the front
+page's own worked example. The backbone bullet gave Integrated Gradients
+running GINE 0.54 → MPNN 0.36 → GCN 0.20 → GAT/AttentiveFP ≈ 0.13; the crossed
+grid gives 0.853, 0.755, 0.658, 0.717 and 0.720.
+
+One error was arithmetic rather than stale. The faithfulness-versus-correctness
+bullet averaged ρ over the three ranking metrics and reported +0.20 → −0.24.
+The in-distribution mean is right; the shift mean of −0.643, −0.321 and 0.036 is
+−0.31. The README now quotes the three metrics separately, which is what the
+macros hold, so there is nothing left to average by hand.
+
+The section also quoted an across-seed spread for the occlusion reversal
+(+0.36 ± 0.19 → −0.66 ± 0.09) that no committed artifact carries. It is removed
+rather than re-derived, with a pointer to `results/SEED_VARIANCE.md`.
+
+A README cannot expand a LaTeX macro, so its numbers will always be typed by
+hand. `tests/test_readme_numbers.py` is the next best thing: every value the
+headline section quotes is checked against the macro that generated the
+manuscript's copy of it, and the superseded phrasings are pinned so they cannot
+return.

@@ -78,44 +78,57 @@ writes a `.done` marker with a config hash, so finished work is never redone.
 ## Headline result — **faithfulness is not correctness**
 
 MolSanity's central distinction is that an attribution can faithfully track the
-model yet fail to recover the true motif. On MUTAG under a **scaffold split**
-(numbers below are from `configs/matrix.yaml`, a reduced-budget run — all in
-[`RESULTS.md`](RESULTS.md) / [`BENCHMARK.md`](BENCHMARK.md)):
+model yet fail to recover the true motif. The numbers below are from the sweep
+the manuscript reports, not from the earlier reduced-budget run this section
+used to quote; `tests/test_readme_numbers.py` checks each of them against the
+generated macros on every commit, so they cannot drift from the paper again.
+Everything here is MUTAG · GINE with seven attributors, under a **scaffold
+split** unless stated otherwise — full tables in
+[`RESULTS.md`](RESULTS.md) and [`BENCHMARK_GT.md`](BENCHMARK_GT.md).
 
-- **Attributor choice changes ground-truth localisation by >0.5 AUROC at
-  near-equal faithfulness.** On GINE, Saliency and InputXGradient are *faithful*
-  (occlusion Spearman ≈ 0.38 / 0.40) yet strongly **anti-aligned with the nitro
-  ground truth** (GT AUROC ≈ **0.03 / 0.04**, chance = 0.5) — faithful-but-wrong.
-  Integrated Gradients (0.54) and GNNExplainer (0.49) recover the motif far
-  better at similar faithfulness. A faithfulness-only benchmark would rate all
-  four as fine; MolSanity's ground-truth view separates them.
-- **Backbone matters too.** With IG, ground-truth localisation ranges from GINE
-  0.54 → MPNN 0.36 → GCN 0.20 → GAT/AttentiveFP ≈ 0.13 (anti-aligned); AttentiveFP
-  is even *anti-faithful* (occlusion ≈ −0.88). Reliability is model-dependent.
-  On **SynthMotifs** (with *exact* node ground truth) the same backbone spread is
-  confirmed at IG: GCN **0.92** > AttentiveFP 0.82 ≈ MPNN 0.81 > GAT 0.72 > GINE —
-  i.e. the "best" backbone for attribution reliability is itself dataset-dependent,
-  now shown against exact truth, not a proxy.
-- **The attributor ranking flips with the regime.** On **SynthMotifs** (a
-  synthetic Tier-1 task with *exact* node ground truth, where GINE hits 100 %
-  test accuracy and provably uses the motif), Saliency localises the motif almost
-  perfectly (GT AUROC **0.98**), IG 0.74, GNNExplainer 0.50 (chance) — the
-  *opposite* order to MUTAG under scaffold shift, where Saliency was worst (0.03).
-  No single attributor is "best"; reliability is regime-dependent, which is
-  exactly what the audit is built to surface.
+- **The most faithful attributor is the least correct.** Under scaffold shift
+  GuidedBackprop tracks the model best of the seven (occlusion Spearman
+  **0.616**) and recovers the nitro motif worst (GT AUROC **0.013**, against a
+  chance value of 0.5 — not merely uninformative but near-perfectly
+  *anti*-aligned). GNNExplainer, which the ground truth ranks best
+  (**0.826**), is only mid-ranked on faithfulness (0.379). A faithfulness-only
+  benchmark would have picked GuidedBackprop.
+- **It is not an artefact of the shift.** In distribution the same cell
+  separates the same way: GNNExplainer leads the ground truth at **0.858**
+  while Saliency and InputXGradient sit at **0.002** and **0.013**. What the
+  split changes is the sign of the occlusion scores, not the verdict.
+- **Backbone matters as much as attributor.** On the fully crossed grid
+  (6 attributors × 5 backbones × 5 ground-truth datasets × 2 splits × 3 seeds)
+  Integrated Gradients localises at GT AUROC 0.853 on GINE and 0.658 on GCN,
+  and PGExplainer runs from **0.798 on AttentiveFP — best of six there — to
+  0.409 on GINE, where it is last of six**. Ranking attributors on one backbone
+  and transporting the ranking picks the same leader 25 times of 120, which an
+  exact binomial test cannot separate from the 16.7% of choosing at random
+  (p = 0.221). See [`results/ATTRIBUTOR_TRANSPORT.md`](results/ATTRIBUTOR_TRANSPORT.md).
+- **Non-molecular arms are excluded rather than quoted.** SynthMotifs,
+  BA-2Motifs and ShapeGGen carry exact node labels but have no Bemis–Murcko
+  scaffold, so their "scaffold" split is an arbitrary deterministic partition.
+  They are reported, and kept out of every shift contrast; see
+  [`LIMITATIONS.md`](LIMITATIONS.md).
+
 - **Faithfulness stops predicting correctness under shift — quantified**
   ([`BENCHMARK_GT.md`](BENCHMARK_GT.md)). Both regimes are MUTAG · GINE, seven
   attributors, so the contrast isolates the split rather than the dataset. The
   ground truth ranks **GNNExplainer** best either side (0.858 in-distribution,
   0.826 under scaffold shift). No faithfulness metric recovers it in either
   regime — but the *rank correlation* between faithfulness and correctness is
-  what separates them: mean ρ(faithfulness, GT) falls from **+0.20**
-  in-distribution to **−0.24** under shift. On the occlusion metric the
-  reversal is sharpest, **+0.14 → −0.64**: under shift it selects
-  GuidedBackprop, whose attributions score GT AUROC **0.013** — near-perfectly
-  *anti*-aligned with the nitro motif — over GNNExplainer's 0.826 (paired
-  Wilcoxon p < 0.0001). Across three seeds that occlusion reversal is
-  **+0.36 ± 0.19 → −0.66 ± 0.09**, negative on every seed.
+  what separates them. Taken metric by metric, ρ(faithfulness, GT) goes
+  0.143 → **−0.643** on occlusion, −0.357 → −0.321 on Fidelity+, and
+  0.821 → **0.036** on the characterisation score. The occlusion reversal is
+  the sharpest: under shift it selects GuidedBackprop, whose attributions
+  score GT AUROC **0.013** — near-perfectly *anti*-aligned with the nitro
+  motif — over GNNExplainer's 0.826 (paired Wilcoxon p < 0.0001).
+
+  This bullet used to average the three metrics and report **+0.20 → −0.24**.
+  The in-distribution mean is right; the shift mean is −0.31, and the error had
+  stood since the reduced-budget run. It also quoted an across-seed spread for
+  the occlusion reversal that no committed artifact now carries; the across-seed
+  numbers live in [`results/SEED_VARIANCE.md`](results/SEED_VARIANCE.md).
 
   Two honest qualifications. Faithfulness rankings mismatch the ground truth
   *in-distribution too*, so the finding is a collapse in rank correlation, not

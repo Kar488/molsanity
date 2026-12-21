@@ -798,3 +798,42 @@ is wrong, and this time it was the side I was treating as ground truth.
 Paper rebuilds: 59 pages, 2367 macros, no undefined control sequences, no
 incomplete conditionals. 14 tests in `tests/test_reviews_numbers.py`; the paper
 checks, both tally guards and the transport suite all pass.
+
+### The front page was quoting a run the paper disowns
+
+Carrying the sweep outward from the manuscript to the response letter and then
+to `README.md` found the worst of the three. The headline section's numbers came
+from `configs/matrix.yaml`, the early reduced-budget run — disclosed in a
+parenthetical, but that is precisely the run the paper's coverage paragraph
+exists to disavow. Anyone landing on the repository met figures contradicting
+the manuscript.
+
+Three kinds of error, in rising order of seriousness:
+
+* **Stale.** GNNExplainer's in-distribution ground-truth localisation on
+  MUTAG·GINE read 0.49; the sweep gives 0.858. The backbone bullet had IG at
+  GINE 0.54 → MPNN 0.36 → GCN 0.20 → GAT/AttentiveFP ≈ 0.13 against the crossed
+  grid's 0.853, 0.755, 0.658, 0.717, 0.720.
+* **Arithmetic.** The faithfulness-versus-correctness bullet averaged ρ across
+  the three ranking metrics as +0.20 → −0.24. The in-distribution mean checks
+  out; the shift mean of −0.643, −0.321 and 0.036 is −0.31, not −0.24. Now
+  quoted metric by metric, which is the form the macros hold, so there is
+  nothing left to average by hand.
+* **A sign error in the worked example.** Saliency and InputXGradient were
+  called *faithful* at occlusion 0.38 and 0.40 on a cell where both are
+  anti-faithful at about −0.2. The front page's own illustration of
+  "faithful but wrong" had the faithful half backwards.
+
+Also removed: an across-seed spread (+0.36 ± 0.19 → −0.66 ± 0.09) that no
+committed artifact carries. Removed rather than re-derived, pointing at
+`results/SEED_VARIANCE.md`.
+
+The section is rewritten from the sweep the manuscript reports, and
+`tests/test_readme_numbers.py` (20 tests) checks each quoted value against the
+macro behind the manuscript's copy of it. Verified the guard bites by perturbing
+a uniquely-occurring value and watching it fail, then restoring.
+
+Three documents swept now — manuscript, response letter, front page — and the
+pattern is the same in each: prose that quotes a generated number but reads
+nothing. The manuscript was mostly clean because a test already forbade it
+there. The two that had no such test were not.

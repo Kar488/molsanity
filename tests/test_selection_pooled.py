@@ -215,3 +215,25 @@ def test_the_abstract_keeps_the_gate_comparison_on_one_backbone():
     assert "one-backbone figure to \\nGateStableAfter{}" in " ".join(
         abstract.split()), (
         "the gate-repair sentence no longer says which figure it raises")
+
+
+def test_the_response_letter_quotes_the_pooled_counts(pooled):
+    """R1.5 has gone stale twice: once carried as OPEN after the re-run landed,
+    once describing the headline as an undecided author's call after it had been
+    decided. The numbers in it are now checked, not trusted."""
+    text = " ".join((ROOT / "paper" / "REVIEWS.md").read_text().split())
+    assert f"{pooled['n_mismatch']} of {pooled['n_selections']}" in text, (
+        "R1.5 no longer quotes the pooled mismatch count")
+    assert f"{pooled['n_families']} families" in text
+    assert f"{pooled['n_costly']} are both significant" in text
+    pct = round(100 * pooled["n_mismatch"] / pooled["n_selections"])
+    assert f"{pct}%" in text
+
+
+def test_the_response_letter_does_not_still_call_the_headline_undecided():
+    text = " ".join((ROOT / "paper" / "REVIEWS.md").read_text().split())
+    stale = ("whether Table 5 and the abstract should lead with the seeded "
+             "root's numbers")
+    assert stale not in text, (
+        "R1.5 still describes the paper's headline as an open author decision; "
+        "it was decided on 2026-12-21 and the paper was changed")

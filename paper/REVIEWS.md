@@ -199,12 +199,33 @@ across seeds before selecting — so the paper now reports the agreement behind
 an `\ifSeedRateMatchesPooled` flag rather than as a sentence that would quietly
 become false.
 
-What is still not done, and why this is PARTLY rather than DONE. Table 5 itself
-is still computed from the old flat root, where all 186 record files report
-`seed=None`, so *which* seed produced 26 of 30 cannot be recovered. Recomputing
-the headline table on the seeded root is a decision about what the paper leads
-with, not a missing measurement, and is left to the author (see the two items
-marked "For the user" below).
+**The paper no longer leads with the single-seed number.** The author's
+decision, taken 2026-12-21, was that the result the paper leads with should be
+the most recent, accurate and comprehensive one. That is both seeded roots
+pooled: `results/artifacts/selection/` (GINE) and
+`results/artifacts/selection_backbones/` (AttentiveFP, GAT, GCN, MPNN), levelled
+to the six attributors they share, giving 5 datasets × 5 backbones × 2 splits ×
+3 seeds — 150 families and 450 per-seed selections, of which **348 (77%) are
+mismatches** and 159 are both significant after correction and cost at least the
+gate floor. The introduction, §5.6 and the conclusion open on that figure; the
+abstract's stability sentence now quotes the pooled count alongside the
+single-backbone one (0 of 50 families agree across seeds, against 0 of 10).
+
+Pooling required levelling the attributor pool, because SubgraphX is in the GINE
+root and in none of the others and a seven-way choice mismatches more often than
+a six-way one by arithmetic alone — measured on the same GINE families, 78 of 90
+on seven and 74 of 90 on six. That is why the comprehensive rate (77%) is
+*lower* than the single-backbone one (87%): five backbones instead of the
+hardest one, and a six-way rather than a seven-way choice. Recorded as a
+weakening in `LIMITATIONS.md`, and pinned by `tests/test_selection_pooled.py`.
+
+What is still not done, and why this is PARTLY rather than DONE. Table 5 and
+Figure 5 are still computed from the old flat root, where all 186 record files
+report `seed=None`, so *which* seed produced 26 of 30 cannot be recovered. They
+are now framed as the worked example rather than as the headline, and §5.6 says
+so in the same breath as the pooled figure, but recomputing them on the seeded
+root would change numbers in a table the previous submission carried and is left
+to the author.
 
 The second half — only one Bemis–Murcko rule and ratio tested — is addressed on
 the rule (Taylor–Butina fingerprint clustering, `\S` on split rules; see the R2
@@ -354,8 +375,8 @@ moved OPEN → PARTLY (added, not substituted, and still without rationales) and
 no-answer-key axes alone now carry a result the ground-truth axes cannot
 produce). R1.5 then moved OPEN → PARTLY when its row was checked against the
 artifacts, which leaves **no** OPEN comment in the set — five PARTLY, one
-REPORTED, and two of the five turning on an author's decision rather than on a
-measurement.
+REPORTED, and one of the five still turning on an author's decision rather than
+on a measurement.
 
 Still open or partly done, and why:
 
@@ -363,11 +384,15 @@ Still open or partly done, and why:
   `results/artifacts/selection/` carries three seeds per cell with the seed in
   the records path, and §5.3 reports the selection test asked once per
   checkpoint over it: 78 of 90 mismatches, 0 of 10 families stable across
-  seeds, the same 87% rate as the pooled table. What has not changed is Table 5
-  itself, still computed from the old flat root in which every record reports
-  `seed=None`, so which seed produced 26 of 30 remains unrecoverable.
-  Recomputing the headline on the seeded root is a decision about what the
-  paper leads with, not a missing measurement.
+  seeds, the same 87% rate as the pooled table. The author has since decided
+  what the paper should lead with, and it is no longer that table: §5.6, the
+  introduction, the conclusion and the abstract now open on both seeded roots
+  pooled — 348 of 450 per-seed selections over five backbones, 77%. What has
+  not changed is Table 5 itself, still computed from the old flat root in which
+  every record reports `seed=None`, so which seed produced 26 of 30 remains
+  unrecoverable. It is now presented as the worked example behind the pooled
+  figure; recomputing it on the seeded root would move numbers the previous
+  submission carried, so that part stays with the author.
 - **R2: replace Tier 2/3 datasets with OpenADMET** — not done. This is a new
   experimental programme, not an edit.
 - **R2: why include datasets with no attribution ground truth?** — the
@@ -437,12 +462,17 @@ decision would have missed: the fingerprint rule's apparent advantage is
 circular, and the manuscript's own defence of the two-sided test contained a
 false claim.
 
-Two items are neither cheap nor decided:
+One item is neither cheap nor decided, and one was decided on 2026-12-21:
 
-- **R1.5's remainder.** The per-seed test is run and reported; what is left is
-  whether Table 5 and the abstract should lead with the seeded root's numbers
-  instead of the pooled ones. That changes the paper's headline, so it is the
-  author's call and not a measurement anyone still owes.
+- **R1.5's remainder — decided, and acted on.** The author's instruction was
+  that the paper should lead with the most recent, accurate and comprehensive
+  result. It now does: both seeded roots pooled, 348 of 450 per-seed selections
+  over five backbones and three recorded seeds, in the introduction, §5.6, the
+  conclusion and the abstract. What was *not* decided, and remains with the
+  author, is whether Table 5 and Figure 5 should be recomputed on the seeded
+  root. They are now framed as the worked example rather than the headline, so
+  leaving them is defensible; recomputing them would move numbers the previous
+  submission carried.
 - **R2's restructure.** The decision letter judged the work needed here to go
   beyond what a conventional revision covers, and said so of the submission as
   a whole, not of this comment alone — it also asked for the experimental

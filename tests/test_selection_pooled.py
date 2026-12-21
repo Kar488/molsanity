@@ -194,3 +194,24 @@ def test_the_conclusion_restates_the_pooled_figure():
     assert "\\nSelPooledSelections{}" in concl, \
         "the conclusion still restates only the single-backbone figure"
     assert "\\nSelPooledMismatch{}" in concl
+
+
+def test_the_abstract_widens_the_per_checkpoint_claim(pooled):
+    """The abstract's stability sentence was scoped to one backbone. It still
+    is, because the gate-repair comparison that follows it is a one-backbone
+    comparison -- but the wider evidence is now quoted alongside it."""
+    abstract = (ROOT / "paper" / "abstract.tex").read_text()
+    for macro in ("\\nSelPooledBackbones{}", "\\nSelPooledAgree{}",
+                  "\\nSelPooledMultiseed{}"):
+        assert macro in abstract, f"the abstract no longer quotes {macro}"
+    assert "\\ifHasSelPooled" in abstract and "\\fi" in abstract
+
+
+def test_the_abstract_keeps_the_gate_comparison_on_one_backbone():
+    """`raises that to` once pointed at the sentence before it. Something now
+    sits in between, so the referent has to be named or the gate repair reads
+    as applying to all five backbones -- which it was not measured on."""
+    abstract = (ROOT / "paper" / "abstract.tex").read_text()
+    assert "one-backbone figure to \\nGateStableAfter{}" in " ".join(
+        abstract.split()), (
+        "the gate-repair sentence no longer says which figure it raises")

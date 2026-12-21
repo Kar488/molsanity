@@ -344,6 +344,12 @@ def run_cell(cell: dict, cfg: dict, split_kind: str, log, ts: str) -> dict:
         train_graphs=train_graphs, pg_epochs=budget.get("pg_epochs", 30),
         sgx_max_nodes=budget.get("sgx_max_nodes", 8),
         sgx_rollouts=budget.get("sgx_rollouts", 20),
+        # The attention attributor checks here, with one forward pass, whether
+        # this backbone emits coefficients at all, and raises
+        # NotImplementedError if not -- so a cell on GCN/GINE/MPNN is recorded
+        # as skipped with a reason before any molecule is audited, rather than
+        # failing partway through. Ignored by every other attributor.
+        probe_graph=dataset[0],
         seed=cfg["seed"],
     )
     # SubgraphX rebuilds the graph on every rollout, so it needs to know the
@@ -365,6 +371,7 @@ def run_cell(cell: dict, cfg: dict, split_kind: str, log, ts: str) -> dict:
             attributor_name, early_model, task=task,
             ig_steps=budget.get("ig_steps", 25),
             train_graphs=train_graphs, pg_epochs=budget.get("pg_epochs", 30),
+            probe_graph=dataset[0],
             seed=cfg["seed"],
         )
 

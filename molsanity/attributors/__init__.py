@@ -18,6 +18,8 @@ _LAZY = {
     "SubgraphXAttributor": ".subgraphx",
     "GraphMaskAttributor": ".graph_mask",
     "SubgraphXUnavailable": ".subgraphx",
+    "AttentionAttributor": ".attention",
+    "AttentionUnavailable": ".attention",
 }
 
 
@@ -69,6 +71,18 @@ def build_attributor(name, model, **kwargs):
             num_layers=kwargs.pop("gm_layers", None),
             seed=kwargs.pop("seed", 0),
         )
+    if name == "Attention":
+        # `probe_graph` lets the adapter refuse at construction on a backbone
+        # with no attention, before any molecule is audited. Without one it
+        # cannot check, and the refusal would arrive partway through the cell.
+        task = kwargs.pop("task", "graph-classification")
+        kwargs.pop("ig_steps", None)
+        from .attention import AttentionAttributor
+        return AttentionAttributor(
+            model, task=task,
+            reduce=kwargs.pop("attn_reduce", "max"),
+            probe_graph=kwargs.pop("probe_graph", None),
+        )
     if name == "SubgraphX":
         # Raises SubgraphXUnavailable at first use if DIG's compiled
         # dependencies are missing; run_all catches it and skips the cell.
@@ -85,12 +99,20 @@ def build_attributor(name, model, **kwargs):
 
 
 ATTRIBUTORS = sorted(_CAPTUM_METHODS | {"GNNExplainer", "PGExplainer",
-                                        "SubgraphX", "GraphMask"})
+                                        "SubgraphX", "GraphMask", "Attention"})
+
+#: Attributors that do not apply to every backbone. "Attention" reads
+#: coefficients the architecture has to produce in the first place: measured on
+#: this package's backbones, GAT and AttentiveFP do and GCN, GINE and MPNN do
+#: not. Listed here so a config or a report can say why a cell is missing
+#: instead of leaving a hole, and so a column mean over such an attributor is
+#: never mistaken for a mean over the whole matrix.
+BACKBONE_RESTRICTED = {"Attention": "requires attention-emitting layers"}
 
 __all__ = [
     "Attribution", "minmax_normalise", "CaptumAttributor",
     "IntegratedGradientsAttributor", "GNNExplainerAttributor",
     "PGExplainerAttributor", "SubgraphXAttributor", "SubgraphXUnavailable",
-    "GraphMaskAttributor",
-    "build_attributor", "ATTRIBUTORS",
+    "GraphMaskAttributor", "AttentionAttributor", "AttentionUnavailable",
+    "build_attributor", "ATTRIBUTORS", "BACKBONE_RESTRICTED",
 ]

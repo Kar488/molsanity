@@ -125,10 +125,25 @@ reason the leave-one-attributor-out check exists.
   summing exactly to the label) now tests whether attributions recover
   *direction*. They largely do not. This comment turned into one of the
   paper's main results.
-- **Newer explainers: OPEN.** No CF-GNNExplainer, RCExplainer, GSAT,
-  GFlowExplainer or Myerson-value/MAGE.
-- **Edge attributions: OPEN.** `body.tex` contains no occurrence of "edge
-  attribution". Eq. (motifscore) is node-only.
+- **Newer explainers: PARTLY** (2026-12-21). PyG's `AttentionExplainer` is now
+  wrapped (`molsanity/attributors/attention.py`), chosen because it is the one
+  algorithm the installed PyG exposes that was not already wrapped, because it
+  is edge-native, and because it formalises a practice rather than adding a
+  method: attention from GAT and AttentiveFP encoders is routinely published as
+  chemical interpretation, and this package can test that against a rationale
+  exact by construction. It applies to two of five backbones -- measured, not
+  assumed -- and refuses on the rest as a skip. `configs/attention.yaml` exists
+  and has not been run, so nothing is yet claimed about what attention does
+  under the audit.
+  CF-GNNExplainer, RCExplainer, GSAT, GFlowExplainer and Myerson-value/MAGE are
+  still absent; none ships with PyG, so each needs a third-party implementation
+  wrapped rather than a one-line adapter.
+- **Edge attributions: PARTLY** (2026-12-21). Edge attributions are computed and
+  persisted by the three edge-native adapters, attention included. But eq.
+  (motifscore) is still node-only: an edge mask reaches the metric by being
+  summed onto its endpoint atoms, so "supported" means computed and stored, not
+  consumed as edges by any published metric. An edge-level motif score is not
+  implemented.
 
 ### R1.5 — the headline 26-of-30 result is single-seed; run the selection-consistency test separately per seed — **OPEN, and the position is now worse**
 

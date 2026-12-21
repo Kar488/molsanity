@@ -2003,3 +2003,43 @@ contrasts) remain two-sided and have not been checked for the same thing. Their
 hypotheses are mostly non-directional, which is why they were two-sided to begin
 with, but "mostly" is an argument and not a measurement, and no count stands
 behind it.
+
+## The attention attributor covers two backbones of five 2026-12-21
+
+`molsanity.attributors.attention.AttentionAttributor` reads the coefficients an
+attention-based encoder already assigns to its own edges. Measured with PyG's
+own message-forward hook, GAT and AttentiveFP emit coefficients and GCN, GINE and
+MPNN emit none, so the attributor refuses on three of the five backbones in this
+study and the cell is recorded as skipped.
+
+The consequence for any table including it: a column mean over this attributor
+is a mean over **attention architectures**, not over the matrix, and a
+comparison between it and a gradient or mask method is unbalanced in the
+backbones each covers. `molsanity.attributors.BACKBONE_RESTRICTED` names the
+restriction so a report can state it rather than leave a hole.
+
+Nothing is yet known about what attention does under this audit.
+`configs/attention.yaml` exists and no cell of it has been run. The only
+measurements that exist are adapter validations against one committed
+MolMotif/GAT checkpoint -- a non-degenerate edge mask (mean Gini 0.1989, median
+43 distinct values per molecule) and a node ground-truth AUROC averaging 0.737
+over 63 molecules. Those come from a standalone probe at one seed with no logged
+artifact behind them, so they validate that the adapter works and are not
+reported as findings.
+
+## Attention is unsigned, and the motif score is still node-only 2026-12-21
+
+Two parts of R1.4 remain open after adding this attributor. First, attention
+says where a model looked and never in which direction what it found pushed the
+prediction, so the attributor contributes nothing to the signed-attribution
+axis and is recorded with `node_attr_signed=None`. Second, although the
+attributor is edge-native and its edge mask is persisted, equation (motifscore)
+still scores node attributions only; the edge mask reaches the audit by being
+summed onto its endpoint atoms, the same projection the GraphMask and
+PGExplainer adapters use. An edge-level motif score is not implemented, so
+"edge attributions are supported" means they are computed and stored, not that
+any published metric consumes them as edges.
+
+The post-2021 explainers R1 named individually -- CF-GNNExplainer, RCExplainer,
+GSAT, GFlowExplainer, Myerson/MAGE -- are still absent. None ships with PyG, so
+each needs a third-party implementation wrapped rather than a one-line adapter.

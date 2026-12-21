@@ -517,3 +517,62 @@ transformation at all. `tests/test_sidedness.py` (15 tests) pins the statistic,
 both implementations, the macro consistency, both prose branches and the
 rendered PDF. Paper: 59 pages, 2358 macros, `check_macros` clean, no incomplete
 conditionals, fonts embedded.
+
+## 2026-12-21 — attention as an attributor, and what it cost to check it
+
+R1.4 is the last untouched R1 item: equation (motifscore) is node-only and the
+matrix carries no explainer later than GraphMask. The cheapest honest move on
+both halves at once is PyG's `AttentionExplainer`, the one algorithm the
+installed PyG (2.8.1) exposes that this package did not wrap. It is edge-native,
+so it exercises the edge path, and it is the formalisation of a practice rather
+than a new method: attention weights from GAT-style and AttentiveFP encoders are
+routinely published as chemical interpretation. Whether that is sound has been
+argued on text classifiers against human rationales; here it can be asked of a
+molecular model against a rationale that is exact by construction.
+
+**Which backbones have attention was measured, not assumed.** Registering PyG's
+own message-forward hook and running one forward pass per backbone: GAT emits 3
+coefficient tensors, AttentiveFP 3 (of 4 message-passing layers), and GCN, GINE
+and MPNN emit none. The adapter therefore refuses at construction on a backbone
+with no attention, raising `AttentionUnavailable(NotImplementedError)` so
+`run_all` records the cell as *skipped* with a reason rather than *failed* --
+checked against the handler, which treats `NotImplementedError` as a skip and
+every other exception as a failure. The refusal is decided by observation, not
+by matching layer class names, and a test asserts no class name appears in it.
+
+**GAT returns more coefficients than the graph has edges** -- 55 for a 38-edge,
+17-atom molecule, because `GATConv` adds self-loops before computing attention.
+PyG truncates to the edge count, which is correct only if the loops are appended
+rather than prepended. `torch_geometric.utils.add_self_loops` was checked to
+append, and a test pins it: if upstream ever prepends, every attention mask in
+this package silently becomes self-loop attention assigned to the wrong bonds.
+The adapter additionally refuses coefficient tensors *shorter* than the edge
+count, which cannot be aligned at all.
+
+**Validated against a trained checkpoint, because an untrained one proves
+nothing.** On the committed MolMotif/GAT checkpoint over 120 molecules the edge
+mask has a mean Gini of 0.1989 and a median of 43 distinct values per molecule,
+so it is not the degenerate readout the GraphMask adapter documents. Exactly one
+molecule of the 120 gives a constant mask: a 2-atom, 2-edge graph where the
+softmax has nothing to choose between, which is arithmetic rather than a defect
+and is now pinned as its own test so the distinction survives. Node ground-truth
+AUROC on that checkpoint averaged 0.737 over the 63 molecules carrying ground
+truth. **That number is a validation of the adapter, not a result**: it comes
+from a standalone probe against one seed, not from a pipeline cell with a logged
+artifact, and nothing in RESULTS.md or the manuscript reports it.
+
+`configs/attention.yaml` is written and ready but **not run**. Every non-cell
+block is byte-identical to `configs/selection_bb_gat.yaml`, which was checked to
+agree with the AttentiveFP arm on all seven, and the claim that this costs no
+training was proven rather than assumed: `hash_config(stage_config(...))` for an
+already-completed GAT cell is `e1a48ee568d62d46` under both configs. So the 60
+cell-runs are attribution only, on checkpoints that already exist. It waits for
+the matched-pair run to finish, because two heavy jobs on this box stall each
+other.
+
+`tests/test_attention_attributor.py`, 26 tests. One of them was wrong first:
+it tried to provoke the short-coefficient refusal by growing `edge_index`
+without `edge_attr`, which failed inside PyG's forward pass before the guard was
+reached -- testing PyG rather than this adapter. The alignment rule is now a
+separate function tested directly, with a second test asserting the adapter
+calls it.

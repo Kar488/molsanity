@@ -1756,9 +1756,33 @@ Open, in priority order:
          recoverability check must come first on any such endpoint, as it did
          here. Do not write that document until this one has resolved.
 
-      4. **[ ] R1.4, edge attributions and post-2021 explainers.** Eq.
-         (motifscore) is node-only; no CF-GNNExplainer, RCExplainer, GSAT,
-         GFlowExplainer or Myerson/MAGE.
+      4. **[~] R1.4, edge attributions and post-2021 explainers.** Partly
+         addressed 2026-12-21 by wrapping PyG's `AttentionExplainer`
+         (`molsanity/attributors/attention.py`, 26 tests), the one algorithm
+         the installed PyG exposes that was not already wrapped. It is
+         edge-native and it formalises a practice rather than adding a method:
+         attention weights from GAT and AttentiveFP encoders are routinely
+         published as chemical interpretation, and this package can test that
+         against a rationale exact by construction.
+         Measured with PyG's own hook, GAT and AttentiveFP emit coefficients
+         and GCN, GINE and MPNN do not, so the attributor refuses on three of
+         five backbones with `NotImplementedError` (recorded as *skipped*, not
+         *failed*) and any table including it is unbalanced --
+         `BACKBONE_RESTRICTED` names the restriction.
+         Validated on the committed MolMotif/GAT checkpoint: edge-mask Gini
+         0.1989, median 43 distinct values per molecule (so not the degenerate
+         GraphMask readout), node GT AUROC 0.737 over 63 molecules. **Those are
+         adapter validations from a standalone probe, not results** -- no
+         pipeline cell has run.
+         `configs/attention.yaml` is written, proven to invalidate no existing
+         cell (`hash_config(stage_config(...))` = `e1a48ee568d62d46` for a
+         completed GAT cell under both the old and the new config) and so to
+         cost no training, and is waiting on the matched-pair run.
+         **Still open:** eq. (motifscore) remains node-only -- the edge mask is
+         computed and stored but reaches the metric only by being summed onto
+         endpoint atoms -- and CF-GNNExplainer, RCExplainer, GSAT,
+         GFlowExplainer and Myerson/MAGE are all still absent, none of them
+         shipping with PyG.
       5. **[x] R2, one-sided tests** (2026-12-21). The one-sided paired
          Wilcoxon is computed, FDR-corrected over its own family and printed as
          a `q_1` column beside the two-sided one, in the package

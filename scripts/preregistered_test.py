@@ -58,6 +58,19 @@ TARGET = "gt_auroc"
 MIN_ARMS = 12
 #: The threshold, uncorrected because there is exactly one test.
 ALPHA = 0.05
+#: An arm's target is measurable only if the planted answer is recoverable at
+#: all on the UNSHIFTED control split. Added by Amendment 1 of
+#: PREREGISTRATION_synthetic_transfer.md, written before any coefficient from
+#: that run was read, because the first test ran to completion on a dataset
+#: where no arm cleared this floor on either split -- making its registered
+#: target a difference between two coin-flips rather than a measurement.
+#:
+#: The value is NOT new and was NOT chosen on this data: it is `WEAK_FLOOR` in
+#: `scripts/crippen_posthoc.py`, committed earlier the same day for the post-hoc
+#: examination of the first test, and reused unchanged so that it cannot have
+#: been fitted to the second.
+TARGET_MEASURABLE_FLOOR = 0.60
+
 #: The shift split each pre-registration names. This is NOT a free parameter:
 #: PREREGISTRATION_shapeggen.md names "scaffold" (CrippenLogP) and
 #: PREREGISTRATION_synthetic_transfer.md names "motif" (ShapeGGenT*), and the
@@ -173,6 +186,12 @@ def prereg_arms(cells: dict, shift: str = "scaffold") -> list[dict]:
         }
         row["gt_drop"] = _drop(row["gt_random"], row["gt_shift"])
         row["faith_drop"] = _drop(row["sig_random"], row["sig_shift"])
+        # Measurability is a property of the CONTROL split alone. Reading the
+        # shift half to decide whether an arm counts would let the target's
+        # behaviour under shift -- the thing under test -- choose its own jury.
+        row["target_measurable"] = (
+            None if row["gt_random"] is None
+            else row["gt_random"] >= TARGET_MEASURABLE_FLOOR)
         rows.append(row)
     return rows
 
@@ -195,6 +214,12 @@ def run(roots: list[Path], shift: str = "scaffold") -> dict:
         "n_arms_total": len(rows), "n_arms_usable": len(usable),
         "arms": rows,
     }
+    measurable = [r for r in usable if r["target_measurable"]]
+    out["target_measurable_floor"] = TARGET_MEASURABLE_FLOOR
+    out["n_arms_target_measurable"] = len(measurable)
+    out["gt_random_max"] = max(
+        (r["gt_random"] for r in usable if r["gt_random"] is not None),
+        default=None)
     if len(usable) < MIN_ARMS:
         out["outcome"] = "inconclusive"
         out["verdict"] = (
@@ -233,7 +258,79 @@ def run(roots: list[Path], shift: str = "scaffold") -> dict:
               "consistent with the predicted effect being present and unseen, "
               "so the candidate stands as an untested lead rather than a "
               "withdrawn or supported one.")
+    _secondary(out, measurable, shift)
     return out
+
+
+def _secondary(out: dict, measurable: list[dict], shift: str) -> None:
+    """Attach the declared secondary test and, for the amended document, the
+    measurability verdict.
+
+    The restriction can only ever flatter the signal, so it is reported as a
+    secondary and never replaces the primary coefficient. The one verdict it
+    CAN change is to void -- a refusal to report any result -- which filtering
+    cannot manufacture in the signal's favour.
+
+    Applied to the motif document only. Amendment 1 belongs to
+    PREREGISTRATION_synthetic_transfer.md; retrofitting it onto the already
+    completed and already published CrippenLogP test would be changing a
+    registered outcome after seeing it. The counts are still reported there,
+    because they are a fact about that run either way.
+    """
+    if shift != "motif":
+        out["secondary_note"] = (
+            "Amendment 1's measurability condition belongs to the motif "
+            "pre-registration. The counts above are reported for this run but "
+            "change none of its registered outcomes.")
+        if out["n_arms_target_measurable"] < MIN_ARMS:
+            # The outcome stays exactly as registered. What is corrected is a
+            # CLAIM the verdict made about what that outcome licenses: that the
+            # null is equally consistent with the predicted effect being
+            # present. On a target no arm can measure, it is not -- the result
+            # is uninformative in both directions. Correcting this weakens the
+            # reading rather than rescuing it, which is why it is safe to do
+            # after the fact; the coefficient, the p-value and the outcome are
+            # untouched.
+            out["target_not_measurable"] = True
+            out["verdict"] += (
+                f" FURTHER, AND DECISIVE: only "
+                f"{out['n_arms_target_measurable']} of {out['n_arms_usable']} "
+                f"arms clear {TARGET_MEASURABLE_FLOOR} {TARGET} on the "
+                f"unshifted control (best "
+                f"{_f(out.get('gt_random_max'), '.3f')}), so the registered "
+                f"target is a difference between two near-chance quantities "
+                f"and this run is uninformative in BOTH directions, not merely "
+                f"underpowered. The preceding sentence's claim that the null "
+                f"is equally consistent with the predicted effect being "
+                f"present does not hold here. See LIMITATIONS.md and "
+                f"results/POSTHOC_crippen_test.md.")
+        return
+    n = out["n_arms_target_measurable"]
+    out["secondary_target_measurable"] = sec = {
+        "note": "Declared secondary in Amendment 1. Not the primary result.",
+        "n": n, "floor": TARGET_MEASURABLE_FLOOR,
+    }
+    if n >= MIN_ARMS:
+        r, p, k = one_tailed_greater(
+            [x["faith_drop"] for x in measurable],
+            [x["gt_drop"] for x in measurable])
+        sec["rho"], sec["p_one_tailed"], sec["n"] = r, p, k
+        sec["power_achieved"] = power(PREDICTED_RHO, k)
+        sec["underpowered"] = (k < arms_for_power(PREDICTED_RHO))
+    if n < MIN_ARMS:
+        out["validity"] = "void_target_not_measurable"
+        out["outcome"] = "void"
+        out["verdict"] = (
+            f"VOID, not a null. Only {n} of {out['n_arms_usable']} usable arms "
+            f"clear {TARGET_MEASURABLE_FLOOR} {TARGET} on the unshifted "
+            f"control split (best {_f(out['gt_random_max'], '.3f')}), below the "
+            f"pre-registered minimum of {MIN_ARMS}. The registered target is "
+            f"the DROP in {TARGET}, so on these arms the test measures a change "
+            f"between two near-chance quantities. This is the same failure "
+            f"Amendment 1 was written to catch after the CrippenLogP test, and "
+            f"it licenses no claim that the signal is absent.")
+    else:
+        out["validity"] = "target_measurable"
 
 
 def _f(v, spec="+.3f", dash="--"):
@@ -276,17 +373,40 @@ def report(R: dict) -> str:
                   f"{_f(R['detectable_rho_at_80pct'], '.3f')}**",
                   f"* Arms needed for 80% power at the predicted effect: "
                   f"**{R['arms_for_80pct_power']}**"]
-    L += ["", f"**Outcome: {R['outcome'].upper()}.** {R['verdict']}", "",
-          "## Every arm", "",
+    if "n_arms_target_measurable" in R:
+        # Printed above the outcome, not buried under it, because a target that
+        # cannot be measured decides what the outcome is allowed to mean.
+        L += [f"* Arms whose target is measurable at all "
+              f"(`{R['target']}` >= {R['target_measurable_floor']} on the "
+              f"unshifted control): **{R['n_arms_target_measurable']}** of "
+              f"{R['n_arms_usable']}",
+              f"* Best control-split `{R['target']}` on any arm: "
+              f"**{_f(R.get('gt_random_max'), '.3f')}**"]
+    L += ["", f"**Outcome: {R['outcome'].upper()}.** {R['verdict']}", ""]
+    sec = R.get("secondary_target_measurable")
+    if sec and "rho" in sec:
+        L += ["## Declared secondary: target-measurable arms only", "",
+              "Added by Amendment 1 and labelled secondary there. Restricting "
+              "the arms can only flatter the signal, so this never replaces "
+              "the coefficient above.", "",
+              f"* Spearman rho: **{_f(sec['rho'])}**",
+              f"* One-tailed p: **{_f(sec.get('p_one_tailed'), '.4f')}**",
+              f"* n: **{sec['n']}**"
+              + (" (underpowered)" if sec.get("underpowered") else ""), ""]
+    elif R.get("secondary_note"):
+        L += [R["secondary_note"], ""]
+    L += ["## Every arm", "",
           "| dataset | backbone | attributor | gt random | gt shift | "
-          "gt drop | sig random | sig shift | faith drop |",
-          "|---|---|---|---|---|---|---|---|---|"]
+          "gt drop | sig random | sig shift | faith drop | target measurable |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
     for a in R["arms"]:
-        L.append("| {} | {} | {} | {} | {} | {} | {} | {} | {} |".format(
+        L.append("| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |".format(
             a["dataset"], a["backbone"], a["attributor"],
             _f(a["gt_random"], ".3f"), _f(a["gt_shift"], ".3f"),
             _f(a["gt_drop"]), _f(a["sig_random"], ".3f"),
-            _f(a["sig_shift"], ".3f"), _f(a["faith_drop"])))
+            _f(a["sig_shift"], ".3f"), _f(a["faith_drop"]),
+            "--" if a.get("target_measurable") is None
+            else ("yes" if a["target_measurable"] else "no")))
     L.append("")
     return "\n".join(L)
 

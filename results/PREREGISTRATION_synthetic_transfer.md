@@ -174,3 +174,81 @@ holds 14 ShapeGGen cells at 50 molecules from the default generator settings
 and its degenerate scaffold split. Those cells take no part in this test; this
 run builds fresh parents under the settings fixed above, and the arms are
 disjoint.
+
+---
+
+## Amendment 1 — 2026-12-21: the validity gate never asked whether the target is measurable
+
+**Written while the run is still in flight and before any coefficient, any
+`gt_drop`, any `faith_drop` or any distribution of `gt_auroc` from this run
+has been read.** What had been read when this was written is recorded under
+*Exactly what was seen* below. The git history of this file against the
+commit that adds `results/synthetic_transfer/` is the evidence.
+
+**Why.** The first pre-registration's test ran today on CrippenLogP and did
+not confirm. Examining it afterwards showed something the gate had not been
+built to catch: every structural condition passed, and yet **no attributor
+reached 0.60 `gt_auroc` on any arm, on either split** — the planted answer was
+not recoverable at all, even on the unshifted control. The registered target
+was the *drop* in `gt_auroc`, so the test had been asking whether a signal
+predicts a change between two coin-flips. That is not a null. It is a
+measurement of nothing, and `LIMITATIONS.md` now records it as such.
+
+The validity gate above inherits exactly that blind spot. Leakage, boundary
+drop, class presence and group degeneracy are all properties of the *split*.
+None of them is a property of whether the quantity under test can be measured.
+All four can pass on a dataset where the target is dead. This amendment adds
+the missing condition, and it must be added now or not at all: once the
+coefficient is read, a threshold on the target is a threshold chosen with
+knowledge of the result.
+
+**The condition, fixed here.** An arm is **target-measurable** when its
+cell-mean `gt_auroc` on the *random* split — the unshifted control, where
+recovery should be easiest — is at least **0.60**.
+
+That number is not new and is not chosen for this data. It is `WEAK_FLOOR` in
+`scripts/crippen_posthoc.py`, committed earlier today for the post-hoc
+examination of the first test, before this run produced an arm. It is reused
+unchanged precisely so that it cannot have been fitted here.
+
+**What the condition does and does not change.**
+
+* The **primary registered outcome is unchanged**: Spearman ρ, one-tailed
+  positive, over all usable arms, exactly as fixed above. This amendment adds
+  no filter to it. The headline result of this test is the same number it
+  would have been without this paragraph.
+* A **declared secondary** is added: the same test restricted to
+  target-measurable arms, reported alongside the primary with its own arm
+  count and its own power. It is labelled secondary in every report.
+* A **fifth validity condition** is added, and it is the only one that can
+  change a verdict: if **fewer than 12 arms are target-measurable** — the same
+  `MIN_ARMS` floor the test already uses — the run is reported as **VOID for
+  the same reason CrippenLogP was void**, not as a null, and no claim about
+  the signal's absence is drawn from it. Between 12 and 101 measurable arms
+  the secondary is reported as underpowered.
+
+The asymmetry is deliberate. A void verdict is the one outcome that cannot be
+manufactured by filtering, because it is the refusal to report a result at
+all. Restricting the arms could only ever *help* the signal look better, so
+the restricted test is secondary and the unrestricted one stays primary.
+
+**Exactly what was seen before this was written.** Full disclosure, because
+the value of an amendment is entirely in when it was written:
+
+* The cell tally: 385 of 720 cell-runs complete, 0 failed.
+* Arm counts: 65 arms formed, 64 with both halves present.
+* The names of the datasets, backbones and attributors appearing so far.
+* The structural validity gate, computed before the run and already committed
+  as `results/synthetic_transfer_validity_gate.json` (verdict PASS).
+* **One `gt_auroc` value, incidentally.** A `PROGRESS.md` line printed while
+  tailing the run log read `ShapeGGenT2 | GINE | PGExplainer | done |
+  acc=0.81 gt_auroc=0.5886…`. That is a single random-split cell out of 720.
+  It is disclosed because it was seen, it was not sought, and no further
+  `gt_auroc` was read after it. It happens to sit just below the 0.60 floor,
+  which is noted here so that nobody has to wonder later whether the floor was
+  placed around it: a floor chosen to flatter the run would have been placed
+  below that value, not above it.
+
+**What was not seen.** No `gt_drop`, no `faith_drop`, no coefficient, no
+p-value, no per-dataset or per-arm distribution of `gt_auroc`, and no
+comparison of any kind between the random and motif splits.

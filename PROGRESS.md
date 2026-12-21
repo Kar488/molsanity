@@ -88,6 +88,38 @@ docstring reword survives.
 Existing `.done` markers are unaffected: `attribution_workers` is already in
 `EXECUTION_ONLY_KEYS`, and the cache is not part of any stage config.
 
+## 2026-12-21 (later)
+
+**Amendment 1 to the synthetic transfer pre-registration, written mid-run.**
+The structural validity gate fixed in advance — leakage, boundary drop, class
+presence, group degeneracy — tests only properties of the *split*. None of them
+asks whether the quantity under test can be measured at all. That is exactly
+how the CrippenLogP test ran to completion on arms where no attributor cleared
+0.60 `gt_auroc` on either split, making its registered target a difference
+between two coin-flips. The same blind spot was inherited verbatim.
+
+The condition was therefore added while the run was still in flight and before
+any coefficient, `gt_drop`, `faith_drop` or `gt_auroc` distribution from it had
+been read. What *had* been read is disclosed in the amendment, down to a single
+`gt_auroc` value (0.5886) seen incidentally while tailing the log — noted
+because the floor sits above it, so no one has to wonder later whether the
+floor was placed to suit the data.
+
+The floor is not a new number: it is `WEAK_FLOOR` from `crippen_posthoc.py`,
+committed earlier the same day, reused unchanged. The primary registered
+outcome is untouched — the restriction enters only as a declared secondary, and
+the one verdict it can change is to **void**, which filtering cannot
+manufacture in the signal's favour.
+
+Regenerating the CrippenLogP report under the new code left `rho = -0.749`,
+`p = 1.0000`, `n = 25` and `NOT_CONFIRMED` byte-identical, and added `0 of 25
+target-measurable` to the registered report itself. Its verdict now also
+retracts the one claim the post-hoc disproved: that the null was "equally
+consistent with the predicted effect being present and unseen". On an
+unmeasurable target it is uninformative in both directions.
+
+Synthetic transfer run at this point: 389 of 720 cell-runs, 0 failed.
+
 ## 2026-12-21 — The reproduction arm lands, and the pre-registered test does not confirm
 
 **The 84-cell MUTAG/MolMotif arm is landed, and those cells are no longer

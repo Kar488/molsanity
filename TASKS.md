@@ -1778,8 +1778,21 @@ Open, in priority order:
          pipeline cell has run.
          `configs/attention.yaml` is written, proven to invalidate no existing
          cell (`hash_config(stage_config(...))` = `e1a48ee568d62d46` for a
-         completed GAT cell under both the old and the new config) and so to
-         cost no training, and is waiting on the matched-pair run.
+         completed GAT cell under both the old and the new config), and is
+         waiting on the matched-pair run.
+         **It was also described here as costing no training. That was wrong,
+         and the reason is worth more than the correction.** Checked against the
+         disk on 2026-12-21: six of the ten cells hit cache, and four do not,
+         because no GAT or AttentiveFP checkpoint survives for Benzene or
+         FluorideCarbonyl anywhere. The hash check above was run on a *MUTAG*
+         GAT cell, where a checkpoint does exist; it proved the config
+         equivalence it was asked about and said nothing about whether the file
+         it would resolve to is present. The arm therefore trains
+         4 cells x 3 seeds x 2 splits = 24 models first. The author's decision
+         (2026-12-21) is to run all ten regardless, rather than narrow the arm
+         to three datasets. The four missing checkpoints are a separate finding
+         in their own right, recorded in `LIMITATIONS.md`, because those cells
+         also feed the pooled selection result the paper now leads with.
          **Still open, and the edge half more than the first write-up of this
          item said.** Eq. (motifscore) is node-only, and the edge mask is not
          stored either: each edge-native adapter projects it onto endpoint

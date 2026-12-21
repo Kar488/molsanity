@@ -49,6 +49,15 @@
 # recoverable. This arm therefore trains 4 cells x 3 seeds x 2 splits = 24
 # models before it attributes anything. Budget hours, not minutes.
 #
+# Decision (author, 2026-12-21): run all ten cells anyway. Dropping the
+# four uncached ones would have narrowed the arm to three datasets and
+# made attention the only attributor in the matrix not asked on Benzene
+# or FluorideCarbonyl, which is a worse defect than the training cost.
+# The retrained weights are to be committed when this runs. That does
+# not undo the gap LIMITATIONS.md records -- a checkpoint retrained from
+# the recorded seed reproduces the old one, it does not verify it -- but
+# it stops the same four cells losing their weights a second time.
+#
 # Not yet run. Nothing in RESULTS.md or the manuscript reports what attention
 # does under this audit; the adapter is implemented, tested and validated
 # against a trained checkpoint, and that is all that may currently be claimed.

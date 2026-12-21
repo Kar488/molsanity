@@ -88,6 +88,49 @@ docstring reword survives.
 Existing `.done` markers are unaffected: `attribution_workers` is already in
 `EXECUTION_ONLY_KEYS`, and the cache is not part of any stage config.
 
+## 2026-12-21 (recoverability measured)
+
+**The matched-pair key IS recoverable --- on 2 of 3 endpoints.**
+`scripts/mmp_recoverability.py`, `results/MMP_RECOVERABILITY.md`,
+`results/mmp_recoverability.json`. 72 arms over GINE x 6 checkpoints x 3
+endpoints x 4 scoring attributors, 60 pairs each: 36 clear the 0.60 floor,
+49 beat the control, median lift +0.105, best 0.993 (KSOL/GuidedBackprop).
+
+**The control is what makes it readable.** Every key rationale is a small
+peripheral fragment by construction, so an attributor whose magnitudes track
+centrality would score below chance without having found or missed anything.
+Each arm is therefore also scored against a same-size random fragment of the
+same molecule under the same attribution. The control lands at 0.50 median
+across all 72 arms, so the lifts are real. This was added after MLM CLint came
+back at 0.073-0.299 in a first pass with no control, where that number was
+suggestive and uninterpretable.
+
+Per endpoint: KSOL 0.748 / +0.254 / 21 of 24. LogD 0.584 / +0.088 / 20 of 24.
+**MLM CLint 0.451 against a 0.501 control, lift -0.050, 8 of 24** --- the
+attributors rank the implicated atoms *below* the molecule's other atoms,
+consistently and on every checkpoint. A pre-registered test may be written for
+KSOL and LogD; writing one for MLM CLint would repeat the CrippenLogP mistake
+with the sign reversed. The key is built identically on all three endpoints, so
+this is a statement about those models, not about the measurements.
+
+**GNNExplainer produced nothing: 18 of 18 arms undefined.** Cause checked
+directly rather than inferred --- on these regression checkpoints its node mask
+is identically zero (min 0, max 0, one unique value over 25 atoms). An
+attributor that scores every atom alike ranks nothing, so it is reported as
+undefined rather than as 0.5. This raises a question about the committed
+`openadmet` arm's GNNExplainer cells, which is NOT settled by this check and is
+now open in `TASKS.md`.
+
+**A head-width bug on the way.** The first run loaded no checkpoint at all: the
+head's width follows `cfg["task"]`, the run config does not carry it, and the
+classification default built a 2-output model that failed every state-dict load
+against these regression checkpoints. Taken from each checkpoint's own `task`
+field instead.
+
+Still not established: that a `fidelity_ratio` drop predicts the loss of *this*
+key's localisation under shift. Nothing here touches a shift split, the signal
+or any coefficient.
+
 ## 2026-12-21 (matched-pair key built)
 
 **The real-molecule answer key exists: 74,129 pair-level entries across all 9

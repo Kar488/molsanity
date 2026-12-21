@@ -1681,6 +1681,35 @@ Open, in priority order:
            pre-registered test until that is measured. The key being large is
            not the key being recoverable; CrippenLogP was large too.
 
+           **RECOVERABILITY MEASURED 2026-12-21,
+           `results/MMP_RECOVERABILITY.md`. The key IS recoverable on 2 of 3
+           endpoints.** 72 arms (GINE, 6 checkpoints x 3 endpoints x 4 scoring
+           attributors, 60 pairs each): 36 clear the 0.60 floor and 49 beat a
+           same-size random fragment of the same molecule, median lift +0.105,
+           best arm 0.993 (KSOL/GuidedBackprop). The control sits at 0.50
+           median across all 72 arms, so the lifts are real and not an artefact
+           of the key's rationales always being small peripheral fragments ---
+           a control without which an inverted AUROC cannot be read at all.
+
+           Per endpoint: KSOL median AUROC 0.748, lift +0.254, 21/24 positive.
+           LogD 0.584, +0.088, 20/24. **MLM CLint 0.451 against a 0.501
+           control, lift -0.050, only 8/24** --- there the attributors rank the
+           experimentally implicated atoms BELOW the molecule's other atoms,
+           consistently. A pre-registered test may be written for KSOL and
+           LogD; writing one for MLM CLint would repeat the CrippenLogP mistake
+           with the sign reversed.
+
+         - **[ ] Does the all-zero GNNExplainer node mask affect the committed
+           `openadmet` arm?** Found while measuring recoverability: on all
+           three OpenADMET regression checkpoints the GNNExplainer wrapper
+           returns a node mask that is identically zero (min 0, max 0, one
+           unique value over 25 atoms), so 18 of 18 recoverability arms were
+           undefined. The `openadmet` arm has GNNExplainer cells that computed
+           coherence and occlusion against that same mask. Whether those cells
+           are affected is NOT established by this check --- it needs the arm's
+           own records read, and `node_attr` is not persisted. Check before
+           quoting any GNNExplainer number from that arm.
+
       4. **[ ] R1.4, edge attributions and post-2021 explainers.** Eq.
          (motifscore) is node-only; no CF-GNNExplainer, RCExplainer, GSAT,
          GFlowExplainer or Myerson/MAGE.

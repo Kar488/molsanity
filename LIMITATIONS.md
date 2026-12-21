@@ -63,6 +63,25 @@ the test that would answer it.
 Recorded also because the result is a positive one, and a positive result is
 where the temptation to overstate lives.
 
+## The matched-pair key is recoverable on two endpoints and inverted on a third 2026-12-21
+
+`results/MMP_RECOVERABILITY.md`. On KSOL and LogD, attributors rank the
+experimentally swapped atoms above the molecule's other atoms, clearly above a
+same-size random fragment of the same molecule (median lifts +0.254 and
++0.088, control on chance). On **MLM CLint they do the opposite**: median AUROC
+0.451 against a 0.501 control, median lift -0.050, 8 of 24 arms positive. The
+key is built identically on all three endpoints, so this is a statement about
+those models and attributors rather than about the measurements.
+
+Three limits follow. The check covers **one backbone** (GINE), because that is
+the only one the OpenADMET arm trained; nothing here says how other
+architectures behave. **GNNExplainer contributes nothing** --- its node mask is
+identically zero on these regression checkpoints, so it ranks nothing and is
+reported as undefined rather than as chance. And recoverability is **not** the
+detector result: nothing here touches a shift split, `fidelity_ratio` or any
+coefficient. It establishes only that a target exists and can be found, which
+is what CrippenLogP lacked.
+
 ## Scope
 
 - **Three of the ground-truth datasets cannot support a shift contrast at all.**

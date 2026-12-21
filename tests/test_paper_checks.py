@@ -836,6 +836,103 @@ def test_conditionals_take_one_branch_not_both():
     assert r"\ifUnknown" in out
 
 
+def test_the_split_rule_verdict_in_the_pdf_follows_its_flag():
+    """The new split rule is the one place the manuscript reports a comparison
+    whose favourable reading is circular. Both branches are written, so the
+    rendered page must carry exactly the one the flag selects -- and when the
+    flag is false the page must not contain the sentence calling the
+    fingerprint rule the harder regime.
+    """
+    import re
+    import subprocess
+
+    root = Path(__file__).resolve().parents[1] / "paper"
+    mac = root / "generated" / "macros.tex"
+    pdf = root / "main.pdf"
+    if not mac.exists() or not pdf.exists():
+        pytest.skip("paper has not been built")
+    text = mac.read_text()
+    if r"\newif\ifSplitRuleSurvives" not in text:
+        pytest.skip("split-rule macros not generated")
+    survives = r"\SplitRuleSurvivestrue" in text
+
+    try:
+        out = subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True,
+                             text=True, timeout=180).stdout
+    except (FileNotFoundError, subprocess.TimeoutExpired):  # pragma: no cover
+        pytest.skip("pdftotext unavailable")
+    flat = re.sub(r"\s+", " ", out)
+
+    harder = "is the harder regime of the two on these datasets"
+    disclaim = "we do not claim the fingerprint rule is the harder regime"
+    if survives:
+        assert harder in flat, "flag is true but the page does not say so"
+        assert disclaim not in flat
+    else:
+        assert disclaim in flat, "flag is false but the page omits the retraction"
+        assert harder not in flat, (
+            "the page claims the fingerprint rule is harder while the "
+            "independent measure does not support it")
+    # Either way the circularity must be stated before the number is read.
+    assert "That comparison is circular and we do not report it as a result" \
+        in flat
+
+
+def test_every_conditional_in_the_body_is_closed():
+    """An unterminated \\if is a latent truncation of the whole paper.
+
+    Found 2026-12-21, pre-existing: `\\ifHasCrossedTie` in the crossed-design
+    section opened and never closed. LaTeX only *warns* -- "(\\end occurred when
+    \\iftrue was incomplete)" -- and the PDF came out right, because the flag
+    was true and TeX simply ran the body. Had the flag ever been false, TeX
+    would have skipped forward looking for the matching \\fi, failed to find
+    one, and swallowed every remaining section. The arm that sets the flag is
+    optional, so that was one re-run away.
+
+    The macro checker cannot see this: it reads the log for *undefined* control
+    sequences, and an unbalanced conditional defines nothing.
+    """
+    import re
+
+    root = Path(__file__).resolve().parents[1] / "paper"
+    tok = re.compile(r"\\(if[A-Za-z]*|else|fi)(?![A-Za-z])")
+    problems = []
+    for name in ("body.tex", "abstract.tex"):
+        path = root / name
+        if not path.exists():
+            continue
+        stack = []
+        for ln, raw in enumerate(path.read_text().split("\n"), 1):
+            line = re.sub(r"(?<!\\)%.*", "", raw)
+            for m in tok.finditer(line):
+                k = m.group(1)
+                if k == "fi":
+                    if stack:
+                        stack.pop()
+                    else:
+                        problems.append(f"{name}:{ln} \\fi with nothing open")
+                elif k == "else":
+                    if not stack:
+                        problems.append(f"{name}:{ln} \\else with nothing open")
+                else:
+                    stack.append((k, ln))
+        problems += [f"{name}:{ln} \\{k} is never closed" for k, ln in stack]
+    assert not problems, "unbalanced conditionals:\n  " + "\n  ".join(problems)
+
+
+def test_the_build_log_reports_no_incomplete_conditional():
+    """The same defect, caught from the other side. The test above reads the
+    source; this reads what TeX actually did with it, so a conditional opened
+    inside an \\input generated table is caught too."""
+    log = Path(__file__).resolve().parents[1] / "paper" / "main.log"
+    if not log.exists():
+        pytest.skip("paper has not been built")
+    text = log.read_text(errors="replace")
+    bad = [l for l in text.split("\n") if "was incomplete" in l]
+    assert not bad, "LaTeX reported an incomplete conditional:\n  " + \
+        "\n  ".join(bad)
+
+
 def test_the_live_abstract_states_the_significance_claim_once():
     """Regression for the real instance: both branches shipped at once.
 

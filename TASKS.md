@@ -1761,7 +1761,40 @@ Open, in priority order:
          GFlowExplainer or Myerson/MAGE.
       5. **[ ] R2, one-sided tests.** Cheap: currently explained rather than
          changed.
-      6. **[ ] R2, fingerprint-clustering split.** The degenerate-scaffold
-         problem is disclosed and guarded; no alternative rule was added.
-      7. **[ ] R2, introduction restructure.** The numbered contributions list
-         with macro-driven statistics is still the shape that was objected to.
+      6. **[x] R2, fingerprint-clustering split** (2026-12-21).
+         `molsanity.data.splits.fingerprint_split`: Taylor-Butina on ECFP4 at
+         Tanimoto distance 0.35, whole clusters assigned by the same rule the
+         scaffold split uses, `FINGERPRINT_SPLIT_VERSION` in the cache key.
+         Measured against scaffold and random on all 15 real-molecule datasets
+         that load (`results/SPLIT_RULES.md`); DILI and hERG skipped, PyTDC not
+         installed, logged per Hard Rule 4.
+         **The headline result did not survive its own validity check and is
+         reported as not surviving.** The fingerprint rule leaves fewer test
+         molecules with a close training analogue on 15 of 15 datasets under
+         ECFP4 at 0.65 — the kernel and threshold it clusters on — and on 8 of
+         15 under MACCS at 0.85, sign test p = 1.000. The report states the
+         circularity before the numbers and the verdict branches on the sign
+         test. What may be claimed: an alternative grouping that does not
+         require a shared ring system exists, is wired in, and gives different
+         folds on every dataset. **Still open: no audit cell has been run
+         across a fingerprint split**, so nothing is known about what
+         attributions do under it. That is a sweep, and it must wait for the
+         matched-pair run to finish.
+         Byproduct worth keeping, in LIMITATIONS.md: under the *scaffold*
+         split, 0.620 / 0.622 / 0.600 of test molecules on OpenADMET
+         KSOL / LogD / MLM CLint have an ECFP4 >= 0.65 training neighbour
+         (random: 0.889 / 0.884 / 0.871). The rule halves the leakage and does
+         not remove it, so "scaffold shift" overstates the regime.
+      7. **[x] R2, introduction restructure** (2026-12-21). The nine-item
+         contributions list, each item a paragraph of macro statistics, is
+         replaced by prose organised around the answer-key argument, with
+         section pointers instead of restated numbers. Every statistic removed
+         was checked macro-by-macro to appear later in the body first — all 20
+         sampled did, which is the evidence for the objection. Intro macros
+         ~60 -> 11; 58 pages from 59; `check_macros` clean.
+      8. **[ ] R1.4 edge attributions remains the only untouched R1 item**, and
+         one latent LaTeX defect was fixed in passing: `\ifHasCrossedTie` in
+         body.tex opened and never closed. With that flag false TeX would skip
+         for a `\fi` that does not exist and swallow every remaining section;
+         the arm that sets it is optional. `test_every_conditional_in_the_body_is_closed`
+         and `test_the_build_log_reports_no_incomplete_conditional` now guard it.

@@ -33,6 +33,66 @@ current alongside RESULTS.md.
     SMILES gives 1025. `scaffold_split` now records `frac_grouped` and
     `degenerate` on the `Split` and warns when a partition is not a shift regime.
 
+## A correct scaffold split still leaves most test molecules a near-analogue 2026-12-21
+
+The correction above says a correct scaffold split "leaks none, by
+construction". That is true of what it says — no test molecule shares a
+Bemis-Murcko scaffold with a training molecule — and it is weaker than it
+sounds. Not sharing a ring system is not the same as being unseen chemistry.
+
+Measured on every real-molecule dataset in the study
+(`results/SPLIT_RULES.md`, `scripts/split_rule_comparison.py`): under the
+scaffold split, the share of test molecules whose nearest training neighbour
+sits at ECFP4 Tanimoto >= 0.65 is **0.620 on OpenADMET-KSOL, 0.622 on
+OpenADMET-LogD, 0.600 on OpenADMET-MLM, 0.639 on BACE and 0.299 on
+Lipophilicity** — against 0.889, 0.884, 0.871, 0.873 and 0.539 for a random
+split. The scaffold rule roughly halves the leakage on these datasets; it does
+not remove it. On the three OpenADMET endpoints, which carry the paper's
+matched-pair key and its flagship no-ground-truth axis, a clear majority of
+test molecules have a close analogue in training.
+
+What this does and does not do to the paper's claims:
+
+- It does **not** invalidate the shift contrast. The random arm is measured on
+  the same molecules and is substantially leakier on every dataset, so
+  scaffold-vs-random remains a real contrast in degree.
+- It **does** mean "scaffold shift" overstates what the regime is. The honest
+  description is a partition with no shared ring systems and considerable
+  residual similarity, and the degree of residual similarity differs by
+  dataset by a factor of two.
+- A near-neighbour is not proof of leakage, and its absence is not proof of
+  none: two molecules below any similarity threshold can still share the
+  substructure that drives the endpoint. That is the paper's own premise, and
+  it cuts both ways here.
+
+## The fingerprint-clustering split is an alternative, not an improvement 2026-12-21
+
+`fingerprint_split` (Taylor-Butina on ECFP4, Tanimoto distance 0.35) was added
+as the alternative grouping rule asked for in review. It must not be presented
+as the harder regime, and the reason is a circularity worth stating plainly:
+the rule clusters at ECFP4 Tanimoto 0.65 and the leakage measure counts
+neighbours at ECFP4 Tanimoto 0.65, so it is scored on the quantity it
+optimises. Under that measure it wins on **15 of 15** datasets. Under MACCS
+keys at 0.85 — a different representation the clustering did not use — it wins
+on **8 of 15**, which an exact two-sided sign test puts at p = 1.000. The clean
+ECFP4 result is attributable to the shared kernel.
+
+What survives: an alternative grouping rule that does not require a shared ring
+system, measured, wired into the pipeline and available; its folds differ from
+the scaffold rule's on every dataset here. **No audit cell has been run across
+a fingerprint split**, so nothing is known about what attributions do under it.
+
+Two further limits, both measured in `tests/test_fingerprint_split.py`:
+
+- The 0.65 threshold is size-dependent. One para substituent on a
+  25-heavy-atom series leaves similarity at ~0.77 and the series clusters; the
+  same substitution on a 16-heavy-atom biaryl gives ~0.60 and it does not.
+  Small-molecule datasets therefore cluster less than their chemistry suggests.
+- Morgan radius-2 environments repeat along an unbranched chain, so n-alkanol
+  homologues from C6 to C10 have *identical* fingerprints and cluster at any
+  cutoff. There the Murcko rule, which gives each its own acyclic bucket, is
+  the stricter of the two.
+
 ## The one validated label-free signal is validated on synthetic graphs only 2026-12-21
 
 `fidelity_ratio` passed a pre-registered, powered out-of-sample test

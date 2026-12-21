@@ -423,3 +423,55 @@ Also found while validating the new per-split scoring path: its report asserted
 "MLM CLint is absent" while printing a table of MLM CLint arms — a true table
 under a false sentence, the same defect `crippen_posthoc.report` had. Every
 exclusion sentence now branches on whether that thing is in fact absent.
+
+## 2026-12-21 — the alternative split rule, and what it did not show
+
+While the matched-pair run trains, the cheap half of R2 landed: an alternative
+to the Bemis-Murcko grouping. `molsanity/data/splits.py` gains
+`fingerprint_split`, Taylor-Butina clustering of ECFP4 fingerprints at Tanimoto
+distance 0.35, assigning whole clusters to folds by the *same* rule the scaffold
+split uses — `_assign_groups` is lifted from `scaffold_split`, which is left
+untouched, and a test feeds the helper the scaffold split's own groups and
+asserts it reproduces the scaffold split's own folds. `FINGERPRINT_SPLIT_VERSION`
+enters the cache key only for cells using the new kind, so nothing already
+running was invalidated.
+
+The first version of the comparison looked like a clean win: the fingerprint
+rule left fewer test molecules with a close training analogue on 15 of 15
+datasets. It was circular. The rule clusters at ECFP4 Tanimoto 0.65 and the
+leakage column counted neighbours at ECFP4 Tanimoto 0.65 — it was being scored
+on the quantity it optimises, with its own kernel and its own threshold. Adding
+MACCS keys at 0.85, a representation with no circular atom environments in it,
+the count falls to **8 of 15, exact two-sided sign test p = 1.000**. The report
+now states the circularity before the result and the verdict branches on the
+sign test rather than on which count is larger — 8 to 7 read as "the ordering
+survives" under the first version of that logic, which is how a coin flip gets
+written up as a finding.
+
+The uncomfortable number is about the *scaffold* split, not the new one. Under
+it, the share of test molecules with an ECFP4 >= 0.65 training neighbour is
+0.620 on OpenADMET-KSOL, 0.622 on LogD, 0.600 on MLM CLint and 0.639 on BACE,
+against 0.889/0.884/0.871/0.873 random. The scaffold rule halves the leakage;
+it does not remove it. "Scaffold shift" overstates the regime, and
+LIMITATIONS.md now says so in those words.
+
+Also fixed, pre-existing and latent: `\ifHasCrossedTie` in body.tex opened and
+never closed. LaTeX only warns, and the PDF came out right because the flag was
+true — but the arm that sets it is optional, and with the flag false TeX would
+have skipped forward for a `\fi` that does not exist and swallowed every
+remaining section. Two tests now guard it, one reading the source and one
+reading the build log.
+
+The introduction was restructured per R2: the nine-item contributions list, each
+item a paragraph of macro statistics, is now prose with section pointers. Every
+statistic removed from it already appeared later in the body — checked
+macro-by-macro before deleting, which is itself the evidence for the objection.
+Intro macro count falls from ~60 to 11; the paper is 58 pages from 59.
+
+Operational note, measured rather than assumed: per-epoch training cost on
+OpenADMET-KSOL (3076 training molecules, batch 64) is GCN ~2.4 s, GAT ~16 s,
+AttentiveFP ~18 s, MPNN ~21 s, GINE ~22 s under contention — so one 150-epoch
+MPNN or GINE is the better part of an hour, and the 60-training matrix is
+13-15 h, not the 4 h a casual look at the early cells suggested. Running the
+comparison sweep three times alongside it was the reason a single MPNN cell sat
+72 minutes without logging. Heavy jobs on this box must be serial.

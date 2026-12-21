@@ -3654,6 +3654,69 @@ def macros():
         print(f"  matched-pair key macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # The alternative grouping rule asked for in review, and the reason its
+    # headline result is not reported as one. The ECFP4 column is circular --
+    # the rule clusters on that kernel at that threshold -- so the verdict is
+    # decided by the MACCS column and an exact sign test over the datasets.
+    # Both counts are emitted so the manuscript can show the disagreement
+    # rather than assert a conclusion from it.
+    try:
+        import json as _jsr
+        from math import comb as _comb
+
+        _reposr = Path(__file__).resolve().parents[2]
+        _SR = _jsr.loads(
+            (_reposr / "results" / "split_rule_comparison.json").read_text())
+        _ds = [d for d in _SR["datasets"] if "error" not in d]
+
+        def _wins(key):
+            fp = sc = 0
+            for d in _ds:
+                a = d["rules"].get("fingerprint", {}).get(key)
+                b = d["rules"].get("scaffold", {}).get(key)
+                if a is None or b is None:
+                    continue
+                if a < b:
+                    fp += 1
+                elif b < a:
+                    sc += 1
+            return fp, sc
+
+        _ef, _es = _wins("frac_test_with_train_analogue")
+        _mf, _ms = _wins("frac_test_with_train_analogue_maccs")
+        _n = _mf + _ms
+        _p = (min(1.0, 2.0 * sum(_comb(_n, i) for i in range(min(_mf, _ms) + 1))
+                  / (2.0 ** _n)) if _n else 1.0)
+        add("splitRuleDatasets", str(len(_ds)))
+        add("splitRuleEcfpThreshold", f"{_SR['nn_threshold']:.2f}")
+        add("splitRuleMaccsThreshold", f"{_SR['maccs_threshold']:.2f}")
+        add("splitRuleEcfpWinsFp", str(_ef))
+        add("splitRuleEcfpWinsScaffold", str(_es))
+        add("splitRuleMaccsWinsFp", str(_mf))
+        add("splitRuleMaccsWinsScaffold", str(_ms))
+        add("splitRuleSignP", f"{_p:.3f}")
+        _byname = {d["dataset"]: d for d in _ds}
+        for _nm, _k in (("OpenADMET-KSOL", "Ksol"), ("OpenADMET-LogD", "Logd"),
+                        ("OpenADMET-MLM", "Mlm"), ("BACE", "Bace"),
+                        ("Lipophilicity", "Lipo")):
+            _d = _byname.get(_nm)
+            if not _d:
+                continue
+            for _rule, _rk in (("scaffold", "Scaffold"), ("random", "Random"),
+                               ("fingerprint", "Fingerprint")):
+                _v = _d["rules"].get(_rule, {}).get(
+                    "frac_test_with_train_analogue")
+                if _v is not None:
+                    add(f"splitLeak{_rk}{_k}", f"{_v:.3f}")
+        # The verdict as a flag, so the prose cannot claim the wrong one.
+        add_flag("SplitRuleSurvives", _p < 0.05 and _mf > _ms)
+        add_flag("HasSplitRules", True)
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasSplitRules", False)
+        add_flag("SplitRuleSurvives", False)
+        print(f"  split-rule comparison macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
     # Beat 2 of the argument: whether a benchmark's answer key is valid is a
     # property of the (model, benchmark) PAIR. These numbers lived only in
     # results/RESULTS.md, so the manuscript could not state the finding it now

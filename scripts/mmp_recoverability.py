@@ -126,6 +126,7 @@ def load_model(run: Path, dataset: str, backbone: str, model_cfg: dict,
             continue
         model.eval()
         out.append({"checkpoint": path.name, "model": model,
+                    "task": payload.get("task", "graph-classification"),
                     "test_rmse": payload.get("test_rmse")})
     if not out:
         raise FileNotFoundError(f"no final checkpoints in {ckpt_dir}")
@@ -166,8 +167,21 @@ def _random_rationale(n_atoms: int, size: int, rng) -> list[int]:
 
 
 def run_arm(pairs: list[dict], model, attributor_name: str,
-            max_pairs: int, seed: int = 0) -> dict:
-    attributor = build_attributor(attributor_name, model)
+            max_pairs: int, seed: int = 0,
+            task: str = "graph-regression", ig_steps: int = 50) -> dict:
+    """Score one (checkpoint, attributor) against the key.
+
+    ``task`` is **not** optional in practice. ``build_attributor`` defaults it
+    to ``graph-classification``, which sets the explainer's mode to
+    ``multiclass_classification``; applied to a one-output regression head,
+    GNNExplainer's objective is degenerate and its node mask comes back
+    identically zero. The first version of this script omitted the argument and
+    recorded 18 of 18 undefined GNNExplainer arms as a property of the
+    checkpoints. It was a property of the call. The pipeline
+    (``run_all.run_cell``) always passed it; only this script did not.
+    """
+    attributor = build_attributor(attributor_name, model, task=task,
+                                  ig_steps=ig_steps)
     rng = np.random.default_rng(seed)
     scores: list[float] = []
     control: list[float] = []
@@ -236,12 +250,14 @@ def main(argv=None) -> int:
 
     cfg = yaml.safe_load((args.run / f"{args.run.name}.yaml").read_text())
     model_cfg = cfg["model"]
+    ig_steps = cfg.get("budget", {}).get("ig_steps", 25)
     endpoints = args.endpoint or list(DATASETS)
 
     out: dict = {
         "floor": FLOOR, "backbone": args.backbone,
         "max_pairs_per_arm": args.max_pairs,
         "run": str(args.run), "key": str(args.key),
+        "ig_steps": ig_steps,
         "note": ("Per-(pair, molecule) AUROC: does the attributor rank this "
                  "pair's changed atoms above the molecule's other atoms. Not a "
                  "claim that the core is unimportant in general."),
@@ -273,7 +289,9 @@ def main(argv=None) -> int:
                 continue
             for name in ATTRIBUTORS:
                 try:
-                    res = run_arm(pairs, entry["model"], name, args.max_pairs)
+                    res = run_arm(pairs, entry["model"], name, args.max_pairs,
+                                  task=entry.get("task", "graph-regression"),
+                                  ig_steps=ig_steps)
                 except Exception as exc:  # noqa: BLE001
                     res = {"error": f"{type(exc).__name__}: {exc}"}
                 row = {"endpoint": endpoint, "backbone": args.backbone,

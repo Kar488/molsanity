@@ -241,3 +241,40 @@ def test_the_committed_result_carries_the_control():
         pytest.skip("no scored arms")
     assert any("control_mean_auroc" in a for a in scored), (
         "a recoverability result without its control cannot be interpreted")
+
+
+# --------------------------------------------------------------------------
+# The task argument is not optional
+# --------------------------------------------------------------------------
+
+def test_the_scorer_passes_the_task_to_the_attributor():
+    """`build_attributor` defaults to graph-classification, whose explainer
+    mode is multiclass. Against a one-output regression head GNNExplainer's
+    objective degenerates and the node mask comes back identically zero. The
+    first version of this script omitted the argument and recorded 18 of 18
+    undefined GNNExplainer arms as a property of the checkpoints. It was a
+    property of the call."""
+    import inspect
+    from scripts import mmp_recoverability as R
+    sig = inspect.signature(R.run_arm)
+    assert "task" in sig.parameters
+    assert sig.parameters["task"].default == "graph-regression"
+    src = inspect.getsource(R.run_arm)
+    assert "task=task" in src
+    assert "ig_steps=ig_steps" in src
+
+
+def test_the_task_comes_from_the_checkpoint_payload_not_a_default():
+    import inspect
+    from scripts import mmp_recoverability as R
+    src = inspect.getsource(R.load_model)
+    assert 'payload.get("task"' in src
+    assert 'entry.get("task"' in inspect.getsource(R.main)
+
+
+def test_the_shift_scorer_passes_the_task_too():
+    import inspect
+    from scripts import mmp_shift_test as M
+    sig = inspect.signature(M.score_split)
+    assert sig.parameters["task"].default == "graph-regression"
+    assert "task=task" in inspect.getsource(M.score_split)

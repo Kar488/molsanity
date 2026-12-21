@@ -392,3 +392,34 @@ instances in multi-member motif groups, none degenerate. Recorded in
 return will be a real confirmation or a real null, not a void run — which,
 given what CrippenLogP just turned out to be, is the whole reason that gate
 was written.
+
+## 2026-12-21 — a bug in the analysis scripts, caught before the test read a coefficient
+
+`build_attributor(name, model)` defaults `task="graph-classification"`, which
+sets the explainer's mode to `multiclass_classification`. Applied to a
+one-output regression head, GNNExplainer's objective is degenerate and its node
+mask comes back **identically zero**. `scripts/mmp_recoverability.py` never
+passed the argument, so all 18 of its GNNExplainer arms were undefined by
+construction, and `results/MMP_RECOVERABILITY.md` recorded that as a property of
+the checkpoints. It was a property of the call: on the same checkpoint the mask
+has 1 unique value in classification mode and 24 in regression mode.
+
+`run_all.run_cell` has always passed `task=task`, so **no pipeline cell and no
+committed result is affected**. The committed `openadmet` aggregates agree —
+GNNExplainer's `atom_gini` is 0.077/0.084 and `occ_spearman` 0.428/0.235, low
+but not degenerate, where a zero mask would give gini exactly 0. That closes the
+open question about whether the committed GNNExplainer cells were contaminated:
+they were not.
+
+The consequence lands on `results/PREREGISTRATION_mmp_shift.md`, which excluded
+GNNExplainer from the registered arm set *and gave this measurement as the
+reason*. The exclusion rests on a bug. The run is still training and **no
+coefficient of the registered test has been computed**, so the correct remedy is
+an amendment written now, before any result exists, not a quiet change later.
+Both scripts now take the task from each checkpoint's own payload, pass
+`ig_steps` from the run budget, and three tests pin it.
+
+Also found while validating the new per-split scoring path: its report asserted
+"MLM CLint is absent" while printing a table of MLM CLint arms — a true table
+under a false sentence, the same defect `crippen_posthoc.report` had. Every
+exclusion sentence now branches on whether that thing is in fact absent.

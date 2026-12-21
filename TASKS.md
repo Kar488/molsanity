@@ -1699,16 +1699,30 @@ Open, in priority order:
            LogD; writing one for MLM CLint would repeat the CrippenLogP mistake
            with the sign reversed.
 
-         - **[ ] Does the all-zero GNNExplainer node mask affect the committed
-           `openadmet` arm?** Found while measuring recoverability: on all
-           three OpenADMET regression checkpoints the GNNExplainer wrapper
-           returns a node mask that is identically zero (min 0, max 0, one
-           unique value over 25 atoms), so 18 of 18 recoverability arms were
-           undefined. The `openadmet` arm has GNNExplainer cells that computed
-           coherence and occlusion against that same mask. Whether those cells
-           are affected is NOT established by this check --- it needs the arm's
-           own records read, and `node_attr` is not persisted. Check before
-           quoting any GNNExplainer number from that arm.
+         - **[x] Does the all-zero GNNExplainer node mask affect the committed
+           `openadmet` arm? No --- and the zero mask was never a property of
+           the checkpoints.** `build_attributor(name, model)` defaults
+           `task="graph-classification"`, which sets the explainer's mode to
+           `multiclass_classification`; against a one-output regression head
+           GNNExplainer's objective is degenerate and its node mask comes back
+           identically zero. `scripts/mmp_recoverability.py` omitted the
+           argument, so all 18 of its GNNExplainer arms were undefined by
+           construction. On the same checkpoint
+           (`gine_01cf05febeb155e4.pt`, LogD) the mask is identically zero in
+           classification mode (1 unique value) and varied in regression mode
+           (24 unique values over 24 atoms, range 1.97--3.52).
+           `run_all.run_cell` has always passed `task=task`
+           (`molsanity/run_all.py:335-336`), so no pipeline cell was affected,
+           and the committed arm's aggregates agree: GNNExplainer's
+           `atom_gini` is 0.077 (random) / 0.084 (scaffold) and
+           `occ_spearman` 0.428 / 0.235 --- low, near-uniform, but not
+           degenerate, where an identically-zero mask would give gini exactly
+           0. **The committed `openadmet` GNNExplainer cells stand.** The bug
+           was confined to the two analysis scripts and is fixed in both, with
+           the task taken from each checkpoint payload and three tests pinning
+           it. Consequence: the GNNExplainer exclusion in
+           `results/PREREGISTRATION_mmp_shift.md` rests on a faulty
+           measurement and needs an amendment --- see the item below.
 
       4. **[ ] R1.4, edge attributions and post-2021 explainers.** Eq.
          (motifscore) is node-only; no CF-GNNExplainer, RCExplainer, GSAT,

@@ -151,17 +151,25 @@ def load_model(path: Path, backbone: str, model_cfg: dict, sample):
 
 
 def score_split(pairs: list[dict], model, attributor_name: str,
-                max_pairs: int, seed: int = 0) -> dict:
+                max_pairs: int, seed: int = 0,
+                task: str = "graph-regression", ig_steps: int = 50) -> dict:
     """Pair-level key AUROC for one checkpoint, with the same-size control.
 
     Identical in substance to `mmp_recoverability.run_arm`: the shared
     `pair_auroc` and `_random_rationale` are imported from it rather than
     copied, so the target cannot drift from the quantity the recoverability
     check measured and the pre-registration names.
+
+    ``task`` must be passed. ``build_attributor`` defaults to
+    ``graph-classification``, whose explainer mode is multiclass; against a
+    one-output regression head GNNExplainer's objective degenerates and the
+    node mask is identically zero. Omitting it is what made the recoverability
+    check report 18 of 18 undefined GNNExplainer arms.
     """
     from torch_geometric.utils import from_smiles
 
-    attributor = build_attributor(attributor_name, model)
+    attributor = build_attributor(attributor_name, model, task=task,
+                                  ig_steps=ig_steps)
     rng = np.random.default_rng(seed)
     scores: list[float] = []
     control: list[float] = []
@@ -238,6 +246,7 @@ def build_arms(run: Path, landed: Path, key: Path, cfg: dict,
 
     arms: list[dict] = []
     seeds = cfg.get("seeds", [cfg.get("seed", 0)])
+    ig_steps = cfg.get("budget", {}).get("ig_steps", 25)
     for ds in datasets:
         endpoint, pairs = keys[ds]
         for backbone in backbones:
@@ -253,8 +262,10 @@ def build_arms(run: Path, landed: Path, key: Path, cfg: dict,
                         if not path.is_file():
                             errors[(split_kind, seed)] = f"absent: {path.name}"
                             continue
-                        models[(split_kind, seed)] = load_model(
-                            path, backbone, model_cfg, sample)[0]
+                        mdl, payload = load_model(
+                            path, backbone, model_cfg, sample)
+                        models[(split_kind, seed)] = (
+                            mdl, payload.get("task", "graph-regression"))
                     except Exception as exc:  # noqa: BLE001
                         errors[(split_kind, seed)] = f"{type(exc).__name__}: {exc}"
             for attributor in attributors:
@@ -265,12 +276,14 @@ def build_arms(run: Path, landed: Path, key: Path, cfg: dict,
                 for split_kind in (CONTROL_SPLIT, SHIFT_SPLIT):
                     pooled, ctrl, undef = [], [], 0
                     for seed in seeds:
-                        model = models.get((split_kind, seed))
-                        if model is None:
+                        got = models.get((split_kind, seed))
+                        if got is None:
                             continue
+                        model, task = got
                         try:
                             r = score_split(pairs, model, attributor,
-                                            max_pairs, seed=seed)
+                                            max_pairs, seed=seed, task=task,
+                                            ig_steps=ig_steps)
                         except Exception as exc:  # noqa: BLE001
                             row.setdefault("score_errors", []).append(
                                 f"{split_kind}/seed-{seed}: "

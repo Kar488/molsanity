@@ -2051,3 +2051,29 @@ has not been done mid-run rather than why it should not be done.
 The post-2021 explainers R1 named individually -- CF-GNNExplainer, RCExplainer,
 GSAT, GFlowExplainer, Myerson/MAGE -- are still absent. None ships with PyG, so
 each needs a third-party implementation wrapped rather than a one-line adapter.
+
+## PyTDC cannot be installed in this container, so DILI and hERG are frozen 2026-12-21
+
+The DILI and hERG arms were audited in an earlier environment and their results
+stand. They cannot be *re-derived* here: PyTDC does not build in this container,
+so any new analysis that needs to load those datasets skips them.
+
+The cause is specific and reproducible, not a missing-package accident. PyTDC
+ships no wheel for any of its 66 released versions — all 66 are source
+distributions — and its `setup.py` fails on this platform with
+`AttributeError: install_layout`, an attribute that Debian's patched distutils
+supplies and this environment's setuptools does not. Tried and failed
+identically: the current 1.1.15 and the older 0.4.17, with and without pip's
+build isolation. It is an environment incompatibility rather than a version
+choice, so pinning a different release does not help.
+
+What this costs, concretely: `scripts/split_rule_comparison.py` names 17
+real-molecule datasets and measures 15, with DILI and hERG recorded as
+`DatasetBlocked` in `results/SPLIT_RULES.md` per Hard Rule 4. Two more datasets
+would not change that comparison's verdict — the independent MACCS measure
+splits 8 to 7 over 15 datasets at an exact sign-test p of 1.000, and two
+additions cannot move a result that far from significance — but the denominator
+is 15 of 17 and is reported as such rather than as "all datasets".
+
+Anyone reproducing this on a Debian-derived image will likely find PyTDC builds
+and the comparison covers 17.

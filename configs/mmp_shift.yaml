@@ -57,6 +57,16 @@ train:
 extra_splits: [random]
 
 cells:
+# CELL ORDER, 2026-12-21: scheduling only, not content. The 40 cells are
+# unchanged as a SET -- same two endpoints, five backbones, four attributors.
+# The eight MPNN cells are moved to the end because MPNN's edge-conditioned
+# filters cost 99 min per 120-epoch training on these datasets against GAT's
+# 2.4 and GCN's 1.2 (measured from this run's own log), so 11 remaining MPNN
+# trainings are 87% of the remaining compute. Running them last means losing
+# the container costs MPNN rather than everything. `stage_config` keys a
+# `.done` marker on the individual cell, not on the cells list or its order,
+# so no completed cell-run is invalidated by this reordering -- verified
+# before the restart, and `tests/test_cache_invalidation.py` pins the rule.
   - {dataset: OpenADMET-KSOL, backbone: GINE, attributor: IntegratedGradients}
   - {dataset: OpenADMET-KSOL, backbone: GINE, attributor: Saliency}
   - {dataset: OpenADMET-KSOL, backbone: GINE, attributor: InputXGradient}
@@ -69,15 +79,10 @@ cells:
   - {dataset: OpenADMET-KSOL, backbone: GAT, attributor: Saliency}
   - {dataset: OpenADMET-KSOL, backbone: GAT, attributor: InputXGradient}
   - {dataset: OpenADMET-KSOL, backbone: GAT, attributor: GuidedBackprop}
-  - {dataset: OpenADMET-KSOL, backbone: MPNN, attributor: IntegratedGradients}
-  - {dataset: OpenADMET-KSOL, backbone: MPNN, attributor: Saliency}
-  - {dataset: OpenADMET-KSOL, backbone: MPNN, attributor: InputXGradient}
-  - {dataset: OpenADMET-KSOL, backbone: MPNN, attributor: GuidedBackprop}
   - {dataset: OpenADMET-KSOL, backbone: AttentiveFP, attributor: IntegratedGradients}
   - {dataset: OpenADMET-KSOL, backbone: AttentiveFP, attributor: Saliency}
   - {dataset: OpenADMET-KSOL, backbone: AttentiveFP, attributor: InputXGradient}
   - {dataset: OpenADMET-KSOL, backbone: AttentiveFP, attributor: GuidedBackprop}
-
   - {dataset: OpenADMET-LogD, backbone: GINE, attributor: IntegratedGradients}
   - {dataset: OpenADMET-LogD, backbone: GINE, attributor: Saliency}
   - {dataset: OpenADMET-LogD, backbone: GINE, attributor: InputXGradient}
@@ -90,11 +95,17 @@ cells:
   - {dataset: OpenADMET-LogD, backbone: GAT, attributor: Saliency}
   - {dataset: OpenADMET-LogD, backbone: GAT, attributor: InputXGradient}
   - {dataset: OpenADMET-LogD, backbone: GAT, attributor: GuidedBackprop}
-  - {dataset: OpenADMET-LogD, backbone: MPNN, attributor: IntegratedGradients}
-  - {dataset: OpenADMET-LogD, backbone: MPNN, attributor: Saliency}
-  - {dataset: OpenADMET-LogD, backbone: MPNN, attributor: InputXGradient}
-  - {dataset: OpenADMET-LogD, backbone: MPNN, attributor: GuidedBackprop}
   - {dataset: OpenADMET-LogD, backbone: AttentiveFP, attributor: IntegratedGradients}
   - {dataset: OpenADMET-LogD, backbone: AttentiveFP, attributor: Saliency}
   - {dataset: OpenADMET-LogD, backbone: AttentiveFP, attributor: InputXGradient}
   - {dataset: OpenADMET-LogD, backbone: AttentiveFP, attributor: GuidedBackprop}
+
+  # MPNN last, per the note above.
+  - {dataset: OpenADMET-KSOL, backbone: MPNN, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-KSOL, backbone: MPNN, attributor: Saliency}
+  - {dataset: OpenADMET-KSOL, backbone: MPNN, attributor: InputXGradient}
+  - {dataset: OpenADMET-KSOL, backbone: MPNN, attributor: GuidedBackprop}
+  - {dataset: OpenADMET-LogD, backbone: MPNN, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-LogD, backbone: MPNN, attributor: Saliency}
+  - {dataset: OpenADMET-LogD, backbone: MPNN, attributor: InputXGradient}
+  - {dataset: OpenADMET-LogD, backbone: MPNN, attributor: GuidedBackprop}

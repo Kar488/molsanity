@@ -32,10 +32,22 @@
 # each other on all seven non-cell blocks. stage_config() in molsanity/run_all.py
 # hashes the individual cell, the split, the budget, the model and train blocks,
 # the seed, the audit schema, the selection rule and the split fractions -- not
-# the cell list, its order, or the config filename. The consequence that matters
-# here: the GAT and AttentiveFP checkpoints these cells need have already been
-# trained by those two configs, so this arm takes a cache hit on all of them and
-# trains nothing. It is attribution only.
+# the cell list, its order, or the config filename.
+#
+# This block used to end "so this arm takes a cache hit on all of them and
+# trains nothing. It is attribution only." Checked against the disk on
+# 2026-12-21, that is true of six cells and false of four.
+#
+#   MUTAG, MolMotif, MolMotifHard  x {GAT, AttentiveFP}  -- checkpoints exist,
+#     committed under results/artifacts/checkpoints/<dataset>/, cache hit.
+#   Benzene, FluorideCarbonyl      x {GAT, AttentiveFP}  -- NO checkpoint
+#     exists anywhere on disk. Only GINE was committed for those two datasets.
+#
+# scripts/land_arm.py lands audit records and not checkpoints, and the
+# selection_bb_* run directories under /home/user/msruns are gone, so the
+# weights behind those cells in results/artifacts/selection_backbones/ are not
+# recoverable. This arm therefore trains 4 cells x 3 seeds x 2 splits = 24
+# models before it attributes anything. Budget hours, not minutes.
 #
 # Not yet run. Nothing in RESULTS.md or the manuscript reports what attention
 # does under this audit; the adapter is implemented, tested and validated

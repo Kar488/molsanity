@@ -237,3 +237,48 @@ def test_the_response_letter_does_not_still_call_the_headline_undecided():
     assert stale not in text, (
         "R1.5 still describes the paper's headline as an open author decision; "
         "it was decided on 2026-12-21 and the paper was changed")
+
+
+# --------------------------------------------------------------------------- #
+# What the pooled records rest on
+# --------------------------------------------------------------------------- #
+CKPT = ROOT / "results" / "artifacts" / "checkpoints"
+
+
+def test_the_missing_checkpoints_are_declared_not_discovered_again(pooled):
+    """Benzene and FluorideCarbonyl contribute to the pooled result on GAT and
+    AttentiveFP, and the weights behind those cells are gone. That is recorded
+    in LIMITATIONS.md; this checks the record still matches the disk, so the
+    limitation is deleted when it stops being true rather than drifting."""
+    missing = []
+    for ds in ("Benzene", "FluorideCarbonyl"):
+        d = CKPT / ds
+        if not d.is_dir():
+            pytest.skip(f"{ds} checkpoints are not in this tree at all")
+        names = {p.name.split("_")[0] for p in d.glob("*.pt")}
+        for bb in ("gat", "attentivefp"):
+            if bb not in names:
+                missing.append(f"{ds}/{bb}")
+    lim = (ROOT / "LIMITATIONS.md").read_text()
+    if missing:
+        assert "cannot be reproduced" in lim and "selection_backbones" in lim, (
+            f"no checkpoint for {missing}, and LIMITATIONS.md does not say so")
+    else:
+        assert "Four cells in the backbone selection arm cannot be reproduced" \
+            not in lim, ("the checkpoints are back; delete the limitation "
+                         "rather than leaving a false one standing")
+
+
+def test_the_attention_config_prices_itself_honestly():
+    """The old comment claimed a full cache hit. It is quoted in the new one as
+    history, so a bare absence check passes on the quotation -- which is the
+    same mistake this file caught in REVIEWS.md. Check for the correction."""
+    raw = (ROOT / "configs" / "attention.yaml").read_text()
+    # Strip the comment markers before joining lines, or a phrase that wraps
+    # comes back with a '#' wedged into the middle of it.
+    cfg = " ".join(re.sub(r"(?m)^\s*#", "", raw).split())
+    assert "NO checkpoint" in cfg and "24 models" in cfg, (
+        "attention.yaml no longer says that four of its ten cells have no "
+        "checkpoint to hit and must train first")
+    assert "used to end" in cfg, (
+        "the correction no longer says what it corrected")

@@ -148,6 +148,11 @@ SCAFFOLD_SPLIT_VERSION = 3
 #: an unseen rationale, so a corrected rule silently re-labels the shift regime
 #: the attributions were measured in. Same contract as the scaffold version.
 MOTIF_SPLIT_VERSION = 1
+#: Bumped when the fingerprint-clustering partition changes -- the fingerprint
+#: settings, the Butina cutoff or the assignment rule. Same contract as the
+#: scaffold version: a cell audited under an older clustering was measured in a
+#: different shift regime and must not be served from cache.
+FINGERPRINT_SPLIT_VERSION = 1
 
 # Bump whenever the set of statistics a cell computes changes. The .done
 # marker hashes the *config*, and adding a metric does not change the config,
@@ -238,6 +243,8 @@ def stage_config(cell: dict, split_kind: str, cfg: dict, seed: int) -> dict:
         out["split_version"] = SCAFFOLD_SPLIT_VERSION
     if split_kind == "motif":
         out["split_version"] = MOTIF_SPLIT_VERSION
+    if split_kind == "fingerprint":
+        out["split_version"] = FINGERPRINT_SPLIT_VERSION
     return out
 
 

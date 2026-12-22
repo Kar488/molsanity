@@ -13,6 +13,24 @@
 # Idempotent and safe to re-launch after a container restart: run_all skips
 # completed cells by .done marker, and the recoverability step is a pure
 # recomputation over committed checkpoints.
+#
+# The run directory is prepared HERE rather than by hand. The first launch of
+# this script failed in five seconds because the directory had been set up
+# interactively with only a `configs` symlink, and two dependencies that the
+# matched-pair directory happened to have were simply absent:
+#
+#   * `data` -> the repository's data/, without which every dataset resolves
+#     against the run directory and all 24 cells SKIP on a missing CSV. The
+#     loader's paths are relative to the working directory, and run_all runs
+#     from the run directory, not the repository.
+#   * `<dirname>.yaml` inside the run directory, because mmp_recoverability.py
+#     reads its model config from `args.run / f"{args.run.name}.yaml"` -- the
+#     run directory is self-describing by design, so a run directory without
+#     its own config cannot be scored at all.
+#
+# Neither is discoverable from the config file or from a dry run; both are
+# conventions of the run-directory layout. Encoding them in the script is the
+# difference between a procedure and a thing that worked once on one machine.
 set -u
 
 REPO=/home/user/molsanity
@@ -38,7 +56,24 @@ if [ "$CELLS" -lt 240 ]; then
   echo "arm needs relaunching. Hard Rule: one blocker must not halt the rest."
 fi
 
-# 2. Train GINE on HLM CLint, both splits, three seeds.
+# 2. Prepare the run directory. Both links are idempotent; `ln -sfn` replaces a
+#    stale link rather than nesting one inside the directory it points at.
+ln -sfn "$REPO/configs" "$PROBE/configs"
+ln -sfn "$REPO/data"    "$PROBE/data"
+cp -f "$REPO/configs/hlm_probe.yaml" "$PROBE/hlm_probe.yaml"
+
+#    Fail loudly rather than burning an hour of training to discover at the
+#    scoring step that the config is not where the scorer looks for it.
+for required in "$PROBE/configs/hlm_probe.yaml" "$PROBE/hlm_probe.yaml" \
+                "$PROBE/data/OpenADMET/expansion_data_train.csv"; do
+  if [ ! -e "$required" ]; then
+    echo "FATAL: $required is missing; the probe cannot run. Not starting."
+    exit 1
+  fi
+done
+echo "run directory prepared: configs, data, hlm_probe.yaml all present"
+
+# 3. Train GINE on HLM CLint, both splits, three seeds.
 cd "$PROBE" || exit 1
 echo "--- run_all hlm_probe.yaml at $(date -u +'%F %T') ---"
 nice -n 10 python -m molsanity.run_all --config configs/hlm_probe.yaml
@@ -47,7 +82,7 @@ echo "--- run_all exited $? at $(date -u +'%F %T') ---"
 PROBE_CELLS=$(find "$PROBE/artifacts/audit" -name aggregate.json 2>/dev/null | wc -l)
 echo "probe cells: $PROBE_CELLS of 24"
 
-# 3. Score the matched-pair key against those checkpoints. Parameters matched
+# 4. Score the matched-pair key against those checkpoints. Parameters matched
 #    to the published check in results/MMP_RECOVERABILITY.md so the new row is
 #    comparable to the three already there: GINE, 60 pairs per arm, ig_steps 50
 #    from the run budget.

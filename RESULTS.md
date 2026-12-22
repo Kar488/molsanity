@@ -1113,3 +1113,56 @@ model fit (test r² 0.230–0.324) showing through.
 GNNExplainer's inversion of this key now holds on four endpoints of four,
 across two separate runs: KSOL −0.305, MLM CLint −0.343, LogD −0.084, HLM CLint
 −0.226.
+
+### Caco-2: a fifth endpoint in, a sixth out
+
+`results/mmp_recoverability_caco2.json`, 2026-12-22, same parameters. The log10
+transform on both was fixed in `results/CACO2_TRANSFORM_DECISION.md` and
+committed before the dataset specs existed.
+
+| endpoint | 4-gradient AUROC | control | lift | ≥ 0.60 | verdict |
+|---|---:|---:|---:|---:|---|
+| Caco-2 Papp A>B | **0.767** | 0.502 | +0.222 | 21/24 | admissible |
+| Caco-2 Efflux | 0.523 | 0.502 | +0.008 | 10/24 | not admissible |
+
+Papp A>B is the strongest endpoint of the five measured, above KSOL's 0.748,
+and the only one where all four gradient attributors clear the floor on five or
+six checkpoints each (GuidedBackprop 0.811, Saliency 0.790, InputXGradient
+0.741, IntegratedGradients 0.695).
+
+Efflux is an absence rather than an inversion. Its models are weak (scaffold r²
+0.240–0.243), so a weak fit and a failed attributor are not separable from the
+null score; what the probe establishes is that the endpoint has not earned a
+paid-for arm. Inside it, GuidedBackprop clears the floor on 6 of 6 checkpoints
+at 0.678 while IntegratedGradients inverts at 0.261 — the third endpoint on
+which the gradient ranking reorders.
+
+### Two candidate attributors, measured and both rejected
+
+`results/mmp_recoverability_candidates_{hlm,papp}.json`. The admission rule —
+clears the 0.60 floor with positive median lift — was committed before either
+number existed.
+
+| candidate | HLM CLint | Caco-2 Papp A>B | undefined | verdict |
+|---|---:|---:|---:|---|
+| Deconvolution | 0.778 (lift +0.253) | **0.596** (lift +0.036) | 0 | rejected |
+| GraphMask | 0.336 (lift −0.178) | 0.391 (lift −0.128) | 0 | rejected |
+
+Deconvolution is the best single attributor measured on HLM CLint and misses
+the floor on Papp A>B by 0.004. Pooled over both endpoints it returns 0.636 and
+would be admitted; the per-endpoint reading rejects it and is the one taken,
+because the choice between readings was being made after seeing which one
+admits, and because per-endpoint admission would produce the non-uniform arm
+set the draft pre-registration refuses. Reasoning in full in
+`results/MMP_RECOVERABILITY.md`.
+
+GraphMask inverts on both endpoints with `n_undefined` 0 on every arm — a real,
+varied mask pointing the wrong way, not the degenerate-mask artefact that
+affected this file's first GNNExplainer rows. Two mask-learning methods now
+invert this key while the gradient methods do not; no mechanism is claimed.
+
+**Consequence.** The clean endpoint pool for any replacement real-molecule test
+is HLM CLint and Caco-2 Papp A>B, at four gradient attributors and five
+backbones: **40 arms, power 0.456** by
+`scripts/preregistered_test.py::power` at the registered ρ of 0.247 — the same
+size and the same power as the test that came back void.

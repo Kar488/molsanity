@@ -952,3 +952,45 @@ both corrected. `results/CONSENSUS_GATE.md` regenerated for the new
 `paper/body.tex` was thin --- it named no endpoint and no threshold --- and now
 quotes the gate from new macros. `make pdf` builds clean. All 14 regenerated
 figures were byte-identical bar their timestamps and were reverted.
+
+## 2026-12-22 evening — pricing the fourth beat
+
+After the void was accepted, the author asked whether the missing result was
+still reachable. Four cheap probes answered it, in two hours of compute.
+
+**Caco-2, both endpoints, 48 of 48 cells in 45 minutes.** The log10 transform
+was decided from the measured distributions and committed at `b6c5d03` before
+the DatasetSpecs existed, as the draft pre-registration requires. Papp A>B
+clears best of anything measured — 4-gradient AUROC 0.767, lift +0.222, 21 of
+24 arms above the floor, above KSOL's 0.748. Efflux does not clear: 0.523
+against a control of 0.502, lift +0.008, an absence rather than an inversion.
+Both published.
+
+**Two candidate attributors, measured because the arm count was short.** That
+is a motivated reason, so the admission rule — clears the 0.60 floor with
+positive median lift — was committed at `e91e564` before any number existed,
+and a `--attributor` flag was added rather than editing the default list so
+every published row still reproduces from its original command. GraphMask
+inverts on both endpoints (0.336, 0.391) with `n_undefined` 0 on every arm, so
+a real mask pointing the wrong way rather than the degenerate-mask artefact
+that affected the first recoverability report. Deconvolution is the best single
+attributor on HLM CLint at 0.778 and returns **0.596 against a 0.600 floor** on
+Papp.
+
+**The committed rule did not say per-endpoint or pooled, and that ambiguity was
+ours.** Pooled, Deconvolution gives 0.636 and is admitted; per-endpoint it is
+rejected. The per-endpoint reading was taken: the choice was being made after
+seeing which reading admits, and per-endpoint admission would produce exactly
+the non-uniform arm set the draft refuses. Recording 0.596 as a rejection is
+the same act as declining to lower the floor for LogD.
+
+**The answer.** Four gradient attributors, five backbones, two clean endpoints
+= 40 arms, power 0.456 — the same size and the same power as the test that came
+back void. A replacement is not purchasable at better power without a third
+endpoint, and the two remaining candidates (MPPB, MBPB) are the smallest
+columns in the dataset. Recommendation to the author: stop. Nothing further
+was started.
+
+Six endpoints have now been probed against this key and two attributors
+measured and rejected. The detector stays confirmed on synthetic data and open
+on real molecules — and the open state is now priced rather than assumed.

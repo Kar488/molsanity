@@ -2398,9 +2398,58 @@ On the synthetic ground-truth datasets, attention's agreement with ground truth
 is erratic across datasets --- chance overall, inverted on MUTAG, genuinely
 good on MolMotif/GAT --- where the gradient attributors' is consistently high.
 
+A third instance arrived the same evening, on Caco-2 Efflux: GuidedBackprop
+clears the floor on 6 of 6 checkpoints at 0.678 while IntegratedGradients
+inverts at 0.261, on those same six checkpoints. And a fourth, from the
+candidate measurement: Deconvolution is the best single attributor on HLM CLint
+at 0.778 and falls to 0.596 on Caco-2 Papp A>B.
+
 The consequence for this paper and for the field: a ranking of attributors
 established on one dataset or one endpoint is a property of that dataset or
 endpoint, not of the attributors. Every such ranking we report is scoped to
 where it was measured, and the tables should be read that way. We do not know
 how far this generalises, only that two independent probes found it rather than
 not finding it.
+
+## A replacement real-molecule test is not purchasable at better power 2026-12-22
+
+Recorded so the void is not mistaken for an unexamined dead end. After
+Pre-registration 3 came back void, four cheap probes asked whether a clean
+replacement could be built. KSOL and LogD are unusable because their pooled
+coefficient has been seen.
+
+What the probes found. HLM CLint clears the floor (0.607). Caco-2 Papp A>B
+clears it best of anything measured (0.767). Caco-2 Efflux does not (0.523).
+Deconvolution clears on HLM CLint (0.778) and misses on Papp by 0.004 (0.596),
+so it is out of a uniform arm set. GraphMask inverts on both (0.336, 0.391).
+
+That leaves four gradient attributors over five backbones and two endpoints:
+**40 arms, power 0.456** -- the same size and the same power as the test that
+came back void. About a day and a half of training to re-run the same gamble
+with cleaner provenance, and it could come back void again if any arm's key is
+unreadable on a backbone other than the GINE the probes used.
+
+Two endpoints remain unprobed, MPPB and MBPB, at 24.4% and 18.3% coverage.
+They are the smallest columns in the dataset (1,302 and 975 molecules) and
+Caco-2 Efflux has just demonstrated what happens when a model has too little to
+learn, so a third clean endpoint is possible but not likely. They were not
+probed.
+
+The limitation this leaves is the honest one: the detector is confirmed on
+synthetic data, open on real molecules, and the open state is not for want of
+looking. The cost of closing it has been measured rather than guessed.
+
+## Two mask-learning attributors invert the matched-pair key 2026-12-22
+
+GNNExplainer inverts it on four endpoints of four. GraphMask inverts it on both
+endpoints it was measured against. Both are mask-learning methods; the four
+gradient attributors do not do this. In both cases `n_undefined` is 0 on every
+arm, so each produced a real, varied mask and ranked the key's atoms below the
+molecule's other atoms -- distinct from the degenerate-mask artefact that
+affected the first version of `results/MMP_RECOVERABILITY.md`, which was a
+missing `task` argument.
+
+No mechanism is claimed and none is tested. Two methods of one family on
+regression heads is a pattern worth reporting and is not evidence about
+mask-learning methods in general, about classification heads, or about either
+method outside this key.

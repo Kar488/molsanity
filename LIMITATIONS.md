@@ -2018,14 +2018,22 @@ comparison between it and a gradient or mask method is unbalanced in the
 backbones each covers. `molsanity.attributors.BACKBONE_RESTRICTED` names the
 restriction so a report can state it rather than leave a hole.
 
-Nothing is yet known about what attention does under this audit.
-`configs/attention.yaml` exists and no cell of it has been run. The only
-measurements that exist are adapter validations against one committed
-MolMotif/GAT checkpoint -- a non-degenerate edge mask (mean Gini 0.1989, median
-43 distinct values per molecule) and a node ground-truth AUROC averaging 0.737
-over 63 molecules. Those come from a standalone probe at one seed with no logged
-artifact behind them, so they validate that the adapter works and are not
-reported as findings.
+**Updated 2026-12-22: the arm has now been run** --- 60 cell-runs, 60 landed,
+reported in `results/ATTENTION_ARM.md`. What remains limited is the coverage,
+not the evidence: the restriction to GAT and AttentiveFP stands, so the result
+below is a statement about two attention architectures on five datasets, and
+the arm cannot say whether an attention-emitting backbone outside those two
+would behave differently.
+
+Two further limits on reading that arm. First, the earlier standalone probe
+quoted a node ground-truth AUROC of 0.737 on one MolMotif/GAT checkpoint; the
+run measures 0.749--0.756 for MolMotif/GAT, so the probe was representative
+*of that cell* and badly unrepresentative of the arm, whose median across all
+60 cells is 0.496. A single-cell validation is not a sample. Second, the arm
+establishes no mechanism: attention is normalised over a neighbourhood and is
+one factor in a product, so a low weight on an atom does not entail that the
+atom is unused downstream. That is a plausible account of the chance-level
+scores and it is untested here.
 
 ## Attention is unsigned, and the motif score is still node-only 2026-12-21
 
@@ -2342,3 +2350,57 @@ The fix for future arms is to land checkpoints with the records rather than
 leaving them in an ephemeral run directory, which is a change to `land_arm.py`
 and is not made here because the matched-pair run is using that script's output
 layout right now.
+
+## The real-molecule detector test is void, not answered 2026-12-22
+
+Pre-registration 3's validity gate failed on LogD: 10 of 20 arms had a target
+recoverable at the 0.60 floor on the control split, against the 12 required.
+KSOL passed at 20 of 20. The run is therefore **void** and the detector
+question on real molecules is **open**, not answered either way. Details in
+`results/MMP_SHIFT_TEST.md`.
+
+The run did produce a coefficient, ρ = +0.389 at one-tailed p = 0.0066 over 40
+arms, in the registered direction and larger than the registered prediction.
+Nothing is claimed from it and it must not be revived. Half the LogD arms had
+no readable target, so that coefficient is partly a correlation between a real
+signal and noise, and no amount of later argument changes which arms those
+were.
+
+Three repairs were available after the fact and all three are refused for the
+record, because a reader should be able to see that they were considered:
+lowering the 0.60 floor (Amendment 2 fixed it in advance and foresaw this
+failure, so moving it now is the exact degree of freedom the document
+prevents); restricting to KSOL (no per-endpoint secondary analysis was
+pre-specified, and choosing the endpoint that passed after seeing the pooled
+coefficient cannot be distinguished from choosing the endpoint that rescues
+it); and unpooling seeds to reach the arm count (arms from the same
+backbone/attributor at different seeds share a dataset, split and
+architecture). The KSOL-only coefficient has deliberately **not** been
+computed.
+
+`results/PREREGISTRATION_4_DRAFT_endpoint_expansion.md` costed the alternative
+--- buy more endpoints, retest properly --- and the author declined it on
+2026-12-22. That decision leaves this limitation standing rather than resolved.
+
+## Attributor rankings do not transfer between endpoints 2026-12-22
+
+Measured twice on 2026-12-22, from opposite directions, and it qualifies every
+attributor comparison in this work.
+
+On the matched-pair key, the gradient attributors' ranking **reverses** between
+endpoints: IntegratedGradients is the strongest of them on KSOL, LogD and MLM
+CLint (median 0.655) and the weakest on HLM CLint (0.410, above the floor on 1
+checkpoint of 6), while Saliency and InputXGradient invert that order. All five
+attributors read the same six checkpoints per endpoint, so the reordering is
+not explained by model quality.
+
+On the synthetic ground-truth datasets, attention's agreement with ground truth
+is erratic across datasets --- chance overall, inverted on MUTAG, genuinely
+good on MolMotif/GAT --- where the gradient attributors' is consistently high.
+
+The consequence for this paper and for the field: a ranking of attributors
+established on one dataset or one endpoint is a property of that dataset or
+endpoint, not of the attributors. Every such ranking we report is scoped to
+where it was measured, and the tables should be read that way. We do not know
+how far this generalises, only that two independent probes found it rather than
+not finding it.

@@ -15,11 +15,11 @@
 \newcommand{\nRunSeeds}{3}
 \newcommand{\runSeedList}{0, 1, 2}
 \newcommand{\archiveTag}{\texttt{v1.0.0-jcheminf}}
-\newcommand{\archiveNArms}{14}
+\newcommand{\archiveNArms}{16}
 \newcommand{\archiveNArmsInTag}{1}
-\newcommand{\archiveNArmsNotInTag}{13}
-\newcommand{\archiveArmsNotInTag}{\texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{187}
+\newcommand{\archiveNArmsNotInTag}{15}
+\newcommand{\archiveArmsNotInTag}{\texttt{attention}, \texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{mmp\_shift}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
+\newcommand{\archiveNCommitsSinceTag}{198}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -1820,9 +1820,9 @@
 \newcommand{\worstDivergentComparable}{55}
 \newif\ifHasTierOneTies
 \HasTierOneTiestrue
-\newcommand{\nConsensusRoots}{13}
-\newcommand{\nConsensusArms}{2,394}
-\newcommand{\nConsensusFamilies}{402}
+\newcommand{\nConsensusRoots}{14}
+\newcommand{\nConsensusArms}{2,634}
+\newcommand{\nConsensusFamilies}{462}
 \newcommand{\nConsensusFlagged}{2}
 \newcommand{\nConsensusFlaggedStored}{10}
 \newcommand{\nConsensusRepaired}{8}
@@ -2126,20 +2126,41 @@
 \TransferSurvivesCentringtrue
 \newif\ifHasTransfer
 \HasTransfertrue
-\newif\ifHasMmp
-\HasMmpfalse
+\newcommand{\mmpArms}{40}
+\newcommand{\mmpArmsFormed}{40}
+\newcommand{\mmpOutcome}{void}
+\newcommand{\mmpFloor}{0.60}
+\newcommand{\mmpPairs}{60}
+\newcommand{\mmpEndpoints}{KSOL, LogD}
+\newcommand{\mmpEndpointCount}{2}
+\newcommand{\mmpMeasurable}{30}
+\newcommand{\mmpGateFailedEndpoints}{LogD}
+\newcommand{\mmpGatePassedEndpoints}{KSOL}
+\newcommand{\mmpGateRequired}{12}
+\newcommand{\mmpGateFailedMeasurable}{10}
+\newcommand{\mmpGateFailedArms}{20}
+\newcommand{\mmpGatePassedMeasurable}{20}
+\newcommand{\mmpGatePassedArms}{20}
+\newif\ifMmpGateOneEndpointFailed
+\MmpGateOneEndpointFailedtrue
+\newcommand{\mmpRho}{+0.389}
+\newcommand{\mmpP}{0.0066}
+\newcommand{\mmpN}{40}
+\newcommand{\mmpRankVar}{15.1}
 \newif\ifHasMmpRho
-\HasMmpRhofalse
+\HasMmpRhotrue
 \newif\ifMmpConfirmed
 \MmpConfirmedfalse
 \newif\ifMmpNotConfirmed
 \MmpNotConfirmedfalse
 \newif\ifMmpVoid
-\MmpVoidfalse
+\MmpVoidtrue
 \newif\ifMmpUnderpowered
 \MmpUnderpoweredfalse
 \newif\ifMmpGatePassed
 \MmpGatePassedfalse
+\newif\ifHasMmp
+\HasMmptrue
 \newcommand{\mmpRecArms}{90}
 \newcommand{\mmpRecFloor}{0.60}
 \newcommand{\mmpLiftKsol}{+0.254}

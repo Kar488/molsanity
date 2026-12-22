@@ -3343,9 +3343,35 @@ What it does establish is that the real-molecule test is now possible and has
 been run, which is the gap that section reported as missing.
 \else
 \ifMmpVoid
-The registered test on this key is void: its validity gate failed, so the
-coefficient it produced is uninformative in both directions and is reported
-only so that it cannot be computed again later and presented as new.
+The registered test on this key is void. Its validity gate requires that at
+least \mmpGateRequired{} arms per endpoint have a recoverable target on the
+control split, and \mmpGateFailedEndpoints{} returned
+\mmpGateFailedMeasurable{} of \mmpGateFailedArms{};
+\mmpGatePassedEndpoints{} passed with \mmpGatePassedMeasurable{} of
+\mmpGatePassedArms{}. On the arms that failed, the attributors do not locate
+the key above \mmpFloor{} even on the easier split, so there is nothing there
+for a shift to degrade and a change in the target is a change in noise. A
+predictor cannot be graded against a target that was never readable.
+
+This is not a null result. A null would be a test that ran and found nothing,
+which we would report as a failure to replicate; this is a test that did not
+run. The coefficient it nonetheless produced was $\rho = \mmpRho{}$ at a
+one-tailed $p$ of \mmpP{} over \mmpN{} arms, in the registered direction and
+larger than the registered prediction. We report it for one reason only: so
+that it cannot be computed again later and presented as new. It is
+uninformative in both directions and we claim nothing from it.
+
+We note what this cost, because the cost is the point. The floor of
+\mmpFloor{} was fixed before the run, and an amendment to the
+pre-registration recorded in advance that \mmpGateFailedEndpoints{} might
+fail at that floor and declined to lower it. Lowering it afterwards, or
+restricting the analysis to \mmpGatePassedEndpoints{}, which passed its gate
+on every arm, would each have produced a publishable positive result from
+this run. Neither is available: the pre-registration specifies no
+per-endpoint secondary analysis, and selecting the endpoint that passed
+after seeing a pooled coefficient cannot be distinguished from selecting the
+endpoint that rescues it. The real-molecule test therefore remains open, and
+Section~\ref{sec:transfer} is unaffected.
 \fi
 \fi
 \fi

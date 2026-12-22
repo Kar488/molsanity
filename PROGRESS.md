@@ -889,3 +889,66 @@ levelling, every macro against a live `pooled_summary()`, the split breakdown
 adding up, the three conditional flags following their counts, and the
 introduction, §5.6 and the conclusion each quoting the pooled macros. Guard
 verified to bite by deleting one macro from the opening paragraph.
+
+---
+
+## 2026-12-22 — the matched-pair run finishes, and is void
+
+**Matched-pair arm complete.** `configs/mmp_shift.yaml` finished at 17:36:53
+UTC with `{'done': 240, 'failed': 0, 'skipped': 0, 'running': 0}`. Landed to
+`results/artifacts/mmp_shift` (80 cell directories, 482 files, 67 MB). The run
+logged one non-defect warning: the dissociation figure needs two analysed
+confidence/correctness regimes and this config's 200-molecule evaluation cap
+did not populate two. That figure is not an output this arm was commissioned
+for and nothing downstream reads it.
+
+**HLM CLint probe.** Chained to start on the matrix releasing the cores. It
+failed in five seconds on first launch because the run directory had been set
+up interactively with only a `configs` symlink, missing both the `data` symlink
+(so all 24 cells skipped on a path that does not exist) and its own copy of the
+config (which `mmp_recoverability.py` reads from `<run>/<dirname>.yaml`). The
+pre-launch validation had been run from the repository root, which is not where
+`run_all` executes, so it tested a path the run would never take. Both are now
+created by `scripts/chain_hlm_probe.sh` with a preflight assertion. Nothing was
+lost: skipped cells write no markers and no aggregates. Relaunched and
+completed in 26 minutes, 24 of 24 cells.
+
+**HLM CLint clears the floor** --- median AUROC 0.607 against a control of
+0.505, 13 of 24 gradient arms above 0.60 --- **and reverses the attributor
+ranking**: InputXGradient 0.763 and Saliency 0.742 against IntegratedGradients
+0.410, where IntegratedGradients leads on the other three endpoints. Not noise
+(separated distributions), not the key (same construction, control on chance),
+not model quality (all five attributors read the same six checkpoints). The
+draft Pre-registration 4 was amended against its own interest: its power table
+counts nominal arms and is now recorded as an upper bound.
+
+**Pre-registered test 3 is VOID.** The gate failed on LogD at 10
+target-measurable arms of 12; KSOL passed at 20 of 20. The coefficient came out
+at rho = +0.389, one-tailed p = 0.0066, n = 40 --- registered direction, larger
+than the registered prediction --- and is unusable, reported only so it cannot
+reappear as new. The 0.60 floor was fixed in advance by Amendment 2, which
+foresaw this failure and declined to lower it; that refusal is what the result's
+honesty rests on and it cost a significant finding. Three post-hoc repairs
+(lower the floor, restrict to KSOL, unpool seeds) are refused on the record and
+the KSOL-only coefficient has deliberately not been computed.
+
+**Author decision, 2026-12-22: accept the void.** Pre-registration 4 is marked
+DECLINED rather than deleted, so the costed alternative stays in the record.
+
+**Attention arm run (R1.4).** 60 cell-runs, 60 landed, 0 skipped, 0 failed.
+Median accuracy 0.900, median ground-truth AUROC 0.496; 7 of 60 cells clear
+0.60; MUTAG inverts on both architectures with eleven of twelve cells between
+0.331 and 0.352. Against the objection that the datasets are simply hard: on a
+like-for-like 60-cell comparison the four gradient attributors score 0.719 to
+0.839 and each beats attention 16-4 head-to-head. GAT on MolMotif is a genuine
+success at 0.749-0.756 and is not averaged away. 121 retrained checkpoints
+committed as `configs/attention.yaml` promised.
+
+**Housekeeping.** `test_the_readmes_checkpoint_counts_match_the_committed_tree`
+caught both READMEs quoting 438 models / 839 `.pt` files / 410 MB against a tree
+now holding 499 final + 461 early = 960 files, 447 MB; manifest regenerated and
+both corrected. `results/CONSENSUS_GATE.md` regenerated for the new
+`mmp_shift` rows (2634 cells, 462 arms). The matched-pair void branch in
+`paper/body.tex` was thin --- it named no endpoint and no threshold --- and now
+quotes the gate from new macros. `make pdf` builds clean. All 14 regenerated
+figures were byte-identical bar their timestamps and were reverted.

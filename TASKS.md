@@ -1736,7 +1736,21 @@ Open, in priority order:
            `results/PREREGISTRATION_mmp_shift.md` rests on a faulty
            measurement and needs an amendment --- see the item below.
 
-      3b. **[~] The matched-pair shift test is running, and may come back
+      3b. **[x] The matched-pair shift test ran and came back VOID.**
+         Settled 2026-12-22. The gate failed on LogD at 10 target-measurable
+         arms of the 12 required; KSOL passed at 20 of 20. Reported in
+         `results/MMP_SHIFT_TEST.md` and `RESULTS.md`; the consequences,
+         including the three post-hoc repairs refused, are in
+         `LIMITATIONS.md`. The coefficient the void run produced was
+         rho = +0.389 at one-tailed p = 0.0066 over 40 arms --- in the
+         registered direction and larger than predicted --- and is recorded
+         only so it cannot reappear as new. The author declined the endpoint
+         expansion costed in
+         `results/PREREGISTRATION_4_DRAFT_endpoint_expansion.md` on
+         2026-12-22, so the real-molecule detector question stays open.
+         Original entry follows.
+
+      3b-orig. **[~] The matched-pair shift test is running, and may come back
          void.** `configs/mmp_shift.yaml`, 40 arms, executed by
          `scripts/mmp_shift_test.py` against
          `results/PREREGISTRATION_mmp_shift.md`. Amendment 2 records the
@@ -1780,6 +1794,18 @@ Open, in priority order:
          cell (`hash_config(stage_config(...))` = `e1a48ee568d62d46` for a
          completed GAT cell under both the old and the new config), and is
          waiting on the matched-pair run.
+         **RUN 2026-12-22: 60 cell-runs, 60 landed, 0 skipped, 0 failed.**
+         Median accuracy 0.900 against median ground-truth AUROC 0.496, with
+         7 of 60 cells at or above the 0.60 floor, MUTAG inverted on both
+         architectures, and attention last of seven attributors on a
+         like-for-like 60-cell comparison. Reported in
+         `results/ATTENTION_ARM.md` and `RESULTS.md`. The 121 retrained
+         checkpoints are committed as this config promised, including the
+         first GAT and AttentiveFP weights for Benzene and FluorideCarbonyl.
+         The standalone probe's 0.737 turned out to be representative of its
+         one MolMotif/GAT cell (the run measures 0.749-0.756 there) and
+         unrepresentative of the arm --- recorded in `LIMITATIONS.md`, because
+         that is what a single-cell validation is worth.
          **It was also described here as costing no training. That was wrong,
          and the reason is worth more than the correction.** Checked against the
          disk on 2026-12-21: six of the ten cells hit cache, and four do not,

@@ -1025,3 +1025,91 @@ paper, no such association is demonstrated, because no attributor recovered
 the answer key well enough for the question to have a measurable answer. The
 claim this arm still forbids is the strong one: that the gap tells a
 practitioner a specific rationale is now wrong.
+
+## Attention weights against a known answer key
+
+`configs/attention.yaml`, 2026-12-22: 60 cell-runs, 60 landed, 0 skipped, 0
+failed. Five datasets with certain per-atom ground truth × {GAT, AttentiveFP}
+× {scaffold, random} × 3 seeds. Records at `results/artifacts/attention`, full
+report in `results/ATTENTION_ARM.md`.
+
+Over all 60 cells: **median accuracy 0.900, median ground-truth AUROC 0.496.**
+Twenty-eight of 60 above chance; **7 of 60 at or above the 0.60 floor.** The
+MolMotif AttentiveFP cells carry accuracy 0.98–1.00 against GT AUROC
+0.447–0.451: a task effectively solved whose planted answer key the attention
+weights locate no better than chance.
+
+MUTAG inverts on both architectures. Eleven of its twelve cells fall between
+0.331 and 0.352, one at 0.481 — both backbones, both splits, every seed,
+ranking the mutagenic atoms *below* the molecule's other atoms with a spread of
+a few thousandths.
+
+This is not a property of the datasets. Restricted to the same five datasets,
+the same two backbones, the same two splits and the same three seeds — 60 cells
+per attributor:
+
+| attributor | cells | GT AUROC median | ≥ 0.60 |
+|---|---:|---:|---:|
+| IntegratedGradients | 60 | 0.839 | 47 |
+| GuidedBackprop | 60 | 0.785 | 43 |
+| Saliency | 60 | 0.746 | 44 |
+| InputXGradient | 60 | 0.719 | 42 |
+| PGExplainer | 60 | 0.626 | 32 |
+| GNNExplainer | 60 | 0.526 | 24 |
+| **Attention** | **60** | **0.496** | **7** |
+
+Head-to-head on identical (dataset, backbone, split) cells, out of 20 each: the
+four gradient attributors each beat attention **16–4**; PGExplainer 13–7;
+GNNExplainer 11–9.
+
+GAT on MolMotif is a genuine success at 0.749–0.756 and is not averaged away.
+The validated claim is that attention's agreement with ground truth is erratic
+across datasets in a way the gradient attributors' is not — not that attention
+is always wrong, and not any mechanism for why.
+
+## Pre-registered test 3 on the matched-pair key: VOID
+
+`scripts/mmp_shift_test.py` over the 240-cell arm in
+`results/artifacts/mmp_shift`; report in `results/MMP_SHIFT_TEST.md`,
+pre-registration in `results/PREREGISTRATION_mmp_shift.md`.
+
+The validity gate requires ≥ 12 of 20 arms per endpoint to have a target
+recoverable at ≥ 0.60 on the control split:
+
+| endpoint | arms | target-measurable | median control lift | passes |
+|---|---:|---:|---:|---|
+| KSOL | 20 | 20 | +0.297 | yes |
+| LogD | 20 | **10** | +0.096 | **no** |
+
+Outcome **void**, not null. On half the LogD arms the target is not readable on
+the control split, so a change in it is a change in noise. The failure is
+concentrated by backbone: AttentiveFP 4 of 4 measurable, GINE 3 of 4, then GAT,
+GCN and MPNN 1 of 4 each.
+
+The coefficient the run produced was **ρ = +0.389, one-tailed p = 0.0066, n =
+40, 15.1% of rank variance** — in the registered direction and larger than the
+registered prediction of 0.247. It is recorded so that it cannot be computed
+again later and presented as new, and nothing is claimed from it. The 0.60
+floor was fixed before the run and Amendment 2 recorded in advance that LogD
+might fail at it; lowering the floor afterwards, or restricting the analysis to
+KSOL, would each have yielded a positive result from this run and neither is
+available.
+
+## Matched-pair key recoverability: a fourth endpoint
+
+`results/mmp_recoverability_hlm.json`, 2026-12-22. HLM CLint, 70.6% coverage,
+added by the pre-committed coverage rule and probed on GINE under the published
+parameters. It **clears** the floor: median AUROC 0.607 against a control of
+0.505, median lift +0.069, 16 of 24 gradient arms above zero lift, 13 of 24
+above 0.60.
+
+On this endpoint the gradient attributor ranking **reverses**: InputXGradient
+0.763 and Saliency 0.742 clear the floor on 5 of 6 checkpoints each, while
+IntegratedGradients — the strongest gradient attributor on the other three
+endpoints at 0.655 — manages 0.410 and clears it on 1 of 6. All five
+attributors read the same six checkpoints, so this is not the endpoint's weak
+model fit (test r² 0.230–0.324) showing through.
+
+GNNExplainer's inversion of this key now holds on four endpoints of four,
+across two separate runs: KSOL −0.305, MLM CLint −0.343, LogD −0.084, HLM CLint
+−0.226.

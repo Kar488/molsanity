@@ -3706,6 +3706,26 @@ def macros():
         _meas = sum(v["n_target_measurable"]
                     for v in _MM["validity_gate"]["per_endpoint"].values())
         add("mmpMeasurable", str(_meas))
+        # A void run has to be able to say WHICH endpoint failed the gate and
+        # by how much, or the reader cannot tell a gate that nearly held from
+        # one that collapsed. Named the failing and passing endpoints
+        # separately rather than as a count, because "one of two endpoints
+        # failed" is the kind of sentence a referee rightly distrusts.
+        _pe = _MM["validity_gate"]["per_endpoint"]
+        _failed = sorted(k for k, v in _pe.items() if not v["passes"])
+        _passed = sorted(k for k, v in _pe.items() if v["passes"])
+        add("mmpGateFailedEndpoints", tex(", ".join(_failed)) or "none")
+        add("mmpGatePassedEndpoints", tex(", ".join(_passed)) or "none")
+        add("mmpGateRequired", str(_MM["min_measurable_per_endpoint"]))
+        if _failed:
+            _f = _pe[_failed[0]]
+            add("mmpGateFailedMeasurable", str(_f["n_target_measurable"]))
+            add("mmpGateFailedArms", str(_f["n_arms"]))
+        if _passed:
+            _s = _pe[_passed[0]]
+            add("mmpGatePassedMeasurable", str(_s["n_target_measurable"]))
+            add("mmpGatePassedArms", str(_s["n_arms"]))
+        add_flag("MmpGateOneEndpointFailed", len(_failed) == 1)
         _has_mm_rho = "rho" in _MM
         if _has_mm_rho:
             add("mmpRho", f"{_MM['rho']:+.3f}")
@@ -3728,6 +3748,7 @@ def macros():
         add_flag("MmpVoid", False)
         add_flag("MmpUnderpowered", False)
         add_flag("MmpGatePassed", False)
+        add_flag("MmpGateOneEndpointFailed", False)
         print(f"  matched-pair shift macros unavailable "
               f"({type(exc).__name__}: {exc})")
 

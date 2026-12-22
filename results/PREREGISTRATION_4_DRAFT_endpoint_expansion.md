@@ -1,10 +1,28 @@
-# Pre-registration 4 (DRAFT, CONDITIONAL): widening the real-molecule answer key
+# Pre-registration 4 (DRAFT, CONDITIONAL, DECLINED): widening the real-molecule answer key
 
-**Status: draft. Not in force. No test is running under this document.**
+**Status: DECLINED by the author on 2026-12-22. Never in force. No test has
+ever run under this document and none will under this version of it.**
 
-It takes effect only if Pre-registration 3's validity gate fails and the
-matched-pair run is declared VOID. If that gate passes, this file is deleted
-and nothing in it was ever a commitment.
+Its trigger condition *was* met: Pre-registration 3's gate failed on LogD at
+10 measurable arms of the 12 required, and that run is void. This document was
+therefore live, and the author chose the alternative it names in "The
+alternative this document does not pretend away" below --- accept the void,
+ship with the synthetic confirmation, and do not buy the endpoint expansion.
+
+It is kept rather than deleted. A contingency that was written, triggered,
+costed and then declined is part of the record of how the void was handled; a
+deleted one leaves only the decision and none of the reasoning. Anyone
+reviving it should start from the step-2 result recorded below, which already
+damages its power calculation, and should re-date and re-commit it as a new
+document rather than treating this text as a standing commitment.
+
+Original status header, kept verbatim:
+
+> **Status: draft. Not in force. No test is running under this document.**
+>
+> It takes effect only if Pre-registration 3's validity gate fails and the
+> matched-pair run is declared VOID. If that gate passes, this file is deleted
+> and nothing in it was ever a commitment.
 
 **Written blind.** At the time of writing, 217 of Pre-registration 3's 240
 cells had landed, **no `fidelity_ratio` had been read for any arm of that

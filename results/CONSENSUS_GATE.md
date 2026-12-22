@@ -16,12 +16,13 @@ every records root, by the code the manuscript's macros read.
 | `crossed_hard` | 48 | 8 | 0 | 4 | 0 |
 | `crossed_mm` | 48 | 8 | 0 | 0 | 0 |
 | `crossed_repro` | 24 | 4 | 0 | 0 | 0 |
+| `mmp_shift` | 240 | 60 | 0 | 0 | 0 |
 | `openadmet` | 90 | 18 | 0 | 0 | 0 |
 | `selection` | 210 | 30 | 0 | 0 | 0 |
 | `selection_backbones` | 720 | 120 | 0 | 0 | 0 |
 | `selection_delete` | 180 | 30 | 0 | 0 | 0 |
 | `synthetic_transfer` | 720 | 120 | 0 | 0 | 0 |
-| **total** | **2394** | **402** | 66 | 10 | **2** |
+| **total** | **2634** | **462** | 66 | 10 | **2** |
 
 ## Arms that are not comparable as published
 

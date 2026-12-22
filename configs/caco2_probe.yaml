@@ -1,0 +1,85 @@
+# Caco-2 recoverability probe -- both endpoints, GINE only, deliberately cheap.
+#
+# Purpose. Pre-registration 3 came back VOID: its gate failed on LogD at 10
+# target-measurable arms of the 12 required. A replacement real-molecule test
+# cannot reuse KSOL or LogD -- the pooled coefficient over those 40 arms has
+# been seen, so any test built around them is contaminated regardless of how it
+# is worded. That leaves HLM CLint, which cleared its probe on 2026-12-22, plus
+# whichever of these two Caco-2 endpoints is recoverable.
+#
+# This probe decides whether that replacement test is worth buying:
+#
+#   both endpoints recoverable -> 75 arms (3 endpoints x 5 backbones x
+#     5 attributors), power 0.690 at the registered rho of 0.247
+#   one recoverable           -> 50 arms, power 0.534
+#   neither                   -> 25 arms, power 0.322, and the test is not
+#     worth paying for; the void stands and the paper ships on three beats
+#
+# Those powers are from scripts/preregistered_test.py::power, the same
+# function the pre-registrations use. Two hours spent here decides whether to
+# spend about a day and a half on trainings.
+#
+# Why GINE alone, and why four attributors: identical reasoning to
+# configs/hlm_probe.yaml. The expensive five-backbone matrix is never bought
+# for an endpoint that has not shown its key is readable, and the three
+# non-IG attributors cost ~15 s per cell once the checkpoint is cached, so
+# their audit records come almost free and are what a wider arm would need.
+# GNNExplainer is absent because mmp_recoverability.py builds it itself.
+#
+# Both splits are required: the validity gate turns on key AUROC on the random
+# split and the target is the drop from random to scaffold.
+#
+# The log10 transform on both endpoints was decided from their measured
+# distributions and committed at b6c5d03, BEFORE the DatasetSpecs existed and
+# before any attribution was scored. See
+# results/CACO2_TRANSFORM_DECISION.md. Both probe results are published
+# whatever they say -- MLM CLint inverted and was published, which is the
+# precedent and the whole point of a cheap probe.
+#
+# These endpoints are smaller than the earlier ones: 2,156 and 2,161 molecules
+# against HLM's 3,595 and LogD's 5,039. Expect the trainings to be faster and
+# the models to be weaker; the probe reports test r2 alongside recoverability
+# so a weak fit cannot be mistaken for a weak attributor.
+#
+# Everything below except `cells` is copied unchanged from
+# configs/mmp_shift.yaml, so a checkpoint trained here is trained under the
+# same budget, model and optimiser as the matched-pair arm's.
+
+seed: 0
+seeds: [0, 1, 2]
+occlusion_deleting: true
+
+budget:
+  epochs: 150
+  ig_steps: 50
+  max_eval_molecules: 200
+  attribution_workers: 2
+
+split:
+  kind: scaffold
+  frac_train: 0.6
+  frac_val: 0.1
+
+model:
+  hidden_channels: 64
+  num_layers: 3
+  dropout: 0.5
+  pool: mean
+
+train:
+  lr: 0.001
+  weight_decay: 0.0005
+  batch_size: 64
+  class_weight: true
+
+extra_splits: [random]
+
+cells:
+  - {dataset: OpenADMET-Caco2-Papp, backbone: GINE, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-Caco2-Papp, backbone: GINE, attributor: Saliency}
+  - {dataset: OpenADMET-Caco2-Papp, backbone: GINE, attributor: InputXGradient}
+  - {dataset: OpenADMET-Caco2-Papp, backbone: GINE, attributor: GuidedBackprop}
+  - {dataset: OpenADMET-Caco2-Efflux, backbone: GINE, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-Caco2-Efflux, backbone: GINE, attributor: Saliency}
+  - {dataset: OpenADMET-Caco2-Efflux, backbone: GINE, attributor: InputXGradient}
+  - {dataset: OpenADMET-Caco2-Efflux, backbone: GINE, attributor: GuidedBackprop}

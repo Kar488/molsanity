@@ -77,6 +77,11 @@ DATASETS = {
     # inversion was -- the point of a cheap probe is that it is allowed to
     # come back negative.
     "HLM CLint": "OpenADMET-HLM",
+    # Added 2026-12-22, after the void, as candidates for a replacement
+    # real-molecule test. 7,978 and 7,989 pair-level key entries, neither ever
+    # scored. Published whatever they return.
+    "Caco-2 Permeability Papp A>B": "OpenADMET-Caco2-Papp",
+    "Caco-2 Permeability Efflux": "OpenADMET-Caco2-Efflux",
 }
 
 #: Attributors the OpenADMET arm ran. PGExplainer is excluded because its

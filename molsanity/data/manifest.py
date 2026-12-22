@@ -320,6 +320,47 @@ MANIFEST: dict[str, DatasetSpec] = {
               "recoverability on GINE before any wider arm is paid for.",
         extras={"endpoint": "HLM CLint", "log10": True},
     ),
+    # FIFTH and SIXTH, added 2026-12-22 after Pre-registration 3 came back
+    # VOID. These are the next two columns by the same coverage rule (40.5%
+    # and 40.6%, 2157 and 2161 rows) and they carry 7,978 and 7,989 pair-level
+    # key entries. They exist to answer one question: whether a NEW
+    # pre-registered real-molecule test is purchasable at all. KSOL and LogD
+    # cannot be reused for that -- their pooled coefficient has been seen, so
+    # any test built around them is contaminated -- which leaves HLM CLint
+    # plus whichever of these two is recoverable.
+    #
+    # log10 for both. The reasoning and the measured distributions are in
+    # results/CACO2_TRANSFORM_DECISION.md, committed at b6c5d03, BEFORE these
+    # specs existed and before any attribution was scored, because the draft
+    # pre-registration requires the transform to be fixed in advance.
+    #
+    # Both are probed on GINE only before any wider arm is paid for, and both
+    # probe results are published whatever they say -- MLM CLint inverted and
+    # was published, which is the precedent.
+    "OpenADMET-Caco2-Papp": DatasetSpec(
+        name="OpenADMET-Caco2-Papp", tier=2, task="graph-regression",
+        source="OpenADMET-ExpansionRx Blind Challenge release (HuggingFace: "
+               "openadmet/openadmet-expansionrx-challenge-data)",
+        licence="CC-BY-4.0",
+        loader="openadmet", has_ground_truth=False,
+        notes="Caco-2 apparent permeability, apical to basolateral, "
+              "log10-transformed. No per-atom rationale. Added 2026-12-22 as "
+              "a candidate for a replacement real-molecule test; admissible "
+              "only if the GINE probe clears the 0.60 floor.",
+        extras={"endpoint": "Caco-2 Permeability Papp A>B", "log10": True},
+    ),
+    "OpenADMET-Caco2-Efflux": DatasetSpec(
+        name="OpenADMET-Caco2-Efflux", tier=2, task="graph-regression",
+        source="OpenADMET-ExpansionRx Blind Challenge release (HuggingFace: "
+               "openadmet/openadmet-expansionrx-challenge-data)",
+        licence="CC-BY-4.0",
+        loader="openadmet", has_ground_truth=False,
+        notes="Caco-2 efflux ratio, log10-transformed because a ratio is "
+              "log-normal by construction. No per-atom rationale. Added "
+              "2026-12-22 as a candidate for a replacement real-molecule "
+              "test; admissible only if the GINE probe clears the 0.60 floor.",
+        extras={"endpoint": "Caco-2 Permeability Efflux", "log10": True},
+    ),
     "ESOL": DatasetSpec(
         name="ESOL", tier=2, task="graph-regression",
         source="MoleculeNet via PyG", licence="MoleculeNet (open)",

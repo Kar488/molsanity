@@ -71,6 +71,12 @@ DATASETS = {
     "LogD": "OpenADMET-LogD",
     "KSOL": "OpenADMET-KSOL",
     "MLM CLint": "OpenADMET-MLM",
+    # Added 2026-12-22 for the GINE-only recoverability probe. Its key has
+    # 9,396 pair-level entries and has never been scored against any
+    # attributor. Whatever this probe returns is published, as MLM CLint's
+    # inversion was -- the point of a cheap probe is that it is allowed to
+    # come back negative.
+    "HLM CLint": "OpenADMET-HLM",
 }
 
 #: Attributors the OpenADMET arm ran. PGExplainer is excluded because its

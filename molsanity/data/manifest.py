@@ -263,6 +263,22 @@ MANIFEST: dict[str, DatasetSpec] = {
     # rather than by result: KSOL 96.3%, LogD 94.6%, MLM CLint 84.9%. The two
     # clearance/solubility endpoints span orders of magnitude and are modelled
     # on log10; LogD is already a log-scale quantity and is not transformed.
+    #
+    # A FOURTH was added on 2026-12-22: HLM CLint, 70.6% coverage (3,759 of
+    # 5,326), the next endpoint by that same pre-committed coverage rule. It
+    # is added because `results/MMP_KEY.md` carries 9,396 pair-level key
+    # entries for it and nobody has ever measured whether any attributor
+    # recovers them -- in either direction. The remaining five columns stay
+    # out: Caco-2 Papp 40.5%, Caco-2 Efflux 40.6%, MPPB 24.4%, MBPB 18.3%,
+    # MGMB 4.2% (and MGMB's key has zero labelled atoms).
+    #
+    # Added while Pre-registration 3's matched-pair run was still training and
+    # before any `fidelity_ratio` of that test had been read, so the addition
+    # cannot have been chosen to rescue that test's coefficient. See
+    # `results/PREREGISTRATION_4_DRAFT_endpoint_expansion.md`. Adding a spec
+    # here cannot invalidate a running matrix: `stage_config` in run_all.py
+    # hashes the cell, budget, model, train, seed and schema version, and no
+    # manifest content.
     "OpenADMET-LogD": DatasetSpec(
         name="OpenADMET-LogD", tier=2, task="graph-regression",
         source="OpenADMET-ExpansionRx Blind Challenge release (HuggingFace: "
@@ -291,6 +307,18 @@ MANIFEST: dict[str, DatasetSpec] = {
         notes="Mouse liver microsome intrinsic clearance, log10-transformed. "
               "No per-atom rationale.",
         extras={"endpoint": "MLM CLint", "log10": True},
+    ),
+    "OpenADMET-HLM": DatasetSpec(
+        name="OpenADMET-HLM", tier=2, task="graph-regression",
+        source="OpenADMET-ExpansionRx Blind Challenge release (HuggingFace: "
+               "openadmet/openadmet-expansionrx-challenge-data)",
+        licence="CC-BY-4.0",
+        loader="openadmet", has_ground_truth=False,
+        notes="Human liver microsome intrinsic clearance, log10-transformed. "
+              "No per-atom rationale. Added 2026-12-22 as the fourth endpoint "
+              "by the coverage rule, to be probed for matched-pair key "
+              "recoverability on GINE before any wider arm is paid for.",
+        extras={"endpoint": "HLM CLint", "log10": True},
     ),
     "ESOL": DatasetSpec(
         name="ESOL", tier=2, task="graph-regression",

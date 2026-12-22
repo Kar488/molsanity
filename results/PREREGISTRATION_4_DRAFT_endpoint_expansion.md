@@ -91,9 +91,20 @@ written.
    other six were never excluded on evidence — they fell below a coverage
    cutoff that was set for a different purpose.
 3. **HLM CLint is the next endpoint by that same pre-committed rule**, with
-   3,759 molecules — within a quarter of LogD's 5,039, which trains to
-   r² = 0.750 on a scaffold split with MPNN — and 9,396 key entries. Its
-   recoverability **has never been measured**, in either direction.
+   3,759 molecules carrying a value and 9,396 key entries. Its recoverability
+   **has never been measured**, in either direction.
+
+**Correction to the coverage figure, measured after this file was first
+written.** 3,759 is the count of rows with a value; it is not the count the
+model trains on. Loading `OpenADMET-HLM` drops a further **164 non-positive
+clearance readouts**, which have no logarithm and are dropped and counted
+rather than clipped to a floor — a floor would invent a measurement and put it
+in the training target. The trainable set is **3,595 molecules** (5,326 rows −
+1,567 with no HLM value − 164 non-positive − 0 unparseable), SHA-256
+`2b1d5cfb8823`. That is still within 29% of LogD's 5,039, which trains to
+r² = 0.750 on a scaffold split with MPNN, so the conclusion is unchanged; the
+number is corrected here because the first version of this file quoted the
+pre-drop figure as though it were the training set.
 
 That last point is the substance of this document. MLM CLint was excluded on
 measured evidence; HLM CLint has simply never been looked at.

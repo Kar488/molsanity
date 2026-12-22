@@ -1,0 +1,68 @@
+# HLM CLint recoverability probe -- GINE only, deliberately cheap.
+#
+# Purpose. `results/MMP_KEY.md` carries 9,396 pair-level key entries for HLM
+# CLint and no attributor has ever been scored against them. This arm exists
+# only to produce the GINE checkpoints that
+# `scripts/mmp_recoverability.py --backbone GINE --endpoint "HLM CLint"`
+# needs, so that question can be answered before any wider arm is paid for.
+#
+# Why GINE alone. Step 2 of
+# `results/PREREGISTRATION_4_DRAFT_endpoint_expansion.md`: the expensive
+# five-backbone matrix is never bought for an endpoint that has not shown its
+# key is readable. GINE trains in 3-7 min on OpenADMET-sized data against
+# MPNN's 133-143 min (measured in this run's own log), so the whole probe is
+# 6 trainings and well under an hour. If the key does not come back, that is
+# an hour spent, not a day.
+#
+# Why four attributors and not one. The probe needs only the checkpoints --
+# mmp_recoverability.py builds its own attributors and does not read these
+# audit cells. But Saliency, InputXGradient and GuidedBackprop cost ~15 s per
+# cell once the checkpoint is cached (measured: 18 such cells in 5 minutes
+# total on the matched-pair run), so the audit records come almost free and
+# are what the wider arm would need if HLM CLint does clear the floor.
+# GNNExplainer is absent because the recoverability script runs it itself from
+# its own ATTRIBUTORS list, not from these cells.
+#
+# Both splits are required. The validity gate turns on key AUROC on the
+# *random* split, and the test's target is the drop from random to scaffold,
+# so neither half is optional even in a probe.
+#
+# Everything below except `cells` is copied unchanged from
+# configs/mmp_shift.yaml, so a checkpoint trained here is trained under the
+# same budget, model and optimiser as the matched-pair arm's. If those
+# diverge, a later comparison across the two arms is not like-for-like.
+
+seed: 0
+seeds: [0, 1, 2]
+occlusion_deleting: true
+
+budget:
+  epochs: 150
+  ig_steps: 50
+  max_eval_molecules: 200
+  attribution_workers: 2
+
+split:
+  kind: scaffold
+  frac_train: 0.6
+  frac_val: 0.1
+
+model:
+  hidden_channels: 64
+  num_layers: 3
+  dropout: 0.5
+  pool: mean
+
+train:
+  lr: 0.001
+  weight_decay: 0.0005
+  batch_size: 64
+  class_weight: true
+
+extra_splits: [random]
+
+cells:
+  - {dataset: OpenADMET-HLM, backbone: GINE, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-HLM, backbone: GINE, attributor: Saliency}
+  - {dataset: OpenADMET-HLM, backbone: GINE, attributor: InputXGradient}
+  - {dataset: OpenADMET-HLM, backbone: GINE, attributor: GuidedBackprop}

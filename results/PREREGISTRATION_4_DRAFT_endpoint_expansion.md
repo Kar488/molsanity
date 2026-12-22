@@ -155,9 +155,49 @@ appear in the document*:
 Step 2 is deliberately the cheapest possible probe. The expensive matrix is
 never paid for on an endpoint that has not earned it.
 
+## Step 2 has now been run for HLM CLint, and it damages this document
+
+Added 2026-12-22, after the probe and before any coefficient existed.
+
+HLM CLint **cleared** the gate: median AUROC 0.607 against a control of 0.505,
+median lift +0.069, 16 of 24 gradient arms above zero lift, 13 of 24 above the
+0.60 floor. Full numbers in `results/MMP_RECOVERABILITY.md`. By the rule in
+step 5 it is admissible, and this document may name it.
+
+The probe also returned something step 5 does not test for and this document
+assumed away. **On HLM CLint the ranking of the gradient attributors reverses.**
+InputXGradient 0.763 and Saliency 0.742 clear the floor on 5 of 6 checkpoints
+each; IntegratedGradients 0.410 clears it on 1 of 6 and is negative on 4 of 6 —
+and IntegratedGradients is the *best* gradient attributor on the other three
+endpoints. All five attributors read the same six checkpoints, so this is not
+the endpoint's weak model quality (test r2 0.230–0.324) showing through; model
+quality is held constant across that comparison.
+
+The power table below multiplies endpoints by backbones by attributors as
+though every product were an equivalent arm. That is now measurably false. An
+endpoint where two of five attributors recover the key and three do not does
+not contribute five arms of the same kind as an endpoint where four of five do.
+The nominal arm count overstates the real one, and the tabulated power is
+therefore an **upper bound**, not an estimate.
+
+This document does not get to resolve that by picking the attributors that
+worked. Dropping IntegratedGradients on HLM CLint while keeping it on KSOL
+would select attributors per endpoint on measured performance, which is the
+researcher degree of freedom this whole programme exists to close. Either the
+arm set is uniform across endpoints and the power is an upper bound that must
+be reported as one, or a future document pre-commits to a per-endpoint
+attributor rule *before* seeing a fifth endpoint — and this draft does not.
+
+The honest consequence: the figures below stand as written, with the
+qualification that they count nominal arms. Whoever puts this document in force
+must either accept that or re-derive the power from arms weighted by measured
+recoverability, and say which they did.
+
 ## What the arm set would be, conditional on step 4
 
-Not fixed here. Recorded so the cost and the power are visible in advance:
+Not fixed here. Recorded so the cost and the power are visible in advance.
+**Read with the section above: these are nominal arm counts and the power
+column is an upper bound.**
 
 | endpoints clearing the floor | arms (× 5 backbones × 5 attributors) | power |
 | --- | ---: | ---: |

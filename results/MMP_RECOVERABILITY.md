@@ -10,7 +10,9 @@ Floor 0.6 --- the value `crippen_posthoc.WEAK_FLOOR` committed before this key e
 
 > **This file was rewritten on 2026-12-21 after a bug was found in the script that produced its first version.** The first version passed no `task` to `build_attributor`, which defaults to `graph-classification`; against a one-output regression head that makes GNNExplainer's objective degenerate and its node mask identically zero. All 18 of its arms were therefore undefined **by construction**, and the first version reported that as a property of the checkpoints. It was a property of the call. The four gradient attributors were materially unaffected --- their numbers below are identical to the first version's to three decimals, apart from IntegratedGradients, which moved by 0.001 because `ig_steps` now comes from the run budget (50) instead of the library default (25). The pre-correction result is kept at `results/mmp_recoverability_precorrection.json`. `run_all.run_cell` has always passed `task=task`, so no pipeline cell and no committed result was affected.
 
-## Answer: yes, on two endpoints of three
+## Answer: yes, on three endpoints of four
+
+> **A fourth endpoint, HLM CLint, was probed on 2026-12-22 and is included in the endpoint tables below.** It was added by the coverage rule recorded in `molsanity/data/manifest.py` (70.6%, the next column down after the original three) and probed under identical parameters --- GINE, 6 checkpoints, 60 pairs per arm, `ig_steps` 50, same floor --- so its rows are read against the others directly. It is a **separate run** with its own artifact, `results/mmp_recoverability_hlm.json`, so the pooled counts in the bullets immediately below still describe the original three endpoints only and have not been recomputed. The decision to probe it was taken, and the endpoint registered, **before** `scripts/mmp_shift_test.py` had computed any coefficient, so the admission cannot have been chosen to rescue that test. See `results/PREREGISTRATION_4_DRAFT_endpoint_expansion.md`.
 
 * Arms scored: **90**
 * Clearing the 0.6 floor: **36**
@@ -23,6 +25,7 @@ Floor 0.6 --- the value `crippen_posthoc.WEAK_FLOOR` committed before this key e
 | LogD | 30 | 0.544 | 0.496 | +0.048 | 20/30 |
 | KSOL | 30 | 0.674 | 0.503 | +0.163 | 22/30 |
 | MLM CLint | 30 | 0.394 | 0.501 | -0.115 | 8/30 |
+| HLM CLint | 30 | 0.538 | 0.502 | +0.027 | 16/30 |
 
 | attributor | arms | AUROC median | lift median | lift range | mean scores/arm |
 |---|---|---|---|---|---|
@@ -39,6 +42,7 @@ The endpoint medians above pool all five attributors, so GNNExplainer's inversio
 | LogD | 24 | 0.584 | 0.494 | +0.088 | 20/24 |
 | KSOL | 24 | 0.748 | 0.500 | +0.254 | 22/24 |
 | MLM CLint | 24 | 0.437 | 0.501 | -0.063 | 8/24 |
+| HLM CLint | 24 | 0.607 | 0.505 | +0.069 | 16/24 |
 
 **GuidedBackprop scored 97 of 120 molecules per arm, not 120.** On the rest its attribution is constant across the molecule's atoms, which ranks nothing and is recorded as undefined rather than as 0.5. It is the only attributor here that does that, and it does it on roughly one molecule in five.
 
@@ -48,7 +52,33 @@ The endpoint medians above pool all five attributors, so GNNExplainer's inversio
 
 **It may not be written for MLM CLint.** Median AUROC 0.437 against a control of 0.501, a median lift of **-0.063** over the four gradient attributors, and only 8 of 24 arms above zero lift. The attributors there rank the experimentally implicated atoms *below* the molecule's other atoms, consistently and across every checkpoint. Including that endpoint would repeat the CrippenLogP mistake with the sign reversed: correlating a signal against a target the attributors do not recover.
 
+**HLM CLint, probed later, is recoverable --- and lands between LogD and KSOL.** Median AUROC 0.607 against a control of 0.505, median lift +0.069, 16 of 24 arms above zero lift and 13 of 24 clearing the 0.6 floor. On AUROC it is the second-best of the four; on how many arms beat the control it is third. Either way it is unambiguously on the recoverable side of the line MLM CLint falls the wrong side of, and a pre-registered test on this key may be written for it. The caveat is in the next section, and it is not a small one.
+
 The right reading of the MLM result is not that the key is wrong there. The key is the same construction on all three endpoints, built from the same fragmentation and the same large-change rule. What differs is the model and what the attributors do with it, and a negative lift is a statement about those, not about the laboratory measurements.
+
+## On HLM CLint the attributor ranking reverses
+
+This was not anticipated and is not a convenient result. Per attributor, over the six HLM CLint checkpoints:
+
+| attributor | arms | AUROC median | lift median | lift range | clears 0.6 | mean scores/arm |
+|---|---|---|---|---|---|---|
+| InputXGradient | 6 | 0.763 | +0.218 | +0.074 to +0.356 | 5/6 | 120 |
+| Saliency | 6 | 0.742 | +0.174 | +0.031 to +0.341 | 5/6 | 120 |
+| GuidedBackprop | 6 | 0.490 | -0.030 | -0.151 to +0.192 | 2/6 | 118 |
+| IntegratedGradients | 6 | 0.410 | -0.028 | -0.249 to +0.110 | 1/6 | 120 |
+| GNNExplainer | 6 | 0.191 | **-0.226** | -0.381 to -0.016 | 0/6 | 120 |
+
+Set that against the same table for the original three endpoints, higher up this file. **The order of the four gradient attributors is almost exactly inverted.** IntegratedGradients was the strongest of them there (median 0.655, lift +0.156) and is the weakest of them here (0.410, -0.028). Saliency and InputXGradient were the two weakest there (0.563 and 0.531) and are the two strongest here, by a wide margin, and they are the *only* two that clear the floor on this endpoint at all.
+
+What this does and does not mean:
+
+* **It is not noise.** Saliency and InputXGradient are positive on 6 of 6 HLM checkpoints with a worst case of +0.031; IntegratedGradients is negative on 4 of 6 with a worst case of -0.249. Those are separated distributions, not overlapping ones, and every arm scores all 120 molecules.
+* **It is not a difference in the key.** The HLM key is the same construction, the same fragmentation and the same large-change rule as the other three, and the control sits at 0.502 --- chance --- exactly as it does elsewhere.
+* **It is not explained by model quality alone.** These checkpoints are weak in absolute terms (test r2 0.230 to 0.324, against 0.425 to 0.517 for KSOL GINE on the same backbone and budget), and that weakness is a real limit on how much any attribution here can mean. But it cannot explain a *reordering*: all five attributors read the same six checkpoints, so whatever the model does or does not know, it is held constant across the rows of the table above.
+
+The consequence for the paper is direct and uncomfortable for a common practice. A reader --- or a referee --- who asks "which attributor should I use?" cannot be answered from this key. IntegratedGradients is the best of the gradient methods on three endpoints and the worst on the fourth, under one backbone, one split rule and one budget. Any ranking of attributors established on a single endpoint is an artifact of that endpoint. That is a claim this file can support, and it is a stronger claim than the one the probe was commissioned to test.
+
+It also sharpens the cost of admitting HLM CLint to a wider arm. An endpoint whose recoverability rests on two of five attributors is recoverable, but it will contribute arms that are far from interchangeable with the others, and `results/PREREGISTRATION_4_DRAFT_endpoint_expansion.md` assumed interchangeable arms when it computed power. That assumption now has evidence against it and the draft must say so before any arm is paid for.
 
 ## GNNExplainer inverts the key, on every arm
 
@@ -57,6 +87,8 @@ Not undefined --- that was the bug. With the explainer in regression mode its no
 * **0 of 18 arms above chance.** AUROC range **0.099 to 0.500**, median 0.320.
 * **18 of 18 arms with negative lift.** Range -0.417 to -0.006, median -0.183.
 * On all three endpoints: KSOL -0.305, MLM CLint -0.343, LogD -0.084.
+
+**A fourth endpoint has since made it four for four.** On HLM CLint, GNNExplainer is above the floor on **0 of 6** arms, AUROC median **0.191** (range 0.100 to 0.453), and negative on **6 of 6** with a median lift of **-0.226**. That is its worst showing of the four endpoints, and it was produced by a later, separate run against a dataset that did not exist in the manifest when the first three were measured. The inversion now holds across four endpoints, two runs, and a model that is appreciably worse at its task than the others --- so it is not conditional on any of those.
 
 An inversion this consistent is a finding about GNNExplainer on these regression models, not a missing measurement. Its mask concentrates on the conserved core and away from the substituted fragment --- which is what the random-fragment control is there to distinguish, and the control sits on chance, so the effect is not that peripheral atoms score low in general.
 

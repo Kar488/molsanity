@@ -1,0 +1,95 @@
+# Pre-registration 3: the detector test on a real-molecule answer key.
+#
+# Fixed by results/PREREGISTRATION_mmp_shift.md, committed at e812e84 BEFORE
+# this config existed and before any checkpoint it trains. Nothing here is a
+# free parameter: the two endpoints, the five backbones and the four
+# attributors are the 40 arms that document names, and the exclusions are
+# measured rather than chosen.
+#
+# KSOL and LogD only. MLM CLint is excluded because the recoverability check
+# (results/MMP_RECOVERABILITY.md) measured its attributors ranking the
+# experimentally implicated atoms BELOW the molecule's other atoms -- median
+# lift -0.050, 8 of 24 arms positive. Including it would repeat the CrippenLogP
+# failure with the sign reversed.
+#
+# GNNExplainer is excluded because its node mask is identically zero on these
+# regression checkpoints, so it ranks nothing: 18 of 18 undefined arms.
+# PGExplainer's wrapper supports classification only. SubgraphX is excluded as
+# in every other sweep.
+#
+# Both splits are required: the test is a contrast of scaffold against random
+# over the same molecules, and the random split is the control the validity
+# gate reads.
+
+seed: 0
+seeds: [0, 1, 2]
+
+occlusion_deleting: true
+
+budget:
+  epochs: 150
+  ig_steps: 50
+  max_eval_molecules: 200
+  attribution_workers: 2
+
+split:
+  kind: scaffold
+  frac_train: 0.6
+  frac_val: 0.1
+
+model:
+  hidden_channels: 64
+  num_layers: 3
+  dropout: 0.5
+  pool: mean
+
+train:
+  lr: 0.001
+  weight_decay: 0.0005
+  batch_size: 64
+  class_weight: true
+
+extra_splits: [random]
+
+cells:
+  - {dataset: OpenADMET-KSOL, backbone: GINE, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-KSOL, backbone: GINE, attributor: Saliency}
+  - {dataset: OpenADMET-KSOL, backbone: GINE, attributor: InputXGradient}
+  - {dataset: OpenADMET-KSOL, backbone: GINE, attributor: GuidedBackprop}
+  - {dataset: OpenADMET-KSOL, backbone: GCN, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-KSOL, backbone: GCN, attributor: Saliency}
+  - {dataset: OpenADMET-KSOL, backbone: GCN, attributor: InputXGradient}
+  - {dataset: OpenADMET-KSOL, backbone: GCN, attributor: GuidedBackprop}
+  - {dataset: OpenADMET-KSOL, backbone: GAT, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-KSOL, backbone: GAT, attributor: Saliency}
+  - {dataset: OpenADMET-KSOL, backbone: GAT, attributor: InputXGradient}
+  - {dataset: OpenADMET-KSOL, backbone: GAT, attributor: GuidedBackprop}
+  - {dataset: OpenADMET-KSOL, backbone: MPNN, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-KSOL, backbone: MPNN, attributor: Saliency}
+  - {dataset: OpenADMET-KSOL, backbone: MPNN, attributor: InputXGradient}
+  - {dataset: OpenADMET-KSOL, backbone: MPNN, attributor: GuidedBackprop}
+  - {dataset: OpenADMET-KSOL, backbone: AttentiveFP, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-KSOL, backbone: AttentiveFP, attributor: Saliency}
+  - {dataset: OpenADMET-KSOL, backbone: AttentiveFP, attributor: InputXGradient}
+  - {dataset: OpenADMET-KSOL, backbone: AttentiveFP, attributor: GuidedBackprop}
+
+  - {dataset: OpenADMET-LogD, backbone: GINE, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-LogD, backbone: GINE, attributor: Saliency}
+  - {dataset: OpenADMET-LogD, backbone: GINE, attributor: InputXGradient}
+  - {dataset: OpenADMET-LogD, backbone: GINE, attributor: GuidedBackprop}
+  - {dataset: OpenADMET-LogD, backbone: GCN, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-LogD, backbone: GCN, attributor: Saliency}
+  - {dataset: OpenADMET-LogD, backbone: GCN, attributor: InputXGradient}
+  - {dataset: OpenADMET-LogD, backbone: GCN, attributor: GuidedBackprop}
+  - {dataset: OpenADMET-LogD, backbone: GAT, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-LogD, backbone: GAT, attributor: Saliency}
+  - {dataset: OpenADMET-LogD, backbone: GAT, attributor: InputXGradient}
+  - {dataset: OpenADMET-LogD, backbone: GAT, attributor: GuidedBackprop}
+  - {dataset: OpenADMET-LogD, backbone: MPNN, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-LogD, backbone: MPNN, attributor: Saliency}
+  - {dataset: OpenADMET-LogD, backbone: MPNN, attributor: InputXGradient}
+  - {dataset: OpenADMET-LogD, backbone: MPNN, attributor: GuidedBackprop}
+  - {dataset: OpenADMET-LogD, backbone: AttentiveFP, attributor: IntegratedGradients}
+  - {dataset: OpenADMET-LogD, backbone: AttentiveFP, attributor: Saliency}
+  - {dataset: OpenADMET-LogD, backbone: AttentiveFP, attributor: InputXGradient}
+  - {dataset: OpenADMET-LogD, backbone: AttentiveFP, attributor: GuidedBackprop}

@@ -100,6 +100,64 @@ checkpoints at 0.678 while IntegratedGradients inverts at 0.261.** On the same
 six checkpoints. That is now the third endpoint on which the gradient
 attributor ranking reorders, after HLM CLint and the original three.
 
+## Two candidate attributors, measured and both rejected
+
+Measured 2026-12-22 on the two endpoints that are clean for a replacement test
+(HLM CLint and Caco-2 Papp A>B), under the same parameters as every row above.
+Artifacts: `results/mmp_recoverability_candidates_hlm.json` and
+`..._candidates_papp.json`. The admission rule --- clears the 0.60 floor with
+positive median lift, or it is out --- was committed at `e91e564`, before
+either number existed, because the reason for looking was that a replacement
+test is short of arms and that is a motivated reason.
+
+| candidate | endpoint | AUROC | control | lift | ≥ 0.60 | undefined |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Deconvolution | HLM CLint | **0.778** | 0.504 | +0.253 | 4/6 | 0 |
+| Deconvolution | Caco-2 Papp A>B | **0.596** | 0.498 | +0.036 | 3/6 | 0 |
+| GraphMask | HLM CLint | 0.336 | 0.499 | −0.178 | 0/6 | 0 |
+| GraphMask | Caco-2 Papp A>B | 0.391 | 0.490 | −0.128 | 1/6 | 0 |
+
+**GraphMask inverts the key on both endpoints** and is rejected without
+ambiguity. Its `n_undefined` is 0 on every arm, so it produced a real, varied
+mask on every molecule and every time ranked the key's atoms below the
+molecule's others. That distinguishes it from the degenerate-mask artefact
+that cost this file's first version its GNNExplainer rows, which was a missing
+`task` argument and is not present here. GraphMask and GNNExplainer are both
+mask-learning methods and both invert this key while the gradient methods do
+not; two instances is a pattern, not a mechanism, and no mechanism is claimed.
+
+**Deconvolution is the harder case and is also rejected.** It is the best
+single attributor measured on HLM CLint --- 0.778, above InputXGradient's
+0.763 --- and on Caco-2 Papp A>B it returns **0.596 against a floor of
+0.600**. Four thousandths.
+
+The rule as committed says "clears the 0.60 floor with positive median lift"
+and does not say whether that is per endpoint or pooled across them. That
+ambiguity is ours and it was not noticed until the numbers made it matter.
+Pooled over both endpoints Deconvolution returns 0.636 and 7 of 12 arms above
+the floor, so **the pooled reading admits it and the per-endpoint reading
+rejects it.** We take the per-endpoint reading, for two reasons:
+
+1. It is the stricter one, and we are choosing between readings *after* seeing
+   which one admits. Choosing the admitting reading at that point cannot be
+   distinguished from choosing the reading that helps.
+2. It is the only reading consistent with what this project already committed
+   to. `results/PREREGISTRATION_4_DRAFT_endpoint_expansion.md` refuses
+   per-endpoint attributor selection in terms --- dropping
+   IntegratedGradients on HLM CLint while keeping it on KSOL would select
+   attributors per endpoint on measured performance. An attributor admitted on
+   one endpoint of the set and not the other produces exactly that non-uniform
+   arm set.
+
+So the arm set for any replacement test stays at the four gradient
+attributors. Deconvolution is not excluded as a method --- 0.778 on HLM CLint
+is a real result and is reported as one --- it is excluded from a *uniform*
+arm set because it does not clear on both endpoints of that set.
+
+Recording 0.596 as a rejection is the same act as declining to lower the floor
+for LogD, and it has the same justification: a threshold that moves when it is
+inconvenient was never a threshold.
+
 ## On HLM CLint the attributor ranking reverses
 
 This was not anticipated and is not a convenient result. Per attributor, over the six HLM CLint checkpoints:

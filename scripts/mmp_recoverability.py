@@ -55,7 +55,8 @@ from torch_geometric.utils import from_smiles
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from molsanity.attributors import build_attributor  # noqa: E402
+from molsanity.attributors import (  # noqa: E402
+    ATTRIBUTORS as _ALL_ATTRIBUTORS, build_attributor)
 from molsanity.models.backbones import build_backbone  # noqa: E402
 
 RDLogger.DisableLog("rdApp.*")
@@ -256,8 +257,25 @@ def main(argv=None) -> int:
     ap.add_argument("--backbone", default="GINE")
     ap.add_argument("--max-pairs", type=int, default=150,
                     help="pairs per arm; each contributes two molecules")
+    # Added 2026-12-22. The default stays exactly the five ATTRIBUTORS above,
+    # so every published row keeps reproducing from the same command. This
+    # flag exists to measure a CANDIDATE attributor against the key without
+    # disturbing those rows: a replacement real-molecule test is short of
+    # arms, and the only legitimate way to add an attributor is to measure it
+    # against the floor first and publish the measurement whatever it says.
+    # Picking attributors by whether they help would be the degree of freedom
+    # the pre-registrations exist to close, so the admission rule is the floor
+    # and nothing else.
+    ap.add_argument("--attributor", action="append", default=None,
+                    help="attributor to score (repeatable); defaults to "
+                         "ATTRIBUTORS, the set every published row used")
     ap.add_argument("--json", type=Path, default=None)
     args = ap.parse_args(argv)
+    attributors = args.attributor or ATTRIBUTORS
+    _unknown = [a for a in attributors if a not in _ALL_ATTRIBUTORS]
+    if _unknown:
+        ap.error(f"unknown attributor(s): {_unknown}; "
+                 f"known: {sorted(_ALL_ATTRIBUTORS)}")
 
     cfg = yaml.safe_load((args.run / f"{args.run.name}.yaml").read_text())
     model_cfg = cfg["model"]
@@ -298,7 +316,7 @@ def main(argv=None) -> int:
             if "model" not in entry:
                 out["arms"].append({"endpoint": endpoint, **entry})
                 continue
-            for name in ATTRIBUTORS:
+            for name in attributors:
                 try:
                     res = run_arm(pairs, entry["model"], name, args.max_pairs,
                                   task=entry.get("task", "graph-regression"),

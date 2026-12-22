@@ -26,6 +26,8 @@ Floor 0.6 --- the value `crippen_posthoc.WEAK_FLOOR` committed before this key e
 | KSOL | 30 | 0.674 | 0.503 | +0.163 | 22/30 |
 | MLM CLint | 30 | 0.394 | 0.501 | -0.115 | 8/30 |
 | HLM CLint | 30 | 0.538 | 0.502 | +0.027 | 16/30 |
+| Caco-2 Papp A>B | 30 | 0.738 | 0.503 | +0.175 | 23/30 |
+| Caco-2 Efflux | 30 | 0.449 | 0.506 | -0.053 | 13/30 |
 
 | attributor | arms | AUROC median | lift median | lift range | mean scores/arm |
 |---|---|---|---|---|---|
@@ -43,6 +45,8 @@ The endpoint medians above pool all five attributors, so GNNExplainer's inversio
 | KSOL | 24 | 0.748 | 0.500 | +0.254 | 22/24 |
 | MLM CLint | 24 | 0.437 | 0.501 | -0.063 | 8/24 |
 | HLM CLint | 24 | 0.607 | 0.505 | +0.069 | 16/24 |
+| Caco-2 Papp A>B | 24 | 0.767 | 0.502 | +0.222 | 22/24 |
+| Caco-2 Efflux | 24 | 0.523 | 0.502 | +0.008 | 13/24 |
 
 **GuidedBackprop scored 97 of 120 molecules per arm, not 120.** On the rest its attribution is constant across the molecule's atoms, which ranks nothing and is recorded as undefined rather than as 0.5. It is the only attributor here that does that, and it does it on roughly one molecule in five.
 
@@ -55,6 +59,46 @@ The endpoint medians above pool all five attributors, so GNNExplainer's inversio
 **HLM CLint, probed later, is recoverable --- and lands between LogD and KSOL.** Median AUROC 0.607 against a control of 0.505, median lift +0.069, 16 of 24 arms above zero lift and 13 of 24 clearing the 0.6 floor. On AUROC it is the second-best of the four; on how many arms beat the control it is third. Either way it is unambiguously on the recoverable side of the line MLM CLint falls the wrong side of, and a pre-registered test on this key may be written for it. The caveat is in the next section, and it is not a small one.
 
 The right reading of the MLM result is not that the key is wrong there. The key is the same construction on all three endpoints, built from the same fragmentation and the same large-change rule. What differs is the model and what the attributors do with it, and a negative lift is a statement about those, not about the laboratory measurements.
+
+## Caco-2: one endpoint in, one out
+
+Probed 2026-12-22 after Pre-registration 3 came back void, to find out whether
+a replacement real-molecule test could be bought at all. Same parameters as
+every row above: GINE, 6 checkpoints per endpoint, 60 pairs per arm,
+`ig_steps` 50, floor 0.60. The log10 transform on both was fixed in
+`results/CACO2_TRANSFORM_DECISION.md` and committed before the dataset specs
+existed. Artifact: `results/mmp_recoverability_caco2.json`.
+
+**Caco-2 Papp A>B clears, and clears well.** Over the four gradient
+attributors: median AUROC **0.767** against a control of 0.502, median lift
+**+0.222**, **22 of 24** arms above zero lift and **21 of 24** above the floor.
+That is the strongest endpoint of the five measured --- above KSOL's 0.748 ---
+and it is the only one where all four gradient attributors clear the floor on
+five or six checkpoints each (Saliency 0.790, GuidedBackprop 0.811,
+InputXGradient 0.741, IntegratedGradients 0.695).
+
+**Caco-2 Efflux does not clear.** Median AUROC 0.523 against a control of
+0.502, median lift **+0.008** --- indistinguishable from the control --- with
+10 of 24 arms above the floor. It is not an inversion like MLM CLint's; it is
+an absence. The key is simply not recoverable there by most of what was tried.
+
+| endpoint | 4-gradient AUROC | lift | ≥ 0.60 | verdict |
+| --- | ---: | ---: | ---: | --- |
+| Caco-2 Papp A>B | 0.767 | +0.222 | 21/24 | **admissible** |
+| Caco-2 Efflux | 0.523 | +0.008 | 10/24 | **not admissible** |
+
+Efflux carries the same caveat HLM CLint does and it cannot be argued away
+here: its models are weak (test rmse 0.333–0.422 on a log10 target of standard
+deviation 0.445, scaffold r2 0.240–0.243). A weak fit and a failed attributor
+are not separable from a null recoverability score. What the probe can say is
+that the endpoint has not earned a place in a paid-for arm, which is the
+decision it was run to make.
+
+One detail inside Efflux is worth keeping, because it is the pattern this file
+documents elsewhere: **GuidedBackprop clears the floor on 6 of 6 Efflux
+checkpoints at 0.678 while IntegratedGradients inverts at 0.261.** On the same
+six checkpoints. That is now the third endpoint on which the gradient
+attributor ranking reorders, after HLM CLint and the original three.
 
 ## On HLM CLint the attributor ranking reverses
 

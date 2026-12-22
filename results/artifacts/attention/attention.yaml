@@ -1,0 +1,109 @@
+# Attention-as-explanation, audited against the same ground truth as everything
+# else in the selection arm.
+#
+# Why this run exists. Attention weights from GAT-style and AttentiveFP encoders
+# are routinely published as chemical interpretation -- a coloured molecule
+# offered as evidence of what the model learned. Whether that is sound has been
+# argued outside chemistry, on text classifiers against human rationales. This
+# package can put the same question to a molecular model against a rationale
+# that is exact by construction, which is what the rest of the audit is for.
+# The result is reportable either way, which is why it is worth asking.
+#
+# Two things make this arm unlike the others, and both constrain what may be
+# concluded from it.
+#
+# 1. It covers two backbones, not five. Attention coefficients are emitted only
+#    by layers that compute them: measured on this package's own backbones with
+#    PyG's own hook, GAT and AttentiveFP do and GCN, GINE and MPNN do not. A
+#    cell on a backbone without attention is refused at construction with
+#    NotImplementedError, which run_all records as *skipped* with a reason. So
+#    any comparison including this attributor is unbalanced, and a mean over it
+#    is a mean over attention architectures rather than over the matrix.
+#
+# 2. It costs one forward pass per molecule. Nothing is fitted and nothing is
+#    sampled, so the attributor is deterministic given the checkpoint and
+#    carries no seed dependence of its own. That makes its cross-checkpoint
+#    stability score a measurement of the *model's* variability with nothing
+#    from the attributor mixed in -- no other column in the matrix separates
+#    those two sources.
+#
+# EVERY BLOCK BELOW EXCEPT `cells` IS BYTE-IDENTICAL to configs/selection_bb_gat.yaml
+# and configs/selection_bb_attentivefp.yaml, which were checked to agree with
+# each other on all seven non-cell blocks. stage_config() in molsanity/run_all.py
+# hashes the individual cell, the split, the budget, the model and train blocks,
+# the seed, the audit schema, the selection rule and the split fractions -- not
+# the cell list, its order, or the config filename.
+#
+# This block used to end "so this arm takes a cache hit on all of them and
+# trains nothing. It is attribution only." Checked against the disk on
+# 2026-12-21, that is true of six cells and false of four.
+#
+#   MUTAG, MolMotif, MolMotifHard  x {GAT, AttentiveFP}  -- checkpoints exist,
+#     committed under results/artifacts/checkpoints/<dataset>/, cache hit.
+#   Benzene, FluorideCarbonyl      x {GAT, AttentiveFP}  -- NO checkpoint
+#     exists anywhere on disk. Only GINE was committed for those two datasets.
+#
+# scripts/land_arm.py lands audit records and not checkpoints, and the
+# selection_bb_* run directories under /home/user/msruns are gone, so the
+# weights behind those cells in results/artifacts/selection_backbones/ are not
+# recoverable. This arm therefore trains 4 cells x 3 seeds x 2 splits = 24
+# models before it attributes anything. Budget hours, not minutes.
+#
+# Decision (author, 2026-12-21): run all ten cells anyway. Dropping the
+# four uncached ones would have narrowed the arm to three datasets and
+# made attention the only attributor in the matrix not asked on Benzene
+# or FluorideCarbonyl, which is a worse defect than the training cost.
+# The retrained weights are to be committed when this runs. That does
+# not undo the gap LIMITATIONS.md records -- a checkpoint retrained from
+# the recorded seed reproduces the old one, it does not verify it -- but
+# it stops the same four cells losing their weights a second time.
+#
+# Not yet run. Nothing in RESULTS.md or the manuscript reports what attention
+# does under this audit; the adapter is implemented, tested and validated
+# against a trained checkpoint, and that is all that may currently be claimed.
+
+seed: 0
+seeds: [0, 1, 2]
+
+budget:
+  epochs: 150
+  ig_steps: 50
+  pg_epochs: 30
+  max_eval_molecules: 200
+  attribution_workers: 1
+  sgx_max_nodes: 8
+  sgx_rollouts: 20
+
+split:
+  kind: scaffold
+  frac_train: 0.6
+  frac_val: 0.1
+
+model:
+  hidden_channels: 64
+  num_layers: 3
+  dropout: 0.5
+  pool: mean
+
+train:
+  lr: 0.001
+  weight_decay: 0.0005
+  batch_size: 64
+  class_weight: true
+
+extra_splits: [random]
+
+# The same five ground-truth arms ARMS in paper/figs/make_tables.py walks, on
+# the two backbones that emit attention. 10 cells x 2 splits x 3 seeds = 60
+# cell-runs, none of which trains.
+cells:
+  - {dataset: MUTAG, backbone: GAT, attributor: Attention}
+  - {dataset: MolMotif, backbone: GAT, attributor: Attention}
+  - {dataset: MolMotifHard, backbone: GAT, attributor: Attention}
+  - {dataset: Benzene, backbone: GAT, attributor: Attention}
+  - {dataset: FluorideCarbonyl, backbone: GAT, attributor: Attention}
+  - {dataset: MUTAG, backbone: AttentiveFP, attributor: Attention}
+  - {dataset: MolMotif, backbone: AttentiveFP, attributor: Attention}
+  - {dataset: MolMotifHard, backbone: AttentiveFP, attributor: Attention}
+  - {dataset: Benzene, backbone: AttentiveFP, attributor: Attention}
+  - {dataset: FluorideCarbonyl, backbone: AttentiveFP, attributor: Attention}

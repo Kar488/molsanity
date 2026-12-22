@@ -6,7 +6,7 @@
 > `config_hash`; a re-run of `run_all` with the matching config recomputes
 > the same hash, hits this file as a cache, and resumes without retraining.
 
-**438 checkpoints** (345 classification · 71 regression) · 401 with an `_early` intermediate (for cross-checkpoint stability).
+**499 checkpoints** (406 classification · 71 regression) · 461 with an `_early` intermediate (for cross-checkpoint stability).
 
 | dataset | backbone | task | config_hash | epochs | test_acc | test_auc | test_rmse | test_r2 | test_ece | temp | early |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -91,6 +91,18 @@
 | BBBP | MPNN | cls | `92a6a53d28b61d5d` | 150 | 0.0016 | 0.8238 | — | — | 0.5040 | 10.0000 | ✓ |
 | BBBP | MPNN | cls | `b28164e08cc2ab85` | 150 | 0.9223 | 0.9220 | — | — | 0.0330 | 0.6923 | ✓ |
 | BBBP | MPNN | cls | `cbde56b6ef4b9bd1` | 150 | 0.8450 | 0.8993 | — | — | 0.0433 | 0.7694 | ✓ |
+| Benzene | AttentiveFP | cls | `74be2b85537cc5b7` | 150 | 0.9200 | 0.9731 | — | — | 0.0253 | 1.0696 | ✓ |
+| Benzene | AttentiveFP | cls | `864d5114113a82a3` | 150 | 0.8733 | 0.9634 | — | — | 0.0415 | 2.0337 | ✓ |
+| Benzene | AttentiveFP | cls | `b2779323ecb76baf` | 150 | 0.8767 | 0.9790 | — | — | 0.0385 | 1.9943 | ✓ |
+| Benzene | AttentiveFP | cls | `b9a21c394039aee5` | 150 | 0.9100 | 0.9758 | — | — | 0.0346 | 0.9353 | ✓ |
+| Benzene | AttentiveFP | cls | `d97050a5ecd5028a` | 150 | 0.9000 | 0.9712 | — | — | 0.0461 | 1.7719 | ✓ |
+| Benzene | AttentiveFP | cls | `e297bd13d120081a` | 150 | 0.8933 | 0.9797 | — | — | 0.0342 | 1.2615 | ✓ |
+| Benzene | GAT | cls | `2e8e223ad41c58e2` | 150 | 0.9733 | 0.9998 | — | — | 0.0186 | 0.8166 | ✓ |
+| Benzene | GAT | cls | `3bfa6edab43b9bef` | 150 | 0.9700 | 0.9952 | — | — | 0.0181 | 0.4827 | ✓ |
+| Benzene | GAT | cls | `69347f1ca160c1cb` | 150 | 0.7033 | 0.9835 | — | — | 0.1280 | 1.3624 | ✓ |
+| Benzene | GAT | cls | `b39ac3af744be35a` | 150 | 0.9700 | 0.9976 | — | — | 0.0169 | 0.5325 | ✓ |
+| Benzene | GAT | cls | `dec9b604270232c6` | 150 | 0.9500 | 0.9988 | — | — | 0.0422 | 0.9730 | ✓ |
+| Benzene | GAT | cls | `f0fe8122cd24d24f` | 150 | 0.9600 | 0.9916 | — | — | 0.0371 | 0.2106 | ✓ |
 | Benzene | GINE | cls | `164fd1de25b2c1fc` | 150 | 0.9967 | 1.0000 | — | — | 0.0040 | 0.4701 | ✓ |
 | Benzene | GINE | cls | `1d1fe9a338e03208` | 150 | 0.7567 | 0.9999 | — | — | 0.1395 | 0.4564 | ✓ |
 | Benzene | GINE | cls | `258ea52a825ebeef` | 150 | 0.6200 | 0.9994 | — | — | 0.2678 | 0.7000 | ✓ |
@@ -174,6 +186,18 @@
 | ESOL | gcn | — | `bd85069e06c69749_early (1)` | — | — | — | — | — | — | — | — |
 | ESOL | gcn | — | `cc6e54bea0efe4cb_early (1)` | — | — | — | — | — | — | — | — |
 | ESOL | gine | — | `3bbd12054735de3f_early (1)` | — | — | — | — | — | — | — | — |
+| FluorideCarbonyl | AttentiveFP | cls | `74be2b85537cc5b7` | 150 | 0.6467 | 0.7388 | — | — | 0.0525 | 1.1569 | ✓ |
+| FluorideCarbonyl | AttentiveFP | cls | `84b26c9f529e3e71` | 150 | 0.6833 | 0.7378 | — | — | 0.0377 | 0.8963 | ✓ |
+| FluorideCarbonyl | AttentiveFP | cls | `b36cc7d1e3b88571` | 150 | 0.6733 | 0.7420 | — | — | 0.0375 | 1.1049 | ✓ |
+| FluorideCarbonyl | AttentiveFP | cls | `b9a21c394039aee5` | 150 | 0.6267 | 0.6975 | — | — | 0.0334 | 1.9715 | ✓ |
+| FluorideCarbonyl | AttentiveFP | cls | `bfb1cd5136afb0db` | 150 | 0.6767 | 0.7370 | — | — | 0.0603 | 1.2235 | ✓ |
+| FluorideCarbonyl | AttentiveFP | cls | `e297bd13d120081a` | 150 | 0.6633 | 0.7287 | — | — | 0.0687 | 0.7339 | ✓ |
+| FluorideCarbonyl | GAT | cls | `3bfa6edab43b9bef` | 150 | 0.7200 | 0.8125 | — | — | 0.0694 | 0.6954 | ✓ |
+| FluorideCarbonyl | GAT | cls | `69347f1ca160c1cb` | 150 | 0.7667 | 0.8539 | — | — | 0.0304 | 1.1106 | ✓ |
+| FluorideCarbonyl | GAT | cls | `6deccf8059e33b0f` | 150 | 0.8100 | 0.8878 | — | — | 0.1060 | 1.5004 | ✓ |
+| FluorideCarbonyl | GAT | cls | `70009bf068a783c5` | 150 | 0.7100 | 0.8456 | — | — | 0.0704 | 1.8578 | ✓ |
+| FluorideCarbonyl | GAT | cls | `bfbd9b9a31dde7e0` | 150 | 0.7967 | 0.8903 | — | — | 0.0840 | 1.6019 | ✓ |
+| FluorideCarbonyl | GAT | cls | `f0fe8122cd24d24f` | 150 | 0.7167 | 0.7786 | — | — | 0.0489 | 1.2180 | ✓ |
 | FluorideCarbonyl | GINE | cls | `17d4e1bf8ca78e8d` | 150 | 0.9467 | 0.9787 | — | — | 0.0361 | 1.0205 | ✓ |
 | FluorideCarbonyl | GINE | cls | `1d1fe9a338e03208` | 150 | 0.9500 | 0.9727 | — | — | 0.0397 | 0.7586 | ✓ |
 | FluorideCarbonyl | GINE | cls | `20c6efce23ddf097` | 150 | 0.9567 | 0.9844 | — | — | 0.0156 | 1.3170 | ✓ |
@@ -214,7 +238,11 @@
 | Lipophilicity | GINE | reg | `fcb1728d45c914c7` | 150 | — | — | 0.7834 | 0.5634 | — | 1.0000 | ✓ |
 | Lipophilicity | gine | — | `5bc5cc9bcfa13aef_early (1)` | — | — | — | — | — | — | — | — |
 | Lipophilicity | gine | — | `6d3be2fca69109d0_early (1)` | — | — | — | — | — | — | — | — |
+| MUTAG | AttentiveFP | cls | `0016a196a5fbc2c7` | 150 | 0.7736 | 0.8902 | — | — | 0.0694 | 1.3171 | ✓ |
+| MUTAG | AttentiveFP | cls | `0123692543f1637e` | 150 | 0.8103 | 0.8739 | — | — | 0.0612 | 1.6992 | ✓ |
 | MUTAG | AttentiveFP | cls | `21a36ead4b538703` | 150 | 0.6724 | 0.9109 | — | — | 0.1059 | 1.3125 | ✓ |
+| MUTAG | AttentiveFP | cls | `2a3fef883b9c1226` | 150 | 0.7736 | 0.8862 | — | — | 0.1448 | 0.7863 | ✓ |
+| MUTAG | AttentiveFP | cls | `351e0dbc9a95b683` | 150 | 0.7414 | 0.9286 | — | — | 0.2074 | 0.1000 | ✓ |
 | MUTAG | AttentiveFP | cls | `709e1cf3ffbb1a86` | 150 | 0.7547 | 0.8337 | — | — | 0.1657 | 0.1000 | ✓ |
 | MUTAG | AttentiveFP | — | `73c5205ecad00af7` | 30 | 0.6500 | 0.9670 | — | — | 0.2350 | 0.8581 | ✓ |
 | MUTAG | AttentiveFP | cls | `79fe6d9f2aef95c7` | 150 | 0.7736 | 0.8882 | — | — | 0.2616 | 0.5578 | ✓ |
@@ -222,12 +250,20 @@
 | MUTAG | AttentiveFP | cls | `aa29399fcb6745f0` | 150 | 0.8103 | 0.8752 | — | — | 0.0683 | 1.5691 | ✓ |
 | MUTAG | AttentiveFP | cls | `b2457251644294a3` | 150 | 0.7736 | 0.8760 | — | — | 0.2617 | 0.7445 | ✓ |
 | MUTAG | AttentiveFP | cls | `c12bc66cc5123d44` | 150 | 0.7736 | 0.8943 | — | — | 0.1316 | 0.5705 | ✓ |
+| MUTAG | AttentiveFP | cls | `e958e4d16e7a3ca2` | 150 | 0.7736 | 0.8882 | — | — | 0.1432 | 0.7616 | ✓ |
 | MUTAG | AttentiveFP | cls | `edbf3eb9f79c130a` | 150 | 0.8000 | 0.9121 | — | — | 0.1923 | 4.5611 | ✓ |
 | MUTAG | AttentiveFP | cls | `eef5378af51a2f53` | 150 | 0.7547 | 0.8135 | — | — | 0.0992 | 0.5072 | ✓ |
+| MUTAG | AttentiveFP | cls | `f5b00158032bb291` | 150 | 0.8276 | 0.9015 | — | — | 0.1107 | 1.2973 | ✓ |
 | MUTAG | GAT | cls | `00f3d693cd4f6439` | 150 | 0.8302 | 0.9411 | — | — | 0.1978 | 0.7940 | ✓ |
+| MUTAG | GAT | cls | `14b722928a4339c8` | 150 | 0.7925 | 0.9370 | — | — | 0.2068 | 0.8541 | ✓ |
 | MUTAG | GAT | cls | `2224546572f492f6` | 150 | 0.7500 | 0.8681 | — | — | 0.2318 | 1.6086 | ✓ |
 | MUTAG | GAT | cls | `2a4845808fcf5264` | 150 | 0.3621 | 0.6873 | — | — | 0.1477 | 1.0001 | ✓ |
 | MUTAG | GAT | cls | `3ad9810973e791e9` | 150 | 0.7586 | 0.7463 | — | — | 0.0893 | 1.3481 | ✓ |
+| MUTAG | GAT | cls | `5538fcbdfe2dba76` | 150 | 0.7241 | 0.7485 | — | — | 0.0804 | 0.7549 | ✓ |
+| MUTAG | GAT | cls | `5e1e5ecbd92d18f9` | 150 | 0.6897 | 0.7387 | — | — | 0.1806 | 0.9400 | ✓ |
+| MUTAG | GAT | cls | `5f5a58aa37685bcf` | 150 | 0.7586 | 0.7517 | — | — | 0.0939 | 1.3813 | ✓ |
+| MUTAG | GAT | cls | `6608fcd5e8ff3414` | 150 | 0.7736 | 0.9146 | — | — | 0.2382 | 0.6311 | ✓ |
+| MUTAG | GAT | cls | `93e2d741b4a12200` | 150 | 0.8302 | 0.9472 | — | — | 0.1332 | 0.5006 | ✓ |
 | MUTAG | GAT | cls | `9e372050b4a0c520` | 150 | 0.8679 | 0.9451 | — | — | 0.3446 | 0.9158 | ✓ |
 | MUTAG | GAT | cls | `b940de37fbc26e31` | 150 | 0.7736 | 0.8537 | — | — | 0.1927 | 0.8274 | ✓ |
 | MUTAG | GAT | — | `c4cc6bdaa0dbd4df` | 30 | 0.7500 | 0.8901 | — | — | 0.1550 | 0.8015 | ✓ |
@@ -246,6 +282,7 @@
 | MUTAG | GCN | cls | `fe77e3f554be942f` | 150 | 0.8302 | 0.9431 | — | — | 0.1216 | 0.1000 | ✓ |
 | MUTAG | GINE | — | `05214876020f04c9` | 30 | 0.8000 | 0.8571 | — | — | 0.1170 | 0.6055 | ✓ |
 | MUTAG | GINE | cls | `055141d997e01cb6` | 150 | 0.8966 | 0.9852 | — | — | 0.0651 | 1.1107 | ✓ |
+| MUTAG | GINE | cls | `11f0e88a8d2ca699` | 30 | 0.8000 | 0.9062 | — | — | 0.1887 | 0.5973 | — |
 | MUTAG | GINE | cls | `34584b44d53a42a9` | 150 | 0.8679 | 0.9000 | — | — | 0.0591 | 0.3705 | ✓ |
 | MUTAG | GINE | cls | `46f3c616c0910ee3` | 150 | 0.7925 | 0.8638 | — | — | 0.0854 | 1.1406 | ✓ |
 | MUTAG | GINE | cls | `5281be77a9e8e1fc` | 150 | 0.7500 | 0.9121 | — | — | 0.1767 | 2.8194 | ✓ |
@@ -268,21 +305,33 @@
 | MUTAG | MPNN | cls | `c1f94bc32494be41` | 150 | 0.8491 | 0.9390 | — | — | 0.2209 | 1.0757 | ✓ |
 | MUTAG | MPNN | cls | `cbde56b6ef4b9bd1` | 150 | 0.7759 | 0.7800 | — | — | 0.0812 | 1.2466 | ✓ |
 | MolMotif | AttentiveFP | cls | `21a36ead4b538703` | 150 | 0.9744 | 0.9991 | — | — | 0.0170 | 1.3562 | ✓ |
+| MolMotif | AttentiveFP | cls | `265a3a3604429c27` | 150 | 0.9817 | 0.9913 | — | — | 0.0135 | 0.3872 | ✓ |
 | MolMotif | AttentiveFP | cls | `709e1cf3ffbb1a86` | 150 | 0.9890 | 0.9999 | — | — | 0.0106 | 0.1000 | ✓ |
 | MolMotif | AttentiveFP | cls | `7ac1717e205a21a6` | 150 | 0.9890 | 1.0000 | — | — | 0.0159 | 1.3410 | ✓ |
 | MolMotif | AttentiveFP | cls | `82744bcba3c1d6f0` | 150 | 0.9890 | 0.9995 | — | — | 0.0069 | 0.7162 | ✓ |
+| MolMotif | AttentiveFP | cls | `86be8d52cb666a65` | 150 | 0.9927 | 1.0000 | — | — | 0.0072 | 0.6138 | ✓ |
 | MolMotif | AttentiveFP | cls | `98b687a02a977467` | 150 | 0.9963 | 1.0000 | — | — | 0.0035 | 0.5058 | ✓ |
 | MolMotif | AttentiveFP | cls | `aa29399fcb6745f0` | 150 | 0.9158 | 0.9908 | — | — | 0.0546 | 0.7614 | ✓ |
+| MolMotif | AttentiveFP | cls | `b82e10da89b988e7` | 150 | 0.9927 | 0.9999 | — | — | 0.0092 | 1.6447 | ✓ |
+| MolMotif | AttentiveFP | cls | `b8c67f2ceb012274` | 150 | 0.9853 | 0.9998 | — | — | 0.0093 | 0.9254 | ✓ |
 | MolMotif | AttentiveFP | cls | `bc10f5a550e029b0` | 150 | 0.9817 | 0.9999 | — | — | 0.0128 | 1.4414 | ✓ |
+| MolMotif | AttentiveFP | cls | `e8d9f3a1de43cfae` | 150 | 0.9890 | 0.9984 | — | — | 0.0113 | 1.6627 | ✓ |
 | MolMotif | AttentiveFP | cls | `edbf3eb9f79c130a` | 150 | 0.9927 | 0.9998 | — | — | 0.0037 | 0.7052 | ✓ |
 | MolMotif | AttentiveFP | cls | `eef5378af51a2f53` | 150 | 0.9853 | 0.9995 | — | — | 0.0122 | 0.7517 | ✓ |
+| MolMotif | AttentiveFP | cls | `fee145cf7993aea0` | 150 | 0.9707 | 0.9976 | — | — | 0.0151 | 1.0799 | ✓ |
 | MolMotif | GAT | cls | `2224546572f492f6` | 150 | 0.9634 | 0.9982 | — | — | 0.0249 | 0.8503 | ✓ |
 | MolMotif | GAT | cls | `2a4845808fcf5264` | 150 | 0.9963 | 0.9999 | — | — | 0.0058 | 0.4524 | ✓ |
+| MolMotif | GAT | cls | `2c9b3142ab886ea2` | 150 | 0.9890 | 1.0000 | — | — | 0.0091 | 0.3014 | ✓ |
 | MolMotif | GAT | cls | `3ad9810973e791e9` | 150 | 0.9963 | 1.0000 | — | — | 0.0040 | 0.3689 | ✓ |
 | MolMotif | GAT | cls | `4cba387b533de49b` | 150 | 0.9817 | 0.9998 | — | — | 0.0094 | 0.6506 | ✓ |
+| MolMotif | GAT | cls | `5eb44e1a27b54287` | 150 | 0.9963 | 1.0000 | — | — | 0.0050 | 0.1000 | ✓ |
+| MolMotif | GAT | cls | `64fbf98ab6f40ca0` | 150 | 0.9524 | 0.9994 | — | — | 0.0253 | 0.6151 | ✓ |
 | MolMotif | GAT | cls | `6df0c2b36fc23d39` | 150 | 0.9963 | 1.0000 | — | — | 0.0064 | 0.9043 | ✓ |
+| MolMotif | GAT | cls | `7695b75613a878ad` | 150 | 0.9963 | 1.0000 | — | — | 0.0027 | 0.3620 | ✓ |
 | MolMotif | GAT | cls | `76a624222a37c69a` | 150 | 0.9853 | 1.0000 | — | — | 0.0156 | 0.6975 | ✓ |
 | MolMotif | GAT | cls | `d5ce67978fe34ff0` | 150 | 0.9927 | 0.9998 | — | — | 0.0080 | 0.1000 | ✓ |
+| MolMotif | GAT | cls | `daf1ea72b52e8363` | 150 | 0.9963 | 1.0000 | — | — | 0.0129 | 0.5489 | ✓ |
+| MolMotif | GAT | cls | `e2a0d784733c348a` | 150 | 0.9890 | 1.0000 | — | — | 0.0064 | 0.6745 | ✓ |
 | MolMotif | GAT | cls | `e614f3218db34d9a` | 150 | 0.9927 | 1.0000 | — | — | 0.0065 | 0.2340 | ✓ |
 | MolMotif | GAT | cls | `fd6fed1c60d59cac` | 150 | 0.9780 | 0.9990 | — | — | 0.0164 | 0.4088 | ✓ |
 | MolMotif | GCN | cls | `3c5623dff04264e9` | 150 | 0.9890 | 1.0000 | — | — | 0.0146 | 1.0669 | ✓ |
@@ -313,17 +362,29 @@
 | MolMotif | MPNN | cls | `b28164e08cc2ab85` | 150 | 0.9780 | 0.9940 | — | — | 0.0212 | 0.1000 | ✓ |
 | MolMotif | MPNN | cls | `cbde56b6ef4b9bd1` | 150 | 1.0000 | 1.0000 | — | — | 0.0022 | 0.6890 | ✓ |
 | MolMotifHard | AttentiveFP | cls | `1a9dc5e8676a1b22` | 150 | 0.9900 | 0.9947 | — | — | 0.0133 | 0.3497 | ✓ |
+| MolMotifHard | AttentiveFP | cls | `1abe5adfb34942ac` | 150 | 0.9733 | 0.9852 | — | — | 0.0137 | 0.6560 | ✓ |
+| MolMotifHard | AttentiveFP | cls | `232e86a0c4937c30` | 150 | 0.9567 | 0.9951 | — | — | 0.0326 | 0.7670 | ✓ |
 | MolMotifHard | AttentiveFP | cls | `489d24a916207be0` | 150 | 0.9700 | 0.9850 | — | — | 0.0179 | 0.5848 | ✓ |
 | MolMotifHard | AttentiveFP | cls | `4dff35c4c84812b1` | 150 | 0.9600 | 0.9911 | — | — | 0.0269 | 0.8402 | ✓ |
+| MolMotifHard | AttentiveFP | cls | `74be2b85537cc5b7` | 150 | 0.9300 | 0.9914 | — | — | 0.0509 | 0.3319 | ✓ |
 | MolMotifHard | AttentiveFP | cls | `ad6ef7fa261df341` | 150 | 0.9733 | 0.9975 | — | — | 0.0125 | 0.8643 | ✓ |
+| MolMotifHard | AttentiveFP | cls | `b9a21c394039aee5` | 150 | 0.9700 | 0.9806 | — | — | 0.0109 | 0.5517 | ✓ |
+| MolMotifHard | AttentiveFP | cls | `d4d14780c81a3c67` | 150 | 0.9767 | 0.9945 | — | — | 0.0135 | 0.5679 | ✓ |
+| MolMotifHard | AttentiveFP | cls | `e297bd13d120081a` | 150 | 0.9800 | 0.9909 | — | — | 0.0158 | 0.4494 | ✓ |
 | MolMotifHard | AttentiveFP | cls | `eb73137915665d7f` | 150 | 0.9667 | 0.9894 | — | — | 0.0308 | 0.1000 | ✓ |
 | MolMotifHard | AttentiveFP | cls | `fb066428d27752aa` | 150 | 0.9767 | 0.9680 | — | — | 0.0218 | 0.1231 | ✓ |
 | MolMotifHard | GAT | cls | `1ca293bd2de576ab` | 150 | 0.9567 | 1.0000 | — | — | 0.0211 | 0.7087 | ✓ |
+| MolMotifHard | GAT | cls | `3bfa6edab43b9bef` | 150 | 0.8867 | 0.9999 | — | — | 0.0537 | 1.1756 | ✓ |
+| MolMotifHard | GAT | cls | `69347f1ca160c1cb` | 150 | 0.9667 | 0.9997 | — | — | 0.0159 | 0.6725 | ✓ |
 | MolMotifHard | GAT | cls | `73e2651b96f71083` | 150 | 0.9700 | 0.9978 | — | — | 0.0234 | 0.1000 | ✓ |
+| MolMotifHard | GAT | cls | `7ca1b754439bd9c7` | 150 | 0.9000 | 1.0000 | — | — | 0.0467 | 0.8161 | ✓ |
 | MolMotifHard | GAT | cls | `b03500855763d4ba` | 150 | 0.9833 | 0.9941 | — | — | 0.0181 | 0.1000 | ✓ |
 | MolMotifHard | GAT | cls | `b2f943edbf8ea671` | 150 | 0.9200 | 0.9822 | — | — | 0.0363 | 0.6149 | ✓ |
 | MolMotifHard | GAT | cls | `bb5d81003111651c` | 150 | 0.9500 | 0.9923 | — | — | 0.0374 | 0.4108 | ✓ |
 | MolMotifHard | GAT | cls | `e6bddaadb9a7380e` | 150 | 0.9900 | 0.9998 | — | — | 0.0047 | 0.5220 | ✓ |
+| MolMotifHard | GAT | cls | `e7806a1b0f0545fc` | 150 | 0.9800 | 0.9979 | — | — | 0.0151 | 0.3868 | ✓ |
+| MolMotifHard | GAT | cls | `f0fe8122cd24d24f` | 150 | 0.9600 | 0.9906 | — | — | 0.0195 | 0.5053 | ✓ |
+| MolMotifHard | GAT | cls | `ff00bca08243908b` | 150 | 0.9933 | 0.9998 | — | — | 0.0083 | 0.5930 | ✓ |
 | MolMotifHard | GCN | cls | `1be275997f004486` | 150 | 0.8800 | 0.9985 | — | — | 0.0314 | 0.8654 | ✓ |
 | MolMotifHard | GCN | cls | `391cce82b79621b9` | 150 | 0.7567 | 0.9756 | — | — | 0.1168 | 1.1681 | ✓ |
 | MolMotifHard | GCN | cls | `5cd787f93067a514` | 150 | 0.7600 | 0.9951 | — | — | 0.1179 | 1.4946 | ✓ |

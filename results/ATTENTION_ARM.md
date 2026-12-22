@@ -42,7 +42,7 @@ than ambiguous.
 | MolMotifHard | GAT | random | 0.960 | 0.509 | 0.495–0.572 |
 | MolMotifHard | GAT | scaffold | 0.980 | 0.536 | 0.494–0.564 |
 
-Over all 60 cells: **median accuracy 0.900, median GT AUROC 0.496.** Twenty-eight
+Over all 60 cells: **median accuracy 0.897, median GT AUROC 0.496.** Twenty-eight
 of 60 above chance, **7 of 60 at or above the 0.60 floor.**
 
 The MolMotif rows carry accuracy 0.98–1.00 with AttentiveFP attention at

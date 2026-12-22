@@ -1033,7 +1033,12 @@ failed. Five datasets with certain per-atom ground truth × {GAT, AttentiveFP}
 × {scaffold, random} × 3 seeds. Records at `results/artifacts/attention`, full
 report in `results/ATTENTION_ARM.md`.
 
-Over all 60 cells: **median accuracy 0.900, median ground-truth AUROC 0.496.**
+Over all 60 cells: **median accuracy 0.897, median ground-truth AUROC 0.496.**
+(The accuracy is the median over the landed per-seed aggregates, which carry it
+unrounded. An earlier version of this section said 0.900, taken from the run
+log, which prints accuracy to two decimals -- so that figure was a median of
+already-rounded values. The conclusion is unchanged; the number is corrected
+to the one the artifact carries.)
 Twenty-eight of 60 above chance; **7 of 60 at or above the 0.60 floor.** The
 MolMotif AttentiveFP cells carry accuracy 0.98–1.00 against GT AUROC
 0.447–0.451: a task effectively solved whose planted answer key the attention

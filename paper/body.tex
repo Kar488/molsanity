@@ -3373,8 +3373,91 @@ after seeing a pooled coefficient cannot be distinguished from selecting the
 endpoint that rescues it. The real-molecule test therefore remains open, and
 Section~\ref{sec:transfer} is unaffected.
 \fi
+
+\ifHasProbes
+\paragraph{What we tried next, and why it does not close the gap} A void
+result is only informative if the reader can see what was done about it, so we
+record the attempt and its price. Because
+\mmpGatePassedEndpoints{} and \mmpGateFailedEndpoints{} cannot be reused ---
+their pooled coefficient has been seen --- a replacement test needs endpoints
+that have never been scored against this key. Four probes, each a GINE-only
+arm at the parameters of this section, asked which exist.
+
+Two endpoints clear the \probeFloor{} floor. HLM CLint returns a median key
+AUROC of \probeHlmAuroc{} against a control of \probeHlmControl{}, a median
+lift of \probeHlmLift{}, with \probeHlmAbove{} of \probeHlmArms{} arms above
+the floor. Caco-2 permeability $P_\mathrm{app}$ A$>$B returns
+\probePappAuroc{} against \probePappControl{}, a lift of \probePappLift{} and
+\probePappAbove{} of \probePappArms{} --- the strongest endpoint we have
+measured. Caco-2 efflux does not clear: \probeEffluxAuroc{} against
+\probeEffluxControl{}, a lift of \probeEffluxLift{}, \probeEffluxAbove{} of
+\probeEffluxArms{}. That is an absence rather than an inversion, and because
+its models are weak we cannot separate a failed attributor from a target the
+model never learned.
+
+Two candidate attributors were then measured against the same key, to raise
+the arm count without a further endpoint. The admission rule --- clears the
+\probeFloor{} floor with positive median lift --- was fixed before either
+number existed, because the reason for looking was that the arm count was
+short, and that is a motivated reason. GraphMask inverts the key on both
+endpoints (\candGmHlmAuroc{} and \candGmPappAuroc{}, lifts \candGmHlmLift{}
+and \candGmPappLift{}) with no undefined arms, so it produced a varied mask
+each time and each time ranked the key's atoms below the molecule's others;
+it is rejected. Deconvolution is the best single attributor we measure on HLM
+CLint at \candDeconvHlmAuroc{} (lift \candDeconvHlmLift{}) and returns
+\candDeconvPappAuroc{} on $P_\mathrm{app}$, below the floor. Pooled across
+both endpoints it would be admitted; per endpoint it is not. We take the
+per-endpoint reading, because we were choosing between readings after seeing
+which one admits, and because admitting an attributor on one endpoint of a set
+and not the other is the per-endpoint selection this design refuses
+elsewhere.
+
+What that leaves is two clean endpoints and the four gradient attributors
+across five backbones: the same number of arms, and the same power, as the
+test that came back void. We therefore report the void rather than buying a
+replacement of equal power, and the real-molecule question stays open. It is
+open for want of a recoverable target on real molecules, not for want of
+looking --- six endpoints have now been scored against this key, and the two
+that would have widened the design were measured and rejected.
 \fi
 \fi
+\fi
+\fi
+
+\ifHasAttention
+\subsection{Attention weights against a known answer key}
+\label{sec:attention}
+
+Attention coefficients are the most widely used architecture-native
+explanation in molecular property prediction, and they are routinely read as an
+explanation without being validated against anything. We audit them on the five
+datasets whose per-atom ground truth is certain rather than inferred, across the
+two backbones that emit attention, both splits and three seeds:
+\attnCells{} cell-runs.
+
+Over those cells the median accuracy is \attnAcc{} and the median ground-truth
+AUROC is \attnGtAuroc{}. \attnAboveChance{} of \attnCells{} cells are above
+chance and \attnAboveFloor{} reach the \probeFloor{} floor. The models are
+right and their attention does not say why: on MolMotif under AttentiveFP the
+task is effectively solved while the attention weights locate its planted,
+known answer key no better than a coin toss. On MUTAG the ranking is reversed
+on both architectures, both splits and every seed, within a few thousandths.
+
+The obvious objection is that these datasets are simply hard, and the data
+refuses it. Restricted to the same datasets, the same two backbones, the same
+splits and the same seeds --- so, like for like --- attention places
+\attnRank{} of \attnOfN{} attributors, behind \attnBestRival{} at
+\attnBestRivalAuroc{}. The answer key here is recoverable, comfortably, by the
+gradient attributors on the very same checkpoints; attention is specifically
+uninformative about it.
+
+We do not generalise this to attention as such. Two attention-emitting
+backbones and five datasets is the coverage, GAT on MolMotif is a genuine
+success that we do not average away, and we establish no mechanism: attention
+is normalised over a neighbourhood and is one factor in a product, so a low
+weight on an atom does not entail that the atom is unused downstream. What the
+arm establishes is that attention's agreement with ground truth is erratic
+across datasets in a way the gradient attributors' is not.
 \fi
 
 \subsection{Where attributions fail: regimes and calibration}

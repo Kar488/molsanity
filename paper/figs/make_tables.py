@@ -3790,6 +3790,124 @@ def macros():
         print(f"  matched-pair recoverability macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # ---------------------------------------------------------------- probes
+    # What was tried after Pre-registration 3 came back void. A void result is
+    # only honest if the reader can see what was done about it, so the endpoint
+    # probes and the two rejected candidate attributors are macros rather than
+    # a sentence in a changelog. Each number comes from the artifact the probe
+    # wrote; a missing artifact silences the prose rather than faking it.
+    try:
+        import json as _jp
+        import statistics as _stp
+        _repop = Path(__file__).resolve().parents[2]
+        _FLOORP = 0.6
+        _GRAD = {"Saliency", "InputXGradient", "IntegratedGradients",
+                 "GuidedBackprop"}
+
+        def _ep_rows(path, endpoint):
+            arms = _jp.loads((_repop / "results" / path).read_text())["arms"]
+            v = [a for a in arms
+                 if a["endpoint"] == endpoint and a["attributor"] in _GRAD]
+            med = [x["median_auroc"] for x in v]
+            return {
+                "auroc": _stp.median(med),
+                "control": _stp.median([x["control_mean_auroc"] for x in v]),
+                "lift": _stp.median([x["lift_over_control"] for x in v]),
+                "above": sum(1 for m in med if m >= _FLOORP),
+                "n": len(v),
+            }
+
+        for _key, _path, _ep in [
+                ("Hlm", "mmp_recoverability_hlm.json", "HLM CLint"),
+                ("Papp", "mmp_recoverability_caco2.json",
+                 "Caco-2 Permeability Papp A>B"),
+                ("Efflux", "mmp_recoverability_caco2.json",
+                 "Caco-2 Permeability Efflux")]:
+            r = _ep_rows(_path, _ep)
+            add(f"probe{_key}Auroc", f"{r['auroc']:.3f}")
+            add(f"probe{_key}Control", f"{r['control']:.3f}")
+            add(f"probe{_key}Lift", f"{r['lift']:+.3f}")
+            add(f"probe{_key}Above", str(r["above"]))
+            add(f"probe{_key}Arms", str(r["n"]))
+
+        def _cand(path, name):
+            arms = _jp.loads((_repop / "results" / path).read_text())["arms"]
+            v = [a for a in arms if a["attributor"] == name]
+            med = [x["median_auroc"] for x in v]
+            return (_stp.median(med),
+                    _stp.median([x["lift_over_control"] for x in v]),
+                    sum(1 for m in med if m >= _FLOORP), len(v),
+                    sum(x["n_undefined"] for x in v))
+
+        for _nm, _short in [("Deconvolution", "Deconv"), ("GraphMask", "Gm")]:
+            for _epk, _pth in [("Hlm", "mmp_recoverability_candidates_hlm.json"),
+                               ("Papp", "mmp_recoverability_candidates_papp.json")]:
+                a, l, ab, n, und = _cand(_pth, _nm)
+                add(f"cand{_short}{_epk}Auroc", f"{a:.3f}")
+                add(f"cand{_short}{_epk}Lift", f"{l:+.3f}")
+                add(f"cand{_short}{_epk}Above", str(ab))
+                add(f"cand{_short}{_epk}Arms", str(n))
+                add(f"cand{_short}{_epk}Undefined", str(und))
+        add("probeFloor", f"{_FLOORP:.2f}")
+        add_flag("HasProbes", True)
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasProbes", False)
+        print(f"  probe macros unavailable ({type(exc).__name__}: {exc})")
+
+    # ------------------------------------------------------------- attention
+    # The R1.4 arm. Read from the landed per-seed aggregates so the manuscript
+    # cannot quote a number the records do not carry. The like-for-like
+    # comparison is restricted to the same datasets, backbones and splits the
+    # attention arm covers -- attention runs on two backbones of five, so an
+    # unrestricted comparison would flatter or damn it by coverage alone.
+    try:
+        import json as _ja
+        import statistics as _sta
+        _repoa = Path(__file__).resolve().parents[2]
+        _DSA = {"MUTAG", "MolMotif", "MolMotifHard", "Benzene",
+                "FluorideCarbonyl"}
+        _BBA = {"GAT", "AttentiveFP"}
+        _by: dict[str, list[float]] = {}
+        _acc: list[float] = []
+        for _f in (_repoa / "results" / "artifacts").glob(
+                "*/*/seed-*/aggregate.json"):
+            _cell = _f.parent.parent.name.split("__")
+            if len(_cell) < 4:
+                continue
+            _ds, _bb, _att = _cell[0], _cell[1], _cell[2]
+            if _ds not in _DSA or _bb not in _BBA:
+                continue
+            _d = _ja.loads(_f.read_text().replace("NaN", "null"))
+            _g = _d.get("gt_auroc")
+            if not isinstance(_g, dict) or _g.get("mean") is None:
+                continue
+            _m = _g["mean"]
+            if _m != _m:
+                continue
+            _by.setdefault(_att, []).append(float(_m))
+            if _att == "Attention":
+                _a = _d.get("accuracy")
+                _av = _a.get("mean") if isinstance(_a, dict) else _a
+                if _av is not None and _av == _av:
+                    _acc.append(float(_av))
+        _at = _by["Attention"]
+        add("attnCells", str(len(_at)))
+        add("attnGtAuroc", f"{_sta.median(_at):.3f}")
+        add("attnAcc", f"{_sta.median(_acc):.3f}")
+        add("attnAboveFloor", str(sum(1 for x in _at if x >= 0.6)))
+        add("attnAboveChance", str(sum(1 for x in _at if x > 0.5)))
+        add("attnRank", str(sorted(
+            _by, key=lambda k: -_sta.median(_by[k])).index("Attention") + 1))
+        add("attnOfN", str(len(_by)))
+        _best = max((k for k in _by if k != "Attention"),
+                    key=lambda k: _sta.median(_by[k]))
+        add("attnBestRival", tex(_best))
+        add("attnBestRivalAuroc", f"{_sta.median(_by[_best]):.3f}")
+        add_flag("HasAttention", True)
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasAttention", False)
+        print(f"  attention macros unavailable ({type(exc).__name__}: {exc})")
+
     # The key itself. Read from the small summary rather than the key, which is
     # 45 MB expanded and would be paid on every build.
     try:

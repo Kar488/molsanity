@@ -2309,47 +2309,20 @@ The widening lowered the headline from 86.7% to 77.3%. It is recorded here as
 well as in `PROGRESS.md` so the change is visible as a weakening of the claim,
 which is what it is.
 
-## Four cells in the backbone selection arm cannot be reproduced 2026-12-21
+## RESOLVED: the four unreproducible selection cells have their weights back 2026-12-23
 
-Found while checking what the pending attention arm would actually cost.
+Raised 2026-12-21, resolved by work done since. The attention audit arm trained
+GAT and AttentiveFP on Benzene and FluorideCarbonyl, and
+`results/artifacts/checkpoints/` now holds `gat`, `attentivefp` and `gine` for
+both datasets. The pooled selection result is reproducible from committed
+weights after all.
 
-`results/artifacts/selection_backbones/` reports Benzene and FluorideCarbonyl on
-GAT and AttentiveFP, and those records are used in the pooled selection result.
-**The checkpoints behind them no longer exist.** `scripts/land_arm.py` lands
-audit records, not weights; the `selection_bb_*` run directories under
-`/home/user/msruns` have been reclaimed; and the committed checkpoint store has
-only GINE for those two datasets:
-
-```
-results/artifacts/checkpoints/Benzene/           18 files, all gine
-results/artifacts/checkpoints/FluorideCarbonyl/  18 files, all gine
-results/artifacts/checkpoints/MUTAG/             20 each of gat, attentivefp,
-                                                 gcn, mpnn; 24 gine
-```
-
-A filesystem-wide search for a GAT or AttentiveFP checkpoint on either dataset
-returns nothing.
-
-What this does and does not affect.
-
-* **The numbers stand.** The audit records are complete, carry their seeds and
-  their config hashes, and were produced by the same pipeline as everything
-  else. Nothing here suggests they are wrong.
-* **They cannot be re-derived from the artifacts alone.** Re-running those four
-  cells would retrain from the recorded seed and config, which should reproduce
-  the weights given the determinism controls, but that is a reproduction, not a
-  verification against what was actually used.
-* **It is uneven.** MUTAG, MolMotif and MolMotifHard kept their GAT and
-  AttentiveFP checkpoints. Only these two datasets lost theirs, and the reason
-  looks like disk pressure rather than a decision.
-* **It prices the attention arm.** `configs/attention.yaml` claimed it would
-  train nothing. Six of its ten cells hit cache; the other four do not, so the
-  arm trains 4 x 3 seeds x 2 splits = 24 models first. The config now says so.
-
-The fix for future arms is to land checkpoints with the records rather than
-leaving them in an ephemeral run directory, which is a change to `land_arm.py`
-and is not made here because the matched-pair run is using that script's output
-layout right now.
+Kept as a resolved entry rather than deleted, because the original claim was
+published in earlier commits and a reader who saw it should be able to find out
+what happened. `tests/test_selection_pooled.py` checks the record against the
+disk in both directions, which is how this was caught: it fails if the weights
+are missing and the file is silent, AND if the weights are present and the file
+still says they are gone.
 
 ## The real-molecule detector test is void, not answered 2026-12-22
 

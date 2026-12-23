@@ -936,13 +936,18 @@ def test_the_build_log_reports_no_incomplete_conditional():
 def test_the_live_abstract_states_the_significance_claim_once():
     """Regression for the real instance: both branches shipped at once.
 
-    Retargeted 2026-12-19. The abstract was rewritten around the answer-key
-    argument and no longer makes the exact-permutation claim this test was
-    built on, but the failure mode it guards -- a conditional whose branches
-    both reach the page -- applies verbatim to the conditional that replaced
-    it. The abstract hedges the gating result exactly when
-    ``GateStabilitySignificant`` is false, so the hedge must appear once in
-    that case and not at all in the other.
+    Retargeted 2026-12-19, and again 2026-12-23. The abstract was rewritten
+    to carry all four beats of the argument, and in making room the
+    gate-stability sentence this test last guarded was cut -- it survives in
+    the body. The failure mode itself (a conditional whose branches both reach
+    the page, or whose claim ships when its flag is false) is unchanged, so
+    the test follows the abstract to the two conditionals that are live in it
+    now: the attention result under ``HasAttention`` and the void verdict
+    under ``MmpVoid``. Each claim must appear exactly when its flag is set and
+    not otherwise.
+
+    The gate hedge is still checked, conditionally: if a future edit restores
+    that sentence, the one-branch rule applies to it again.
     """
     root = Path(__file__).resolve().parents[1] / "paper"
     if not (root / "generated" / "macros.tex").exists():
@@ -957,11 +962,22 @@ def test_the_live_abstract_states_the_significance_claim_once():
     # have powered it -- the cross-backbone extension -- has since run, and
     # improved 0 of 29 cells. "Yet" promised a settling that has happened and
     # gone the other way, so the hedge no longer offers one.
-    hedge = "a direction this design cannot power"
     macros = (root / "generated" / "macros.tex").read_text()
+
+    # The gate hedge, only while the abstract still makes that claim.
+    hedge = "a direction this design cannot power"
     significant = "\\GateStabilitySignificanttrue" in macros
-    assert flat.count(hedge) == (0 if significant else 1), text
-    # Whichever branch ran, the p-value itself is always stated.
+    if "Restricting to molecules whose key" in flat:
+        assert flat.count(hedge) == (0 if significant else 1), text
+
+    # The two conditionals the abstract carries now. A claim that ships while
+    # its flag is false is the same defect in a new place.
+    for flag, needle in (("HasAttention", "attention locates their own planted key"),
+                         ("MmpVoid", "is void")):
+        on = f"\\{flag}true" in macros
+        assert flat.count(needle) == (1 if on else 0), (flag, on, text)
+
+    # Whichever branches ran, a p-value is always stated.
     assert "p=" in text.replace(" ", ""), text
 
 

@@ -5,27 +5,26 @@ Feature attributions for molecular GNNs are judged against benchmark
 matter. We show that this scoring is unreliable, and that the fault lies in the
 answer key rather than in the faithfulness metrics usually blamed.
 Whether a key is right is an empirical question: does removing its atoms
-move the prediction more than removing everything else?  Across \nGateDatasets{} benchmarks the key describes the model
-for $\pctGateValid{}\%$ of \nGateMolecules{} molecules
-(\gateWorstDataset{}: $\pctGateWorstDataset{}\%$); on balanced binary tasks
-roughly half admit no measurement, a negative molecule's key being empty. Validity is then a property of the (model, benchmark)
-\emph{pair}, not of the benchmark: over the \nGateBackboneMolecules{} molecules all
-\nGateBackbones{} backbones share it spans
-$\pctGateCellMin{}$--$\pctGateCellMax{}\%$, \nGateBackboneLeaders{} backbones
-each lead some benchmark, and per-benchmark orderings are mutually uncorrelated
-($\rho=\gateBackboneRankRho{}$). Nor of the trained
-architecture: re-training one backbone at \nRunSeeds{} seeds and asking per
-checkpoint, \nSeedAgree{} of \nSeedFamilies{} cells
-repeat their verdict and only \nSeedGtBestStable{} agree on which attributor
-the ground truth ranks best\ifHasSelPooled{} (over \nSelPooledBackbones{}
-backbones, \nSelPooledAgree{} of \nSelPooledMultiseed{})\fi. Restricting to molecules whose key the model
-demonstrably reads raises that one-backbone figure to \nGateStableAfter{} of
-\nGatePaired{}, a
-direction this design cannot power
-($p=\pGateStability{}$)\ifHasGateBackboneExtension; on \nGateBBBackbones{}
-other backbones it improves \nGateBBImproved{} of \nGateBBPaired{}, so the
-repair is specific to that backbone\fi. A single-number validity
-claim for a benchmark is underspecified, this paper's own included.
-Limits: $\covAudited{}$ of $\covProduct{}$ factorial cells; the gate empties
-\nGateEmptied{} cells rather than ranking them, and never reconciles
-faithfulness with correctness.
+move the prediction more than removing everything else? Across
+\nGateDatasets{} benchmarks the key describes the model for
+$\pctGateValid{}\%$ of \nGateMolecules{} molecules
+(\gateWorstDataset{}: $\pctGateWorstDataset{}\%$). Validity is a property of
+the (model, benchmark) \emph{pair}, not of the benchmark: over the
+\nGateBackboneMolecules{} molecules all \nGateBackbones{} backbones share it
+spans $\pctGateCellMin{}$--$\pctGateCellMax{}\%$, and per-benchmark orderings
+are mutually uncorrelated ($\rho=\gateBackboneRankRho{}$); re-training one
+backbone at \nRunSeeds{} seeds, \nSeedAgree{} of \nSeedFamilies{} cells repeat
+their verdict. A single-number validity claim for a benchmark is
+underspecified, this paper's own included.
+We therefore audit attributions without presuming the key, and
+validate that audit where ground truth is certain: across \transferArms{}
+planted-motif arms the reliability signal predicts loss of ground-truth
+localisation ($\rho=\transferRho{}$, $p=\transferP{}$, power
+\transferPower{})\ifHasAttention{}, and the same battery places attention
+\attnRank{}th of \attnOfN{} attributors --- models at \attnAcc{} accuracy
+whose attention locates their own planted key at \attnGtAuroc{} AUROC\fi{}.
+\ifMmpVoid{}On real molecules it remains open: our pre-registered matched-pair
+test is \emph{void}, its validity gate failing on
+\mmpGateFailedEndpoints{}, and further endpoints and attributors were probed
+without yielding a better-powered replacement. We report the void rather than
+a coefficient we cannot interpret.\fi{}

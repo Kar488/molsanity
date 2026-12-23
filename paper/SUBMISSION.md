@@ -315,21 +315,21 @@ that this scoring is unreliable, and that the fault lies in the answer key
 rather than in the faithfulness metrics usually blamed. Whether a key is right
 is an empirical question: does removing its atoms move the prediction more
 than removing everything else? Across 6 benchmarks the key describes the model
-for 53.7% of 5,031 molecules (MUTAG: 8.6%); on balanced binary tasks roughly
-half admit no measurement, a negative molecule's key being empty. Validity is
-then a property of the (model, benchmark) pair, not of the benchmark: over the
-903 molecules all 5 backbones share it spans 0.0-99.0%, 3 backbones each lead
-some benchmark, and per-benchmark orderings are mutually uncorrelated
-(rho=-0.017). Nor of the trained architecture: re-training one backbone at 3
-seeds and asking per checkpoint, 0 of 10 cells repeat their verdict and only 4
-agree on which attributor the ground truth ranks best (over 5 backbones, 0 of
-50). Restricting to molecules whose key the model demonstrably reads raises
-that one-backbone figure to 6 of 8, a direction this design cannot power
-(p=0.219); on 4 other backbones it improves 0 of 29, so the repair is specific
-to that backbone. A single-number validity claim for a benchmark is
-underspecified, this paper's own included. Limits: 186 of 1260 factorial
-cells; the gate empties 2 cells rather than ranking them, and never reconciles
-faithfulness with correctness.
+for 53.7% of 5,031 molecules (MUTAG: 8.6%). Validity is a property of the
+(model, benchmark) pair, not of the benchmark: over the 903 molecules all 5
+backbones share it spans 0.0-99.0%, and per-benchmark orderings are mutually
+uncorrelated (rho=-0.017); re-training one backbone at 3 seeds, 0 of 10 cells
+repeat their verdict. A single-number validity claim for a benchmark is
+underspecified, this paper's own included. We therefore audit attributions
+without presuming the key, and validate that audit where ground truth is
+certain: across 120 planted-motif arms the reliability signal predicts loss of
+ground-truth localisation (rho=+0.286, p=0.0008, power 0.86), and the same
+battery places attention 7th of 7 attributors - models at 0.897 accuracy whose
+attention locates their own planted key at 0.496 AUROC. On real molecules it
+remains open: our pre-registered matched-pair test is void, its validity gate
+failing on LogD, and further endpoints and attributors were probed without
+yielding a better-powered replacement. We report the void rather than a
+coefficient we cannot interpret.
 
 ## The abstract length is an open decision
 

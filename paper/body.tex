@@ -3508,6 +3508,68 @@ audited here.
 \fi
 \fi
 
+\ifHasSom
+\subsection{The reliability signal against an experimental answer key}
+\label{sec:som}
+
+Every validation of the reliability signal so far has been against a key we
+either constructed or computed. The planted-motif arms establish that it
+works where the cause is ours by construction; the matched-pair test on
+measured endpoints is void. What has been missing is a key on real molecules
+that an \emph{experiment} supplies.
+
+Such a key exists. Incubating a compound with human hepatocytes and
+identifying the metabolites says which atoms were transformed, directly, with
+no comparison between molecules and therefore no requirement that an atom's
+effect carry a portable sign --- the requirement that makes a matched-pair key
+work on lipophilicity and fail on potency. We use
+\somMolecules{} compounds annotated this way, carrying \somLabelledAtoms{}
+labelled atoms, and pre-register the test before computing anything from it.
+
+Reading these annotations is itself an exercise in auditing an answer key, and
+it needed one. The labelled atoms' element distribution almost exactly mirrors
+the background composition of the molecules, and a majority of the multi-atom
+annotation groups are not connected subgraphs --- both of which, taken at face
+value, suggest atom indices that do not line up with the structures. They do
+line up. A group is not a moiety but the set of \emph{alternative} atoms at
+which one observed transformation can occur, and most such groups consist of
+symmetry-equivalent atoms: two N-methyls on the same nitrogen, where
+demethylation at either yields the same metabolite. Had we assumed the first
+reading, the key would have been silently wrong and the result would have
+looked entirely plausible --- which is the failure this paper exists to make
+harder, and which we were not exempt from.
+
+Each arm trains one backbone on one hepatic-clearance dataset twice, under a
+random and a scaffold split, and both models are scored on the same annotated
+molecules; the candidate is the drop in the reliability signal between them
+and the target is the drop in ground-truth localisation. Across
+\somArms{} arms --- \somCellRuns{} cell-runs --- the pre-registered one-tailed
+test returns $\rho=\somRho{}$ at $p=\somP{}$, with power \somPower{} against
+the effect size fixed in advance. The outcome is \textbf{\somOutcome{}}.
+
+\ifSomConfirmed
+This is the molecular replication the project has not previously had. It does
+not retire the void matched-pair test, and it does not make the signal safe to
+rely on outside the conditions tested here.
+\else
+A null at this power is not evidence of absence, and the pre-registration says
+in advance why it is additionally ambiguous here: a clearance model may
+legitimately predict well from global lipophilicity rather than from the
+labile atom, in which case a \emph{faithful} attribution would correctly
+decline to point at the site of metabolism. The test cannot separate that from
+an unreliable signal, which is this paper's own central confound applied to
+its own instrument.
+\fi{}
+
+Two limitations hold whichever way the test fell, and neither is raised only
+because of how it fell. The annotations come from hepatocytes while the
+clearance endpoints are microsomal: both report hepatic metabolism, the causal
+link is real, and they are not the same system; we found no public hepatocyte
+clearance set of usable size. And where metabolism occurs is not how fast it
+occurs, so even a perfectly faithful attribution of a clearance model need not
+coincide with the annotated site.
+\fi{}
+
 \ifHasAttention
 \subsection{Attention weights against a known answer key}
 \label{sec:attention}

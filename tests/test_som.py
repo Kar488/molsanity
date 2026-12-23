@@ -193,3 +193,52 @@ def test_the_targets_are_nan_so_nothing_can_use_them_as_labels():
     graphs, _ = load_som_graphs(SOM_CSV)
     for g in graphs:
         assert math.isnan(float(g.y.view(-1)[0])), g.smiles
+
+
+def test_the_manuscript_section_is_written_for_both_outcomes():
+    """The SoM paragraph was written before the sweep finished. That is only
+    meaningful if it genuinely reads correctly either way: a section with only
+    a confirmed branch would have been written in hope, and the ``\\else`` would
+    have been added afterwards once the answer was known.
+
+    Also checks the two limitations that must hold whichever way it fell are
+    stated outside both branches, so neither can be read as an excuse produced
+    by a null.
+    """
+    body = (ROOT / "paper" / "body.tex").read_text()
+    start = body.find("\\subsection{The reliability signal against an "
+                      "experimental answer key}")
+    if start < 0:
+        pytest.skip("SoM section not present in this tree")
+    section = body[start:start + 6000]
+
+    assert "\\ifSomConfirmed" in section, "no outcome branch at all"
+    assert "\\else" in section, (
+        "the section has a confirmed branch and no alternative; it was not "
+        "written to survive a null")
+    # The outcome itself must come from the macro, never be asserted in prose.
+    assert "\\somOutcome{}" in section
+
+    tail = section[section.find("\\fi{}", section.find("\\else")):]
+    for needle in ("hepatocytes", "not how fast"):
+        assert needle in tail, (
+            f"{needle!r} is inside an outcome branch; a limitation that only "
+            f"appears for one outcome reads as an excuse, not a limitation")
+
+
+def test_the_som_section_hand_types_no_statistics():
+    """Same rule the rest of the manuscript is held to: every figure comes
+    from a macro, so the prose cannot quote a number the test did not
+    produce."""
+    import re
+
+    body = (ROOT / "paper" / "body.tex").read_text()
+    start = body.find("\\subsection{The reliability signal against an "
+                      "experimental answer key}")
+    if start < 0:
+        pytest.skip("SoM section not present in this tree")
+    section = body[start:start + 6000]
+    section = section[:section.find("\\subsection", 10)] or section
+    stray = [m for m in re.findall(r"(?<![\\A-Za-z0-9.])[0-9]+\.[0-9]+",
+                                   section)]
+    assert not stray, f"hand-typed decimals in the SoM prose: {stray}"

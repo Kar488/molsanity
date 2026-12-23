@@ -39,7 +39,7 @@ BP_PER_IN = 72.0
 # changed: a graphic showing numbers the manuscript has moved past. This is
 # the macro the footer states; the per-molecule figures are checked against
 # the JSON the panels were rendered from.
-QUOTED = ["pctGateValid"]
+QUOTED = ["pctGateValid", "nGateDatasets"]
 
 
 def _require(path: Path) -> Path:
@@ -124,35 +124,45 @@ def test_the_numbers_shown_are_the_manuscript_s_numbers():
         import matplotlib.pyplot as plt
         plt.close(fig)
 
-    # The manuscript-wide figure the footer states.
-    want = f"{values['pctGateValid']}%"
-    assert any(want in s for s in shown), (
-        f"the graphic does not state {want!r} from \\pctGateValid. It shows "
-        f"{sorted(s for s in shown if '%' in s)}. Re-run "
-        "paper/figs/make_toc_graphic.py after rebuilding the macros.")
+    # The manuscript-wide figures the subtitle states. One molecule is an
+    # anecdote; these are what license the headline's "not always", so if
+    # they stop appearing the graphic is claiming more than it shows.
+    for name in QUOTED:
+        v = values[name]
+        assert any(v in s for s in shown), (
+            f"the graphic does not state {v!r} from \\{name}; re-run "
+            "paper/figs/make_toc_graphic.py after rebuilding the macros.")
 
-    # The two per-molecule numbers, against the JSON the panels came from.
-    # These are the claim the picture makes, so a drift here would mean the
-    # drawing and its caption describe different molecules.
+    # The per-molecule figures, against the JSON the panels were rendered
+    # from. These are the claim the picture makes, so a drift here would mean
+    # the drawing and its caption describe different molecules.
     import json
     mol = json.loads((MACROS.parent / "toc_molecule.json").read_text())
-    for field in ("key_mean_drop", "other_mean_drop"):
-        v = f"{mol[field]:.3f}"
+    for field in ("confidence_pct", "left_without_key_pct",
+                  "left_without_rest_pct"):
+        v = f"{mol[field]:.0f}%"
         assert any(v in s for s in shown), (
             f"the graphic does not state {v!r} for {field}; re-run "
             "paper/figs/make_toc_molecule.py then make_toc_graphic.py.")
 
-    # The picture's whole point is that the two disagree, and in one
-    # direction: the model must lean on the atoms the key does NOT mark. If a
-    # future checkpoint or selection rule reversed that, the caption would
-    # still read as prose while the graphic argued the opposite.
-    assert mol["other_mean_drop"] > mol["key_mean_drop"], (
-        "the chosen molecule no longer shows the model reading non-key atoms "
-        f"more than key atoms ({mol['other_mean_drop']} vs "
-        f"{mol['key_mean_drop']}); the graphic's claim has inverted")
+    # The picture's whole point is that the two groups disagree, and in one
+    # direction: deleting the labelled group must cost the model LESS than
+    # deleting the remainder. If a future checkpoint or selection rule
+    # reversed that, the caption would still read as prose while the graphic
+    # argued the opposite.
+    assert mol["rest_group_drop"] > mol["key_group_drop"], (
+        "the chosen molecule no longer shows the remainder mattering more "
+        f"than the labelled group ({mol['rest_group_drop']} vs "
+        f"{mol['key_group_drop']}); the graphic's claim has inverted")
     assert mol["key_atoms"] and mol["model_atoms"], (
         "one of the two highlight sets is empty; a panel would render as a "
         "plain structure and the comparison would be invisible")
+
+    # The two highlight sets must be disjoint, or the panels are drawing the
+    # same atoms twice and the contrast is a fiction.
+    assert not (set(mol["key_atoms"]) & set(mol["model_atoms"])), (
+        "the highlight sets overlap; the two panels would mark the same "
+        "atoms and the comparison would be meaningless")
 
 
 def test_it_does_not_reuse_a_figure_from_the_text():

@@ -52,19 +52,33 @@ KEY_RGB = (0.00, 0.47, 0.42)         # teal: what the benchmark asserts
 USE_RGB = (0.84, 0.37, 0.09)         # orange: what the model actually reads
 
 
-def per_atom_occlusion(model, g):
-    """Fall in the predicted class's probability when each atom is blanked."""
+def occlusion(model, g, key):
+    """Per-atom drops, and the two GROUP drops the validity gate asks about.
+
+    The gate's question is "does removing the key's atoms move the prediction
+    more than removing everything else?", which is a comparison of two group
+    deletions, not of per-atom averages. The per-atom values are kept only to
+    choose which atoms to highlight in the right-hand panel.
+    """
     batch = torch.zeros(g.num_nodes, dtype=torch.long)
-    with torch.no_grad():
-        base = torch.softmax(model(g.x, g.edge_index, g.edge_attr, batch), -1)[0]
-        cls = int(base.argmax())
-        drops = []
-        for i in range(g.num_nodes):
-            x = g.x.clone()
-            x[i] = 0
+
+    def prob(mask_idx):
+        x = g.x.clone()
+        if len(mask_idx):
+            x[list(mask_idx)] = 0
+        with torch.no_grad():
             p = torch.softmax(model(x, g.edge_index, g.edge_attr, batch), -1)[0]
-            drops.append(float(base[cls] - p[cls]))
-    return np.asarray(drops), cls, float(base[cls])
+        return p
+
+    base = prob([])
+    cls = int(base.argmax())
+    b = float(base[cls])
+    drops = np.asarray([b - float(prob([i])[cls]) for i in range(g.num_nodes)])
+    key_idx = np.where(key > 0)[0]
+    rest_idx = np.where(key == 0)[0]
+    key_group = b - float(prob(key_idx)[cls])
+    rest_group = b - float(prob(rest_idx)[cls])
+    return drops, cls, b, key_group, rest_group
 
 
 def choose():
@@ -84,14 +98,14 @@ def choose():
         key = ground_truth_mask(DATASET, g)
         if key is None or key.sum() == 0 or g.num_nodes > MAX_ATOMS:
             continue
-        drops, cls, conf = per_atom_occlusion(model, g)
+        drops, cls, conf, key_group, rest_group = occlusion(model, g, key)
         if cls != int(g.y) or conf < CONF_FLOOR:
             continue
-        gap = float(drops[key == 0].mean() - drops[key > 0].mean())
+        gap = float(rest_group - key_group)
         if best is None or gap > best["gap"]:
             best = {"index": i, "gap": gap, "confidence": conf,
-                    "key_mean": float(drops[key > 0].mean()),
-                    "other_mean": float(drops[key == 0].mean()),
+                    "key_group": float(key_group),
+                    "rest_group": float(rest_group),
                     "drops": drops.tolist(),
                     "key": np.where(key > 0)[0].tolist(),
                     "n_atoms": int(g.num_nodes)}
@@ -124,9 +138,13 @@ def main() -> int:
     AllChem.Compute2DCoords(mol)
 
     drops = np.asarray(best["drops"])
-    # Atoms the model actually leans on: at least half the single largest
-    # effect. A fixed top-k would hide how few atoms carry the prediction.
-    lead = [int(i) for i in np.where(drops >= 0.5 * drops.max())[0]]
+    # The right panel highlights the whole non-key remainder, because that is
+    # exactly what the second number beside it deletes. An earlier version
+    # highlighted atoms by their INDIVIDUAL effect, which on this molecule is
+    # a single atom: visually thin, and not the set the caption describes.
+    # The claim being drawn is about the two groups the validity gate
+    # compares, so the drawing must show those two groups.
+    lead = [i for i in range(best["n_atoms"]) if i not in set(best["key"])]
 
     draw(mol, best["key"], {int(i): KEY_RGB for i in best["key"]},
          HERE / "toc_panel_key.png")
@@ -139,15 +157,26 @@ def main() -> int:
         "smiles": Chem.MolToSmiles(mol), "n_atoms": best["n_atoms"],
         "confidence": round(best["confidence"], 4),
         "key_atoms": best["key"], "model_atoms": lead,
-        "key_mean_drop": round(best["key_mean"], 4),
-        "other_mean_drop": round(best["other_mean"], 4),
+        "confidence_pct": round(100 * best["confidence"], 1),
+        # The gate's own quantity: delete the whole key, delete the whole
+        # rest, and compare. Reported as the probability LEFT, because
+        # "98% falls to 97%" is legible and "a drop of 0.006" is not.
+        "left_without_key_pct": round(
+            100 * (best["confidence"] - best["key_group"]), 1),
+        "left_without_rest_pct": round(
+            100 * (best["confidence"] - best["rest_group"]), 1),
+        "key_group_drop": round(best["key_group"], 4),
+        "rest_group_drop": round(best["rest_group"], 4),
         "max_drop": round(float(drops.max()), 4),
         "selection": {"max_atoms": MAX_ATOMS, "conf_floor": CONF_FLOOR,
-                      "rule": "largest mean-occlusion gap, non-key minus key, "
+                      "rule": "largest gap between deleting the whole "
+                              "non-key remainder and deleting the whole key, "
                               "among confident correct predictions"},
     }, indent=1) + "\n")
-    print(f"  {Chem.MolToSmiles(mol)}  conf={best['confidence']:.3f}  "
-          f"key={best['key_mean']:.3f}  other={best['other_mean']:.3f}")
+    print(f"  {Chem.MolToSmiles(mol)}  conf={100 * best['confidence']:.1f}%  "
+          f"without key -> {100 * (best['confidence'] - best['key_group']):.1f}%"
+          f"  without rest -> "
+          f"{100 * (best['confidence'] - best['rest_group']):.1f}%")
     print(f"  wrote {OUT_JSON} and two panels")
     return 0
 

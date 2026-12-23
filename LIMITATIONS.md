@@ -2453,3 +2453,39 @@ No mechanism is claimed and none is tested. Two methods of one family on
 regression heads is a pattern worth reporting and is not evidence about
 mask-learning methods in general, about classification heads, or about either
 method outside this key.
+
+## The validity gate does not say whose fault a disagreement is 2026-12-23
+
+Raised by the author while reviewing the TOC graphic, and it is a real gap:
+the manuscript said "the key is often wrong", which attributes fault that the
+measurement does not establish.
+
+What the gate measures is whether removing the key's atoms moves a trained
+model's prediction more than removing everything else does. When it does not,
+two readings stay open and this work does not choose between them:
+
+1. the benchmark's label is a poor account of what drives the task, or
+2. the label is chemically correct and the model has learned a shortcut that
+   correlates with it.
+
+Separating them would require an intervention on the data-generating process
+-- training on data where the labelled substructure's influence is known and
+controlled -- not an intervention on the molecule, which is all occlusion can
+do. No experiment here attempts it, and the synthetic arms do not settle it
+either: there the planted motif IS the generating cause by construction, so
+they establish that the instrument works, not that a real benchmark's label is
+the real cause.
+
+The paper's argument does not need the question settled, and the text now says
+so explicitly. The claim is about what a benchmark SCORE measures. If the model
+does not use the labelled atoms, an attribution that faithfully reports what
+the model does use scores badly and one that points at the label scores well --
+under either reading. So the benchmark ranks attributors by agreement with the
+label rather than by fidelity to the model. That a shortcut-learning model may
+deserve distrust is a separate finding about the model, and not a reason its
+explanation should be graded against atoms it never consulted.
+
+What this costs: we cannot say that any particular benchmark's key is
+chemically mistaken, and the manuscript no longer says it. MUTAG's nitro
+rationale is well supported in the toxicology literature; nothing measured here
+contradicts it. What is measured is that several trained models do not read it.

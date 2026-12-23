@@ -755,11 +755,29 @@ set out to reach. The scoring used to judge molecular attributions is
 unreliable --- but the fault is not that the faithfulness metrics are invalid.
 It is that they are scored against a poor answer key.
 
-\emph{First}, the key is often wrong. A benchmark's per-atom rationale asserts
-which substructure ought to matter; whether it does is an empirical question
-about a trained model, and we answer it by training one and measuring whether
-removing the key's atoms moves the prediction more than removing everything else
-does (\S\ref{sec:rationale}). On the benchmarks where the instrument works the
+\emph{First}, the key often does not describe the model. A benchmark's
+per-atom rationale asserts which substructure ought to matter; whether it does
+is an empirical question about a trained model, and we answer it by training
+one and measuring whether removing the key's atoms moves the prediction more
+than removing everything else does (\S\ref{sec:rationale}).
+
+That measurement does not say \emph{whose} fault a disagreement is, and we do
+not claim it does. When a model predicts well while ignoring the labelled
+substructure, two readings remain open: the label is a poor account of what
+drives this task, or the label is chemically right and the model has learned a
+shortcut that correlates with it. Our occlusion test cannot separate them, and
+nothing else in this paper does either --- doing so would need an
+intervention on the data-generating process, not on the molecule.
+
+The argument does not need them separated. The claim is about what a
+\emph{score} measures, not about who erred. If the model does not use the
+labelled atoms, then an attribution that faithfully reports which atoms the
+model does use is scored as wrong, and one that points at the label is scored
+as right. Under either reading the benchmark is then ranking attributors by
+agreement with the label rather than by fidelity to the model, which is not
+the quantity its users believe they are measuring. A shortcut-learning model
+is a reason to distrust the model; it is not a reason the explanation of that
+model should be graded against atoms the model never consulted. On the benchmarks where the instrument works the
 key describes the model for about half of all molecules, and for MUTAG a small
 minority of them. On a balanced binary task roughly half the molecules admit no
 such measurement at all, because a negative-class molecule's key is empty ---

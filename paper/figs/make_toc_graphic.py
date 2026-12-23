@@ -154,36 +154,56 @@ def build() -> plt.Figure:
         ax.set_ylim(0, 1)
         ax.axis("off")
 
-        ax.text(0.5, 0.99,
-                "Is the benchmark's answer key what the model reads?",
+        # The headline is the finding, not a question. A TOC entry is read
+        # with no context and often without the title beside it, so it has to
+        # carry its own claim.
+        #
+        # It says what was MEASURED -- the label and the model disagree -- and
+        # not whose fault that is. The measurement cannot separate a
+        # mis-specified label from a model that learned a shortcut, and the
+        # consequence for attribution scoring is the same either way. Claiming
+        # the benchmark is wrong would be claiming more than the picture shows.
+        ax.text(0.5, 0.995,
+                "What the benchmark labels is not always what the model uses",
                 ha="center", va="top", fontsize=7.4, color=INK)
+        # One molecule is an anecdote. The corpus figure under the headline is
+        # what licenses "not always"; without it a reader is entitled to
+        # assume the structure below was shopped for.
+        ax.text(0.5, 0.900,
+                f"it does for {M['pctGateValid']}% of molecules across "
+                f"{M['nGateDatasets']} benchmarks",
+                ha="center", va="top", fontsize=6.0, color=MUTED)
 
         # Two panels of ONE molecule: the same structure, highlighted twice.
         # Side by side so the comparison is made by the eye, not by a caption.
-        panels = ((key_png, "MUTAG says this matters", KEY_TONE),
-                  (use_png, "the model uses this", USE_TONE))
+        panels = ((key_png, "labelled as the cause", KEY_TONE),
+                  (use_png, "what the prediction needs", USE_TONE))
         for i, (png, title, tone) in enumerate(panels):
             x = 0.030 + i * 0.492
-            ax.text(x + 0.224, 0.855, title, ha="center", va="top",
+            ax.text(x + 0.224, 0.815, title, ha="center", va="top",
                     fontsize=6.5, color=tone, fontweight="bold")
-            a = fig.add_axes([x, 0.285, 0.448, 0.545])
+            a = fig.add_axes([x, 0.292, 0.448, 0.490])
             a.imshow(Image.open(png))
             a.axis("off")
 
-        ax.text(0.5, 0.60, "\u2260", ha="center", va="center",
-                fontsize=10.5, color=MUTED)
+        ax.text(0.5, 0.555, "\u2260", ha="center", va="center",
+                fontsize=10.0, color=MUTED)
 
-        ax.plot([0.030, 0.970], [0.255, 0.255], lw=0.6, color=RULE,
+        ax.plot([0.030, 0.970], [0.258, 0.258], lw=0.6, color=RULE,
                 solid_capstyle="butt")
-        ax.text(0.5, 0.215,
-                f"Blanking the key costs {mol['key_mean_drop']:.3f} of the "
-                f"predicted probability; blanking the rest, "
-                f"{mol['other_mean_drop']:.3f}.",
+        # Probability left after deleting each group, not the drop: "94% falls
+        # to 4%" is legible where "a drop of 0.897" is not.
+        ax.text(0.5, 0.220,
+                f"Delete the labelled group: {mol['confidence_pct']:.0f}% "
+                f"confident \u2192 {mol['left_without_key_pct']:.0f}%.   "
+                f"Delete the rest: {mol['confidence_pct']:.0f}% \u2192 "
+                f"{mol['left_without_rest_pct']:.0f}%.",
                 ha="center", va="top", fontsize=6.2, color=MUTED)
-        ax.text(0.5, 0.115,
-                f"Across benchmarks the key describes the model for "
-                f"{M['pctGateValid']}% of molecules.",
-                ha="center", va="top", fontsize=7.0, color=INK)
+        ax.text(0.5, 0.118,
+                "Graded against the label, a faithful explanation scores "
+                "badly.",
+                ha="center", va="top", fontsize=7.4, color=INK,
+                fontweight="bold")
         return fig
 
 

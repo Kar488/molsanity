@@ -1,4 +1,4 @@
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{\textbf{What the sweep actually covers.} Audited (backbone $\times$ attributor) combinations, both splits pooled; \checkmark{} marks a pair that was run on at least one dataset. The sweep is not a factorial: it audits 186 of the 1260 cells the full product would contain. Only GINE varies the attributor and only IG varies the backbone, so every attributor comparison in this paper is made at one backbone and every backbone comparison at one attributor. The two factors are never varied together, and no decomposition over them is identifiable from this sweep however many cells it holds --- which is why the crossed comparison of Table~\ref{tab:crossed} was run. Restricted to the 5 ground-truth arms the coverage is 94 of 350.}
 \label{tab:coverage}
@@ -18,4 +18,4 @@ MPNN & -- & -- & -- & \checkmark & -- & -- & -- & 1 \\
 \bottomrule
 \end{tabular}
 \\[4pt]\raggedright\footnotesize The last row counts the datasets each attributor was audited on; 18 datasets were audited in total.
-\end{table}
+\end{table*}

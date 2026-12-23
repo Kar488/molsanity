@@ -1,4 +1,4 @@
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{\textbf{The disconnect is a property of the faithfulness metric, not of faithfulness.} Pooled Spearman correlation between each faithfulness metric and ground-truth localisation, over the same $n$ cells of the same 5 ground-truth arms, recomputed per metric and per split. \textbf{LOO} counts leave-one-arm-out refits that stay significant at $p<0.05$ out of 5. The occlusion family --- this paper's own operator, under either baseline --- shows no relationship that survives, which is the result reported in \S\ref{sec:fnotc}. Two externally defined metrics do: under scaffold shift Fidelity$+$ and Characterisation are both significantly positive and survive every refit. A reader who concluded from the occlusion rows that faithfulness carries no information about correctness would be drawing a conclusion the other two rows contradict, so both are reported.}
 \label{tab:sensitivity}
@@ -19,4 +19,4 @@ Occlusion $\rho$ (training-mean baseline) & scaffold & 0.140 & 0.347 & 47 & 1/5 
 \bottomrule
 \end{tabular}
 \\[4pt]\raggedright\footnotesize $^{*}$significant at $p<0.05$. Metrics the across-seed per-cell table does not carry are pooled from the per-molecule records, which hold one seed per cell; the \emph{seeds} column says which applies to each row. 2 of 8 rows are significant and survive every leave-one-arm-out refit: Fidelity$+$ (scaffold), Characterisation (scaffold).
-\end{table}
+\end{table*}

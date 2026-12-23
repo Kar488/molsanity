@@ -567,6 +567,33 @@ def macros():
         add("nComputeCached", n_cached)
         add("nComputeFresh", n_done - n_cached)
         add("nComputeCellRuns", n_done)
+        # The sweep log above is ONE invocation and covers the main sweep only.
+        # Every arm added during revision (the matched-pair test, the attention
+        # arm, the endpoint probes, the reproductions) ran as its own
+        # invocation and its log is committed, filtered to timestamped lines,
+        # under results/logs/arms/. Reporting only the first understates the
+        # cost of reproducing this paper several-fold, and JCIM asks for that
+        # cost, so both are emitted and the prose gives both.
+        import gzip as _gz
+        _arms = sorted((D.REPO / "results" / "logs" / "arms").glob("*.log.gz"))
+        if _arms:
+            _arm_runs, _arm_secs, _arm_names = 0, 0.0, []
+            for _a in _arms:
+                _ls = _gz.open(_a, "rt", errors="ignore").read().splitlines()
+                _ts = [l for l in _ls if _re.match(r"^\d{4}-\d\d-\d\d \d\d:", l)]
+                if not _ts:
+                    continue
+                _arm_names.append(_a.name.replace(".log.gz", ""))
+                _arm_runs += sum(1 for l in _ls if "] DONE" in l)
+                _arm_secs += (stamp(_ts[-1]) - stamp(_ts[0])).total_seconds()
+            add("nArmLogs", str(len(_arm_names)))
+            add("nArmCellRuns", str(_arm_runs))
+            add("armWallH", f"{_arm_secs / 3600:.0f}")
+            add("nTotalCellRuns", str(n_done + _arm_runs))
+            add("totalWallH", f"{(_wall + _arm_secs) / 3600:.0f}")
+            add_flag("HasArmLogs", True)
+        else:
+            add_flag("HasArmLogs", False)
         # NB: never bind `m` here -- add() closes over the accumulator list of
         # that name, and a loop variable called `m` silently replaces it with a
         # regex match, so every later add() raises on a NoneType.
@@ -4482,7 +4509,7 @@ def tab_direction():
                 "everywhere, and an attributor that reports no sign scores on "
                 "location yet cannot be scored on direction at all.")
 
-    L = ["\\begin{table}[t]", "\\centering",
+    L = ["\\begin{table*}[t]", "\\centering",
          "\\caption{\\textbf{Direction, on the one arm where direction is "
          "defined.} Molecules relabelled with Crippen logP, whose per-atom "
          "contributions RDKit computes analytically, carry a sign, and sum "
@@ -4539,7 +4566,7 @@ def tab_direction():
           "wrong. Atoms whose Crippen contribution is exactly zero are "
           "excluded: they have no direction to recover. A bold edge is one "
           "above chance.",
-          "\\end{table}"]
+          "\\end{table*}"]
     write("tab_direction.tex", "\n".join(L) + "\n")
 
 
@@ -4554,7 +4581,7 @@ def tab_signed():
         pv = pfmt(float(wilcoxon(deltas).pvalue))
     except Exception:  # noqa: BLE001
         pv = "---"
-    L = ["\\begin{table}[t]", "\\centering",
+    L = ["\\begin{table*}[t]", "\\centering",
          "\\caption{\\textbf{Ranking atoms by signed contribution instead of by "
          "magnitude changes individual cells a great deal and the average not "
          "at all.} Ground-truth localisation for the "
@@ -4585,7 +4612,7 @@ def tab_signed():
                                                 t[0].attributor)):
         L.append(f"{tex(a.backbone)} & {SHORT.get(a.attributor, tex(a.attributor))}"
                  f" & {a.seed} & {n(m)} & {n(g)} & {n(g - m)} \\\\")
-    L += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    L += ["\\bottomrule", "\\end{tabular}", "\\end{table*}"]
     write("tab_signed.tex", "\n".join(L) + "\n")
 
 
@@ -5013,7 +5040,7 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
     # the seed count so that a fourth seed tightens it again instead of
     # silently overflowing.
     _stretch = 1.25 if len(seeds) < 3 else 1.05
-    L = ["\\begin{table}[t]", "\\centering",
+    L = ["\\begin{table*}[t]", "\\centering",
          "\\caption{" + caption + "}",
          "\\label{" + label + "}",
          "\\footnotesize",
@@ -5111,7 +5138,7 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
                              for (bb, sd), v in sorted(q.items()))
                  + ". ")
     note += "A dash marks a cell this design does not contain."
-    L += ["\\bottomrule", "\\end{tabular}", note, "\\end{table}"]
+    L += ["\\bottomrule", "\\end{tabular}", note, "\\end{table*}"]
     return "\n".join(L)
 
 
@@ -5194,7 +5221,7 @@ def tab_sensitivity():
 
     g = _sens_grid()
     surv = contradicts_universal_null(g)
-    L = ["\\begin{table}[t]", "\\centering",
+    L = ["\\begin{table*}[t]", "\\centering",
          "\\caption{\\textbf{The disconnect is a property of the "
          "faithfulness metric, not of faithfulness.} Pooled Spearman "
          "correlation between each faithfulness metric and ground-truth "
@@ -5236,7 +5263,7 @@ def tab_sensitivity():
                  "$\\rho$", "rho") + " (" + e.split + ")" for e in surv) + "."
              if surv else
              "No row is both significant and robust to leave-one-arm-out."),
-          "\\end{table}"]
+          "\\end{table*}"]
     write("tab_sensitivity.tex", "\n".join(L) + "\n")
 
 
@@ -5260,7 +5287,7 @@ def _cov_objects():
 def tab_coverage():
     cov, cov_gt = _cov_objects()
     attrs = cov.attributors
-    L = ["\\begin{table}[t]", "\\centering",
+    L = ["\\begin{table*}[t]", "\\centering",
          "\\caption{\\textbf{What the sweep actually covers.} Audited "
          "(backbone $\\times$ attributor) combinations, both splits pooled; "
          "\\checkmark{} marks a pair that was run on at least one dataset. The "
@@ -5303,7 +5330,7 @@ def tab_coverage():
           "\\\\[4pt]\\raggedright\\footnotesize The last row counts the "
           "datasets each attributor was audited on; " + str(len(cov.datasets))
           + " datasets were audited in total.",
-          "\\end{table}"]
+          "\\end{table*}"]
     write("tab_coverage.tex", "\n".join(L) + "\n")
 
 
@@ -5619,7 +5646,7 @@ def tab_regime():
     fields = [("occ_spearman", "occlusion $\\rho$"),
               ("gt_auroc", "GT AUROC"),
               ("stability", "stability")]
-    L = ["\\begin{table}[t]", "\\centering",
+    L = ["\\begin{table*}[t]", "\\centering",
          "\\caption{\\textbf{Reliability stratified by confidence/correctness "
          "regime}, pooled over the "
          + str(sum(len(v) for v in pooled.values()))
@@ -5649,7 +5676,7 @@ def tab_regime():
                     if r.get(f) is not None and not math.isnan(r[f])]
             cells += [n(st.mean(vals)) if vals else "---", str(len(vals))]
         L.append(reg.replace("_", "-") + " & " + " & ".join(cells) + " \\\\")
-    L += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    L += ["\\bottomrule", "\\end{tabular}", "\\end{table*}"]
     write("tab_regime.tex", "\n".join(L) + "\n")
 
 

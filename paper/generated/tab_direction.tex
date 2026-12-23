@@ -1,4 +1,4 @@
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{\textbf{Direction, on the one arm where direction is defined.} Molecules relabelled with Crippen logP, whose per-atom contributions RDKit computes analytically, carry a sign, and sum exactly to the label. \emph{Agreement} is sign agreement between attribution and target weighted by $|$contribution$|$; \emph{chance} is the same quantity for an attribution that assigns every atom the majority direction, which is the null the raw rate lacks; \emph{edge} is their difference and is the column to read. 1 of 16 scored cells beat their own chance baseline. Rank correlation between localisation and direction over the 4 (split, seed) blocks: $-$0.400 to 0.200, over 4 scored attributors per block, smallest $p$ 0.600. That is too few points to establish or exclude a relationship, so it is reported and not interpreted. What a location-only benchmark cannot do is stand in for this measurement: localisation here spans 0.383 to 0.589 while the direction column is at or below chance almost everywhere, and an attributor that reports no sign scores on location yet cannot be scored on direction at all. An exactly additive label is the easiest attribution problem there is, so a good score here is necessary for trusting an attributor and not sufficient, while a poor one is decisive: a method that cannot recover a decomposition this clean has no claim on a harder one. GNNExpl. reports no direction and so cannot be scored here at all, which is recorded rather than entered as zero.}
 \label{tab:direction}
@@ -32,4 +32,4 @@ random & IG & 1 & 0.366 & 0.717 & $-$0.351 & 0.529 \\
 \bottomrule
 \end{tabular}
 \\[4pt]\raggedright\footnotesize A dash in the direction columns means the attributor reports no sign, not a sign that was wrong. Atoms whose Crippen contribution is exactly zero are excluded: they have no direction to recover. A bold edge is one above chance.
-\end{table}
+\end{table*}

@@ -57,8 +57,12 @@ Karthik Iyer (corresponding, ORCID 0009-0004-0593-1602), Nasser Sabar.
 Department of Computer Science and Information Technology, La Trobe
 University, Melbourne, Victoria 3086, Australia.
 
-K.I.'s **present address** is the University of Technology Sydney, Ultimo,
-New South Wales 2007, Australia. The work was done at La Trobe, which is why
+K.I.'s **present address** (supplied by the author, 2026-12-23) is the
+Data Science Institute, School of Computer Science, Faculty of Engineering and
+Information Technology, University of Technology Sydney, Ultimo, New South
+Wales 2007, Australia. The author gave the faculty as "Faculty of Engineering
+and IT"; it is written out in full here, as journal affiliations are — check
+that expansion on the form. The work was done at La Trobe, which is why
 La Trobe remains the affiliation and UTS is entered as a present address
 rather than replacing it — the convention ACS and most journals expect. Give
 the submission system both: affiliation on the author record, present address
@@ -270,20 +274,38 @@ the same authors' accepted JCIM paper (DOI 10.1021/acs.jcim.6c00828), so
 matching it keeps both papers under one instrument and needs no new judgement
 call at the form.
 
-**Which licence that is, is not established here.** The ACS article page
-refuses automated requests (HTTP 403), and nothing in the M-JEPA repository
-records the agreement that was signed — an agreement signed on a publisher's
-form leaves no trace in a code repository. So this file does not name a
-licence, and must not be read as naming one.
+**Settled 2026-12-23, from the article PDF the author supplied.** The ACS
+article page refuses automated requests (HTTP 403), so this was read from the
+published PDF itself rather than the web page. Its first page carries
 
-To settle it, open <https://doi.org/10.1021/acs.jcim.6c00828> in a browser and
-read the access badge and copyright line at the top of the article, or find the
-signed Journal Publishing Agreement in the ACS Paragon Plus submission record
-for M-JEPA. Then write the answer here.
+> © 2026 American Chemical Society
 
-Until then: do **not** assume CC BY. The ChemRxiv preprint's licence and
-whatever JCIM agreement is signed are separate instruments, and an earlier
-claim in this file that they match was unfounded.
+and the string "Creative Commons", "CC BY" and the word "licence" or "license"
+appear **nowhere in its 14 pages**. An ACS open-access article carries a
+Creative Commons statement and an open-access badge on page 1; this one carries
+neither.
+
+**So the answer is: standard ACS copyright, not an open licence.** M-JEPA was
+published under the default ACS Journal Publishing Agreement with copyright
+transferred to the American Chemical Society, with ACS AuthorChoice / Open
+Access not elected. Matching it means selecting the same default agreement on
+the Paragon Plus form and **not** paying an APC for open access.
+
+**Two caveats, because this is an inference from the PDF and not from the
+signed agreement.**
+
+1. An absence of a CC statement is strong evidence but not the agreement
+   itself. If the author wants certainty, the signed Journal Publishing
+   Agreement is in the ACS Paragon Plus submission record for M-JEPA.
+2. If the supplied PDF is the accepted manuscript or a proof rather than the
+   final published version, the final version could in principle differ. The
+   file carries ACS production markers (`ACSJCA | JCA11.2.5208`, `PROD-WS-397`)
+   and a DOI, so it is a production artifact, but it is not proof of what was
+   ultimately signed.
+
+**Do not assume CC BY**, which an earlier version of this file claimed when it
+was written for *Journal of Cheminformatics*. The ChemRxiv preprint's licence
+is a separate instrument from the JCIM agreement and the two need not match.
 
 ## Abstract (plain text)
 
@@ -482,7 +504,9 @@ policy, not optional courtesy.
 > Karthik Iyer and Nasser Sabar
 > Department of Computer Science and Information Technology, La Trobe
 > University, Melbourne, Australia
-> (K.I. present address: University of Technology Sydney, Ultimo, Australia)
+> (K.I. present address: Data Science Institute, School of Computer Science,
+> Faculty of Engineering and Information Technology, University of Technology
+> Sydney, Ultimo, Australia)
 > 22557016@students.latrobe.edu.au
 
 ### Order of operations: the preprint is updated first
@@ -495,17 +519,19 @@ current version first makes that paragraph short and true instead of long and
 load-bearing. So the sequence is: post the new preprint version, take the DOI
 and version number it returns, write both into the cover letter, then submit.
 
-> **Discrepancy to settle before acting.** The author named **arXiv**. Every
-> record in this repository names **ChemRxiv** (DOI 10.26434/chemrxiv.15007184),
-> and no arXiv deposit for this work is recorded anywhere. Either the deposit
-> to update is the ChemRxiv one, or an arXiv deposit exists that this
-> repository does not know about, or a new arXiv posting is intended. Nothing
-> below should be executed until that is resolved, because the DOI that goes
-> in the cover letter depends on it.
+> **Settled by the author, 2026-12-23: ChemRxiv.** An earlier answer named
+> arXiv, which conflicted with every record in this repository; the author has
+> confirmed **ChemRxiv**, matching the recorded deposit
+> (DOI 10.26434/chemrxiv.15007184). That is the deposit to update, and its DOI
+> is the one that goes in the cover letter.
 >
-> Note too that ACS journals accept preprints on ChemRxiv and arXiv alike, so
-> either is fine on policy — this is a question of *which deposit exists*, not
-> of which server is allowed.
+> No arXiv deposit for this work is recorded anywhere, and none should be
+> created as part of this submission — posting a second preprint of the same
+> work on a different server would give the paper two independent preprint
+> DOIs and make the cover letter's disclosure ambiguous.
+>
+> ACS journals accept preprints on ChemRxiv and arXiv alike, so this was never
+> a policy question — only a question of which deposit exists.
 
 **Before sending, check four things in the letter:**
 

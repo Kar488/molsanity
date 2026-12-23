@@ -4303,12 +4303,24 @@ that changed if a run resumed at a different point. Seeding per molecule from
 (run seed, graph id) makes each attribution a function of the molecule alone,
 which is both order-independent and resume-safe.
 
-\paragraph{Cost} \ifHasCompute{}The committed log covers one invocation,
+\paragraph{Cost} \ifHasCompute{}The main sweep's log covers one invocation,
 \computeStart{} to \computeEnd{}: \computeWallH{}~hours of wall clock over
 \nComputeCellRuns{} cell-runs, of which \nComputeFresh{} were executed and
 \nComputeCached{} served from cache. Because the sweep resumed onto a partly
 populated cache, that figure is \emph{not} what a cold run costs, and we do not
 present it as one.
+
+\ifHasArmLogs{}That invocation is not the whole paper. Every arm added after
+it --- the matched-pair test, the attention arm, the endpoint probes and the
+reproductions --- ran as its own invocation, and their \nArmLogs{} logs add
+\nArmCellRuns{} further cell-runs over roughly \armWallH{}~hours, for
+\nTotalCellRuns{} cell-runs and about \totalWallH{}~hours in total. The
+per-arm figure is the sum of each arm's own span and some arms overlapped, so
+it is an upper bound on elapsed time rather than a measurement of it. All
+\nArmLogs{} logs are committed under \texttt{results/logs/arms/}, filtered to
+their timestamped lines, so these counts can be recomputed rather than taken
+on trust. We give the total because quoting the first invocation alone would
+understate reproduction cost several-fold.\fi{}
 
 For a reader starting from an empty cache we give an estimate rather than a
 measurement, and label it as such:\ifHasColdEstimate{} pricing every one of the
@@ -4421,14 +4433,17 @@ content.
 \section{Corresponding Authors}
 \label{sec:corresponding}
 
+\begin{sloppypar}
 \noindent
 \textbf{Karthik Iyer} --- Department of Computer Science and Information
 Technology, La Trobe University, Melbourne, Victoria 3086, Australia.
-Present address: University of Technology Sydney, Ultimo, New South Wales
-2007, Australia;
+Present address: Data Science Institute, School of Computer Science, Faculty
+of Engineering and Information Technology, University of Technology Sydney,
+Ultimo, New South Wales 2007, Australia;
 \url{https://orcid.org/0009-0004-0593-1602};
 email: \href{mailto:karthik.iyer@hotmail.com}{karthik.iyer@hotmail.com} /
 \href{mailto:22557016@students.latrobe.edu.au}{22557016@students.latrobe.edu.au}
+\end{sloppypar}
 
 \noindent
 \textbf{Nasser Sabar} --- Department of Computer Science and Information

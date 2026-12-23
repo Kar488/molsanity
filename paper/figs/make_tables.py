@@ -3881,6 +3881,40 @@ def macros():
         add_flag("HasProbes", False)
         print(f"  probe macros unavailable ({type(exc).__name__}: {exc})")
 
+    # ------------------------------------------------------- SoM validation
+    # Pre-registration 5: the reliability signal against an EXPERIMENTAL
+    # per-atom key (AstraZeneca site-of-metabolism annotations). Emitted from
+    # scripts/som_test.py's output, never hand-entered, so the manuscript
+    # cannot quote a figure the test did not produce. The outcome word itself
+    # is a macro: if the sweep returns not_confirmed, the prose that uses it
+    # says so without anyone editing the sentence.
+    try:
+        _som = json.loads((ROOT / "results" / "som_test.json").read_text())
+        add("somOutcome", str(_som["outcome"]).replace("_", " "))
+        add("somArms", str(_som.get("n_arms", 0)))
+        add("somCellRuns", str(_som.get("cell_runs_found", 0)))
+        if _som.get("rho") is not None:
+            # Sign is carried explicitly: a positive rho is the pre-registered
+            # direction and a reader must be able to see which way it went.
+            add("somRho", f"{float(_som['rho']):+.3f}")
+        if _som.get("p_one_tailed") is not None:
+            _p = float(_som["p_one_tailed"])
+            add("somP", "<0.0001" if _p < 1e-4 else f"{_p:.4f}")
+        if _som.get("achieved_power") is not None:
+            add("somPower", f"{float(_som['achieved_power']):.2f}")
+        add("somArmsMissingSplit", str(_som.get("arms_missing_a_split", 0)))
+        add("somArmsUndefined", str(_som.get("arms_with_undefined_metric", 0)))
+        _stats = json.loads(
+            (ROOT / "results" / "som_eval_set_stats.json").read_text())
+        add("somMolecules", str(_stats["kept"]))
+        add("somLabelledAtoms", str(_stats["labelled_atoms"]))
+        add_flag("HasSom", True)
+        add_flag("SomConfirmed", _som.get("outcome") == "confirmed")
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasSom", False)
+        add_flag("SomConfirmed", False)
+        print(f"  SoM macros unavailable ({type(exc).__name__}: {exc})")
+
     # ------------------------------------------------------------- attention
     # The R1.4 arm. Read from the landed per-seed aggregates so the manuscript
     # cannot quote a number the records do not carry. The like-for-like

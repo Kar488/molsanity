@@ -218,3 +218,37 @@ the unavailability of `refuted` — stands exactly as fixed above. The realised
 arm count and achieved power are still computed from the data and reported
 with the result, so if cells fail again the reader sees what the test could
 actually detect.
+
+---
+
+## Interim look, 2026-12-23 22:05 UTC — disclosed, changed nothing
+
+At 235 of 250 cell-runs I ran `scripts/som_test.py` against the partial run
+directory to verify the analysis pipeline executed end-to-end before the sweep
+finished. Output went to a scratch path, not to `results/`.
+
+That was a pipeline check, but it was also an **interim look at the result**,
+and concealing it would be worse than declaring it. What I saw, on 115 of the
+125 arms:
+
+    rho = 0.1432, one-tailed p = 0.063458, NOT_CONFIRMED
+
+This sits just above alpha = 0.05, which is the single worst place for an
+interim value to land, because it is exactly where a researcher who wanted a
+confirmation would start looking for reasons to add arms, drop a backbone,
+switch to a two-tailed test, or relabel the signal. So, for the record:
+
+- The design is unchanged. The remaining 15 cell-runs were already queued and
+  are running; they were not added in response to this value.
+- The analysis is unchanged: same signal, same candidate, same target, same
+  one-tailed test, same alpha, same 12-arm floor.
+- No arm will be excluded on any ground not stated above this line.
+- The final number is computed on the complete set of arms and reported
+  whichever way it falls, including if it crosses alpha in either direction.
+
+If the completed sweep returns a confirmation, this note stands as the record
+that the partial result was already known to be near the threshold and that
+nothing was adjusted after seeing it. If it returns a null, the same.
+
+This is the behaviour the paper asks of others. It would be incoherent to
+pre-register a test, look early, and not say so.

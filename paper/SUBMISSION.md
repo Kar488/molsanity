@@ -239,48 +239,51 @@ builds it and emits all three files:
 
 It is a 3.25 × 1.75 in canvas — the exact maximum, not cropped to the ink.
 
-**Redrawn 2026-12-23.** The first version was a text card: a title, a
-strapline and three ratios in boxes. The author's reaction on seeing it was
-that it did not look like a graphic, and that was right — ACS permits a
-typographic TOC entry, but a card of numbers reads as a slide, and the three
-ratios it carried were all first- and second-beat negatives, chosen before the
-abstract was rewritten to carry four.
+**Redrawn twice on 2026-12-23, after the author looked at it.** The first
+version was a text card: a title, a strapline and three ratios in boxes. The
+author said it did not look like a graphic, just text — correct. The second
+was the validity grid, four benchmarks by five architectures. The author said
+that had only moved from text to a table — also correct: a shaded grid of
+numbers is a table with colour, not artwork.
 
-It is now a chart: the (benchmark × backbone) validity grid, four benchmarks
-by five architectures, each cell shaded and labelled with the percentage of
-that cell's molecules whose answer key moves the prediction more than the rest
-of the molecule does. It is the paper's thesis in one panel — the same key, the
-same molecules, ranging from 0.0% to 99.0% on the architecture alone.
+**It is now two molecule panels.** One structure, drawn twice: on the left the
+atoms MUTAG's answer key asserts are responsible, on the right the atoms the
+trained model actually relies on, with a ≠ between them. Below, the two
+occlusion costs and the corpus-wide figure.
 
-Colour carries the value and the number repeats it, so the panel survives
-greyscale printing and a reader who cannot distinguish the hues. Only
-benchmarks measured on all five backbones are drawn: a ragged grid at this size
-reads as missing data, and the comparison being made is across backbones, which
-an incomplete row cannot support.
+The molecule is a nitro-indene, and it was chosen by measurement rather than
+by eye. `paper/figs/make_toc_molecule.py` takes the committed MUTAG/GINE
+checkpoint `gine_055141d997e01cb6.pt`, occludes each atom of every molecule
+small enough to draw, and keeps the one with the largest gap between the mean
+effect of non-key and key atoms among predictions that are correct and above
+90% confidence. The rule is in the module docstring and in
+`generated/toc_molecule.json`, so a reader can check that the picture was not
+shopped for.
 
-**Every number is read from `paper/generated/gate_grid.json`**, which
-`make_tables.py` writes from the same computation that produces the
-manuscript's macros, so it cannot drift. `tests/test_toc_graphic.py` checks the
-footer's span against `\pctGateCellMin`/`\pctGateCellMax` and **every
-individual cell** against that grid — a table can go stale one cell at a time,
-which a headline-only check would miss.
+What it shows: the model is 97.6% confident and right, and blanking the entire
+nitro group — the whole of the benchmark's key — costs 0.006 of the predicted
+probability, while blanking the atoms the key does not mark costs 0.689. MUTAG
+asserts mutagenicity is carried by the nitro group; this model is not reading
+it.
 
-It deviates from the house style in one respect, deliberately: the manuscript
-is set in a Pagella serif, and ACS asks for "a sans serif font type such as
-Helvetica". The graphic uses TeX Gyre Heros, a Helvetica metric clone, at 8 pt
-— ACS's preferred size, above their 6 pt floor.
+Two scripts, deliberately: `make_toc_molecule.py` needs torch, RDKit and a
+checkpoint and writes the panels and the JSON; `make_toc_graphic.py` needs only
+matplotlib and composes them. The heavy half runs once and its output is
+committed, so the graphic stays buildable in a bare docs environment.
 
-`main.tex` puts it on the last page under the label "For Table of Contents
-Only", which is where the guideline asks for it. The label is on the page and
-not inside the artwork: the artwork is reproduced in the published table of
-contents, where that label would be wrong, and it would also eat part of the
-capped area.
+**Every number is read, never typed** — the corpus figure from
+`paper/generated/macros.tex`, the two occlusion costs from
+`generated/toc_molecule.json`. `tests/test_toc_graphic.py` checks each of
+them against its source, that neither highlight set is empty (an empty one
+would render as a plain structure and the comparison would vanish), and that
+the model still leans on non-key atoms more than key atoms — if a future
+checkpoint reversed that, the caption would read as prose while the picture
+argued the opposite.
 
-Three things only you can settle: whether the three ratios are the three you
-want leading the paper; whether the wording on them is right; and the
-authorship rule — "entirely original, unpublished artwork created by one of the
-coauthors" — which is a declaration you make, not something a generator can
-assert on your behalf.
+It also satisfies the ACS rule against reusing a figure from the text: the
+manuscript's `fig_molgrid_MUTAG` is a 3 × 4 grid of attribution heatmaps per
+attributor, a different composition making a different comparison, and no
+other figure draws this one.
 
 ## Keywords
 

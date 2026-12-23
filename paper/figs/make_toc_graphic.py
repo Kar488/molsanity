@@ -52,6 +52,9 @@ HERE = Path(__file__).resolve().parent
 MACROS = HERE.parent / "generated" / "macros.tex"
 OUT = HERE
 
+KEY_TONE = "#00786b"   # teal: what the benchmark asserts
+USE_TONE = "#d65f17"   # orange: what the model actually reads
+
 #: ACS's maximum display area, in inches.
 MAX_W, MAX_H = 3.25, 1.75
 
@@ -125,75 +128,62 @@ def _int(M: dict[str, str], name: str) -> int:
     return int(v)
 
 
-def grid() -> tuple[list[str], list[str], dict]:
-    """The (benchmark x backbone) validity grid, written by make_tables.py."""
+def molecule() -> dict:
+    """The panel data written by make_toc_molecule.py."""
     import json
-    f = HERE.parent / "generated" / "gate_grid.json"
+    f = HERE.parent / "generated" / "toc_molecule.json"
     if not f.exists():
-        sys.exit(f"{f} is absent; run paper/figs/make_tables.py first")
-    d = json.loads(f.read_text())
-    bbs = d["backbones"]
-    # Only benchmarks measured on every backbone. A ragged grid at 3.25 in
-    # reads as missing data rather than as partial coverage, and the point
-    # being made is a comparison ACROSS backbones, which an incomplete row
-    # cannot support.
-    rows = sorted(k for k, v in d["grid"].items() if len(v) == len(bbs))
-    return rows, bbs, d["grid"]
+        sys.exit(f"{f} is absent; run paper/figs/make_toc_molecule.py first")
+    return json.loads(f.read_text())
 
 
 def build() -> plt.Figure:
     M = macros()
-    rows, bbs, g = grid()
-    vals = [g[r][b] for r in rows for b in bbs]
+    mol = molecule()
+    key_png = HERE / "toc_panel_key.png"
+    use_png = HERE / "toc_panel_model.png"
+    for f in (key_png, use_png):
+        if not f.exists():
+            sys.exit(f"{f} is absent; run paper/figs/make_toc_molecule.py")
 
     with mpl.rc_context(RC):
         fig = plt.figure(figsize=(MAX_W, MAX_H))
         fig.patch.set_facecolor("white")
         ax = fig.add_axes([0, 0, 1, 1])
-        ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+        ax.axis("off")
 
-        ax.text(0.035, 0.985, "MolSanity", ha="left", va="top",
-                fontsize=9.5, fontweight="bold", color=INK)
-        ax.text(0.035, 0.845,
-                "does the benchmark's answer key describe the model?",
-                ha="left", va="top", fontsize=7.0, color=MUTED)
+        ax.text(0.5, 0.99,
+                "Is the benchmark's answer key what the model reads?",
+                ha="center", va="top", fontsize=7.4, color=INK)
 
-        # The grid. Colour carries the value and the number repeats it, so the
-        # panel survives greyscale printing and a reader who cannot see hue.
-        x0, y0, cw, ch = 0.235, 0.700, 0.1455, 0.112
-        for j, b in enumerate(bbs):
-            ax.text(x0 + (j + 0.5) * cw, y0 + 0.022, b, ha="center",
-                    va="bottom", fontsize=5.8, color=MUTED)
-        for i, r in enumerate(rows):
-            y = y0 - i * ch
-            ax.text(x0 - 0.015, y - ch / 2, r, ha="right", va="center",
-                    fontsize=6.2, color=INK)
-            for j, b in enumerate(bbs):
-                v = g[r][b]
-                ax.add_patch(FancyBboxPatch(
-                    (x0 + j * cw + 0.004, y - ch + 0.006),
-                    cw - 0.008, ch - 0.012,
-                    boxstyle="round,pad=0,rounding_size=0.012",
-                    linewidth=0, facecolor=tint(TONE[0], 0.07 + 0.78 * v / 100),
-                    transform=ax.transAxes))
-                # White type only where the tint is dark enough to carry it;
-                # at 55 the mid tones took white and lost contrast.
-                ax.text(x0 + (j + 0.5) * cw, y - ch / 2, f"{v:.0f}",
-                        ha="center", va="center", fontsize=6.4,
-                        fontweight="bold",
-                        color="#ffffff" if v >= 68 else INK)
+        # Two panels of ONE molecule: the same structure, highlighted twice.
+        # Side by side so the comparison is made by the eye, not by a caption.
+        panels = ((key_png, "MUTAG says this matters", KEY_TONE),
+                  (use_png, "the model uses this", USE_TONE))
+        for i, (png, title, tone) in enumerate(panels):
+            x = 0.030 + i * 0.492
+            ax.text(x + 0.224, 0.855, title, ha="center", va="top",
+                    fontsize=6.5, color=tone, fontweight="bold")
+            a = fig.add_axes([x, 0.285, 0.448, 0.545])
+            a.imshow(Image.open(png))
+            a.axis("off")
 
-        base = y0 - len(rows) * ch
-        ax.plot([0.035, 0.965], [base - 0.040, base - 0.040], lw=0.6,
-                color=RULE, solid_capstyle="butt")
-        ax.text(0.035, base - 0.082,
-                "% of molecules whose key moves the prediction more than "
-                "the rest does",
-                ha="left", va="top", fontsize=6.0, color=MUTED)
-        ax.text(0.035, base - 0.185,
-                f"Same key, same molecules: {M['pctGateCellMin']}\u2013"
-                f"{M['pctGateCellMax']}%, by architecture alone.",
-                ha="left", va="top", fontsize=7.0, color=INK)
+        ax.text(0.5, 0.60, "\u2260", ha="center", va="center",
+                fontsize=10.5, color=MUTED)
+
+        ax.plot([0.030, 0.970], [0.255, 0.255], lw=0.6, color=RULE,
+                solid_capstyle="butt")
+        ax.text(0.5, 0.215,
+                f"Blanking the key costs {mol['key_mean_drop']:.3f} of the "
+                f"predicted probability; blanking the rest, "
+                f"{mol['other_mean_drop']:.3f}.",
+                ha="center", va="top", fontsize=6.2, color=MUTED)
+        ax.text(0.5, 0.115,
+                f"Across benchmarks the key describes the model for "
+                f"{M['pctGateValid']}% of molecules.",
+                ha="center", va="top", fontsize=7.0, color=INK)
         return fig
 
 

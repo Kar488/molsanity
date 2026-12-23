@@ -1,0 +1,30 @@
+{
+ "dataset": "MUTAG",
+ "backbone": "GINE",
+ "checkpoint": "gine_055141d997e01cb6.pt",
+ "graph_index": 175,
+ "smiles": "O=[N+]([O-])c1ccc2c(c1)CC=C2",
+ "n_atoms": 12,
+ "confidence": 0.9755,
+ "key_atoms": [
+  6,
+  7,
+  8
+ ],
+ "model_atoms": [
+  1,
+  2,
+  3,
+  9,
+  10,
+  11
+ ],
+ "key_mean_drop": 0.006,
+ "other_mean_drop": 0.6892,
+ "max_drop": 0.9612,
+ "selection": {
+  "max_atoms": 14,
+  "conf_floor": 0.9,
+  "rule": "largest mean-occlusion gap, non-key minus key, among confident correct predictions"
+ }
+}

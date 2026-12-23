@@ -32,12 +32,14 @@ MAIN = ROOT / "paper" / "main.tex"
 MAX_W_IN, MAX_H_IN = 3.25, 1.75
 BP_PER_IN = 72.0
 #: The macros the graphic displays, in the order it displays them.
-# Retargeted 2026-12-23. The graphic was three "X of Y" ratios on a text card
-# and is now the (benchmark x backbone) validity grid, so the names it quotes
-# changed. The rot being guarded has not: a graphic showing numbers the
-# manuscript no longer agrees with. These are the two the footer states; every
-# cell is checked separately against the grid the macros were built from.
-QUOTED = ["pctGateCellMin", "pctGateCellMax"]
+# Retargeted twice on 2026-12-23. The graphic was three "X of Y" ratios on a
+# text card, then the validity grid, and is now two molecule panels: one
+# structure highlighted by the benchmark's key and by what the model actually
+# reads. Each redraw changed the names quoted. The rot being guarded has not
+# changed: a graphic showing numbers the manuscript has moved past. This is
+# the macro the footer states; the per-molecule figures are checked against
+# the JSON the panels were rendered from.
+QUOTED = ["pctGateValid"]
 
 
 def _require(path: Path) -> Path:
@@ -122,28 +124,35 @@ def test_the_numbers_shown_are_the_manuscript_s_numbers():
         import matplotlib.pyplot as plt
         plt.close(fig)
 
-    # The footer's span, as the manuscript states it.
-    span = f"{values['pctGateCellMin']}\u2013{values['pctGateCellMax']}%"
-    assert any(span in s for s in shown), (
-        f"the graphic does not state the span {span!r} that "
-        "\\pctGateCellMin and \\pctGateCellMax give. It shows "
+    # The manuscript-wide figure the footer states.
+    want = f"{values['pctGateValid']}%"
+    assert any(want in s for s in shown), (
+        f"the graphic does not state {want!r} from \\pctGateValid. It shows "
         f"{sorted(s for s in shown if '%' in s)}. Re-run "
         "paper/figs/make_toc_graphic.py after rebuilding the macros.")
 
-    # Every cell, against the grid make_tables.py wrote. A graphic that draws
-    # a table can go stale cell by cell, which a headline check would miss.
+    # The two per-molecule numbers, against the JSON the panels came from.
+    # These are the claim the picture makes, so a drift here would mean the
+    # drawing and its caption describe different molecules.
     import json
-    grid = json.loads((MACROS.parent / "gate_grid.json").read_text())
-    rows, bbs = T.grid()[0], T.grid()[1]
-    for r in rows:
-        for b in bbs:
-            want = f"{grid['grid'][r][b]:.0f}"
-            assert want in shown, (
-                f"the graphic does not show {want!r} for ({r}, {b}); "
-                "re-run paper/figs/make_toc_graphic.py.")
-    assert len(rows) >= 3 and len(bbs) >= 3, (
-        f"the grid collapsed to {len(rows)}x{len(bbs)}; a near-empty TOC "
-        "graphic would ship silently")
+    mol = json.loads((MACROS.parent / "toc_molecule.json").read_text())
+    for field in ("key_mean_drop", "other_mean_drop"):
+        v = f"{mol[field]:.3f}"
+        assert any(v in s for s in shown), (
+            f"the graphic does not state {v!r} for {field}; re-run "
+            "paper/figs/make_toc_molecule.py then make_toc_graphic.py.")
+
+    # The picture's whole point is that the two disagree, and in one
+    # direction: the model must lean on the atoms the key does NOT mark. If a
+    # future checkpoint or selection rule reversed that, the caption would
+    # still read as prose while the graphic argued the opposite.
+    assert mol["other_mean_drop"] > mol["key_mean_drop"], (
+        "the chosen molecule no longer shows the model reading non-key atoms "
+        f"more than key atoms ({mol['other_mean_drop']} vs "
+        f"{mol['key_mean_drop']}); the graphic's claim has inverted")
+    assert mol["key_atoms"] and mol["model_atoms"], (
+        "one of the two highlight sets is empty; a panel would render as a "
+        "plain structure and the comparison would be invisible")
 
 
 def test_it_does_not_reuse_a_figure_from_the_text():

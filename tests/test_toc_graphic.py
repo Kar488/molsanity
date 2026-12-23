@@ -32,9 +32,12 @@ MAIN = ROOT / "paper" / "main.tex"
 MAX_W_IN, MAX_H_IN = 3.25, 1.75
 BP_PER_IN = 72.0
 #: The macros the graphic displays, in the order it displays them.
-QUOTED = ["nSelMismatch", "nSelectionTests",
-          "dirNAboveChance", "dirNEdges",
-          "crossAllFiveNInverting", "crossAllFiveNComparisons"]
+# Retargeted 2026-12-23. The graphic was three "X of Y" ratios on a text card
+# and is now the (benchmark x backbone) validity grid, so the names it quotes
+# changed. The rot being guarded has not: a graphic showing numbers the
+# manuscript no longer agrees with. These are the two the footer states; every
+# cell is checked separately against the grid the macros were built from.
+QUOTED = ["pctGateCellMin", "pctGateCellMax"]
 
 
 def _require(path: Path) -> Path:
@@ -98,9 +101,9 @@ def test_the_numbers_shown_are_the_manuscript_s_numbers():
     macros = MACROS.read_text()
     values = {}
     for name in QUOTED:
-        m = re.search(r"\\newcommand\{\\" + name + r"\}\{(-?\d+)\}", macros)
+        m = re.search(r"\\newcommand\{\\" + name + r"\}\{([\d.]+)\}", macros)
         assert m, (
-            f"\\{name} is not an integer macro in macros.tex, but "
+            f"\\{name} is not a numeric macro in macros.tex, but "
             "make_toc_graphic.py quotes it; re-run make_tables.py or update "
             "the graphic.")
         values[name] = m.group(1)
@@ -119,12 +122,28 @@ def test_the_numbers_shown_are_the_manuscript_s_numbers():
         import matplotlib.pyplot as plt
         plt.close(fig)
 
-    for a, b in zip(QUOTED[::2], QUOTED[1::2]):
-        want = f"{values[a]} of {values[b]}"
-        assert want in shown, (
-            f"the graphic does not show {want!r} (from \\{a} and \\{b}). "
-            f"It shows {sorted(s for s in shown if ' of ' in s)}. Re-run "
-            "paper/figs/make_toc_graphic.py after rebuilding the macros.")
+    # The footer's span, as the manuscript states it.
+    span = f"{values['pctGateCellMin']}\u2013{values['pctGateCellMax']}%"
+    assert any(span in s for s in shown), (
+        f"the graphic does not state the span {span!r} that "
+        "\\pctGateCellMin and \\pctGateCellMax give. It shows "
+        f"{sorted(s for s in shown if '%' in s)}. Re-run "
+        "paper/figs/make_toc_graphic.py after rebuilding the macros.")
+
+    # Every cell, against the grid make_tables.py wrote. A graphic that draws
+    # a table can go stale cell by cell, which a headline check would miss.
+    import json
+    grid = json.loads((MACROS.parent / "gate_grid.json").read_text())
+    rows, bbs = T.grid()[0], T.grid()[1]
+    for r in rows:
+        for b in bbs:
+            want = f"{grid['grid'][r][b]:.0f}"
+            assert want in shown, (
+                f"the graphic does not show {want!r} for ({r}, {b}); "
+                "re-run paper/figs/make_toc_graphic.py.")
+    assert len(rows) >= 3 and len(bbs) >= 3, (
+        f"the grid collapsed to {len(rows)}x{len(bbs)}; a near-empty TOC "
+        "graphic would ship silently")
 
 
 def test_it_does_not_reuse_a_figure_from_the_text():

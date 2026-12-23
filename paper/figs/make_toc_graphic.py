@@ -125,68 +125,75 @@ def _int(M: dict[str, str], name: str) -> int:
     return int(v)
 
 
+def grid() -> tuple[list[str], list[str], dict]:
+    """The (benchmark x backbone) validity grid, written by make_tables.py."""
+    import json
+    f = HERE.parent / "generated" / "gate_grid.json"
+    if not f.exists():
+        sys.exit(f"{f} is absent; run paper/figs/make_tables.py first")
+    d = json.loads(f.read_text())
+    bbs = d["backbones"]
+    # Only benchmarks measured on every backbone. A ragged grid at 3.25 in
+    # reads as missing data rather than as partial coverage, and the point
+    # being made is a comparison ACROSS backbones, which an incomplete row
+    # cannot support.
+    rows = sorted(k for k, v in d["grid"].items() if len(v) == len(bbs))
+    return rows, bbs, d["grid"]
+
+
 def build() -> plt.Figure:
     M = macros()
-
-    # Three counts, each a headline of the paper, each a ratio so the reader
-    # does not have to know the denominator. Read, never typed.
-    #
-    # Laid out as three ROWS, not three columns. Columns were tried first and
-    # do not work: at 3.25 in a third of the width is about 78 pt, which at the
-    # 8 pt ACS floor holds roughly sixteen characters, and every label here is
-    # longer than that. They overran the canvas and overlapped each other. A
-    # row gives the label about 2 in instead, which is enough for one line.
-    stats = [
-        (_int(M, "nSelMismatch"), _int(M, "nSelectionTests"),
-         "a faithfulness-only ranking picks"),
-        (_int(M, "dirNAboveChance"), _int(M, "dirNEdges"),
-         "attributions beat the constant-"),
-        (_int(M, "crossAllFiveNInverting"), _int(M, "crossAllFiveNComparisons"),
-         "the attributor ranking inverts"),
-    ]
-    # "beat the constant-sign baseline" rather than "recover the sign": the
-    # measured quantity is the edge over each molecule's own constant-sign
-    # baseline, and a TOC graphic has no room to define it, so it must not
-    # claim more than it says.
-    tails = ["the wrong attributor",
-             "sign baseline on signed logP",
-             "between two backbones"]
+    rows, bbs, g = grid()
+    vals = [g[r][b] for r in rows for b in bbs]
 
     with mpl.rc_context(RC):
         fig = plt.figure(figsize=(MAX_W, MAX_H))
         fig.patch.set_facecolor("white")
         ax = fig.add_axes([0, 0, 1, 1])
-        ax.set_xlim(0, 1)
-        ax.set_ylim(0, 1)
-        ax.axis("off")
+        ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
 
-        ax.text(0.038, 0.955, "MolSanity", ha="left", va="top",
-                fontsize=11.0, fontweight="bold", color=INK)
-        ax.text(0.038, 0.775,
-                "a reliability audit for feature attributions",
-                ha="left", va="top", fontsize=8.0, color=MUTED)
-        ax.text(0.038, 0.655, "on molecular graph neural networks",
-                ha="left", va="top", fontsize=8.0, color=MUTED)
-        ax.plot([0.038, 0.962], [0.585, 0.585], lw=0.7, color=RULE,
-                solid_capstyle="butt")
+        ax.text(0.035, 0.985, "MolSanity", ha="left", va="top",
+                fontsize=9.5, fontweight="bold", color=INK)
+        ax.text(0.035, 0.845,
+                "does the benchmark's answer key describe the model?",
+                ha="left", va="top", fontsize=7.0, color=MUTED)
 
-        # Badge column is fixed width so the three labels start on one margin;
-        # a ragged left edge at this size reads as a mistake.
-        bx, bw, bh = 0.038, 0.212, 0.118
-        for i, ((num, den, label), tail) in enumerate(zip(stats, tails)):
-            y = 0.435 - i * 0.152
-            ax.add_patch(FancyBboxPatch(
-                (bx, y - bh / 2), bw, bh,
-                boxstyle="round,pad=0,rounding_size=0.022",
-                linewidth=0, facecolor=tint(TONE[i], 0.11),
-                transform=ax.transAxes))
-            ax.text(bx + bw / 2, y, f"{num} of {den}", ha="center",
-                    va="center", fontsize=9.5, fontweight="bold",
-                    color=TONE[i])
-            ax.text(bx + bw + 0.028, y + 0.030, label, ha="left", va="center",
-                    fontsize=8.0, color=INK)
-            ax.text(bx + bw + 0.028, y - 0.040, tail, ha="left", va="center",
-                    fontsize=8.0, color=INK)
+        # The grid. Colour carries the value and the number repeats it, so the
+        # panel survives greyscale printing and a reader who cannot see hue.
+        x0, y0, cw, ch = 0.235, 0.700, 0.1455, 0.112
+        for j, b in enumerate(bbs):
+            ax.text(x0 + (j + 0.5) * cw, y0 + 0.022, b, ha="center",
+                    va="bottom", fontsize=5.8, color=MUTED)
+        for i, r in enumerate(rows):
+            y = y0 - i * ch
+            ax.text(x0 - 0.015, y - ch / 2, r, ha="right", va="center",
+                    fontsize=6.2, color=INK)
+            for j, b in enumerate(bbs):
+                v = g[r][b]
+                ax.add_patch(FancyBboxPatch(
+                    (x0 + j * cw + 0.004, y - ch + 0.006),
+                    cw - 0.008, ch - 0.012,
+                    boxstyle="round,pad=0,rounding_size=0.012",
+                    linewidth=0, facecolor=tint(TONE[0], 0.07 + 0.78 * v / 100),
+                    transform=ax.transAxes))
+                # White type only where the tint is dark enough to carry it;
+                # at 55 the mid tones took white and lost contrast.
+                ax.text(x0 + (j + 0.5) * cw, y - ch / 2, f"{v:.0f}",
+                        ha="center", va="center", fontsize=6.4,
+                        fontweight="bold",
+                        color="#ffffff" if v >= 68 else INK)
+
+        base = y0 - len(rows) * ch
+        ax.plot([0.035, 0.965], [base - 0.040, base - 0.040], lw=0.6,
+                color=RULE, solid_capstyle="butt")
+        ax.text(0.035, base - 0.082,
+                "% of molecules whose key moves the prediction more than "
+                "the rest does",
+                ha="left", va="top", fontsize=6.0, color=MUTED)
+        ax.text(0.035, base - 0.185,
+                f"Same key, same molecules: {M['pctGateCellMin']}\u2013"
+                f"{M['pctGateCellMax']}%, by architecture alone.",
+                ha="left", va="top", fontsize=7.0, color=INK)
         return fig
 
 

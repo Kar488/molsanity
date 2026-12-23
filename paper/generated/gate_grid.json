@@ -1,0 +1,39 @@
+{
+ "backbones": [
+  "AttentiveFP",
+  "GAT",
+  "GCN",
+  "GINE",
+  "MPNN"
+ ],
+ "grid": {
+  "MUTAG": {
+   "AttentiveFP": 0.0,
+   "GAT": 0.0,
+   "GCN": 13.5,
+   "GINE": 27.9,
+   "MPNN": 1.8
+  },
+  "MolMotif": {
+   "AttentiveFP": 98.4,
+   "GAT": 97.9,
+   "GCN": 41.4,
+   "GINE": 36.1,
+   "MPNN": 0.0
+  },
+  "MolMotifHard": {
+   "AttentiveFP": 99.0,
+   "GAT": 23.4,
+   "GCN": 25.4,
+   "GINE": 25.9,
+   "MPNN": 69.7
+  },
+  "SynthMotifs": {
+   "AttentiveFP": 47.0,
+   "GAT": 25.0,
+   "GCN": 96.0,
+   "GINE": 78.2,
+   "MPNN": 55.5
+  }
+ }
+}

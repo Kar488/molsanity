@@ -237,12 +237,33 @@ builds it and emits all three files:
 | `paper/figs/fig_toc_graphic.tif` | the alternative submission upload (RGB, 300 dpi) |
 | `paper/figs/fig_toc_graphic.pdf` | for the last page of the manuscript only, not a submission format |
 
-It is a 3.25 × 1.75 in card — the exact maximum, not cropped to the ink —
-carrying the title, a two-line strapline, and three ratios: `\nSelMismatch` of
-`\nSelectionTests`, `\dirNAboveChance` of `\dirNEdges`, and
-`\crossAllFiveNInverting` of `\crossAllFiveNComparisons`. **Every number is
-read from `paper/generated/macros.tex`**, so it cannot drift from the
-manuscript, and `tests/test_toc_graphic.py` fails if it does.
+It is a 3.25 × 1.75 in canvas — the exact maximum, not cropped to the ink.
+
+**Redrawn 2026-12-23.** The first version was a text card: a title, a
+strapline and three ratios in boxes. The author's reaction on seeing it was
+that it did not look like a graphic, and that was right — ACS permits a
+typographic TOC entry, but a card of numbers reads as a slide, and the three
+ratios it carried were all first- and second-beat negatives, chosen before the
+abstract was rewritten to carry four.
+
+It is now a chart: the (benchmark × backbone) validity grid, four benchmarks
+by five architectures, each cell shaded and labelled with the percentage of
+that cell's molecules whose answer key moves the prediction more than the rest
+of the molecule does. It is the paper's thesis in one panel — the same key, the
+same molecules, ranging from 0.0% to 99.0% on the architecture alone.
+
+Colour carries the value and the number repeats it, so the panel survives
+greyscale printing and a reader who cannot distinguish the hues. Only
+benchmarks measured on all five backbones are drawn: a ragged grid at this size
+reads as missing data, and the comparison being made is across backbones, which
+an incomplete row cannot support.
+
+**Every number is read from `paper/generated/gate_grid.json`**, which
+`make_tables.py` writes from the same computation that produces the
+manuscript's macros, so it cannot drift. `tests/test_toc_graphic.py` checks the
+footer's span against `\pctGateCellMin`/`\pctGateCellMax` and **every
+individual cell** against that grid — a table can go stale one cell at a time,
+which a headline-only check would miss.
 
 It deviates from the house style in one respect, deliberately: the manuscript
 is set in a Pagella serif, and ACS asks for "a sans serif font type such as

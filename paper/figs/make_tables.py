@@ -4089,6 +4089,16 @@ def macros():
         _vals = [v for row in _tab.values() for v in row.values()]
         add("pctGateCellMax", f"{100 * max(_vals):.1f}")
         add("pctGateCellMin", f"{100 * min(_vals):.1f}")
+        # The same grid as data, for the TOC graphic. A macro holds one number;
+        # the graphic draws the whole table, and typing it there would be the
+        # one hand-entered figure in the submission. Written here so it comes
+        # from the same computation as the macros above and cannot drift.
+        import json as _jg
+        (Path(__file__).resolve().parent.parent / "generated"
+         / "gate_grid.json").write_text(_jg.dumps(
+             {"grid": {d: {b: round(100 * v, 1) for b, v in row.items()}
+                       for d, row in _tab.items()},
+              "backbones": _bbs}, indent=1, sort_keys=True) + "\n")
         # Computed exactly as scripts/validity_gate.py writes it to
         # results/VALIDITY_GATE.md -- over the rank ORDERINGS, not the raw
         # rates. The two differ in how ties are handled (-0.017 against -0.066

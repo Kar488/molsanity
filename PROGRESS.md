@@ -2,6 +2,43 @@
 
 _Last run: `benchmark_gt.yaml` @ 20260729_205733._
 
+## 2026-12-23 — Pre-registration 5, the first experimental per-atom key
+
+The reliability signal has never had a powered test on real molecules. The
+matched-pair route is void and `results/CONGENERIC_SEARCH.md` showed the
+obstacle is structural: a difference-based key needs each atom's effect to
+carry a portable sign, which only near-additive properties oblige.
+
+An experimental key has no such requirement. AstraZeneca site-of-metabolism
+annotations (Zenodo 10.5281/zenodo.15458631, CC-BY-4.0) name the transformed
+atoms directly, from human hepatocyte incubation at a single protocol. 95 of
+120 compounds carry exact per-atom sites, 227 labelled atoms, median molecule
+31 heavy atoms.
+
+The key was AUDITED BEFORE USE and nearly read wrong: labelled-atom elements
+mirror background composition and most multi-atom groups are disconnected,
+which at face value says the indices do not align. They do. A group is the set
+of ALTERNATIVE sites for one transformation, usually symmetry-equivalent --
+two N-methyls on one nitrogen, demethylation at either giving the same
+metabolite. The first reading would have produced a silently wrong key and an
+entirely plausible result.
+
+  prereg committed   a423dfb, before any arm ran
+  amendment 1        1485f14, after 2 of 7 attributors proved unable to run on
+                     regression (SubgraphX inside DIG, PGExplainer in our own
+                     wrapper); power restored by adding two Biogen clearance
+                     sets rather than by patching a library or changing the key
+  realised design    5 datasets x 5 backbones x 5 attributors = 125 arms,
+                     250 cell-runs, power 0.873
+  status             RUNNING. ~12 h projected; GINE trains in ~245s, GCN in
+                     ~1808s. Resumable per cell; epochs deliberately not
+                     lowered mid-run.
+
+The manuscript section and all its macros were written while the outcome was
+unknown, with both branches present and the outcome word itself a macro.
+Result goes to `RESULTS.md` whichever way it falls, with the realised arm
+count, achieved power, and the three failure modes declared in advance.
+
 ## Cell tally
 
 - done: **6**  · failed: **0**  · skipped/blocked: **0**

@@ -1890,3 +1890,5 @@ Open, in priority order:
          for a `\fi` that does not exist and swallow every remaining section;
          the arm that sets it is optional. `test_every_conditional_in_the_body_is_closed`
          and `test_the_build_log_reports_no_incomplete_conditional` now guard it.
+
+- [~] **Pre-registration 5 (SoM) sweep running** — 250 cell-runs, 125 arms, power 0.873. Resume command and follow-up steps are in the session task list; `scripts/som_test.py` computes the result, `make_tables.py` emits the macros, and the manuscript section is already written for either outcome.

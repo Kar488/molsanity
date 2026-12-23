@@ -142,7 +142,14 @@ _NODE_GT_DATASETS = {"ShapeGGen", "Benzene", "FluorideCarbonyl",
                      # ShapeGGen; listed explicitly because the comment above
                      # records what a missing entry costs.
                      "ShapeGGenT0", "ShapeGGenT1", "ShapeGGenT2",
-                     "ShapeGGenT3"}
+                     "ShapeGGenT3",
+                     # Pre-registration 5. The only arm in this set whose mask
+                     # comes from an EXPERIMENT rather than a construction or a
+                     # calculation: AstraZeneca site-of-metabolism annotations
+                     # (Zenodo 10.5281/zenodo.15458631), hepatocyte-derived.
+                     # Same node_gt mechanism; see scripts/som_validation.py
+                     # for how the mask is built and checked.
+                     "AZ-SoM"}
 
 # Datasets carrying a SIGNED per-atom target, not just a location mask. Every
 # other arm marks WHERE a rationale is; only these say which way each atom

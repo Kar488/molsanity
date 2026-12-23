@@ -30,18 +30,53 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 
-#: Fixed by the pre-registration. Three sets, all hepatic metabolic clearance.
-DATASETS = ["OpenADMET-HLM", "OpenADMET-MLM", "AZ-HLM"]
+#: Fixed by the pre-registration as amended. Five sets, all single-protocol
+#: hepatic metabolic clearance -- the property the key is about.
+DATASETS = ["OpenADMET-HLM", "OpenADMET-MLM", "AZ-HLM",
+            "Biogen-HLM", "Biogen-RLM"]
 #: The five backbones already in the battery.
 BACKBONES = ["GINE", "GCN", "GAT", "MPNN", "AttentiveFP"]
-#: The seven attributors in the run ledger.
+#: Five attributors. Amendment 1 drops PGExplainer and SubgraphX: neither runs
+#: on a graph-regression task, SubgraphX because DIG's own implementation
+#: assumes classification logits and PGExplainer because this project's wrapper
+#: does. Neither is patched mid-run -- see the amendment for why.
 ATTRIBUTORS = ["IntegratedGradients", "InputXGradient", "Saliency",
-               "GuidedBackprop", "GNNExplainer", "PGExplainer", "SubgraphX"]
+               "GuidedBackprop", "GNNExplainer"]
 SPLITS = ["random", "scaffold"]
 
 EVAL_NAME = "AZ-SoM"
 
 log = logging.getLogger("som")
+
+
+def biogen_graphs(csv_path: Path, column: str):
+    """One Biogen endpoint. Values are log-transformed by the depositor --
+    the column names say LOG -- so no transform is applied here and none is
+    chosen; applying another would be a decision this test has no licence to
+    make."""
+    import torch
+    from torch_geometric.utils import from_smiles
+
+    graphs = []
+    for rec in csv.DictReader(csv_path.open()):
+        smiles = (rec.get("SMILES") or "").strip()
+        raw = (rec.get(column) or "").strip()
+        if not smiles or not raw:
+            continue
+        try:
+            value = float(raw)
+        except ValueError:
+            continue
+        try:
+            g = from_smiles(smiles)
+        except Exception:  # noqa: BLE001
+            continue
+        if g.x is None or g.num_nodes == 0 or g.edge_index.numel() == 0:
+            continue
+        g.y = torch.tensor([[value]], dtype=torch.float)
+        g.smiles = smiles
+        graphs.append(g)
+    return graphs
 
 
 def az_hlm_graphs(csv_path: Path):
@@ -73,15 +108,23 @@ def az_hlm_graphs(csv_path: Path):
     return graphs
 
 
-def load_training_set(name: str, az_csv: Path):
+BIOGEN_COLUMNS = {
+    "Biogen-HLM": "LOG HLM_CLint (mL/min/kg)",
+    "Biogen-RLM": "LOG RLM_CLint (mL/min/kg)",
+}
+
+
+def load_training_set(name: str, az_csv: Path, biogen_csv: Path):
     from molsanity import data as dataio
     if name == "AZ-HLM":
         return az_hlm_graphs(az_csv)
+    if name in BIOGEN_COLUMNS:
+        return biogen_graphs(biogen_csv, BIOGEN_COLUMNS[name])
     return dataio.load_dataset(name).dataset
 
 
 def run_arm(dataset_name, backbone, attributor_name, split_kind,
-            eval_graphs, cfg, az_csv, cache):
+            eval_graphs, cfg, az_csv, biogen_csv, cache):
     """Train one model and audit the fixed evaluation set with one attributor."""
     import torch
 
@@ -94,7 +137,7 @@ def run_arm(dataset_name, backbone, attributor_name, split_kind,
 
     key = (dataset_name, backbone, split_kind)
     if key not in cache:
-        dataset = load_training_set(dataset_name, az_csv)
+        dataset = load_training_set(dataset_name, az_csv, biogen_csv)
         split = make_split(dataset, kind=split_kind,
                            frac_train=cfg["split"]["frac_train"],
                            frac_val=cfg["split"]["frac_val"], seed=cfg["seed"])
@@ -142,6 +185,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--som-csv", type=Path, required=True)
     ap.add_argument("--az-csv", type=Path, required=True)
+    ap.add_argument("--biogen-csv", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--epochs", type=int, default=150)
     ap.add_argument("--seed", type=int, default=0)
@@ -195,7 +239,8 @@ def main(argv=None) -> int:
             continue
         t0 = time.time()
         try:
-            agg = run_arm(d, b, a, s, eval_graphs, cfg, args.az_csv, cache)
+            agg = run_arm(d, b, a, s, eval_graphs, cfg, args.az_csv,
+                          args.biogen_csv, cache)
             payload = {"dataset": d, "backbone": b, "attributor": a,
                        "split": s, "aggregate": agg,
                        "seconds": round(time.time() - t0, 1)}

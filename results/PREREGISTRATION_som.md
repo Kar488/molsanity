@@ -137,3 +137,84 @@ The outcome, the realised arm count, the achieved power, and all three
 limitations above. A `not_confirmed` result will be reported as plainly as a
 `confirmed` one, in `RESULTS.md` and in the manuscript, per the project's
 standing rule that negative results are results.
+
+---
+
+## Amendment 1 (2026-12-23, before any arm's candidate or target was computed)
+
+**This document was wrong about its own arm count, and this amendment corrects
+it rather than quietly absorbing the shortfall.**
+
+### What was wrong
+
+The design above specifies "the seven attributors in the run ledger". Two of
+those seven cannot run on a graph-regression task at all, which is what every
+clearance endpoint here is:
+
+- **SubgraphX** fails inside DIG's own implementation
+  (`dig/xgraph/method/subgraphx.py`, `IndexError: too many indices for tensor
+  of dimension 0`) because that code assumes classification logits. It is
+  third-party, and this project's standing rule is to wrap canonical
+  implementations rather than fork them, so it is **not available** here.
+- **PGExplainer** is refused by this project's own wrapper
+  (`molsanity/attributors/pg_explainer.py`), which hardcodes
+  `multiclass_classification` and takes an `argmax` over the output. That is
+  fixable in principle. It is **not being fixed mid-run**: changing an
+  attributor's implementation during a pre-registered test, under pressure to
+  reach a power target, is how unvalidated code ends up producing a published
+  number. A wrapper changed today has no validation history.
+
+I asserted seven attributors without checking that all seven support
+regression. That is an error of care in writing the pre-registration, and it
+is mine.
+
+### What has and has not been seen
+
+Five cell-runs completed before the sweep was stopped, all on the **random**
+split of one (dataset, backbone) pair. **No arm's candidate or target has been
+computed**, because both require the scaffold-split model as well, and not one
+scaffold-split cell had finished. One number has been seen and reported: the
+`gt_auroc` of a 3-epoch smoke-test cell, run to prove the code path and then
+deleted. No decision below depends on it.
+
+### The correction
+
+Dropping the two unavailable attributors leaves 5 × 3 × 5 = **75 arms, power
+0.690** — well below the 0.80 this test exists to reach, and below what the
+document claimed. Fixing PGExplainer would give 90 arms and **0.760**, still
+short, so there is no shortcut that reaching for the keyboard would buy.
+
+Power is therefore restored along the dimension this document *already*
+specifies — hepatic metabolic clearance training sets — rather than by
+changing the attributor set, patching a library, or touching the key. **Two
+further sets are added**, both single-protocol hepatic clearance, both
+already log-transformed by their depositors, from the Biogen public ADME
+release (`molecularinformatics/Computational-ADME`, 3521 compounds):
+
+- **Biogen-HLM**, `LOG HLM_CLint (mL/min/kg)`
+- **Biogen-RLM**, `LOG RLM_CLint (mL/min/kg)`
+
+That these are more diverse than OpenADMET (0.14 matched pairs per compound,
+`results/CONGENERIC_SEARCH.md`) is irrelevant here and worth saying so it is
+not raised as an objection later: pair density governs whether a corpus can
+yield a *matched-pair key*, and these are **training sets**, not keys. The key
+is the same 95 annotated molecules throughout. For training a clearance model,
+chemical diversity is a virtue.
+
+### The realised design
+
+**5 datasets × 5 backbones × 5 attributors = 125 arms, power 0.873** against
+the pre-registered ρ = 0.247 at α = 0.05, one-tailed.
+
+| | |
+| --- | --- |
+| datasets | OpenADMET-HLM, OpenADMET-MLM, AZ-HLM, Biogen-HLM, Biogen-RLM |
+| backbones | GINE, GCN, GAT, MPNN, AttentiveFP |
+| attributors | IntegratedGradients, InputXGradient, Saliency, GuidedBackprop, GNNExplainer |
+
+Everything else — the signal, the candidate, the target, the direction, the
+test, the threshold, the 12-arm floor, the three declared failure modes, and
+the unavailability of `refuted` — stands exactly as fixed above. The realised
+arm count and achieved power are still computed from the data and reported
+with the result, so if cells fail again the reader sees what the test could
+actually detect.

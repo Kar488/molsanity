@@ -2466,7 +2466,37 @@ CHEMBL3301363 (logD, 4200 compounds), CHEMBL3301364 (solubility, 1763) and
 CHEMBL3301370 (human liver microsomal clearance, 1102), each comparable to the
 endpoints used here.
 
-That is a named next step, not a result. Whether those keys are recoverable is
+**It was then run, on 2026-12-23, and it failed.** Full report in
+`results/CHEMBL_AZ_PROBE.md`. The three assays were fetched, their scale
+committed beforehand, and the key built with `scripts/mmp_key.py`'s own
+`build` so they met exactly the pairing rules every reported endpoint met. AZ
+Solubility and AZ HLM CLint label NO atoms -- the MGMB outcome, no key at all.
+AZ LogD7.4 labels two molecules, against twenty-four for this project's LogD.
+
+The reason is the useful part and it is not volume: that assay has 4195
+compounds, comparable to the endpoints that worked. OpenADMET yields about
+twelve matched pairs per compound; the AstraZeneca release yields about one.
+Congeneric series are what a matched pair needs, and a corporate collection
+release is diverse by design. So more data of that kind makes it no better.
+
+What the test actually needs is a corpus that is single-protocol, congeneric
+AND large, and those three pull against each other. OpenADMET is close to
+unique in being all three. That is a sharper account of why this question
+stays open than "we ran out of endpoints", and it gives anyone repeating the
+attempt a cheap screen: measure pairs per compound first, and below roughly
+ten the key will not label enough molecules to score.
+
+Two further sources were checked and not pursued, recorded so the next person
+does not repeat them: ChEMBL's bulk LogD (5000 activities over 590 assays,
+largest 153 compounds -- volume without single-protocol concentration), and
+the HuggingFace `yhqu/matched_molecular_pair` set (no assay provenance, so it
+cannot support a measured key). Polaris returned nothing to the anonymous
+listing used; that is a gap in what was checked rather than a finding.
+
+The original wording of this step follows, kept because it was written before
+the result and should not read as though it anticipated it.
+
+That was a named next step, not a result. Whether those keys are recoverable is
 the same question the probes answer one endpoint at a time, and it can fail
 the same way: HLM CLint and Caco-2 Papp cleared, Caco-2 Efflux did not. Two
 cautions on reuse: AstraZeneca logD is a different laboratory and protocol

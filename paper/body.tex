@@ -3446,17 +3446,32 @@ attributors across five backbones is the same number of arms, and the same
 power, as the test that came back void. We report the void rather than
 re-running an equally uncertain test with cleaner provenance.
 
-\emph{And what would move it.} Not a laboratory: the matched-pair key is
-built from measurements that already exist, and no step above required an
-experiment. What it requires is more compound sets measured on a single
-protocol, which is the shape this dataset supplies and nearly exhausts ---
-nine endpoints, six probed, two clean. Public repositories hold further sets
-of that shape. In ChEMBL, for instance, the AstraZeneca ADME release carries
-single-protocol assays of 4200 compounds (logD), 1763 (solubility) and 1102
-(human liver microsomal clearance), each comparable in size to the endpoints
-used here. We have not run them, and whether their keys prove recoverable is
-exactly the question the probes above answer one endpoint at a time; we name
-them so the next step is a specific one rather than an aspiration.
+\emph{Then a second corpus, which did not work either.} No laboratory is
+needed for any of this: the matched-pair key is built from measurements that
+already exist, and no step above required an experiment. What it needs is
+more compounds measured on a single protocol, and public repositories hold
+such sets. We fetched three from ChEMBL --- the AstraZeneca ADME release's
+logD, solubility and human liver microsomal clearance assays, of 4195, 1763
+and 744 usable compounds --- fixed their scale before building anything, and
+put them through the same pairing rules every endpoint above faced. Two of
+the three label no atoms at all, and the third labels two molecules, against
+the twenty-four that this paper's logD endpoint labels.
+
+\emph{And the reason is worth more than the result.} It is not volume: that
+logD assay has about as many compounds as the endpoints that worked. It is
+that a matched pair needs congeneric structure, and the two corpora differ
+nearly tenfold in it --- about twelve matched pairs per compound here against
+about one in a corporate collection release, which spans chemistry by design
+rather than walking around one scaffold. More data of that kind would not
+help, because it would bring its diversity with it. The test needs a corpus
+that is at once single-protocol, congeneric and large, and those pull against
+each other: a lead-optimisation series is congeneric but small, a corporate
+release is large and single-protocol but diverse, and a pooled literature set
+spans hundreds of protocols, which destroys the controlled comparison the
+pair depends on. The scarcity of that combination, rather than any one
+endpoint's failure, is why the real-molecule question stays open. The
+quantity to search on is pair density rather than record count, and it costs
+minutes to measure before committing a day of training to a candidate.
 \fi
 \fi
 \fi

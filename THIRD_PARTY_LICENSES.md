@@ -58,3 +58,20 @@ generated locally by this codebase and are covered by the MIT licence above.
 
 Where a dataset is gated, the pipeline logs it as blocked and continues rather
 than attempting to work around the credentialing.
+
+## AstraZeneca site-of-metabolism annotations (120 compounds)
+
+- **Source**: Zenodo record 10.5281/zenodo.15458631
+- **Licence**: CC-BY-4.0
+- **Used for**: the per-atom answer key of Pre-registration 5
+  (`results/PREREGISTRATION_som.md`)
+- **Redistributed**: yes, unmodified, under
+  `data/AZ-SoM/`, as CC-BY-4.0 permits, with attribution to AstraZeneca as
+  depositor. See `data/AZ-SoM/PROVENANCE.md`.
+
+## Biogen public ADME dataset (3521 compounds)
+
+- **Source**: `molecularinformatics/Computational-ADME` (GitHub)
+- **Used for**: two of the five clearance training sets of Pre-registration 5,
+  per its Amendment 1
+- **Redistributed**: no. Cloned at run time; not vendored into this repository.

@@ -2411,7 +2411,77 @@ where it was measured, and the tables should be read that way. We do not know
 how far this generalises, only that two independent probes found it rather than
 not finding it.
 
-## A replacement real-molecule test is not purchasable at better power 2026-12-22
+## The real-molecule question, as a progression 2026-12-23
+
+Rewritten from "a replacement test is not purchasable", which stated an
+endpoint without the path to it. The author's objection was precise and
+correct: each time this file called something a limit, the limit turned out to
+be the edge of what had been checked, not the edge of what exists. Twice that
+happened inside two days -- "not purchasable" preceded measuring two more
+attributors, and "the pool is exhausted" preceded probing Caco-2. So the
+record is now the sequence of attempts, and the last line names a checked next
+step rather than an assumption.
+
+**1. A computed key.** Crippen's atomic logP decomposition: exact per-atom
+ground truth on real molecules, no annotation, no assay. The attributors
+barely beat a constant-sign baseline on it, and it is a calculation rather
+than a measurement.
+
+**2. Planted motifs, where the cause is ours by construction.** If the
+instrument cannot be validated where the answer is certain, nothing else is
+worth trying. It can: 120 arms, rho=+0.286, p=0.0008, power 0.86. This
+establishes the instrument, not the chemistry.
+
+**3. A real-molecule key from measured data.** Matched molecular pairs need no
+new experiment. Built it, pre-registered the test, and it came back VOID --
+the validity gate failed on LogD, 10 of 12 arms measurable against a floor of
+12.
+
+**4. A clean replacement.** KSOL and LogD are spent once their pooled
+coefficient has been seen, so six endpoints were probed for one never scored.
+HLM CLint clears at 0.607, Caco-2 Papp A>B clears best of anything measured at
+0.767, Caco-2 Efflux does not at 0.523.
+
+**5. More attributors, to buy arms rather than endpoints.** Rule fixed before
+the numbers existed. GraphMask inverts on both clean endpoints; Deconvolution
+is the best single attributor on HLM CLint at 0.778 and misses the floor on
+Papp by 0.004.
+
+**6. Where it rests.** Two clean endpoints, four gradient attributors, five
+backbones: 40 arms, power 0.456 -- the same size and power as the void test.
+
+**7. What would move it, checked rather than assumed.** Not a laboratory. The
+matched-pair key is built from measurements that already exist and no step
+above needed an experiment. What it needs is more compound sets measured on a
+single protocol -- the shape this dataset supplies and nearly exhausts, at
+nine endpoints of which six are probed and two are clean.
+
+Public repositories hold more of that shape, and on 2026-12-23 this was
+verified rather than hoped for. ChEMBL is reachable from this environment, and
+bulk volume is the wrong thing to count: a 5,000-activity sample of LogD
+spreads over 590 assays whose largest holds 153 compounds, which would yield
+few same-assay pairs. The usable shape is the large single-protocol
+deposition, and those exist -- the AstraZeneca ADME release carries
+CHEMBL3301363 (logD, 4200 compounds), CHEMBL3301364 (solubility, 1763) and
+CHEMBL3301370 (human liver microsomal clearance, 1102), each comparable to the
+endpoints used here.
+
+That is a named next step, not a result. Whether those keys are recoverable is
+the same question the probes answer one endpoint at a time, and it can fail
+the same way: HLM CLint and Caco-2 Papp cleared, Caco-2 Efflux did not. Two
+cautions on reuse: AstraZeneca logD is a different laboratory and protocol
+from this dataset's LogD, but a reviewer may still regard the endpoint TYPE as
+compromised by our having seen a pooled coefficient on it, and that should be
+settled in a pre-registration rather than after the fact.
+
+**A separate question needs a laboratory, and the paper no longer depends on
+it.** Whether a benchmark's label is the real cause -- as against a model
+learning a correlated shortcut -- cannot be settled by deleting atoms from an
+existing molecule. It needs an intervention on the chemistry, or a generating
+process one controls, which is what the synthetic arms are. See the entry on
+the validity gate not assigning fault.
+
+## A replacement real-molecule test is not purchasable at better power 2026-12-22 (superseded by the entry above, kept for the record)
 
 Recorded so the void is not mistaken for an unexamined dead end. After
 Pre-registration 3 came back void, four cheap probes asked whether a clean

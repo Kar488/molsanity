@@ -3393,50 +3393,70 @@ Section~\ref{sec:transfer} is unaffected.
 \fi
 
 \ifHasProbes
-\paragraph{What we tried next, and why it does not close the gap} A void
-result is only informative if the reader can see what was done about it, so we
-record the attempt and its price. Because
-\mmpGatePassedEndpoints{} and \mmpGateFailedEndpoints{} cannot be reused ---
-their pooled coefficient has been seen --- a replacement test needs endpoints
-that have never been scored against this key. Four probes, each a GINE-only
-arm at the parameters of this section, asked which exist.
+\paragraph{What we tried, in the order we tried it} The real-molecule
+question is open, and it is worth saying how it got there, because a bare
+``remains open'' reads as an assumption and this was a progression of
+attempts, each one prompted by the last one falling short.
 
-Two endpoints clear the \probeFloor{} floor. HLM CLint returns a median key
-AUROC of \probeHlmAuroc{} against a control of \probeHlmControl{}, a median
-lift of \probeHlmLift{}, with \probeHlmAbove{} of \probeHlmArms{} arms above
-the floor. Caco-2 permeability $P_\mathrm{app}$ A$>$B returns
-\probePappAuroc{} against \probePappControl{}, a lift of \probePappLift{} and
-\probePappAbove{} of \probePappArms{} --- the strongest endpoint we have
-measured. Caco-2 efflux does not clear: \probeEffluxAuroc{} against
-\probeEffluxControl{}, a lift of \probeEffluxLift{}, \probeEffluxAbove{} of
-\probeEffluxArms{}. That is an absence rather than an inversion, and because
+\emph{A computed key first.} Crippen's atomic logP decomposition gives an
+exact per-atom ground truth on real molecules, with no annotation and no
+assay. It is exact and it is a calculation rather than a measurement, and
+on it the attributors barely beat a constant-sign baseline
+(\S\ref{sec:direction}).
+
+\emph{Then planted motifs, where the cause is ours by construction.} If the
+instrument cannot be validated where the answer is certain, nothing else is
+worth attempting. It can: across \transferArms{} arms the reliability signal
+predicts the loss of ground-truth localisation
+($\rho=\transferRho{}$, $p=\transferP{}$, power \transferPower{};
+\S\ref{sec:transfer}). Planted motifs are not chemistry, so this establishes
+the instrument and not the chemistry.
+
+\emph{Then a real-molecule key from measured data.} Matched molecular pairs
+need no new experiment: two compounds differing by one substituent, measured
+on the same assay, make the substitution a controlled comparison. We built
+that key, pre-registered the test, and it came back \emph{void} --- its
+validity gate failed on \mmpGateFailedEndpoints{}
+(\S\ref{sec:mmpkey}).
+
+\emph{Then a clean replacement for it.} Because
+\mmpGatePassedEndpoints{} and \mmpGateFailedEndpoints{} cannot be reused once
+their pooled coefficient has been seen, we probed the remaining endpoints for
+one that was never scored. HLM CLint clears the \probeFloor{} floor at
+\probeHlmAuroc{} against a control of \probeHlmControl{}, and Caco-2
+$P_\mathrm{app}$ A$>$B clears it best of anything we have measured at
+\probePappAuroc{}. Caco-2 efflux does not (\probeEffluxAuroc{}), and because
 its models are weak we cannot separate a failed attributor from a target the
 model never learned.
 
-Two candidate attributors were then measured against the same key, to raise
-the arm count without a further endpoint. The admission rule --- clears the
-\probeFloor{} floor with positive median lift --- was fixed before either
-number existed, because the reason for looking was that the arm count was
-short, and that is a motivated reason. GraphMask inverts the key on both
-endpoints (\candGmHlmAuroc{} and \candGmPappAuroc{}, lifts \candGmHlmLift{}
-and \candGmPappLift{}) with no undefined arms, so it produced a varied mask
-each time and each time ranked the key's atoms below the molecule's others;
-it is rejected. Deconvolution is the best single attributor we measure on HLM
-CLint at \candDeconvHlmAuroc{} (lift \candDeconvHlmLift{}) and returns
-\candDeconvPappAuroc{} on $P_\mathrm{app}$, below the floor. Pooled across
-both endpoints it would be admitted; per endpoint it is not. We take the
-per-endpoint reading, because we were choosing between readings after seeing
-which one admits, and because admitting an attributor on one endpoint of a set
-and not the other is the per-endpoint selection this design refuses
-elsewhere.
+\emph{Then more attributors, to buy arms rather than endpoints.} The
+admission rule --- clears the floor with positive median lift --- was fixed
+before either number existed, because a short arm count is a motivated reason
+to go looking. GraphMask inverts the key on both clean endpoints
+(\candGmHlmAuroc{}, \candGmPappAuroc{}) with no undefined arms, so it produced
+a varied mask each time and each time ranked the key's atoms below the
+molecule's others. Deconvolution is the best single attributor we measure on
+HLM CLint at \candDeconvHlmAuroc{} and returns \candDeconvPappAuroc{} on
+$P_\mathrm{app}$, below the floor; pooled across both endpoints it would be
+admitted and per endpoint it is not, and we take the per-endpoint reading
+because we were choosing between readings after seeing which one admits.
 
-What that leaves is two clean endpoints and the four gradient attributors
-across five backbones: the same number of arms, and the same power, as the
-test that came back void. We therefore report the void rather than buying a
-replacement of equal power, and the real-molecule question stays open. It is
-open for want of a recoverable target on real molecules, not for want of
-looking --- six endpoints have now been scored against this key, and the two
-that would have widened the design were measured and rejected.
+\emph{Which is where it rests.} Two clean endpoints and four gradient
+attributors across five backbones is the same number of arms, and the same
+power, as the test that came back void. We report the void rather than
+re-running an equally uncertain test with cleaner provenance.
+
+\emph{And what would move it.} Not a laboratory: the matched-pair key is
+built from measurements that already exist, and no step above required an
+experiment. What it requires is more compound sets measured on a single
+protocol, which is the shape this dataset supplies and nearly exhausts ---
+nine endpoints, six probed, two clean. Public repositories hold further sets
+of that shape. In ChEMBL, for instance, the AstraZeneca ADME release carries
+single-protocol assays of 4200 compounds (logD), 1763 (solubility) and 1102
+(human liver microsomal clearance), each comparable in size to the endpoints
+used here. We have not run them, and whether their keys prove recoverable is
+exactly the question the probes above answer one endpoint at a time; we name
+them so the next step is a specific one rather than an aspiration.
 \fi
 \fi
 \fi

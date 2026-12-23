@@ -3457,21 +3457,52 @@ put them through the same pairing rules every endpoint above faced. Two of
 the three label no atoms at all, and the third labels two molecules, against
 the twenty-four that this paper's logD endpoint labels.
 
-\emph{And the reason is worth more than the result.} It is not volume: that
-logD assay has about as many compounds as the endpoints that worked. It is
-that a matched pair needs congeneric structure, and the two corpora differ
-nearly tenfold in it --- about twelve matched pairs per compound here against
-about one in a corporate collection release, which spans chemistry by design
-rather than walking around one scaffold. More data of that kind would not
-help, because it would bring its diversity with it. The test needs a corpus
-that is at once single-protocol, congeneric and large, and those pull against
-each other: a lead-optimisation series is congeneric but small, a corporate
-release is large and single-protocol but diverse, and a pooled literature set
-spans hundreds of protocols, which destroys the controlled comparison the
-pair depends on. The scarcity of that combination, rather than any one
-endpoint's failure, is why the real-molecule question stays open. The
-quantity to search on is pair density rather than record count, and it costs
-minutes to measure before committing a day of training to a candidate.
+\emph{And the reason is not the one we first recorded.} It is not volume:
+that logD assay has about as many compounds as the endpoints that worked.
+Its atoms simply appear in too few matched pairs, because a corporate
+collection release spans chemistry rather than walking around one scaffold.
+That reading suggested the test needed a corpus at once single-protocol,
+congeneric and large, and that such corpora were scarce. We went looking, with
+a cheap screen --- matched pairs per compound, calibrated against the two
+corpora whose outcome we already knew --- and the premise was wrong twice
+over.
+
+\emph{Congeneric corpora are abundant.} Medicinal-chemistry series are
+congeneric by construction, and public repositories hold hundreds; sampling
+three protein targets returned 551, 481 and 413 single-protocol assays, the
+largest of 596 compounds. That assay screens at 34 matched pairs per
+compound, nearly five times the density of the corpus every matched-pair
+result in this paper rests on, and its compound count is three times that of
+the smallest dataset we train on.
+
+\emph{It labels nothing at all.} Not one molecule --- and the diagnosis
+inverts the earlier one. The corporate release failed because its atoms had
+too few pairs, which density would cure. A dense potency series fails because
+its atoms have ample pairs that \emph{disagree in sign}, and density makes
+that worse rather than better: exploring one position with twenty
+substituents is how a chemist discovers that some raise potency and others
+lower it.
+
+\emph{So the binding constraint is the endpoint, not the corpus.} A
+matched-pair key can label an atom only where that atom's effect on the
+measured property carries a consistent sign across the molecules it appears
+in --- that is, only where the property is close to fragment-additive. Our
+endpoints fall in exactly that order: lipophilicity labels the most, then
+solubility and passive permeability which largely track it, then efflux and
+microsomal clearance which depend on transporter and enzyme context, and
+binding potency labels nothing. Adding a chlorine nearly always raises logD;
+whether it raises or lowers potency depends on the pocket it lands in, and
+that context-dependence is what medicinal chemistry consists of. We read this
+ordering after the fact rather than predicting it, so we offer it as a
+hypothesis; but it accounts for every endpoint we measured, and it implies
+that hunting for a better corpus is the wrong move. The matched-pair
+construction has a restricted domain of validity, and that domain is roughly
+the additive physicochemical properties. What would move this test is
+therefore more single-protocol assays of \emph{those} endpoints --- which are
+routine internal measurements rather than publishable findings, and so are
+scarcer in public data than potency assays --- or a key construction that does
+not presume a portable per-atom sign, which is a different method than the one
+audited here.
 \fi
 \fi
 \fi

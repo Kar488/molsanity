@@ -2481,7 +2481,36 @@ release is diverse by design. So more data of that kind makes it no better.
 
 What the test actually needs is a corpus that is single-protocol, congeneric
 AND large, and those three pull against each other. OpenADMET is close to
-unique in being all three. That is a sharper account of why this question
+unique in being all three.
+
+**That conclusion was tested on 2026-12-23 and is wrong.** See
+`results/CONGENERIC_SEARCH.md`. Congeneric single-protocol corpora are
+abundant: three sampled targets returned 551, 481 and 413 assays, and the
+largest (CHEMBL3706088, PI3K-alpha IC50, 574 usable compounds) screens at 34.0
+matched pairs per compound against OpenADMET's 7.05. It labels ZERO molecules.
+
+The diagnosis inverts: AstraZeneca's atoms had too few pairs (950 "too few"
+dominates for PI3K-alpha versus 8073 for AZ), while PI3K-alpha's 2874 atoms
+are AMBIGUOUS -- plenty of pairs that disagree in sign. Density cures the
+first and worsens the second.
+
+So the constraint is the ENDPOINT, not the corpus. A key can label an atom
+only where its effect has a consistent sign across contexts, i.e. where the
+property is near fragment-additive. The endpoints measured here fall in that
+order: LogD 24, KSOL 19, Caco-2 Papp 17, Efflux 4, HLM 3, MLM 1, MGMB 0,
+PI3K-alpha pIC50 0. Read after the fact, so a hypothesis rather than a law --
+but it explains every result obtained and predicts that more corpus hunting
+is wasted effort.
+
+Biogen's public ADME set was also screened: 0.14 pairs per compound, fifty
+times below OpenADMET. Not pursued further.
+
+Recorded and NOT acted on: the key demands unanimity of direction across an
+atom's large-change pairs, and a majority rule would label more atoms, with
+2874 ambiguous atoms available in PI3K-alpha alone. Changing the rule now,
+having seen that the strict one yields nothing here, would be choosing a rule
+for the result it gives. It belongs in a pre-registration on endpoints not yet
+looked at. That is a sharper account of why this question
 stays open than "we ran out of endpoints", and it gives anyone repeating the
 attempt a cheap screen: measure pairs per compound first, and below roughly
 ten the key will not label enough molecules to score.

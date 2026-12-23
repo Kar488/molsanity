@@ -3534,10 +3534,9 @@ value, suggest atom indices that do not line up with the structures. They do
 line up. A group is not a moiety but the set of \emph{alternative} atoms at
 which one observed transformation can occur, and most such groups consist of
 symmetry-equivalent atoms: two N-methyls on the same nitrogen, where
-demethylation at either yields the same metabolite. Had we assumed the first
-reading, the key would have been silently wrong and the result would have
-looked entirely plausible --- which is the failure this paper exists to make
-harder, and which we were not exempt from.
+demethylation at either yields the same metabolite. Taking the first reading would yield a silently wrong key and an entirely
+plausible result: the failure mode an audit exists to catch, arising in the
+answer key the audit itself depends on.
 
 Each arm trains one backbone on one hepatic-clearance dataset twice, under a
 random and a scaffold split, and both models are scored on the same annotated
@@ -3552,13 +3551,44 @@ This is the molecular replication the project has not previously had. It does
 not retire the void matched-pair test, and it does not make the signal safe to
 rely on outside the conditions tested here.
 \else
-A null at this power is not evidence of absence, and the pre-registration says
-in advance why it is additionally ambiguous here: a clearance model may
-legitimately predict well from global lipophilicity rather than from the
-labile atom, in which case a \emph{faithful} attribution would correctly
-decline to point at the site of metabolism. The test cannot separate that from
-an unreliable signal, which is this paper's own central confound applied to
-its own instrument.
+A null at this power is not evidence of absence. But the more useful reading
+is one the pre-registration named in advance as a failure mode, and which the
+records now let us check rather than assume.
+
+\ifHasSomLoc
+The pre-registered test asks whether a \emph{drop} in the reliability signal
+tracks a \emph{drop} in localisation. That question presumes there was
+localisation to lose. Over \somLocN{} cell-runs the attributions score
+\somLocMean{} against the annotated sites, with a 95\% interval of
+[\somLocCILo{}, \somLocCIHi{}] --- \ifSomLocExcludesChance clear of chance
+\else indistinguishable from chance \fi{}--- and exceed chance in only
+\somLocAboveChance{} of them. The models predict hepatic clearance without
+their attributions resting on the atoms that experiment says are transformed.
+So the correlation had little to correlate: this is a null about the pairing
+of model and key, not a measurement of the signal's reliability.
+
+That is the second failure mode declared before the data existed --- where
+metabolism occurs is not how fast it occurs --- and it is now measured rather
+than speculated. It also sharpens what a usable real-molecule key must be: an
+experiment that names the atoms the model's own target depends on, not merely
+atoms the molecule is known to lose.
+
+The per-attributor breakdown carries a finding the pooled figure hides.
+\somLocWorstAttributor{} scores \somLocWorstMean{}, exceeding chance in
+\somLocWorstAbove{} of \somLocWorstN{} cell-runs, which is systematic rather
+than noisy: it points away from the annotated sites. The obvious explanation does not hold: the same
+adapter scores well above chance on planted ground truth, so its sign
+convention is not inverted. An audit reading only
+the pooled mean would have recorded chance performance and missed that one
+attributor is reliably anti-localising while the gradient methods sit
+marginally above. Auditing per method rather than in aggregate is what
+separates the two.
+\else
+The pre-registration's second declared failure mode applies: where metabolism
+occurs is not how fast it occurs, so a clearance model may predict well
+without its attributions resting on the labile atom, and a \emph{faithful}
+attribution would then correctly decline to point there.
+\fi{}
 \fi{}
 
 Two limitations hold whichever way the test fell, and neither is raised only

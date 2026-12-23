@@ -2591,3 +2591,32 @@ What this costs: we cannot say that any particular benchmark's key is
 chemically mistaken, and the manuscript no longer says it. MUTAG's nitro
 rationale is well supported in the toxicology literature; nothing measured here
 contradicts it. What is measured is that several trained models do not read it.
+
+## The reliability signal has no validated real-molecule transfer 2026-12-23
+
+Pre-registration 5 tested whether the signal's degradation predicts loss of
+ground-truth localisation on 95 experimentally annotated molecules, at 125 arms
+and power 0.873. It returned not confirmed: rho = +0.136, one-tailed
+p = 0.0646.
+
+The descriptive follow-up explains why the test could not have resolved the
+question either way. Ground-truth localisation sits at chance across all 250
+cell-runs (mean 0.490, 95% CI [0.472, 0.508]), so there was no localisation to
+lose and the correlation had nothing to track. The clearance models do not rest
+their attributions on the annotated atoms.
+
+Consequences, stated plainly:
+
+- The claim that the signal works where ground truth is planted by
+  construction stands, unchanged.
+- The claim that it transfers to real molecules is **not supported**. It now
+  has a powered null and a measured mechanism behind it rather than silence,
+  which is an improvement on not knowing, but it is not support.
+- Three real-molecule routes have now failed for three distinct reasons:
+  matched pairs on measured endpoints (void key), congeneric potency corpora
+  (no atom resolves), and site-of-metabolism annotations (readable key, but the
+  model does not use it). The common requirement these expose is that the key
+  must name atoms the model's own target depends on.
+- One attributor, GNNExplainer, is systematically anti-localising on this task
+  (0.308, 0 of 50 cell-runs above chance) while scoring 0.858 on MUTAG. No
+  explanation for the reversal is offered here; it is recorded, not resolved.

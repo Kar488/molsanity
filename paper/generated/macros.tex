@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{15}
 \newcommand{\archiveArmsNotInTag}{\texttt{attention}, \texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{mmp\_shift}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{225}
+\newcommand{\archiveNCommitsSinceTag}{233}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -2227,10 +2227,33 @@
 \newcommand{\probeFloor}{0.60}
 \newif\ifHasProbes
 \HasProbestrue
+\newcommand{\somOutcome}{not confirmed}
+\newcommand{\somArms}{125}
+\newcommand{\somCellRuns}{250}
+\newcommand{\somRho}{+0.136}
+\newcommand{\somP}{0.0646}
+\newcommand{\somPower}{0.87}
+\newcommand{\somArmsMissingSplit}{0}
+\newcommand{\somArmsUndefined}{0}
+\newcommand{\somMolecules}{95}
+\newcommand{\somLabelledAtoms}{227}
 \newif\ifHasSom
-\HasSomfalse
+\HasSomtrue
 \newif\ifSomConfirmed
 \SomConfirmedfalse
+\newcommand{\somLocMean}{0.490}
+\newcommand{\somLocCILo}{0.472}
+\newcommand{\somLocCIHi}{0.508}
+\newcommand{\somLocN}{250}
+\newcommand{\somLocAboveChance}{119}
+\newcommand{\somLocWorstAttributor}{GNNExplainer}
+\newcommand{\somLocWorstMean}{0.308}
+\newcommand{\somLocWorstAbove}{0}
+\newcommand{\somLocWorstN}{50}
+\newif\ifHasSomLoc
+\HasSomLoctrue
+\newif\ifSomLocExcludesChance
+\SomLocExcludesChancefalse
 \newcommand{\attnCells}{60}
 \newcommand{\attnGtAuroc}{0.496}
 \newcommand{\attnAcc}{0.897}

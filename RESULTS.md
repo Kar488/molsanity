@@ -5,6 +5,79 @@
 > for caveats (notably: MUTAG ground truth is a chemically motivated
 > nitro-motif *proxy*, not annotator labels).
 
+## Pre-registration 5 — the reliability signal against an experimental per-atom key
+
+Pre-registered at `a423dfb` before any arm ran, amended at `1485f14`, with an
+interim look disclosed in `results/PREREGISTRATION_som.md`. Full protocol and
+the three failure modes declared in advance are in that file.
+
+**Answer key.** AstraZeneca site-of-metabolism annotations, human hepatocyte
+incubation at a single protocol (Zenodo 10.5281/zenodo.15458631, CC-BY-4.0).
+95 of 120 compounds carry exact per-atom annotations; 227 labelled atoms.
+Unlike every other real-molecule key tried here, it is *structural* rather than
+difference-based: it names the transformed atoms directly, so it carries no
+requirement that an atom's effect have a portable sign across contexts.
+
+**Design.** 5 hepatic-clearance training sets x 5 backbones x 5 attributors =
+125 arms, each trained under both a random and a scaffold split and both models
+scored on the same annotated molecules. 250 cell-runs, 0 failures, 0 arms
+missing a split, 0 arms with an undefined metric.
+
+**Pre-registered result: NOT CONFIRMED.**
+
+| quantity | value |
+| --- | --- |
+| Spearman rho (signal drop vs localisation drop) | +0.136 |
+| p, one-tailed, positive direction | 0.0646 |
+| arms | 125 |
+| achieved power against rho = 0.247 | 0.873 |
+
+`refuted` is not an available outcome. A not-confirmed result at this power is
+consistent with both no effect and the predicted effect unseen.
+
+**Post hoc and descriptive — why the test could not have worked.** Reported in
+`results/SOM_LOCALISATION.md`, computed by `scripts/som_localisation.py`, and
+labelled descriptive because it was written after seeing the null. The
+pre-registered test asks whether a *drop* in the signal tracks a *drop* in
+localisation, which presumes localisation was present to lose. It was not:
+
+| split | n | mean gt_auroc | 95% CI | above chance |
+| --- | --- | --- | --- | --- |
+| random | 125 | 0.491 | [0.466, 0.516] | 58/125 |
+| scaffold | 125 | 0.489 | [0.463, 0.515] | 61/125 |
+| **overall** | **250** | **0.490** | **[0.472, 0.508]** | **119/250** |
+
+The interval includes chance. The clearance models predict hepatic clearance
+without their attributions resting on the atoms experiment says are
+transformed. This is the second failure mode the pre-registration declared
+before the data existed -- where metabolism occurs is not how fast it occurs --
+now measured rather than assumed.
+
+**Per attributor, which the pooled mean hides.**
+
+| attributor | n | mean gt_auroc | 95% CI | above chance |
+| --- | --- | --- | --- | --- |
+| GNNExplainer | 50 | 0.308 | [0.296, 0.320] | 0/50 |
+| GuidedBackprop | 50 | 0.526 | [0.496, 0.555] | 29/50 |
+| InputXGradient | 50 | 0.532 | [0.497, 0.567] | 28/50 |
+| IntegratedGradients | 50 | 0.538 | [0.502, 0.574] | 32/50 |
+| Saliency | 50 | 0.545 | [0.510, 0.581] | 30/50 |
+
+GNNExplainer points away from the annotated sites in every one of its 50
+cell-runs. The sign-convention explanation was checked and does not hold: the
+same adapter scores 0.858 on MUTAG, 0.698 on SynthMotifs and 0.671 on
+FluorideCarbonyl against planted ground truth. An audit reading only the pooled
+0.490 would record chance performance and miss that one attributor is
+systematically anti-localising while the gradient methods sit marginally above.
+
+**What this does and does not establish.** It does not show the reliability
+signal fails; it shows this model-key pairing cannot test it. It does sharpen
+the requirement on any future real-molecule key: the experiment must name atoms
+that the model's own target depends on, not merely atoms the molecule is known
+to lose. Limitations that hold regardless, both declared in advance: the
+annotations are hepatocyte while the endpoints are microsomal, and where
+metabolism occurs is not how fast it occurs.
+
 ## Benchmark validity: does the model use the answer key?
 
 Computed by `scripts/validity_gate.py` from the committed per-molecule records;

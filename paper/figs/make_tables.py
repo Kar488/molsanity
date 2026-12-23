@@ -3889,7 +3889,8 @@ def macros():
     # is a macro: if the sweep returns not_confirmed, the prose that uses it
     # says so without anyone editing the sentence.
     try:
-        _som = json.loads((ROOT / "results" / "som_test.json").read_text())
+        import json as _jsom
+        _som = _jsom.loads((HERE.parents[1] / "results" / "som_test.json").read_text())
         add("somOutcome", str(_som["outcome"]).replace("_", " "))
         add("somArms", str(_som.get("n_arms", 0)))
         add("somCellRuns", str(_som.get("cell_runs_found", 0)))
@@ -3904,8 +3905,8 @@ def macros():
             add("somPower", f"{float(_som['achieved_power']):.2f}")
         add("somArmsMissingSplit", str(_som.get("arms_missing_a_split", 0)))
         add("somArmsUndefined", str(_som.get("arms_with_undefined_metric", 0)))
-        _stats = json.loads(
-            (ROOT / "results" / "som_eval_set_stats.json").read_text())
+        _stats = _jsom.loads(
+            (HERE.parents[1] / "results" / "som_eval_set_stats.json").read_text())
         add("somMolecules", str(_stats["kept"]))
         add("somLabelledAtoms", str(_stats["labelled_atoms"]))
         add_flag("HasSom", True)
@@ -3914,6 +3915,38 @@ def macros():
         add_flag("HasSom", False)
         add_flag("SomConfirmed", False)
         print(f"  SoM macros unavailable ({type(exc).__name__}: {exc})")
+
+    # POST HOC AND DESCRIPTIVE, from scripts/som_localisation.py. Reports the
+    # LEVEL of ground-truth localisation rather than its drop, which is what a
+    # reader needs to interpret the null above: a correlation between two drops
+    # says little if the quantity never rose above chance. Flagged separately
+    # from the pre-registered macros so prose cannot present it as the test.
+    try:
+        import json as _jloc
+        _loc = _jloc.loads(
+            (HERE.parents[1] / "results" / "som_localisation.json").read_text())
+        _o = _loc["overall"]
+        add("somLocMean", f"{float(_o['mean']):.3f}")
+        add("somLocCILo", f"{float(_o['ci95_lo']):.3f}")
+        add("somLocCIHi", f"{float(_o['ci95_hi']):.3f}")
+        add("somLocN", str(_o["n"]))
+        add("somLocAboveChance", str(_o["above_chance"]))
+        _att = _loc.get("by_attributor", {})
+        if _att:
+            _worst = min(_att.items(), key=lambda kv: kv[1]["mean"])
+            add("somLocWorstAttributor", _worst[0])
+            add("somLocWorstMean", f"{float(_worst[1]['mean']):.3f}")
+            add("somLocWorstAbove", str(_worst[1]["above_chance"]))
+            add("somLocWorstN", str(_worst[1]["n"]))
+        add_flag("HasSomLoc", True)
+        # True when the interval sits clear of chance in EITHER direction, so
+        # the prose cannot claim localisation that the interval does not show.
+        add_flag("SomLocExcludesChance", bool(_o.get("excludes_chance")))
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasSomLoc", False)
+        add_flag("SomLocExcludesChance", False)
+        print(f"  SoM localisation macros unavailable "
+              f"({type(exc).__name__}: {exc})")
 
     # ------------------------------------------------------------- attention
     # The R1.4 arm. Read from the landed per-seed aggregates so the manuscript

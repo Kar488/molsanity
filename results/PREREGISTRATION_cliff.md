@@ -147,6 +147,14 @@ What follows, and is fixed here rather than decided later:
   and is a primary diagnostic, not a footnote. An arm at chance accuracy
   provides no enrichment, and its localisation figure must be read as carrying
   no evidence about attribution faithfulness.
+- **The floor for "clearly above chance" is 0.55**, fixed here. It is a round
+  margin over the chance value of 0.50, chosen before any arm's accuracy was
+  known and not derived from the observed distribution. Arms below it are
+  counted and reported; the count is part of the result, not a filter applied
+  to it. No arm is dropped from the primary test on this ground -- the primary
+  test keeps every arm with both splits, exactly as pre-registered -- because
+  excluding arms by a criterion invented alongside the diagnostic would be a
+  second degree of freedom dressed as rigour.
 - The claim that **both outcomes are informative** survives, but conditionally:
   it holds for arms whose ordering accuracy is clearly above chance. For arms
   at chance the old Pre-registration 5 ambiguity returns, and will be reported

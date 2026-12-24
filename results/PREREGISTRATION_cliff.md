@@ -122,3 +122,44 @@ Pre-registration 5.
 
 No threshold, target, backbone, attributor or exclusion above may be changed
 after a single attribution is scored.
+
+---
+
+## Amendment 1, 2026-12-24 — I overstated what the selection rule proves
+
+Written before the sweep runs, after a 3-epoch smoke test on one cell.
+
+The pre-registration above says that on a retained pair "the model provably used
+the differing atom". That is too strong, and the smoke test shows why: a
+3-epoch model retained exactly 77 of 154 pairs, which is chance. A barely
+trained regressor emits near-constant predictions, so its ordering of any pair
+is arbitrary, and a pair it happens to order correctly tells us nothing.
+
+The correct statement, which replaces it:
+
+> The selection rule **enriches** the retained set for pairs where the model
+> used the differing atom, in proportion to how far the model's ordering
+> accuracy sits above chance. It does not establish per-pair use.
+
+What follows, and is fixed here rather than decided later:
+
+- **Ordering accuracy is reported per arm** as `pairs_retained / pairs_total`,
+  and is a primary diagnostic, not a footnote. An arm at chance accuracy
+  provides no enrichment, and its localisation figure must be read as carrying
+  no evidence about attribution faithfulness.
+- The claim that **both outcomes are informative** survives, but conditionally:
+  it holds for arms whose ordering accuracy is clearly above chance. For arms
+  at chance the old Pre-registration 5 ambiguity returns, and will be reported
+  as returning rather than glossed.
+- The rule itself is **not changed**. Tightening it after a smoke test would be
+  exactly the degree of freedom this document exists to remove. What changes is
+  the strength of the inference claimed from it, which is a correction to my
+  own overstatement, not to the design.
+
+The smoke test also showed, encouragingly, that declared failure mode 1 did not
+appear at 3 epochs: median gap across all pairs was 1.300 against 1.287 for
+retained pairs, so conditioning did not select an easier subset. Whether that
+holds for a trained model is the thing to watch, and it is reported per arm.
+
+No number from the smoke cell enters any result. It was run at 3 epochs on one
+cell to check the code path and is deleted.

@@ -149,7 +149,15 @@ _NODE_GT_DATASETS = {"ShapeGGen", "Benzene", "FluorideCarbonyl",
                      # (Zenodo 10.5281/zenodo.15458631), hepatocyte-derived.
                      # Same node_gt mechanism; see scripts/som_validation.py
                      # for how the mask is built and checked.
-                     "AZ-SoM"}
+                     "AZ-SoM",
+                     # Pre-registration 6. The second experimental mask, and
+                     # the first whose atoms are causal for the quantity the
+                     # model is trained on: within a matched pair differing at
+                     # one position by at least a tenfold potency gap, the
+                     # differing atoms carry that difference by construction.
+                     # Scored per pair, never unioned; see molsanity/data/
+                     # cliff.py and scripts/cliff_validation.py.
+                     "ActivityCliff"}
 
 # Datasets carrying a SIGNED per-atom target, not just a location mask. Every
 # other arm marks WHERE a rationale is; only these say which way each atom

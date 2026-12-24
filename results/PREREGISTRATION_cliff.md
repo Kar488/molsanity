@@ -372,3 +372,61 @@ either floor. 100 cell-runs remain. The shuffled-key control recorded in
 `TASKS.md` is still owed, and target 3 raises its priority rather than lowering
 it: an effect that survives its own model ordering at chance is exactly the
 shape an extraction artefact would take.
+
+---
+
+## Fifth interim look, 2026-12-24 18:40 UTC — disclosed, changed nothing
+
+At 200 of 250 cell-runs, target 4 (CHEMBL244_Ki) is complete. Four of five
+targets are in. Two disclosures first.
+
+**A partial look happened at 18:27 UTC and is disclosed here.** A watcher script
+reported target 4's AttentiveFP group complete when only its 5 random-split
+cells existed; its timeout branch exited 0, so a timeout was indistinguishable
+from success. The half-group was inspected before the error was caught. The
+watcher now exits 3 on timeout. No number from the partial look is used below;
+the table is the complete group.
+
+**Per-target means, both splits, gradient attributors only:**
+
+| target | AttentiveFP | GAT | GCN | GINE | MPNN |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CHEMBL214_Ki | **0.797** | 0.319 | 0.382 | 0.341 | 0.335 |
+| CHEMBL233_Ki | **0.645** | 0.520 | 0.509 | 0.422 | 0.448 |
+| CHEMBL234_Ki | **0.705** | 0.256 | 0.364 | 0.382 | 0.373 |
+| CHEMBL244_Ki | **0.611** | 0.517 | 0.361 | 0.475 | 0.382 |
+
+AttentiveFP is highest on all four. The margin varies widely: 0.42 on target 1,
+0.09 on target 4.
+
+**The pooled consistency statistic, which the per-target means hide:**
+
+| | n cells | mean | min | max | above 0.5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AttentiveFP | 32 | 0.689 | 0.543 | 0.849 | **32/32** |
+| all others | 128 | 0.399 | 0.133 | 0.805 | **29/128** |
+
+Every AttentiveFP cell clears chance. Fewer than a quarter of the others do,
+and AttentiveFP's weakest cell (0.543) sits above the others' pooled mean
+(0.399). The per-target overlap recorded in the fourth look is produced by a
+minority of high cells from other backbones, not by the distributions being
+alike.
+
+**Dependence caveat, stated because 32/32 invites over-reading.** The ten cells
+within one target-and-backbone share a single trained model and differ only by
+attributor and split, so they are strongly correlated. The effective number of
+independent units is four — one per target — not 32. The honest statement is
+*four of four targets, every cell above chance*, not *32 independent successes*.
+
+**I have now erred in both directions on this result and both are on the
+record.** The third look called it "no overlap" when that was true only of
+means. The fourth look said the claim "AttentiveFP reads this key and the
+others do not" does not survive, which was too pessimistic: it rested on the
+per-target means and the overlap, and did not weigh the consistency above.
+What four targets support is that the *level* varies a great deal by target
+(0.611 to 0.797) while the *consistency* does not vary at all.
+
+What changed as a result: **nothing** in the design, signal, direction, alpha or
+either floor. 50 cell-runs remain, all of target 5. The shuffled-key control in
+`TASKS.md` is still owed and is now the single thing standing between this and
+a reportable finding.

@@ -1,0 +1,70 @@
+{
+  "backbone": "AttentiveFP",
+  "control_version": 1,
+  "epochs": 150,
+  "eval_set_stats": {
+    "atoms_total": 9920,
+    "graph_build_failed": 0,
+    "labelled_atoms": 622,
+    "misaligned": 0,
+    "pairs_in_key": 172,
+    "pairs_kept": 172
+  },
+  "graphs_scored": 220,
+  "model_seed": 0,
+  "not_part_of_preregistration": "results/PREREGISTRATION_cliff.md",
+  "ordering_accuracy": 0.6395348837209303,
+  "pairs_retained": 110,
+  "pairs_total": 172,
+  "per_attributor": {
+    "GuidedBackprop": {
+      "empirical_p": 0.047619047619047616,
+      "n_molecules": 220,
+      "permutations": 20,
+      "permutations_ge_real": 0,
+      "permuted_max": 0.529617454196783,
+      "permuted_mean": 0.5049965967880723,
+      "permuted_min": 0.4803612634725009,
+      "permuted_sd": 0.013239424470447398,
+      "real_mean_auroc": 0.808277963148145
+    },
+    "InputXGradient": {
+      "empirical_p": 0.047619047619047616,
+      "n_molecules": 220,
+      "permutations": 20,
+      "permutations_ge_real": 0,
+      "permuted_max": 0.5244017897314005,
+      "permuted_mean": 0.49861533143275133,
+      "permuted_min": 0.46635702904383775,
+      "permuted_sd": 0.015291588861003484,
+      "real_mean_auroc": 0.7941274115811723
+    },
+    "IntegratedGradients": {
+      "empirical_p": 0.047619047619047616,
+      "n_molecules": 220,
+      "permutations": 20,
+      "permutations_ge_real": 0,
+      "permuted_max": 0.5340910199233162,
+      "permuted_mean": 0.49958152014189483,
+      "permuted_min": 0.45834961498257254,
+      "permuted_sd": 0.018055475938709487,
+      "real_mean_auroc": 0.7102347343642229
+    },
+    "Saliency": {
+      "empirical_p": 0.047619047619047616,
+      "n_molecules": 220,
+      "permutations": 20,
+      "permutations_ge_real": 0,
+      "permuted_max": 0.5291511089822013,
+      "permuted_mean": 0.5025068220477542,
+      "permuted_min": 0.46732544830793254,
+      "permuted_sd": 0.017192539317412804,
+      "real_mean_auroc": 0.808277963148145
+    }
+  },
+  "permutation_seed": 0,
+  "permutations": 20,
+  "post_hoc": true,
+  "split": "random",
+  "target": "CHEMBL214_Ki"
+}

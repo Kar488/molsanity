@@ -1031,3 +1031,39 @@ was started.
 Six endpoints have now been probed against this key and two attributors
 measured and rejected. The detector stays confirmed on synthetic data and open
 on real molecules — and the open state is now priced rather than assumed.
+
+## 2026-12-24 — Pre-registration 6 sweep: measured rate, and my own interference
+
+Measured rather than estimated, with `py-spy dump --locals` on the live
+process (read-only; it does not touch the run).
+
+The first MPNN group of the cliff sweep took 4h25m to reach epoch 133 of 150,
+which averages 2.0 min/epoch. Sampling the same loop twice 115 s apart with
+nothing else running on the box gives **57.5 s/epoch**, i.e. 2.4 h per
+150-epoch MPNN training. The difference is not the model and not the data:
+
+- Training configs are identical to the metabolism sweep's (hidden 64,
+  3 layers, batch 64, lr 0.001, 150 epochs, no early stopping).
+- Training set sizes are near-identical: 2195 molecules here, 2158 there.
+- Molecule sizes are near-identical: mean 30.0 atoms / 33.2 bonds here,
+  27.0 / 30.3 there.
+
+What differs is that I spent those four hours running two full pytest suites,
+several LaTeX builds and three analysis probes on the same four cores. **That
+roughly halved the sweep's throughput.** Recorded because it is the kind of
+self-inflicted cost that otherwise gets attributed to the experiment.
+
+Revised projection at the clean rate: MPNN is 10 groups x 2.4 h = 24 h of
+training, plus Integrated Gradients over 308 evaluation graphs per group, plus
+AttentiveFP and the four remaining targets of the cheap backbones. Roughly
+**34 hours remaining if the box stays quiet**, against something closer to 60
+if it does not. No heavy job runs on this box until the sweep lands unless it
+is genuinely needed, and then knowingly.
+
+MPNN is not being dropped. It is 72% of the cost and the pre-registration
+fixed 125 arms for power 0.873; choosing what to cut after seeing which arm is
+expensive is exactly the degree of freedom the pre-registration exists to
+remove.
+
+Status: 30 of 250 cell-runs, 0 failures, checkpointed every 5 minutes into
+`results/cliff_cells/`.

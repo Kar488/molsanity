@@ -2648,3 +2648,59 @@ What this is not:
 The honest summary is that the reversal is a property of this attributor on
 these two keys, with a plausible and partly measured mechanism, and that the
 mechanism is not established.
+
+## The same hypothesis has now failed two pre-registered tests at adequate power 2026-12-24
+
+Pre-registration 6 (activity cliffs) returned NOT CONFIRMED: Spearman +0.044,
+one-tailed p = 0.314, 125 arms, power 0.873 against the predicted rho = 0.247.
+Pre-registration 5 (site of metabolism) returned +0.136, p = 0.065, at the same
+arm count and power. Pre-registration 4 (CrippenLogP) returned not confirmed on
+a target later shown to be unmeasurable.
+
+`refuted` is not an available outcome and is not claimed. But the honest
+statement of where the central proposal stands is this: **the hypothesis that a
+drop in `fidelity_ratio` predicts a drop in ground-truth localisation has been
+tested three times against real per-atom keys, with adequate power on two of
+them, and has not been confirmed once.** The paper should not present it as a
+validated detector. Each test has a stated reason why it may not have been a
+fair test — a key at chance, a model-key mismatch, arms below the ordering
+floor — and all three reasons are real. They are also, taken together, the
+pattern a hypothesis produces when it is false.
+
+### What the activity-cliff run adds that the earlier two could not
+
+Three things, all measured:
+
+**1. Localisation on this key is below chance, by a pre-declared measurement.**
+Mean `gt_auroc` 0.397, 95% CI [0.374, 0.419], excluding chance from below. The
+level was declared in the pre-registration rather than computed after the null,
+which is the fix applied after Pre-registration 5 had to report it post hoc.
+
+**2. Thirty of 125 arms sit below the ordering floor.** On those the retained
+pair set is not enriched and the localisation figure carries no evidence. They
+are counted, not filtered. This is the first of these runs that can say *which*
+arms failed to constitute a test, rather than suspecting afterwards that some
+did.
+
+**3. The backbone matters more than the attributor, and the one positive case
+breaks on the fifth target.** AttentiveFP leads on four of five targets with
+every gradient cell above chance, then falls to 0.445 on CHEMBL264_Ki with GINE
+above it. Five targets is five independent units, so four-of-five is four-of-
+five and the failure is not distinguishable from noise around a true effect.
+The shuffled-key control that would separate a real architecture effect from a
+gradient-extraction artefact is **not run** and is recorded as owed in
+`TASKS.md`. Until it is, the AttentiveFP result is not evidence of anything
+beyond itself.
+
+### A disclosure about how this result was watched
+
+Five interim looks were taken and all five are recorded in
+`results/PREREGISTRATION_cliff.md`, including one taken on a half-complete
+group because a watcher script reported success on timeout. Nothing in the
+design, signal, direction, alpha or either floor was changed at any look, and
+the analysis script was written before the sweep finished. Two claims made in
+those looks were wrong and were corrected in the same file rather than
+replaced: "no overlap between AttentiveFP and the other four backbones", which
+held only of means, and a later judgement that the AttentiveFP effect "does not
+survive", which under-weighted the consistency statistic. Both corrections
+remain visible above their originals.

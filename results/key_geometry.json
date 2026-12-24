@@ -325,28 +325,28 @@
     },
     "ActivityCliff": {
       "run_dir": "/home/user/cliff_run",
-      "cells": 30,
+      "cells": 250,
       "complete": null,
       "per_attributor": {
         "GNNExplainer": {
-          "mean_gt_auroc": 0.15796042520907833,
-          "n": 6
+          "mean_gt_auroc": 0.17866485909698654,
+          "n": 50
         },
         "GuidedBackprop": {
-          "mean_gt_auroc": 0.25692592446675816,
-          "n": 6
+          "mean_gt_auroc": 0.4366031462910398,
+          "n": 50
         },
         "InputXGradient": {
-          "mean_gt_auroc": 0.3445372014628621,
-          "n": 6
+          "mean_gt_auroc": 0.4521501336184013,
+          "n": 50
         },
         "IntegratedGradients": {
-          "mean_gt_auroc": 0.4128399934819186,
-          "n": 6
+          "mean_gt_auroc": 0.463236694275997,
+          "n": 50
         },
         "Saliency": {
-          "mean_gt_auroc": 0.32180039177578174,
-          "n": 6
+          "mean_gt_auroc": 0.4519920650099104,
+          "n": 50
         }
       }
     }

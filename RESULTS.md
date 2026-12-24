@@ -82,7 +82,7 @@ rankings are the same -- establishing that would need the per-atom attributions
 and those are not persisted, which is recorded in `TASKS.md`. Two things keep it
 from being an excuse rather than a finding. First, the agreement repeats on a
 second, independent key: on the activity-cliff key the `in_ring` baseline is
-0.128 and GNNExplainer's interim mean is 0.158. Second, and against the
+0.128 and GNNExplainer's mean over all 50 cell-runs is 0.179. Second, and against the
 hypothesis, geometry is **not sufficient** to depress a score: MUTAG's key is
 more peripheral still (`in_ring` baseline 0.034, no labelled atom in any ring)
 and attributions localise it at 0.858. A peripheral key does not have to defeat
@@ -96,6 +96,113 @@ that the model's own target depends on, not merely atoms the molecule is known
 to lose. Limitations that hold regardless, both declared in advance: the
 annotations are hepatocyte while the endpoints are microsomal, and where
 metabolism occurs is not how fast it occurs.
+
+## Pre-registration 6 — the reliability signal against an activity-cliff key
+
+Pre-registered before any arm ran, amended once (Amendment 1, the ordering
+floor), with five interim looks disclosed in `results/PREREGISTRATION_cliff.md`.
+Computed by `scripts/cliff_test.py`, which was written before the sweep
+finished; full report in `results/CLIFF_TEST.md`.
+
+**Answer key.** MoleculeACE matched molecular pairs on five ChEMBL kinase Ki
+corpora. A pair differs at one position and differs in potency by a large
+margin, so the differing atoms are causal *for that pair* by construction.
+Across the five targets: 1061 pairs, 4089 labelled atoms, 64269 atoms total,
+0 misaligned, 0 graph-build failures (`results/cliff_eval_set_stats.json`).
+
+**Design.** 5 targets x 5 backbones x 5 attributors = 125 arms, each trained
+under both a random and a scaffold split. 250 cell-runs, 0 failures, 0 arms
+missing a split, 0 arms with an undefined metric.
+
+**Pre-registered result: NOT CONFIRMED.**
+
+| quantity | value |
+| --- | --- |
+| Spearman rho (signal drop vs localisation drop) | +0.044 |
+| p, one-tailed, positive direction | 0.314 |
+| arms | 125 |
+| achieved power against rho = 0.247 | 0.873 |
+
+`refuted` is not an available outcome. This is the second pre-registered test
+of the same hypothesis to return not-confirmed at this power, after
+Pre-registration 5's +0.136 (p = 0.065).
+
+**Secondary, pre-declared in advance.** Unlike Pre-registration 5, where the
+level of localisation was computed only post hoc, this one declared it before
+the data existed:
+
+| quantity | value |
+| --- | --- |
+| mean `gt_auroc` over 250 cell-runs | 0.397 |
+| 95% CI | [0.374, 0.419] |
+| above chance | 74/250 |
+
+The interval **excludes** chance, below it. On the metabolism key the
+equivalent interval included chance. Attributions on this key point away from
+the atoms the pair differs at, consistently enough to be measured rather than
+inferred.
+
+**Ordering accuracy — Amendment 1 makes this a primary diagnostic.** Mean 0.621
+over 250 cell-runs, range 0.506 to 0.758; **30 of 125 arms fall below the
+declared floor of 0.55**. On those arms the selection rule retained an
+arbitrary half of the pairs, so their localisation figures carry no evidence
+about attribution faithfulness. They are counted, not filtered, as declared.
+The floor's value here is that it separates arms where the test ran from arms
+where it could not, which Pre-registration 5 had no way to do.
+
+**Declared failure mode 1 is absent.** Mean per-cell median gap over all pairs
+1.332, over retained pairs 1.346. Conditioning on correct ordering did not
+select an easier subset.
+
+**Per attributor, which the pooled mean hides.**
+
+| attributor | n | mean gt_auroc | 95% CI | above chance |
+| --- | --- | --- | --- | --- |
+| GNNExplainer | 50 | 0.179 | [0.167, 0.191] | 0/50 |
+| GuidedBackprop | 50 | 0.437 | [0.394, 0.479] | 15/50 |
+| Saliency | 50 | 0.452 | [0.410, 0.494] | 20/50 |
+| InputXGradient | 50 | 0.452 | [0.413, 0.491] | 16/50 |
+| IntegratedGradients | 50 | 0.463 | [0.413, 0.514] | 23/50 |
+
+GNNExplainer is above chance in 0 of 50 cell-runs here, as it was in 0 of 50 on
+the metabolism key — two independent real keys, 100 cell-runs, never once above
+chance, maximum 0.296. Its mean of 0.179 again sits near this key's `in_ring`
+structural baseline of 0.128.
+
+**Per backbone — the one result that is not flat, and its failure.** Mean over
+the four gradient attributors, GNNExplainer excluded:
+
+| target | AttentiveFP | GAT | GCN | GINE | MPNN |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CHEMBL214_Ki | **0.797** | 0.319 | 0.382 | 0.341 | 0.335 |
+| CHEMBL233_Ki | **0.645** | 0.520 | 0.509 | 0.422 | 0.448 |
+| CHEMBL234_Ki | **0.705** | 0.256 | 0.364 | 0.382 | 0.373 |
+| CHEMBL244_Ki | **0.611** | 0.517 | 0.361 | 0.475 | 0.382 |
+| CHEMBL264_Ki | 0.445 | 0.404 | 0.421 | **0.459** | 0.403 |
+
+On four of five targets AttentiveFP is highest and every one of its eight
+gradient cells clears chance (minima 0.710, 0.613, 0.639, 0.543). **On the
+fifth it fails**: 0.445, below chance, with GINE higher, and only 2 of 8 cells
+above 0.5. Pooled over all five targets AttentiveFP is 0.641 against 0.404 for
+the other four backbones, above chance in 34 of 40 cells against 40 of 160.
+
+The effective number of independent units is five, not 40: the eight cells
+within a target share one trained model and differ only by attributor and
+split. So this is *four of five targets*, not 34 independent successes, and
+the one failure is a real failure and not noise around a true effect — nothing
+here distinguishes those two readings.
+
+**What this does and does not establish.** It does not show that attributions
+are unfaithful on real molecules: a backbone-level difference this large, with
+GNNExplainer's two-key record beside it, is more consistent with the models
+attending to different atoms than with the attributors misreporting them. It
+does not establish that AttentiveFP reads this key either, because the
+shuffled-key control is not run — recorded as owed in `TASKS.md`. What it
+establishes is the narrower claim the suitability check was built on: the same
+key, the same molecules and the same attributors give 0.80 under one backbone
+and 0.26 under another, so a localisation score is not a property of a key or
+of an attributor alone, and an audit that reports one without the other is
+reporting an artefact of the pairing.
 
 ## Benchmark validity: does the model use the answer key?
 

@@ -50,12 +50,12 @@ coincidence worth naming and not more than that.
 | IntegratedGradients | 50 | 0.538 | 0.303 |
 | Saliency | 50 | 0.545 | 0.303 |
 
-**ActivityCliff** (30 cells from `/home/user/cliff_run`)
+**ActivityCliff** (250 cells from `/home/user/cliff_run`)
 
 | attributor | cells | mean gt_auroc | key's in_ring baseline |
 | --- | ---: | ---: | ---: |
-| GNNExplainer | 6 | 0.158 | 0.128 |
-| GuidedBackprop | 6 | 0.257 | 0.128 |
-| InputXGradient | 6 | 0.345 | 0.128 |
-| IntegratedGradients | 6 | 0.413 | 0.128 |
-| Saliency | 6 | 0.322 | 0.128 |
+| GNNExplainer | 50 | 0.179 | 0.128 |
+| GuidedBackprop | 50 | 0.437 | 0.128 |
+| InputXGradient | 50 | 0.452 | 0.128 |
+| IntegratedGradients | 50 | 0.463 | 0.128 |
+| Saliency | 50 | 0.452 | 0.128 |

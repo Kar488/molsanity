@@ -1,0 +1,36 @@
+{
+  "achieved_power": 0.8730558970395634,
+  "alpha": 0.05,
+  "arms_missing_a_split": 0,
+  "arms_with_undefined_metric": 0,
+  "cell_runs_found": 250,
+  "n_arms": 125,
+  "ordering_accuracy": {
+    "arms_below_floor": 30,
+    "floor": 0.55,
+    "max": 0.7575757575757576,
+    "mean": 0.6208030106960923,
+    "min": 0.5058139534883721,
+    "n_cell_runs": 250
+  },
+  "outcome": "not_confirmed",
+  "p_one_tailed": 0.31421661406542434,
+  "predicted_rho": 0.247,
+  "preregistration": "results/PREREGISTRATION_cliff.md",
+  "rho": 0.04370266824375184,
+  "secondary_level": {
+    "above_chance": 74,
+    "ci95_hi": 0.4186652995069279,
+    "ci95_lo": 0.37439345981000616,
+    "excludes_chance": true,
+    "mean": 0.396529379658467,
+    "median": 0.37618104689685394,
+    "n_cell_runs": 250
+  },
+  "selection_bias_check": {
+    "median_gap_all": 1.3323024493688722,
+    "median_gap_retained": 1.3455292780835677
+  },
+  "signal": "fidelity_ratio",
+  "target_metric": "gt_auroc"
+}

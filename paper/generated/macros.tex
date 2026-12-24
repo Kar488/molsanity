@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{15}
 \newcommand{\archiveArmsNotInTag}{\texttt{attention}, \texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{mmp\_shift}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{246}
+\newcommand{\archiveNCommitsSinceTag}{263}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -2254,14 +2254,33 @@
 \HasSomLoctrue
 \newif\ifSomLocExcludesChance
 \SomLocExcludesChancefalse
+\newcommand{\cliffOutcome}{not confirmed}
+\newcommand{\cliffArms}{125}
+\newcommand{\cliffCellRuns}{250}
+\newcommand{\cliffRho}{+0.044}
+\newcommand{\cliffP}{0.3142}
+\newcommand{\cliffPower}{0.87}
+\newcommand{\cliffLevelMean}{0.397}
+\newcommand{\cliffLevelCILo}{0.374}
+\newcommand{\cliffLevelCIHi}{0.419}
+\newcommand{\cliffLevelN}{250}
+\newcommand{\cliffLevelAbove}{74}
+\newcommand{\cliffOrderMean}{0.621}
+\newcommand{\cliffOrderMin}{0.506}
+\newcommand{\cliffOrderMax}{0.758}
+\newcommand{\cliffOrderFloor}{0.55}
+\newcommand{\cliffArmsBelowFloor}{30}
+\newcommand{\cliffGapAll}{1.33}
+\newcommand{\cliffGapRetained}{1.35}
+\newcommand{\cliffKeyRecords}{2122}
 \newif\ifHasCliff
-\HasClifffalse
+\HasClifftrue
 \newif\ifCliffConfirmed
 \CliffConfirmedfalse
 \newif\ifCliffLevelExcludesChance
-\CliffLevelExcludesChancefalse
+\CliffLevelExcludesChancetrue
 \newif\ifCliffOrderingAboveFloor
-\CliffOrderingAboveFloorfalse
+\CliffOrderingAboveFloortrue
 \newcommand{\keyGeomCliffInRing}{0.128}
 \newcommand{\keyGeomCliffLabelled}{6.6}
 \newcommand{\keyGeomCliffRingShare}{1.6}
@@ -2273,7 +2292,7 @@
 \newcommand{\keyGeomRandomLo}{0.487}
 \newcommand{\keyGeomRandomHi}{0.506}
 \newcommand{\keyGeomGnnSom}{0.308}
-\newcommand{\keyGeomGnnCliff}{0.158}
+\newcommand{\keyGeomGnnCliff}{0.179}
 \newif\ifHasKeyGeom
 \HasKeyGeomtrue
 \newif\ifHasKeyGeomSom

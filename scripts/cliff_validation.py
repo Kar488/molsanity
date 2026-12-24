@@ -5,12 +5,16 @@ key existed. Decides nothing the pre-registration does not fix.
 
 The structural difference from `som_validation.py` is the selection rule. For
 each arm the trained model predicts potency for both members of every pair, and
-only pairs it orders correctly are scored. Two compounds differing at one
-position by at least a tenfold gap cannot both be ranked correctly from global
-descriptors, so on a retained pair the model demonstrably used the differing
-atom. That is what makes a null here a statement about the attribution rather
-than about the pairing of model and key -- the ambiguity that made
-Pre-registration 5 unreadable.
+only pairs it orders correctly are scored.
+
+Amendment 1 corrects what this docstring originally claimed. It said that on a
+retained pair the model "demonstrably used the differing atom". It does not.
+Conditioning on correct ordering *enriches* the retained set in proportion to
+how far the arm's ordering accuracy exceeds chance, and establishes nothing
+about any individual pair. An arm ordering at chance retains an arbitrary half
+of the pairs and carries no evidence about attribution faithfulness at all;
+such arms are counted and reported, never filtered. The declared floor is 0.55
+and `scripts/cliff_test.py` reports how many arms fall below it.
 
 Each cell writes its own JSON and is skipped if present, so the sweep resumes.
 A failing cell writes `<name>.json.failed` and never aborts the run.

@@ -206,3 +206,69 @@ reported here because it partly **refutes** the explanation it was built to
 test: geometry alone is not sufficient to depress a localisation score, so
 whatever this sweep returns cannot be excused by it. Running the probe does not
 touch the sweep, the key, or the analysis.
+
+---
+
+## Second interim look, 2026-12-24 07:37 UTC — disclosed, changed nothing
+
+At 85 of 250 cell-runs (target 1 complete at 50, target 2 at 35) the run was
+inspected again. Disclosed for the same reason as the first look. Two things
+have appeared that the first 30 cells could not show, because the first 30
+cells were one target and three backbones.
+
+**1. The 0.55 ordering floor fires, and it fires per target and per backbone.**
+
+| target | backbone | n | mean ordering acc. | cells below floor |
+| --- | --- | ---: | ---: | ---: |
+| CHEMBL234_Ki | GINE | 10 | 0.627 | 0 |
+| CHEMBL234_Ki | GCN | 10 | 0.594 | 0 |
+| CHEMBL234_Ki | GAT | 10 | 0.610 | 0 |
+| CHEMBL234_Ki | MPNN | 10 | 0.649 | 0 |
+| CHEMBL234_Ki | AttentiveFP | 10 | 0.614 | 0 |
+| CHEMBL214_Ki | GINE | 10 | 0.573 | 5 |
+| CHEMBL214_Ki | GCN | 10 | 0.515 | 10 |
+| CHEMBL214_Ki | GAT | 10 | 0.509 | 10 |
+| CHEMBL214_Ki | MPNN | 5 | 0.605 | 0 |
+
+On CHEMBL214_Ki, GAT and GCN order these matched pairs at chance (0.509 and
+0.515). Every one of those 20 cells is below the floor. Per Amendment 1 they
+are **counted, not filtered** — they stay in the analysis exactly as written.
+What the floor buys is that their contribution is now legible: on those arms
+the selection rule retained an arbitrary half of the pairs, so whatever
+`gt_auroc` they report is scored against a key that carries no per-pair
+guarantee. That is the condition Amendment 1 was written to expose, and it is
+a property of the model on that target, not of the key.
+
+**2. One backbone reads the key, on the same molecules, with the same
+attributors.** AttentiveFP on CHEMBL234_Ki, all ten cells:
+
+| attributor | random split | scaffold split |
+| --- | ---: | ---: |
+| IntegratedGradients | 0.667 | 0.778 |
+| InputXGradient | 0.663 | 0.753 |
+| GuidedBackprop | 0.639 | 0.751 |
+| Saliency | 0.639 | 0.751 |
+| GNNExplainer | 0.214 | 0.213 |
+
+Its ordering accuracy is 0.614, in line with the other four backbones on that
+target (0.594 to 0.649), so this is not a model that orders the pairs better.
+It is a model whose gradients land on the atoms the pair differs at. Three
+cautions, stated before the conclusion anyone would want to draw from it:
+n=10, one target; the gain is on the scaffold split rather than the random
+one, which is the opposite of what a shift-degradation account predicts and is
+unexplained; and GNNExplainer does not share it, sitting at 0.214 — within
+reach of the 0.128 ring baseline measured on this key in
+`results/KEY_GEOMETRY.md`, as it does on every key tried so far.
+
+Across all 85 cells: `gt_auroc` mean 0.343, above chance in 15. Zero failures.
+
+What changed as a result: **nothing**. Design, primary signal, target, direction,
+alpha, the 12-arm floor and the 0.55 ordering floor all stand. The remaining
+165 cell-runs are queued and will be analysed by `scripts/cliff_test.py`
+exactly as specified. Nothing above is a result; it is a disclosed look.
+
+A correction to a cost figure quoted earlier in this build, now that a group
+has completed: the MPNN group on target 1 measured **3.73 h** end to end, not
+the 2.27 h quoted from a partial group. Remaining time is therefore 13 to 16 h,
+not the 28 to 30 h projected from the partial figure. MPNN is 76% of a target's
+wall time.

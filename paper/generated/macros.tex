@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{15}
 \newcommand{\archiveArmsNotInTag}{\texttt{attention}, \texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{mmp\_shift}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{241}
+\newcommand{\archiveNCommitsSinceTag}{243}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -2262,6 +2262,28 @@
 \CliffLevelExcludesChancefalse
 \newif\ifCliffOrderingAboveFloor
 \CliffOrderingAboveFloorfalse
+\newcommand{\keyGeomCliffInRing}{0.128}
+\newcommand{\keyGeomCliffLabelled}{6.6}
+\newcommand{\keyGeomCliffRingShare}{1.6}
+\newcommand{\keyGeomCliffMols}{2122}
+\newcommand{\keyGeomSomInRing}{0.303}
+\newcommand{\keyGeomSomRingShare}{30.1}
+\newcommand{\keyGeomMutagInRing}{0.034}
+\newcommand{\keyGeomMutagRingShare}{0.0}
+\newcommand{\keyGeomRandomLo}{0.487}
+\newcommand{\keyGeomRandomHi}{0.506}
+\newcommand{\keyGeomGnnSom}{0.308}
+\newcommand{\keyGeomGnnCliff}{0.158}
+\newif\ifHasKeyGeom
+\HasKeyGeomtrue
+\newif\ifHasKeyGeomSom
+\HasKeyGeomSomtrue
+\newif\ifHasKeyGeomCliff
+\HasKeyGeomClifftrue
+\newif\ifKeyGeomControlAtChance
+\KeyGeomControlAtChancetrue
+\newif\ifKeyGeomSyntheticCounterexample
+\KeyGeomSyntheticCounterexampletrue
 \newcommand{\attnCells}{60}
 \newcommand{\attnGtAuroc}{0.496}
 \newcommand{\attnAcc}{0.897}

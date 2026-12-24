@@ -3583,6 +3583,47 @@ the pooled mean would have recorded chance performance and missed that one
 attributor is reliably anti-localising while the gradient methods sit
 marginally above. Auditing per method rather than in aggregate is what
 separates the two.
+
+\ifHasKeyGeom
+\ifHasKeyGeomSom
+A post hoc probe gives that inversion a partial mechanism. Ranking atoms by
+ring membership alone --- no model, no attribution --- scores
+\keyGeomSomInRing{} against this key, because only \keyGeomSomRingShare{}\% of
+its annotated atoms lie in a ring and a scaffold-first ranking therefore puts
+them last. GNNExplainer's measured \keyGeomGnnSom{} agrees with that baseline
+to within a few thousandths, which is what one would expect of a method that
+returns connected subgraphs on molecules whose connected substructures are
+rings.
+\ifHasKeyGeomCliff
+\ifHasCliff
+The agreement repeats on the second experimental key of
+Section~\ref{sec:cliff}: an \emph{in-ring} baseline of \keyGeomCliffInRing{}
+against a measured \keyGeomGnnCliff{}.
+\else
+The agreement repeats on the activity-cliff key: an \emph{in-ring} baseline of
+\keyGeomCliffInRing{} against a measured \keyGeomGnnCliff{}.
+\fi{}
+\fi{}
+
+Two things stop this being an excuse rather than a finding, and we state them
+because the temptation runs the other way. First, agreement of means over
+cell-runs is not agreement of rankings; establishing the latter needs per-atom
+attributions, which these runs do not persist, so the mechanism is plausible
+and partly measured but not established.
+\ifKeyGeomSyntheticCounterexample
+Second, and against the hypothesis itself, key geometry is \emph{not}
+sufficient to depress a localisation score. MUTAG's planted key is more
+peripheral than either experimental key --- an in-ring baseline of
+\keyGeomMutagInRing{}, with \keyGeomMutagRingShare{}\% of its labelled atoms in
+any ring --- and attributions localise it far above chance. A peripheral answer
+key need not defeat an attributor, so a low score on a real key cannot be
+written off by pointing at where the key puts its atoms.
+\fi{}
+A seeded random ranking sits between \keyGeomRandomLo{} and
+\keyGeomRandomHi{} across every key scored, which is what makes the rest of the
+comparison readable.
+\fi{}
+\fi{}
 \else
 The pre-registration's second declared failure mode applies: where metabolism
 occurs is not how fast it occurs, so a clearance model may predict well

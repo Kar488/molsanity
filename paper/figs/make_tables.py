@@ -4008,6 +4008,70 @@ def macros():
         add_flag("CliffOrderingAboveFloor", False)
         print(f"  cliff macros unavailable ({type(exc).__name__}: {exc})")
 
+    # --------------------------------------------------------- key geometry
+    # Post hoc, and flagged as such wherever it is quoted. Emitted from
+    # scripts/key_geometry.py. Carries both halves of that probe's answer: the
+    # structural baseline a real key hands a scaffold-focused attributor, AND
+    # the synthetic counter-example which shows geometry is not sufficient to
+    # depress a score. Quoting the first without the second would turn a
+    # finding into an excuse, so the worst synthetic baseline is a macro too.
+    try:
+        import json as _jkg
+        _kg = _jkg.loads(
+            (HERE.parents[1] / "results" / "key_geometry.json").read_text())
+        _keys = _kg["keys"]
+
+        def _kgb(_key, _base, _field="mean_auroc"):
+            return float(_keys[_key]["baselines"][_base][_field])
+
+        add("keyGeomCliffInRing", f"{_kgb('ActivityCliff', 'in_ring'):.3f}")
+        add("keyGeomCliffLabelled",
+            f"{_keys['ActivityCliff']['mean_frac_atoms_labelled'] * 100:.1f}")
+        add("keyGeomCliffRingShare",
+            f"{_keys['ActivityCliff']['mean_frac_labelled_atoms_in_ring'] * 100:.1f}")
+        add("keyGeomCliffMols", str(_keys["ActivityCliff"]["n_molecules"]))
+        add("keyGeomSomInRing", f"{_kgb('AZ-SoM', 'in_ring'):.3f}")
+        add("keyGeomSomRingShare",
+            f"{_keys['AZ-SoM']['mean_frac_labelled_atoms_in_ring'] * 100:.1f}")
+        add("keyGeomMutagInRing", f"{_kgb('MUTAG', 'in_ring'):.3f}")
+        add("keyGeomMutagRingShare",
+            f"{_keys['MUTAG']['mean_frac_labelled_atoms_in_ring'] * 100:.1f}")
+        # The control, as a range over every key that was scored. If this ever
+        # drifts off chance the probe is broken and the prose must not quote it.
+        _rand = [_kgb(_k, "random") for _k, _v in _keys.items()
+                 if "baselines" in _v]
+        add("keyGeomRandomLo", f"{min(_rand):.3f}")
+        add("keyGeomRandomHi", f"{max(_rand):.3f}")
+        _meas = _kg.get("measured_localisation", {})
+        _have_meas = {}
+        for _tag, _key in (("Som", "AZ-SoM"), ("Cliff", "ActivityCliff")):
+            _pa = (_meas.get(_key) or {}).get("per_attributor", {})
+            _have_meas[_tag] = "GNNExplainer" in _pa
+            if _have_meas[_tag]:
+                add(f"keyGeomGnn{_tag}",
+                    f"{float(_pa['GNNExplainer']['mean_gt_auroc']):.3f}")
+        add_flag("HasKeyGeom", True)
+        # Prose that quotes the second key's agreement is gated separately:
+        # the structural baselines come from the key file, the measured mean
+        # from the sweep, and the two can exist independently.
+        add_flag("HasKeyGeomSom", bool(_have_meas.get("Som")))
+        add_flag("HasKeyGeomCliff", bool(_have_meas.get("Cliff")))
+        # True only while the control still lands at chance on every key.
+        add_flag("KeyGeomControlAtChance",
+                 bool(_rand and all(abs(_r - 0.5) < 0.05 for _r in _rand)))
+        # The refutation, as a flag: a synthetic key more peripheral than the
+        # real ones. Prose that reasons from key geometry is gated on it.
+        add_flag("KeyGeomSyntheticCounterexample",
+                 bool(_kgb("MUTAG", "in_ring") < _kgb("ActivityCliff", "in_ring")))
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasKeyGeom", False)
+        add_flag("HasKeyGeomSom", False)
+        add_flag("HasKeyGeomCliff", False)
+        add_flag("KeyGeomControlAtChance", False)
+        add_flag("KeyGeomSyntheticCounterexample", False)
+        print(f"  key-geometry macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
     # ------------------------------------------------------------- attention
     # The R1.4 arm. Read from the landed per-seed aggregates so the manuscript
     # cannot quote a number the records do not carry. The like-for-like

@@ -1067,3 +1067,34 @@ remove.
 
 Status: 30 of 250 cell-runs, 0 failures, checkpointed every 5 minutes into
 `results/cliff_cells/`.
+
+### Correction to the entry above, same day
+
+The entry above is wrong on its central claim and I am correcting it rather
+than editing it away.
+
+The first MPNN group has now completed and gives the real figures. Training
+started at 01:56:22 and the Integrated Gradients cell, which carries the
+training, finished at 04:12:40: **8182 s, or 2.27 h, for 150 epochs plus
+attribution over 308 evaluation graphs**. The three cheap gradient cells that
+followed took 9 s each.
+
+I claimed that reaching epoch 133 had taken 4h25m. It had taken about 2h11m.
+I derived the elapsed time from a wrong assumption about the wall clock and
+did not check it against the log, which was sitting in front of me. At the
+corrected elapsed time the rate is 51.5 s/epoch averaged over the whole
+training, against the 57.5 s/epoch I measured by sampling with the box quiet.
+Those agree.
+
+**So my concurrent test suites and builds did not measurably halve the sweep's
+throughput, and the claim that they did was arithmetic, not measurement.** The
+underlying advice -- do not run heavy jobs beside a long experiment -- is still
+sound, and the sweep is still slower per MPNN group than the metabolism sweep
+was (2.27 h against about 1.08 h there, on molecules of 30.0 against 27.0 mean
+atoms). That residual gap is unexplained and is not attributed to anything.
+
+Revised projection from measured per-group cost: MPNN is 10 groups at roughly
+2.4 h including GNNExplainer, so about 24 h, plus roughly 1.5 h per target for
+the other four backbones. **About 28 to 30 hours remaining.** The number is
+close to the one above by coincidence, and is now reached for a reason that
+holds.

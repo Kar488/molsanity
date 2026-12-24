@@ -3725,6 +3725,58 @@ scores a subset chosen by the model's own competence, which the gap comparison
 above probes but cannot fully exclude as a source of bias.
 \fi{}
 
+\subsection{A suitability check for an answer key}
+\label{sec:suitability}
+
+Analytical chemistry does not run samples on an instrument until a system
+suitability test has shown the instrument fit to measure: resolution, tailing,
+repeatability, signal-to-noise, checked against acceptance criteria agreed
+before the run. A failed suitability test does not mean the samples are bad.
+It means the measurement cannot be made yet, and the honest response is to fix
+the instrument rather than report the readings.
+
+Attribution benchmarking has no equivalent, and the four answer keys attempted
+in this paper are what the absence costs. Each failed for a reason that a
+suitability check would have caught before any attributor was scored, and each
+failure was discovered only after the experiment:
+
+\begin{enumerate}
+\item \textbf{Can the key be read at all?} A key built from the difference
+  between two measured endpoints needs a per-atom sign that transfers across
+  molecules. Lipophilicity supplies one and potency does not, so the same
+  construction yields a readable key on one endpoint and an unreadable one on
+  another (\S\ref{sec:mmpkey}). Checking this needs no model.
+\item \textbf{Does any atom resolve?} A congeneric potency corpus can be large
+  and still contain no molecule in which the key names a specific atom. This is
+  a property of the corpus and is countable in advance.
+\item \textbf{Does the model use the labelled atoms?} A key can be readable,
+  experimental and correctly aligned and still be about a quantity the model's
+  target does not depend on (\S\ref{sec:som}). Occluding the labelled atoms and
+  measuring the movement in the prediction answers this with the model in hand
+  but before any attributor is run; it is the check of \S\ref{sec:rationale} and \S\ref{sec:validitypair}.
+\item \textbf{Does a structural baseline already answer the key?} A key whose
+  labelled atoms sit where a trivial ranking puts them --- all peripheral, all
+  in-ring --- hands a score to any attributor that shares that bias, and
+  penalises any that does not, for reasons unrelated to faithfulness. This is
+  measurable with no model and no attributions at all, and we measure it for
+  every key in this paper whose graphs we can materialise.
+\end{enumerate}
+
+We do not propose acceptance thresholds for these, because we have four keys
+and thresholds drawn from four observations would be invented rather than
+derived. What we claim is narrower and, we think, harder to argue with: all
+four checks are cheap, three of the four need no model, and every one of them
+would have been informative \emph{before} the experiment that eventually
+revealed the problem. An attribution benchmark that reports localisation
+without reporting them is reporting readings from an instrument it has not
+checked.
+
+This also reframes what a negative result in this paper means. A null on a key
+that fails check three is not evidence about attribution reliability; it is a
+failed suitability test, and we label it as one rather than as a finding about
+attributors. Distinguishing the two is the whole reason the checks are worth
+naming.
+
 \ifHasAttention
 \subsection{Attention weights against a known answer key}
 \label{sec:attention}

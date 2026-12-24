@@ -272,3 +272,49 @@ has completed: the MPNN group on target 1 measured **3.73 h** end to end, not
 the 2.27 h quoted from a partial group. Remaining time is therefore 13 to 16 h,
 not the 28 to 30 h projected from the partial figure. MPNN is 76% of a target's
 wall time.
+
+---
+
+## Third interim look, 2026-12-24 09:40 UTC — disclosed, changed nothing
+
+At 119 of 250 cell-runs (targets 1 and 2 complete, target 3 at 19) the run was
+inspected. Target 2 settles the question the second look left open, and it
+brings an internal control that one target could not.
+
+**AttentiveFP replicated, and ordering accuracy does not explain it.** Mean
+`gt_auroc` over the four gradient attributors, GNNExplainer excluded because it
+tracks the structural baseline on every key:
+
+| target | AttentiveFP | GAT | GCN | GINE | MPNN |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CHEMBL234_Ki | **0.705** | 0.256 | 0.364 | 0.382 | 0.373 |
+| CHEMBL214_Ki | **0.797** | 0.319 | 0.382 | 0.341 | 0.335 |
+
+Two targets, no overlap between AttentiveFP and the other four backbones.
+
+The control: on CHEMBL214_Ki, **MPNN orders the matched pairs better than
+AttentiveFP** — ordering accuracy 0.680 against 0.605, the highest on that
+target — and still localises at 0.335. So the retained set on the MPNN arms is
+at least as enriched as on the AttentiveFP arms, and the localisation gap
+remains. Localisation is not a function of how well a model orders the pairs.
+Whatever AttentiveFP is doing differently, it is not understanding the pairs
+better.
+
+What is **not** excluded, stated plainly: AttentiveFP is the only backbone here
+with an attention mechanism, and the gain could be an artefact of how its node
+gradients are extracted rather than a property of the model. The check that
+would exclude it is a shuffled-key control on a trained AttentiveFP arm — score
+the same attributions against a permuted answer key and confirm the result
+collapses to chance. That check cannot run now, because this sweep does not
+checkpoint models (recorded in `TASKS.md`). It is owed before this is reported
+as a finding anywhere outside this file.
+
+Also on target 2: GAT (0.509) and GCN (0.515) order at chance and all 20 of
+their cells sit below the 0.55 floor, as recorded in the second look. MPNN on
+the same target orders at 0.680. The floor is discriminating between backbones
+on one target, which is what it was declared to do.
+
+What changed as a result: **nothing**. Design, primary signal, target,
+direction, alpha, the 12-arm floor and the 0.55 ordering floor stand as
+written. 131 cell-runs remain. Nothing above is a result; it is a disclosed
+look.

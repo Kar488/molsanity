@@ -2704,3 +2704,21 @@ replaced: "no overlap between AttentiveFP and the other four backbones", which
 held only of means, and a later judgement that the AttentiveFP effect "does not
 survive", which under-weighted the consistency statistic. Both corrections
 remain visible above their originals.
+
+### The shuffled-key control, and what it leaves open 2026-12-24
+
+The control owed above was run on three arms and the artefact is excluded: on
+AttentiveFP/CHEMBL214_Ki no permuted key in 80 runs reached the real score, and
+the procedure returns the opposite sign on a weak arm and nothing on the arm
+where AttentiveFP failed. That is as much as a permutation control can give.
+
+What it does not give, and the paper must not claim: it does not show that the
+model uses the labelled atoms. Permuting moves the labelled atoms' structural
+position as well as their identity, so a collapse to chance is equally
+consistent with the attribution tracking no fixed structural property at all.
+Separating those two would need a key permuted *within* a structural stratum —
+labelled atoms exchanged only with atoms of the same degree and ring
+membership — which is not implemented. Recorded as open rather than done.
+
+Nor does the control rescue the pre-registered hypothesis. It validates one
+measurement on one arm. The detector still failed three times.

@@ -192,12 +192,60 @@ split. So this is *four of five targets*, not 34 independent successes, and
 the one failure is a real failure and not noise around a true effect — nothing
 here distinguishes those two readings.
 
+**The shuffled-key control — post hoc, and the artefact is ruled out.** Computed
+by `scripts/shuffled_key_control.py` after the sweep returned not-confirmed;
+reports in `results/SHUFFLED_KEY_CONTROL*.md`. Not part of Pre-registration 6
+and no number from it enters the result above. Each attribution is computed once
+and scored against the real key and against 20 keys whose labelled positions are
+permuted within each molecule, preserving the labelled-atom count, so prevalence
+and the AUPRC baseline are unchanged and only the identity of the labelled atoms
+differs.
+
+| arm | attributor | real key | permuted mean | perms ≥ real |
+| --- | --- | ---: | ---: | ---: |
+| AttentiveFP / CHEMBL214_Ki | GuidedBackprop | **0.808** | 0.505 | 0/20 |
+| AttentiveFP / CHEMBL214_Ki | Saliency | **0.808** | 0.503 | 0/20 |
+| AttentiveFP / CHEMBL214_Ki | InputXGradient | **0.794** | 0.499 | 0/20 |
+| AttentiveFP / CHEMBL214_Ki | IntegratedGradients | **0.710** | 0.500 | 0/20 |
+| GCN / CHEMBL214_Ki | InputXGradient | 0.345 | 0.505 | 20/20 |
+| GCN / CHEMBL214_Ki | Saliency | 0.379 | 0.505 | 20/20 |
+| GCN / CHEMBL214_Ki | GuidedBackprop | 0.489 | 0.491 | 10/20 |
+| AttentiveFP / CHEMBL264_Ki | IntegratedGradients | 0.472 | 0.506 | 20/20 |
+| AttentiveFP / CHEMBL264_Ki | InputXGradient | 0.465 | 0.506 | 19/20 |
+| AttentiveFP / CHEMBL264_Ki | Saliency | 0.524 | 0.501 | 2/20 |
+| AttentiveFP / CHEMBL264_Ki | GuidedBackprop | 0.524 | 0.504 | 5/20 |
+
+On the strong arm every permuted key lands at chance and none of 80 permuted
+runs reaches the real score, the widest excursion being 0.534. The artefact the
+control was built to expose — an attribution scoring well by tracking a
+structural property the mask also tracks — is ruled out, because such an
+attribution keeps scoring well when the labels move and the property does not.
+
+**The procedure was then checked against itself on two arms where it should not
+separate, and it did not.** GCN on the same target and split returns the
+*opposite* sign: permuted keys beat the real key on every permutation for two
+attributors. AttentiveFP on CHEMBL264_Ki, the one target where it failed,
+returns real indistinguishable from permuted. One procedure, three outcomes,
+each matching the arm's known behaviour. The separation on the strong arm is a
+property of that arm and not of the measurement.
+
+Two limits, stated here because the result came out favourably. The empirical p
+floors at 1/21 = 0.048 at 20 permutations and cannot speak to smaller levels. A
+collapse to chance does not prove the model uses the labelled atoms: permuting
+destroys their structural position along with their identity, so chance is
+equally what an attribution tracking nothing fixed would give. The control
+excludes the artefact; it does not establish the mechanism.
+
+One thing the CHEMBL264_Ki arm settles in passing: its ordering accuracy is
+0.737, the highest of any arm in the control, so its failure is not a model that
+could not do the task. The model ordered those pairs better than anywhere else
+and the attributions still found nothing — the ordering-versus-localisation
+dissociation again, now in a third form.
+
 **What this does and does not establish.** It does not show that attributions
 are unfaithful on real molecules: a backbone-level difference this large, with
 GNNExplainer's two-key record beside it, is more consistent with the models
-attending to different atoms than with the attributors misreporting them. It
-does not establish that AttentiveFP reads this key either, because the
-shuffled-key control is not run — recorded as owed in `TASKS.md`. What it
+attending to different atoms than with the attributors misreporting them. What it
 establishes is the narrower claim the suitability check was built on: the same
 key, the same molecules and the same attributors give 0.80 under one backbone
 and 0.26 under another, so a localisation score is not a property of a key or

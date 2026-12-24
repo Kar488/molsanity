@@ -1912,7 +1912,19 @@ Open, in priority order:
       `make_tables.py` emits the 19 macros, and the three-branch manuscript
       section in `paper/body.tex` is written for either outcome.
 
-- [ ] **Shuffled-key control on an AttentiveFP cliff arm.** Two targets now show
+- [x] **DONE 2026-12-24 — Shuffled-key control on an AttentiveFP cliff arm.**
+  Run on three arms by `scripts/shuffled_key_control.py`; reports in
+  `results/SHUFFLED_KEY_CONTROL*.md`. The artefact is ruled out: on
+  AttentiveFP/CHEMBL214_Ki the real key gives 0.710-0.808 and permuted keys give
+  0.499-0.505, with 0 of 20 permutations reaching the real score on any
+  attributor. The procedure was then checked against itself on two arms where it
+  should *not* separate, and it did not — GCN on the same target returns real
+  below permuted (20/20 permutations beating the real key on two attributors),
+  and AttentiveFP on CHEMBL264_Ki, the target where it failed, returns real
+  indistinguishable from permuted. One procedure, three outcomes, matching the
+  three arms' known behaviour. Original entry kept below for the record.
+
+- [ ] ~~**Shuffled-key control on an AttentiveFP cliff arm.**~~ Two targets now show
   AttentiveFP's gradient attributors at 0.705 and 0.797 against the activity-cliff
   key, with every other backbone at 0.256-0.382 and no overlap. The gap is not
   explained by ordering accuracy (MPNN orders better on CHEMBL214_Ki and still

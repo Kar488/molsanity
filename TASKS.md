@@ -1911,3 +1911,15 @@ Open, in priority order:
       and changed nothing. `scripts/cliff_test.py` computes the result,
       `make_tables.py` emits the 19 macros, and the three-branch manuscript
       section in `paper/body.tex` is written for either outcome.
+
+- [ ] **Shuffled-key control on an AttentiveFP cliff arm.** Two targets now show
+  AttentiveFP's gradient attributors at 0.705 and 0.797 against the activity-cliff
+  key, with every other backbone at 0.256-0.382 and no overlap. The gap is not
+  explained by ordering accuracy (MPNN orders better on CHEMBL214_Ki and still
+  localises at 0.335). What is not excluded is an artefact in how AttentiveFP's
+  node gradients are extracted. The control: score the same attributions against
+  a permuted answer key and confirm the result collapses to chance. Blocked on the
+  fact that `scripts/cliff_validation.py` persists aggregates only and does not
+  checkpoint models, so the arm must be re-run with the model saved. Cheap once
+  the sweep releases the cores. **Owed before this is reported as a finding
+  outside `results/PREREGISTRATION_cliff.md`.**

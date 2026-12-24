@@ -3735,17 +3735,32 @@ before the run. A failed suitability test does not mean the samples are bad.
 It means the measurement cannot be made yet, and the honest response is to fix
 the instrument rather than report the readings.
 
-Attribution benchmarking has no equivalent, and the four answer keys attempted
-in this paper are what the absence costs. Each failed for a reason that a
-suitability check would have caught before any attributor was scored, and each
-failure was discovered only after the experiment:
+Attribution benchmarking has no equivalent, and the four real-molecule answer
+keys attempted in this paper are what the absence costs. One was recoverable on
+two endpoints of three. Two could not support the test at all.
+\ifHasCliff
+The fourth is the activity-cliff key of \S\ref{sec:cliff}, built to satisfy the
+requirement the first three expose.
+\else
+The fourth, built to satisfy the requirement the first three expose, is not yet
+decided.
+\fi{}
+What the three completed attempts have in common is that the obstacle was cheap
+to check and checkable before the experiment, and in each case we found it
+afterwards:
 
 \begin{enumerate}
-\item \textbf{Can the key be read at all?} A key built from the difference
-  between two measured endpoints needs a per-atom sign that transfers across
-  molecules. Lipophilicity supplies one and potency does not, so the same
-  construction yields a readable key on one endpoint and an unreadable one on
-  another (\S\ref{sec:mmpkey}). Checking this needs no model.
+\item \textbf{Is every mask a usable label?} A mask that is misaligned to the
+  atom indices, not binary, empty or total is not a hard key but an undefined
+  AUROC, and the molecule carrying it is dropped rather than scored --- so a
+  key can look like it produced a null when most of it was never read. Counting
+  these is mechanical and needs neither model nor attributor. Upstream of it
+  sits a question about the chemistry rather than the code: a key built from
+  the difference between two measured endpoints needs that difference to be
+  attributable to the atoms that changed, and one construction here gave a
+  recoverable key on solubility and lipophilicity and an inverted one on
+  metabolic clearance (\S\ref{sec:mmpkey}), which is why that endpoint is
+  excluded there in advance of any coefficient.
 \item \textbf{Does any atom resolve?} A congeneric potency corpus can be large
   and still contain no molecule in which the key names a specific atom. This is
   a property of the corpus and is countable in advance.

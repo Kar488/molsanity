@@ -210,7 +210,12 @@ def test_the_manuscript_section_is_written_for_both_outcomes():
                       "experimental answer key}")
     if start < 0:
         pytest.skip("SoM section not present in this tree")
-    section = body[start:start + 6000]
+    # To the start of the next subsection, not a fixed character count: a
+    # window chosen by length silently stops covering the section once
+    # prose is added, and then fails for the wrong reason. It did exactly
+    # that when the key-geometry paragraph was inserted.
+    _nxt = body.find("\\subsection{", start + 1)
+    section = body[start:_nxt if _nxt > start else len(body)]
 
     assert "\\ifSomConfirmed" in section, "no outcome branch at all"
     assert "\\else" in section, (
@@ -237,7 +242,12 @@ def test_the_som_section_hand_types_no_statistics():
                       "experimental answer key}")
     if start < 0:
         pytest.skip("SoM section not present in this tree")
-    section = body[start:start + 6000]
+    # To the start of the next subsection, not a fixed character count: a
+    # window chosen by length silently stops covering the section once
+    # prose is added, and then fails for the wrong reason. It did exactly
+    # that when the key-geometry paragraph was inserted.
+    _nxt = body.find("\\subsection{", start + 1)
+    section = body[start:_nxt if _nxt > start else len(body)]
     section = section[:section.find("\\subsection", 10)] or section
     stray = [m for m in re.findall(r"(?<![\\A-Za-z0-9.])[0-9]+\.[0-9]+",
                                    section)]

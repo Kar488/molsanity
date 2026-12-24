@@ -318,3 +318,57 @@ What changed as a result: **nothing**. Design, primary signal, target,
 direction, alpha, the 12-arm floor and the 0.55 ordering floor stand as
 written. 131 cell-runs remain. Nothing above is a result; it is a disclosed
 look.
+
+---
+
+## Fourth interim look, 2026-12-24 14:00 UTC — disclosed, and it corrects the
+## third look
+
+At 150 of 250 cell-runs, target 3 (CHEMBL233_Ki) is complete. It is the third
+independent read on the AttentiveFP result, and it both replicates the
+direction and weakens it. Mean `gt_auroc` over the four gradient attributors,
+GNNExplainer excluded:
+
+| target | AttentiveFP | GAT | GCN | GINE | MPNN |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CHEMBL214_Ki | **0.797** | 0.319 | 0.382 | 0.341 | 0.335 |
+| CHEMBL233_Ki | **0.645** | 0.520 | 0.509 | 0.422 | 0.448 |
+| CHEMBL234_Ki | **0.705** | 0.256 | 0.364 | 0.382 | 0.373 |
+
+AttentiveFP is highest on all three targets. On target 3 the margin falls from
+roughly 0.4 to 0.13, because the other backbones rose rather than because
+AttentiveFP fell.
+
+**A correction to the third look.** It said "two targets, no overlap between
+AttentiveFP and the other four backbones." That was true of the **means** and I
+wrote it as though it were true of the cells. At cell level the distributions
+overlap on two of the three targets:
+
+| target | AttentiveFP min | highest other cell | |
+| --- | ---: | ---: | --- |
+| CHEMBL214_Ki | 0.710 | 0.520 | separated |
+| CHEMBL233_Ki | 0.613 | 0.716 (GAT, IntegratedGradients, scaffold) | overlap |
+| CHEMBL234_Ki | 0.639 | 0.805 (GCN, IntegratedGradients, random) | overlap |
+
+A single GCN cell reaches 0.805, above every AttentiveFP cell on that target.
+So the correct statement is that AttentiveFP's *mean* separates on all three
+targets and its *distribution* does not. The earlier wording overstated it.
+
+**A second thing target 3 shows, which cuts both ways.** AttentiveFP has the
+**lowest** ordering accuracy of any backbone on that target — 0.515 on the
+random split, below the 0.55 floor, and 0.560 on the scaffold split — while
+MPNN reaches 0.715 and 0.674. It still returns the highest `gt_auroc`. That
+strengthens the dissociation recorded in the third look: localisation does not
+follow ordering accuracy, and now it has been seen in both directions, with
+AttentiveFP above and below the field on that quantity.
+
+It also weakens the arm itself. On the random-split cell the retained pair set
+is not enriched — ordering is at chance — so that cell's 0.613 to 0.668 is
+scored against a key carrying no per-pair guarantee. Per Amendment 1 it is
+counted, not filtered, and this is what counting it honestly looks like.
+
+What changed as a result: **nothing** in the design, signal, direction, alpha or
+either floor. 100 cell-runs remain. The shuffled-key control recorded in
+`TASKS.md` is still owed, and target 3 raises its priority rather than lowering
+it: an effect that survives its own model ordering at chance is exactly the
+shape an extraction artefact would take.

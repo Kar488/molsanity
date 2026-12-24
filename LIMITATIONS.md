@@ -2618,5 +2618,33 @@ Consequences, stated plainly:
   model does not use it). The common requirement these expose is that the key
   must name atoms the model's own target depends on.
 - One attributor, GNNExplainer, is systematically anti-localising on this task
-  (0.308, 0 of 50 cell-runs above chance) while scoring 0.858 on MUTAG. No
-  explanation for the reversal is offered here; it is recorded, not resolved.
+  (0.308, 0 of 50 cell-runs above chance) while scoring 0.858 on MUTAG.
+
+### A partial mechanism for the GNNExplainer reversal — 2026-12-24
+
+Updating the line above, which previously said no explanation was offered.
+
+A ring-membership ranking of atoms -- no model, no attribution -- scores 0.303
+against the metabolism key and 0.128 against the activity-cliff key
+(`scripts/key_geometry.py`, `results/KEY_GEOMETRY.md`). GNNExplainer's measured
+means are 0.308 and 0.158. On both real-molecule keys its localisation lands
+close to what a scaffold-first ranking would score, which is consistent with a
+method that returns connected subgraphs on molecules whose connected
+substructures are rings.
+
+What this is not:
+
+- It is **not** a demonstration that GNNExplainer's rankings are ring
+  membership. These are means over cells, not a comparison of rankings. The
+  per-atom attributions are not persisted, so the direct test cannot be run
+  from the existing artifacts; it is listed in `TASKS.md`.
+- It is **not** a general property of the method. On MUTAG the same ranking
+  baseline scores 0.034 -- no labelled atom lies in a ring -- and GNNExplainer
+  scores 0.858. A peripheral key does not have to defeat it.
+- It is therefore **not** grounds for discounting a low score on a real key.
+  Geometry can depress a score; it is not sufficient to, and the synthetic rows
+  of the same table are what show that.
+
+The honest summary is that the reversal is a property of this attributor on
+these two keys, with a plausible and partly measured mechanism, and that the
+mechanism is not established.

@@ -70,6 +70,25 @@ FluorideCarbonyl against planted ground truth. An audit reading only the pooled
 0.490 would record chance performance and miss that one attributor is
 systematically anti-localising while the gradient methods sit marginally above.
 
+**Where the 0.308 comes from, measured.** Ranking atoms by ring membership
+alone -- no model, no attribution -- scores 0.303 against this key
+(`scripts/key_geometry.py`, full table in `results/KEY_GEOMETRY.md`). The
+metabolism key marks mostly non-ring atoms: 30.1% of its labelled atoms sit in
+a ring, so a scaffold-first ranking ranks them last almost by construction.
+GNNExplainer's 0.308 and that 0.303 baseline agree to within 0.005.
+
+This is a coincidence of means over cells, not a demonstration that the two
+rankings are the same -- establishing that would need the per-atom attributions
+and those are not persisted, which is recorded in `TASKS.md`. Two things keep it
+from being an excuse rather than a finding. First, the agreement repeats on a
+second, independent key: on the activity-cliff key the `in_ring` baseline is
+0.128 and GNNExplainer's interim mean is 0.158. Second, and against the
+hypothesis, geometry is **not sufficient** to depress a score: MUTAG's key is
+more peripheral still (`in_ring` baseline 0.034, no labelled atom in any ring)
+and attributions localise it at 0.858. A peripheral key does not have to defeat
+an attributor. So the reversal is a property of this attributor *on these keys*
+and is reported as such, not as a property of the method.
+
 **What this does and does not establish.** It does not show the reliability
 signal fails; it shows this model-key pairing cannot test it. It does sharpen
 the requirement on any future real-molecule key: the experiment must name atoms

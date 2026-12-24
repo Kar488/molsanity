@@ -171,3 +171,38 @@ holds for a trained model is the thing to watch, and it is reported per arm.
 
 No number from the smoke cell enters any result. It was run at 3 epochs on one
 cell to check the code path and is deleted.
+
+---
+
+## Interim look, 2026-12-24 03:05 UTC — disclosed, changed nothing
+
+At 30 of 250 cell-runs (one target, three backbones, both splits) the run was
+inspected. Disclosing it because an undisclosed look is the thing that makes a
+pre-registration worthless.
+
+What the 30 cells show:
+
+- **Ordering accuracy is 0.558 to 0.662 on every cell**, mean 0.610. Every cell
+  clears the 0.55 floor declared in Amendment 1. The trained models order these
+  matched pairs better than chance, so the selection rule is enriching the
+  scored set rather than retaining an arbitrary half of it. This is the first
+  of the four real-molecule routes where that condition is met and measured.
+- **`gt_auroc` is systematically below chance**: mean 0.299, with 5 of 30 cells
+  above 0.5. On the metabolism key the same quantity sat at chance (0.490). An
+  inversion this consistent is not noise.
+- Declared failure mode 1 is still absent: median gap over retained pairs
+  tracks the median over all pairs.
+
+What changed as a result: **nothing**. The design, the primary signal and
+target, the one-tailed direction, alpha, the 12-arm floor and the 0.55 ordering
+floor all stand as written above. The remaining 220 cell-runs are queued and
+will be analysed by `scripts/cliff_test.py` exactly as specified.
+
+What was added, outside the pre-registration and labelled as such: a post hoc
+probe, `scripts/key_geometry.py`, asking whether a below-chance `gt_auroc` is a
+property of the key's geometry rather than of the attributors. It needs no
+model and no attributions. Its result is in `results/KEY_GEOMETRY.md` and it is
+reported here because it partly **refutes** the explanation it was built to
+test: geometry alone is not sufficient to depress a localisation score, so
+whatever this sweep returns cannot be excused by it. Running the probe does not
+touch the sweep, the key, or the analysis.

@@ -1892,3 +1892,22 @@ Open, in priority order:
          and `test_the_build_log_reports_no_incomplete_conditional` now guard it.
 
 - [~] **Pre-registration 5 (SoM) sweep running** — 250 cell-runs, 125 arms, power 0.873. Resume command and follow-up steps are in the session task list; `scripts/som_test.py` computes the result, `make_tables.py` emits the macros, and the manuscript section is already written for either outcome.
+
+- [ ] **Persist per-atom attributions so ranking-agreement tests are possible.**
+      `scripts/key_geometry.py` finds that GNNExplainer's mean localisation sits
+      within 0.03 of a ring-membership baseline on both real-molecule keys
+      (0.308 vs 0.303 on AZ-SoM, 0.158 vs 0.128 interim on ActivityCliff). That
+      is a coincidence of means and cannot be upgraded to "the rankings agree"
+      from the existing artifacts, because cells persist aggregates only and the
+      trained models are not checkpointed. The direct test is a per-molecule
+      Spearman between each attributor's atom ranking and the structural
+      baselines, which needs `node_attr` written per (cell, molecule). Not done
+      mid-sweep: changing what a running experiment records would invalidate its
+      own checkpoints. Claimed in RESULTS.md and LIMITATIONS.md as unestablished.
+
+- [~] **Pre-registration 6 (activity-cliff) sweep running** — 250 cell-runs,
+      125 arms, power 0.873, resumable via `scripts/cliff_checkpoint.sh`. An
+      interim look at 30 cells is disclosed in `results/PREREGISTRATION_cliff.md`
+      and changed nothing. `scripts/cliff_test.py` computes the result,
+      `make_tables.py` emits the 19 macros, and the three-branch manuscript
+      section in `paper/body.tex` is written for either outcome.

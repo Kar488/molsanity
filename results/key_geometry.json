@@ -1,0 +1,354 @@
+{
+  "post_hoc": true,
+  "not_a_hypothesis_test": true,
+  "keys": {
+    "ActivityCliff": {
+      "n_molecules": 2122,
+      "baselines": {
+        "in_ring": {
+          "mean_auroc": 0.12765117727380157,
+          "ci_lo": 0.12422922030813563,
+          "ci_hi": 0.1310731342394675,
+          "n": 2122,
+          "excludes_chance": true,
+          "below_chance": true
+        },
+        "degree": {
+          "mean_auroc": 0.17835893113760237,
+          "ci_lo": 0.1732246377600787,
+          "ci_hi": 0.18349322451512604,
+          "n": 2122,
+          "excludes_chance": true,
+          "below_chance": true
+        },
+        "centrality": {
+          "mean_auroc": 0.14611774328019114,
+          "ci_lo": 0.1387127665993161,
+          "ci_hi": 0.15352271996106617,
+          "n": 2122,
+          "excludes_chance": true,
+          "below_chance": true
+        },
+        "peripherality": {
+          "mean_auroc": 0.8538822567198089,
+          "ci_lo": 0.8464772800389339,
+          "ci_hi": 0.8612872334006839,
+          "n": 2122,
+          "excludes_chance": true,
+          "below_chance": false
+        },
+        "random": {
+          "mean_auroc": 0.4966480582920902,
+          "ci_lo": 0.4862447970948491,
+          "ci_hi": 0.5070513194893314,
+          "n": 2122,
+          "excludes_chance": false,
+          "below_chance": false
+        }
+      },
+      "mean_frac_atoms_labelled": 0.0660475532108378,
+      "mean_frac_labelled_atoms_in_ring": 0.015551366635249765,
+      "kind": "real"
+    },
+    "AZ-SoM": {
+      "n_molecules": 95,
+      "baselines": {
+        "in_ring": {
+          "mean_auroc": 0.30302220957790993,
+          "ci_lo": 0.26256567187399016,
+          "ci_hi": 0.3434787472818297,
+          "n": 95,
+          "excludes_chance": true,
+          "below_chance": true
+        },
+        "degree": {
+          "mean_auroc": 0.40262735321132564,
+          "ci_lo": 0.3580428041597822,
+          "ci_hi": 0.4472119022628691,
+          "n": 95,
+          "excludes_chance": true,
+          "below_chance": true
+        },
+        "centrality": {
+          "mean_auroc": 0.4032682416454317,
+          "ci_lo": 0.3423384659033204,
+          "ci_hi": 0.46419801738754296,
+          "n": 95,
+          "excludes_chance": true,
+          "below_chance": true
+        },
+        "peripherality": {
+          "mean_auroc": 0.5967317583545683,
+          "ci_lo": 0.535801982612457,
+          "ci_hi": 0.6576615340966795,
+          "n": 95,
+          "excludes_chance": true,
+          "below_chance": false
+        },
+        "random": {
+          "mean_auroc": 0.48679986919442364,
+          "ci_lo": 0.4351640400026917,
+          "ci_hi": 0.5384356983861556,
+          "n": 95,
+          "excludes_chance": false,
+          "below_chance": false
+        }
+      },
+      "mean_frac_atoms_labelled": 0.08376305338777408,
+      "mean_frac_labelled_atoms_in_ring": 0.30140350877192984,
+      "kind": "real"
+    },
+    "MUTAG": {
+      "n_molecules": 188,
+      "baselines": {
+        "in_ring": {
+          "mean_auroc": 0.034105936235448456,
+          "ci_lo": 0.027012627414265796,
+          "ci_hi": 0.04119924505663112,
+          "n": 188,
+          "excludes_chance": true,
+          "below_chance": true
+        },
+        "degree": {
+          "mean_auroc": 0.2822527122902592,
+          "ci_lo": 0.2779367333480007,
+          "ci_hi": 0.28656869123251777,
+          "n": 188,
+          "excludes_chance": true,
+          "below_chance": true
+        },
+        "centrality": {
+          "mean_auroc": 0.11404749906361707,
+          "ci_lo": 0.10243373838767764,
+          "ci_hi": 0.1256612597395565,
+          "n": 188,
+          "excludes_chance": true,
+          "below_chance": true
+        },
+        "peripherality": {
+          "mean_auroc": 0.8859525009363829,
+          "ci_lo": 0.8743387402604434,
+          "ci_hi": 0.8975662616123223,
+          "n": 188,
+          "excludes_chance": true,
+          "below_chance": false
+        },
+        "random": {
+          "mean_auroc": 0.4940240627856933,
+          "ci_lo": 0.4702734193168687,
+          "ci_hi": 0.5177747062545178,
+          "n": 188,
+          "excludes_chance": false,
+          "below_chance": false
+        }
+      },
+      "mean_frac_atoms_labelled": 0.24424373095521493,
+      "mean_frac_labelled_atoms_in_ring": 0.0,
+      "kind": "synthetic"
+    },
+    "SynthMotifs": {
+      "n_molecules": 1000,
+      "baselines": {
+        "in_ring": {
+          "mean_auroc": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0,
+          "n": 1000,
+          "excludes_chance": true,
+          "below_chance": false
+        },
+        "degree": {
+          "mean_auroc": 0.78568,
+          "ci_lo": 0.7829185424998227,
+          "ci_hi": 0.7884414575001774,
+          "n": 1000,
+          "excludes_chance": true,
+          "below_chance": false
+        },
+        "centrality": {
+          "mean_auroc": 0.25352800000000003,
+          "ci_lo": 0.24298574399858436,
+          "ci_hi": 0.2640702560014157,
+          "n": 1000,
+          "excludes_chance": true,
+          "below_chance": true
+        },
+        "peripherality": {
+          "mean_auroc": 0.746472,
+          "ci_lo": 0.7359297439985844,
+          "ci_hi": 0.7570142560014157,
+          "n": 1000,
+          "excludes_chance": true,
+          "below_chance": false
+        },
+        "random": {
+          "mean_auroc": 0.497936,
+          "ci_lo": 0.4888241102175117,
+          "ci_hi": 0.5070478897824883,
+          "n": 1000,
+          "excludes_chance": false,
+          "below_chance": false
+        }
+      },
+      "mean_frac_atoms_labelled": 0.16666666666666666,
+      "mean_frac_labelled_atoms_in_ring": 1.0,
+      "kind": "synthetic"
+    },
+    "FluorideCarbonyl": {
+      "kind": "synthetic",
+      "skipped": "DatasetBlocked: FluorideCarbonyl requires GraphXAI's FluorideCarbonyl, which is not importable (No module named 'graphxai'). GraphXAI's published wheel omits its subpackages; install from a source checkout. Skipping and logging."
+    },
+    "MolMotif": {
+      "n_molecules": 453,
+      "baselines": {
+        "in_ring": {
+          "mean_auroc": 0.529085734441871,
+          "ci_lo": 0.5206293041478006,
+          "ci_hi": 0.5375421647359414,
+          "n": 453,
+          "excludes_chance": true,
+          "below_chance": false
+        },
+        "degree": {
+          "mean_auroc": 0.4583202774516397,
+          "ci_lo": 0.4523823588812624,
+          "ci_hi": 0.46425819602201707,
+          "n": 453,
+          "excludes_chance": true,
+          "below_chance": true
+        },
+        "centrality": {
+          "mean_auroc": 0.2995446782794257,
+          "ci_lo": 0.28169337630162494,
+          "ci_hi": 0.3173959802572265,
+          "n": 453,
+          "excludes_chance": true,
+          "below_chance": true
+        },
+        "peripherality": {
+          "mean_auroc": 0.7004553217205743,
+          "ci_lo": 0.6826040197427735,
+          "ci_hi": 0.7183066236983752,
+          "n": 453,
+          "excludes_chance": true,
+          "below_chance": false
+        },
+        "random": {
+          "mean_auroc": 0.5055464804077329,
+          "ci_lo": 0.49124835213475837,
+          "ci_hi": 0.5198446086807074,
+          "n": 453,
+          "excludes_chance": false,
+          "below_chance": false
+        }
+      },
+      "mean_frac_atoms_labelled": 0.21341123573710716,
+      "mean_frac_labelled_atoms_in_ring": 0.7404914805577058,
+      "kind": "synthetic"
+    },
+    "MolMotifHard": {
+      "n_molecules": 500,
+      "baselines": {
+        "in_ring": {
+          "mean_auroc": 0.2970167574420178,
+          "ci_lo": 0.28476241976707395,
+          "ci_hi": 0.3092710951169616,
+          "n": 500,
+          "excludes_chance": true,
+          "below_chance": true
+        },
+        "degree": {
+          "mean_auroc": 0.4593599082773241,
+          "ci_lo": 0.45150951939487816,
+          "ci_hi": 0.46721029715977,
+          "n": 500,
+          "excludes_chance": true,
+          "below_chance": true
+        },
+        "centrality": {
+          "mean_auroc": 0.30940647672760196,
+          "ci_lo": 0.28866011407187825,
+          "ci_hi": 0.3301528393833257,
+          "n": 500,
+          "excludes_chance": true,
+          "below_chance": true
+        },
+        "peripherality": {
+          "mean_auroc": 0.6905935232723981,
+          "ci_lo": 0.6698471606166744,
+          "ci_hi": 0.7113398859281218,
+          "n": 500,
+          "excludes_chance": true,
+          "below_chance": false
+        },
+        "random": {
+          "mean_auroc": 0.4935024942968733,
+          "ci_lo": 0.47816818114780674,
+          "ci_hi": 0.50883680744594,
+          "n": 500,
+          "excludes_chance": false,
+          "below_chance": false
+        }
+      },
+      "mean_frac_atoms_labelled": 0.28477536471011955,
+      "mean_frac_labelled_atoms_in_ring": 0.09875,
+      "kind": "synthetic"
+    }
+  },
+  "measured_localisation": {
+    "AZ-SoM": {
+      "run_dir": "/home/user/som_run",
+      "cells": 250,
+      "complete": null,
+      "per_attributor": {
+        "GNNExplainer": {
+          "mean_gt_auroc": 0.3079680014553154,
+          "n": 50
+        },
+        "GuidedBackprop": {
+          "mean_gt_auroc": 0.5256478777855932,
+          "n": 50
+        },
+        "InputXGradient": {
+          "mean_gt_auroc": 0.53200626600229,
+          "n": 50
+        },
+        "IntegratedGradients": {
+          "mean_gt_auroc": 0.537979118578967,
+          "n": 50
+        },
+        "Saliency": {
+          "mean_gt_auroc": 0.5451360143497007,
+          "n": 50
+        }
+      }
+    },
+    "ActivityCliff": {
+      "run_dir": "/home/user/cliff_run",
+      "cells": 30,
+      "complete": null,
+      "per_attributor": {
+        "GNNExplainer": {
+          "mean_gt_auroc": 0.15796042520907833,
+          "n": 6
+        },
+        "GuidedBackprop": {
+          "mean_gt_auroc": 0.25692592446675816,
+          "n": 6
+        },
+        "InputXGradient": {
+          "mean_gt_auroc": 0.3445372014628621,
+          "n": 6
+        },
+        "IntegratedGradients": {
+          "mean_gt_auroc": 0.4128399934819186,
+          "n": 6
+        },
+        "Saliency": {
+          "mean_gt_auroc": 0.32180039177578174,
+          "n": 6
+        }
+      }
+    }
+  }
+}

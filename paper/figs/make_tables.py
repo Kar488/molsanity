@@ -3948,6 +3948,66 @@ def macros():
         print(f"  SoM localisation macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # Pre-registration 6: the activity-cliff key. Emitted from
+    # scripts/cliff_test.py, never hand-entered. The outcome word is a macro,
+    # and so is the ordering accuracy, because Amendment 1 makes the latter a
+    # primary diagnostic: prose that quoted a localisation figure without it
+    # would overstate what the arm establishes.
+    try:
+        import json as _jcl
+        _cl = _jcl.loads(
+            (HERE.parents[1] / "results" / "cliff_test.json").read_text())
+        add("cliffOutcome", str(_cl["outcome"]).replace("_", " "))
+        add("cliffArms", str(_cl.get("n_arms", 0)))
+        add("cliffCellRuns", str(_cl.get("cell_runs_found", 0)))
+        if _cl.get("rho") is not None:
+            add("cliffRho", f"{float(_cl['rho']):+.3f}")
+        if _cl.get("p_one_tailed") is not None:
+            _p = float(_cl["p_one_tailed"])
+            add("cliffP", "<0.0001" if _p < 1e-4 else f"{_p:.4f}")
+        if _cl.get("achieved_power") is not None:
+            add("cliffPower", f"{float(_cl['achieved_power']):.2f}")
+        _s2 = _cl.get("secondary_level", {})
+        if _s2.get("mean") is not None:
+            add("cliffLevelMean", f"{float(_s2['mean']):.3f}")
+            add("cliffLevelCILo", f"{float(_s2['ci95_lo']):.3f}")
+            add("cliffLevelCIHi", f"{float(_s2['ci95_hi']):.3f}")
+            add("cliffLevelN", str(_s2["n_cell_runs"]))
+            add("cliffLevelAbove", str(_s2["above_chance"]))
+        _oa = _cl.get("ordering_accuracy", {})
+        if _oa.get("mean") is not None:
+            add("cliffOrderMean", f"{float(_oa['mean']):.3f}")
+            add("cliffOrderMin", f"{float(_oa['min']):.3f}")
+            add("cliffOrderMax", f"{float(_oa['max']):.3f}")
+            add("cliffOrderFloor", f"{float(_oa['floor']):.2f}")
+            add("cliffArmsBelowFloor", str(_oa["arms_below_floor"]))
+        _sb = _cl.get("selection_bias_check", {})
+        if _sb.get("median_gap_all") is not None:
+            add("cliffGapAll", f"{float(_sb['median_gap_all']):.2f}")
+            add("cliffGapRetained", f"{float(_sb['median_gap_retained']):.2f}")
+        try:
+            _ck = _jcl.loads((HERE.parents[1] / "results"
+                              / "cliff_key_audit.json").read_text())
+            add("cliffKeyRecords", str(_ck["records"]))
+        except Exception:  # noqa: BLE001
+            pass
+        add_flag("HasCliff", True)
+        add_flag("CliffConfirmed", _cl.get("outcome") == "confirmed")
+        add_flag("CliffLevelExcludesChance",
+                 bool(_s2.get("excludes_chance")))
+        # True only when the models actually discriminated. Guards the prose
+        # from claiming a localisation result the ordering accuracy does not
+        # license.
+        add_flag("CliffOrderingAboveFloor",
+                 bool(_oa.get("mean") is not None
+                      and float(_oa["mean"]) >= float(_oa.get("floor", 0.55))))
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasCliff", False)
+        add_flag("CliffConfirmed", False)
+        add_flag("CliffLevelExcludesChance", False)
+        add_flag("CliffOrderingAboveFloor", False)
+        print(f"  cliff macros unavailable ({type(exc).__name__}: {exc})")
+
     # ------------------------------------------------------------- attention
     # The R1.4 arm. Read from the landed per-seed aggregates so the manuscript
     # cannot quote a number the records do not carry. The like-for-like

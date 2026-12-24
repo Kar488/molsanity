@@ -3600,6 +3600,90 @@ occurs, so even a perfectly faithful attribution of a clearance model need not
 coincide with the annotated site.
 \fi{}
 
+\ifHasCliff
+\subsection{An answer key about the quantity the model predicts}
+\label{sec:cliff}
+
+The preceding test failed for a reason worth more than its result: the key was
+correct and the model was competent, and they were about different things.
+Localisation sat at chance because a clearance model may predict rate from bulk
+properties while the key names the atoms that are transformed. No amount of
+care with either side repairs a mismatch between them.
+
+What repairs it is a key whose atoms are causal for the quantity the model is
+trained on. A matched pair differing at one position, whose members differ in
+measured potency by at least an order of magnitude, supplies exactly that: the
+differing atoms carry the potency difference by construction, because
+everything else is held fixed. Such a key requires no portable sign, which is
+what voided the matched-pair key, and it is about potency, which is what the
+model predicts.
+
+It also admits a selection rule with no counterpart in the previous tests. Two
+compounds differing at one position by a tenfold potency gap cannot both be
+ranked correctly from bulk descriptors: a model indifferent to the differing
+atom must mis-order at least one. Scoring only the pairs a model orders
+correctly therefore \emph{enriches} the scored set for genuine use of those
+atoms, in proportion to how far the model's ordering exceeds chance. The
+enrichment is a matter of degree, not a guarantee for any single pair, and the
+ordering accuracy is reported so a reader can see how much of it was earned.
+
+Over \cliffArms{} arms and \cliffCellRuns{} cell-runs against
+\cliffKeyRecords{} audited pair records, the pre-registered test returns
+$\rho=\cliffRho{}$ at $p=\cliffP{}$, with power \cliffPower{}. The outcome is
+\textbf{\cliffOutcome{}}. Models order the retained pairs correctly
+\cliffOrderMean{} of the time on average, ranging from \cliffOrderMin{} to
+\cliffOrderMax{}, with \cliffArmsBelowFloor{} arms below the floor of
+\cliffOrderFloor{} declared in advance. Conditioning did not buy an easier
+problem: the median potency gap is \cliffGapAll{} across all pairs and
+\cliffGapRetained{} across retained ones.
+
+\ifCliffOrderingAboveFloor
+Because ordering accuracy clears the declared floor, the localisation figures
+below carry evidence about the attributions rather than about whether the model
+consulted the key at all.
+\else
+Ordering accuracy does not clear the declared floor, so the enrichment the
+design depends on was not obtained, and the ambiguity of the preceding test has
+returned: a localisation figure here cannot separate an unfaithful attribution
+from a model that never used the differing atoms. We report it on that
+understanding and draw no conclusion about attribution faithfulness from it.
+\fi{}
+
+Localisation itself, declared as a secondary outcome before the data existed
+rather than reached for afterwards, is \cliffLevelMean{} over
+\cliffLevelN{} cell-runs with a 95\% interval of [\cliffLevelCILo{},
+\cliffLevelCIHi{}], exceeding chance in \cliffLevelAbove{} of them. The
+interval \ifCliffLevelExcludesChance sits clear of chance\else includes
+chance\fi{}.
+
+\ifCliffConfirmed
+This is the real-molecule validation the framework has lacked. Its scope is the
+conditions tested: binding potency across five protein targets, matched pairs
+of at most three differing atoms, and only those pairs the model resolved.
+\else
+\ifCliffLevelExcludesChance
+Attributions localise the causal atoms above chance while the degradation of
+the reliability signal does not track the loss of that localisation. The signal
+is therefore not validated as a label-free warning on these data even though
+the attributions are not vacuous, which is a narrower and more specific
+negative than the preceding test could produce.
+\else
+Attributions do not localise the causal atoms on this corpus. Where ordering
+accuracy clears the floor this is a statement about the attributions, since the
+information was demonstrably in use: the escape available to the previous test,
+that a faithful attribution might rightly look elsewhere, is not available
+here.
+\fi{}
+\fi{}
+
+Three limitations hold whichever way the test fell. Binding potency is a single
+endpoint class, and the one least hospitable to additive reasoning. An atom
+that is causal need not be one a graph network's representation concentrates
+on, so the test can fail without implicating the key. And the selection rule
+scores a subset chosen by the model's own competence, which the gap comparison
+above probes but cannot fully exclude as a source of bias.
+\fi{}
+
 \ifHasAttention
 \subsection{Attention weights against a known answer key}
 \label{sec:attention}

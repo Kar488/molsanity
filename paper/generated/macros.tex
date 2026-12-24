@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{15}
 \newcommand{\archiveArmsNotInTag}{\texttt{attention}, \texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{mmp\_shift}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{233}
+\newcommand{\archiveNCommitsSinceTag}{241}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -2254,6 +2254,14 @@
 \HasSomLoctrue
 \newif\ifSomLocExcludesChance
 \SomLocExcludesChancefalse
+\newif\ifHasCliff
+\HasClifffalse
+\newif\ifCliffConfirmed
+\CliffConfirmedfalse
+\newif\ifCliffLevelExcludesChance
+\CliffLevelExcludesChancefalse
+\newif\ifCliffOrderingAboveFloor
+\CliffOrderingAboveFloorfalse
 \newcommand{\attnCells}{60}
 \newcommand{\attnGtAuroc}{0.496}
 \newcommand{\attnAcc}{0.897}

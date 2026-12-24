@@ -128,7 +128,6 @@ def run_arm(target, backbone, attributor_name, split_kind,
     records = []
     for i in kept_idx:
         g = eval_graphs[i]
-        g.graph_id = i
         attribution = attributor.attribute(g)
         decomp = decompose(g)
         records.append(audit_molecule(
@@ -171,6 +170,12 @@ def main(argv=None) -> int:
     stats_all = {}
     for t in TARGETS:
         graphs, pairs, st = load_cliff_pairs(Path(args.key), t)
+        # Set graph_id on EVERY graph, once, here. These sets are reused across
+        # all 50 arms of a target; assigning it per arm leaves some graphs
+        # carrying the attribute and others not, and PyG's collate rejects a
+        # batch whose members disagree on which keys exist.
+        for i, g in enumerate(graphs):
+            g.graph_id = i
         eval_sets[t] = (graphs, pairs)
         stats_all[t] = st
     (out / "eval_set_stats.json").write_text(

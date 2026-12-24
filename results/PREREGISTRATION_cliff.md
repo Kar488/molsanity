@@ -1,0 +1,124 @@
+# Pre-registration 6 — the reliability signal against an activity-cliff key
+
+Written and committed **before the key is built and before any attribution is
+scored**. The feasibility probe in `results/CLIFF_ROUTE.md` established only
+that a key can be resolved at scale; it scored nothing and tested nothing.
+
+## Why this test exists
+
+Pre-registration 5 returned not confirmed, and the descriptive follow-up showed
+why it could not have resolved the question either way: ground-truth
+localisation sat at chance (0.490, 95% CI [0.472, 0.508]). A hepatic-clearance
+model predicts *how fast*; the site-of-metabolism key says *where*. The model
+was never obliged to use the labelled atoms, so a faithful attribution could
+have declined to point at them and been right to.
+
+That is the defect this design removes. It does not remove it by assumption. It
+removes it by **selecting for models that demonstrably used the atom**.
+
+## The construction
+
+An activity cliff is a matched pair of compounds differing at one position with
+a large potency difference. Within the pair everything else is held constant,
+so the differing atoms are causal *for that pair* by construction.
+
+Two properties follow, and both are the point:
+
+1. **No portable sign is required.** The matched-pair key of Pre-registration 4
+   was void because it demanded an atom's effect hold direction across every
+   context — near-additivity, true of lipophilicity and false of potency. A
+   single pair demands nothing of other contexts.
+
+2. **The shortcut escape is closed by selection.** Two compounds differing at
+   one position by at least 1.0 log unit cannot both be ranked correctly from
+   global descriptors alone: a model ignoring the differing atom must mis-order
+   at least one pair. Pairs are therefore retained **only where the trained
+   model orders the pair correctly**, and on those pairs the model provably
+   used the differing atom.
+
+Consequence, stated before any data exists: **both outcomes are informative.**
+If attributions localise the differing atoms, that is real-molecule transfer.
+If they do not, that is a genuine failure of the attributors, because the
+information was demonstrably used and no "the attribution was right to look
+elsewhere" reading survives. Pre-registration 5 had no such property.
+
+## Fixed in advance
+
+**Corpus.** MoleculeACE (van Tilborg, Alenicheva & Grisoni, *J. Chem. Inf.
+Model.* 2022), 30 ChEMBL targets, 48,714 compounds. Retrieved at commit
+`7e6de0b`.
+
+**Targets.** The five with the most compounds, by that rule and not by any
+result: CHEMBL234_Ki (3657), CHEMBL214_Ki (3317), CHEMBL233_Ki (3142),
+CHEMBL244_Ki (3097), CHEMBL264_Ki (2862).
+
+**Key construction, every threshold fixed here.**
+- Matched pair: shared core of at least `MIN_CORE_ATOMS = 8`, from this
+  project's existing `scripts/mmp_key.py` fragmentation. No new fragmenter.
+- Potency gap: at least **1.0 log unit** (tenfold), the conventional cliff
+  threshold.
+- Sharpness: at most **3 differing atoms** on either side. Chosen before any
+  key is built, from the probe's distribution, because a median of 9 differing
+  atoms is a substituent rather than a point change. The probe measured 3.9% of
+  pairs surviving this on CHEMBL233_Ki — 297 pairs over 349 compounds — so the
+  threshold is known to be survivable but was not tuned to any outcome.
+- The key is evaluated **per pair**, never unioned across the pairs a compound
+  appears in. The probe's 6071 figure unions and therefore overstates; it is
+  not the design.
+
+**Model selection rule (the new element).** For each pair, the trained model
+must order the two members correctly in the direction of measured potency.
+Pairs it mis-orders are excluded from scoring for that arm. This is applied per
+arm, so different arms retain different pairs, and the retained count is
+reported per arm.
+
+**Arms.** 5 targets x 5 backbones (GINE, GCN, GAT, MPNN, AttentiveFP) x 5
+attributors (IntegratedGradients, InputXGradient, Saliency, GuidedBackprop,
+GNNExplainer) = **125 arms**, 250 cell-runs. PGExplainer and SubgraphX are
+excluded for the reason established in Amendment 1 of Pre-registration 5: they
+do not run on graph regression, and potency is regression.
+
+**Power.** 0.873 against the standing effect size rho = 0.247 at alpha = 0.05,
+one-tailed, by `scripts/preregistered_test.py::power`. Same instrument and same
+predicted effect as every preceding pre-registration.
+
+**Primary hypothesis.** The drop in the reliability signal `fidelity_ratio`
+between a randomly-split and a scaffold-split model predicts the drop in
+ground-truth localisation `gt_auroc` against the cliff key over the same two
+models. One-tailed Spearman, positive direction, alpha = 0.05, minimum 12
+usable arms. `refuted` is not an available outcome.
+
+**Secondary, declared here rather than discovered afterwards.** The *level* of
+`gt_auroc` on retained pairs, with a 95% interval, reported whether or not the
+primary test confirms. Pre-registration 5 needed this and only computed it post
+hoc; declaring it now means it cannot be presented as a discovery. If the level
+includes chance **on pairs the model demonstrably resolved**, that is a
+substantive negative result about the attributors, and it will be reported as
+one.
+
+## Declared failure modes
+
+1. **Selection bias from the conditioning rule.** Retaining only correctly
+   ordered pairs selects a subset that may be systematically easier — larger
+   gaps, commoner transformations. The retained pairs' gap distribution will be
+   reported alongside the full set so a reader can judge this. It is a real
+   limitation of the design and is not removable within it.
+2. **Potency is one endpoint class.** Thirty protein targets are not all of
+   chemistry, and binding is the endpoint most hostile to additive reasoning.
+3. **A causal atom need not be a localisable one.** That the differing atoms
+   explain the activity difference does not require a graph network's
+   representation to concentrate there. The test can fail for this reason and
+   the result would still be about attributions, not about the key.
+4. **It may simply not be recoverable**, as Caco-2 Efflux was not and as the
+   site-of-metabolism pairing was not.
+
+## Analysis commitment
+
+`scripts/cliff_test.py` computes the primary and secondary results and is
+written before the key exists, as `som_test.py` was. The outcome word is a
+macro. The manuscript section will carry both branches before the sweep
+finishes. Any interim look will be disclosed in this file, as one was for
+Pre-registration 5.
+
+No threshold, target, backbone, attributor or exclusion above may be changed
+after a single attribution is scored.

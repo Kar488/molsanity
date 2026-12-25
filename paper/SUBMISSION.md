@@ -335,25 +335,24 @@ is a separate instrument from the JCIM agreement and the two need not match.
 
 Feature attributions for molecular GNNs are judged against benchmark answer
 keys: per-atom labels asserting which substructure ought to matter. We show
-this scoring is unreliable, and that the fault lies in the answer key rather
-than the faithfulness metrics usually blamed. Whether a key is right is
-empirical: does removing its atoms move the prediction more than removing
-everything else? Across 6 benchmarks the key describes the model for only
-53.7% of 5,031 molecules. Validity belongs not to a benchmark but to the
-benchmark-model pair. We therefore audit without presuming the key, validating
-that audit where ground truth is planted (120 arms, rho=+0.286, p=0.0008). On
-real per-atom keys the signal does not transfer. Three pre-registered tests
-return no confirmation at adequate power, and one is void at its validity
-gate. The same runs show why such scores resist interpretation: holding
-molecules and attributors fixed and changing only the backbone moves
-localisation from 0.388 to 0.797 AUROC, a gap surviving permutation of the
-labelled atoms but breaking on one of 5 targets. A localisation score is a
-property of the (model, attributor, key) triple; reported against one axis, it
-describes the other two. Consistent with this, one widely used attributor
-never exceeds chance over 50 runs on each of two real keys while scoring 0.774
-on planted ground truth, and attention ranks last of 7: it locates the model's
-own planted key at 0.496 AUROC. We ship a suitability check for answer keys,
-three of whose four tests need no model.
+the fault lies in the key, not in the faithfulness metrics usually blamed.
+Whether a key is right is empirical: does masking its atoms' features move the
+prediction more than masking the rest? Across 6 benchmarks the key describes
+the model for only 53.7% of 5,031 molecule-model pairs. Validity belongs to
+the benchmark-model pair, not the benchmark. We therefore audit without
+presuming the key, validating it where ground truth is planted (120 arms,
+rho=+0.286, p=0.0008). On real per-atom keys the signal does not transfer.
+Three pre-registered tests return no confirmation at adequate power, and one
+is void at its validity gate. The same runs show why such scores resist
+interpretation: holding molecules and attributors fixed and changing only the
+backbone moves pooled localisation from 0.388 to 0.641 AUROC, a gap surviving
+permutation of the labelled atoms but breaking on one of 5 targets. A
+localisation score is a property of the (model, attributor, key) triple;
+reported against one axis, it describes the other two. Consistent with this,
+one widely used attributor never exceeds chance over 50 runs on each of two
+real keys while scoring 0.774 on planted ground truth, and attention ranks
+last of 7: it locates the model's own planted key at 0.496 AUROC. We ship a
+suitability check for answer keys, three of whose four tests need no model.
 
 ## The abstract length is an open decision
 

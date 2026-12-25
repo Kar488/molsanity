@@ -758,8 +758,11 @@ It is that they are scored against a poor answer key.
 \emph{First}, the key often does not describe the model. A benchmark's
 per-atom rationale asserts which substructure ought to matter; whether it does
 is an empirical question about a trained model, and we answer it by training
-one and measuring whether removing the key's atoms moves the prediction more
-than removing everything else does (\S\ref{sec:rationale}).
+one and measuring whether masking the key's atoms moves the prediction more
+than masking every other atom does (\S\ref{sec:rationale}). Masking here means
+zeroing a node's input features: the atom stays in the graph, still passes
+messages and still enters the pooled readout, so this is a weaker intervention
+than deleting it and we do not describe it as removal.
 
 That measurement does not say \emph{whose} fault a disagreement is, and we do
 not claim it does. When a model predicts well while ignoring the labelled
@@ -908,8 +911,15 @@ carries a key that model reads. Pooled over the \nGateDatasets{} benchmarks on
 which the occlusion operator moves the prediction at all --- the
 \nGateInertExcluded{} inert ones are excluded, because a near-zero numerator
 over a near-zero denominator is not evidence either way --- \nGateValid{} of
-\nGateMolecules{} molecules pass, or $\pctGateValid{}\%$. The worst benchmark is
-\gateWorstDataset{}, at $\pctGateWorstDataset{}\%$.
+\nGateMolecules{} molecule--model pairs pass, or $\pctGateValid{}\%$. The unit
+is the pairing, not the molecule: reliance is a property of (molecule, trained
+model), so a molecule run under every backbone and both splits contributes one
+row per trained model, and the \nGateMolecules{} rows come from
+\nGateDistinctMolecules{} distinct molecules. The pairing is the right unit
+here --- that validity belongs to it rather than to a benchmark is the claim
+this section makes --- but it is not a count of molecules and we do not report
+it as one. The worst benchmark is \gateWorstDataset{}, at
+$\pctGateWorstDataset{}\%$.
 
 That single number conceals the finding. Restricting to the
 \nGateBackboneMolecules{} molecules every backbone was run on, so that the

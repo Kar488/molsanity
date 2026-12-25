@@ -2,22 +2,22 @@
 \textbf{Abstract.}
 Feature attributions for molecular GNNs are judged against benchmark
 \emph{answer keys}: per-atom labels asserting which substructure ought to
-matter. We show this scoring is unreliable, and that the fault lies in the
-answer key rather than the faithfulness metrics usually blamed. Whether a key is
-right is empirical: does removing its atoms move the prediction more than
-removing everything else? Across \nGateDatasets{} benchmarks the key describes
-the model for only $\pctGateValid{}\%$ of \nGateMolecules{} molecules. Validity
-belongs not to a benchmark but to the benchmark--model pair.
+matter. We show the fault lies in the key, not in the faithfulness metrics
+usually blamed. Whether a key is
+right is empirical: does masking its atoms' features move the prediction more
+than masking the rest? Across \nGateDatasets{} benchmarks the key describes the
+model for only $\pctGateValid{}\%$ of \nGateMolecules{} molecule--model pairs.
+Validity belongs to the benchmark--model pair, not the benchmark.
 We therefore audit without presuming the key, validating
-that audit where ground truth is planted (\transferArms{} arms,
+it where ground truth is planted (\transferArms{} arms,
 $\rho=\transferRho{}$, $p=\transferP{}$).
 \textbf{On real per-atom keys the signal does not transfer.} Three
 pre-registered tests return no confirmation at adequate
 power\ifMmpVoid{}, and one is void at its validity gate\fi{}.
 \ifHasCliff{}\ifHasCliffBreakdown{}The same runs show why such scores resist
 interpretation: holding molecules and attributors fixed and changing only the
-backbone moves localisation from \cliffOtherBackboneLo{} to
-\cliffBestTargetHi{} AUROC\ifShuffledKeyCollapsed{}, a gap surviving permutation
+backbone moves pooled localisation from \cliffOtherBackboneLo{} to
+\cliffBestBackboneMean{} AUROC\ifShuffledKeyCollapsed{}, a gap surviving permutation
 of the labelled atoms\fi{}\ifCliffBestBackboneBreaksSomewhere{} but breaking on
 one of \cliffTargetsN{} targets\fi{}. A localisation score is a property of the
 (model, attributor, key) triple; reported against one axis, it describes the

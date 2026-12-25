@@ -4359,6 +4359,18 @@ def macros():
         _val = sum(r["valid"] for r in _pdv.values())
         add("nGateDatasets", str(len(_ds_rates)))
         add("nGateMolecules", f"{_tot:,}")
+        # The gate's unit is (molecule, trained model): survival() deduplicates
+        # on (dataset, backbone, split, graph_id), so a molecule run under five
+        # backbones and two splits contributes ten rows. That is the right unit
+        # -- validity is a property of the benchmark-model pair, which is this
+        # paper's claim -- but calling the total "molecules" overstates the
+        # sample, so the distinct count ships alongside it.
+        _distinct = {(_ds, _r.get("graph_id"))
+                     for (_ds, _b, _x, _sp), _d in _cells.items()
+                     if _ds not in _inert
+                     for _r in _d["valid"] + _d["invalid"]
+                     if _r.get("graph_id") is not None}
+        add("nGateDistinctMolecules", f"{len(_distinct):,}")
         add("nGateValid", f"{_val:,}")
         add("pctGateValid", f"{100 * _val / _tot:.1f}")
         _worst = min(_ds_rates, key=_ds_rates.get)

@@ -27,7 +27,7 @@ ten and would have mislabelled OpenADMET itself as too thin.
 chemistry SAR assays are congeneric by construction -- one scaffold, many
 substituents -- and ChEMBL holds hundreds. Sampling three targets gave 551
 assays for EGFR, 481 for VEGFR2 and 413 for PI3Kα, the largest holding 225,
-209 and 596 compounds. The largest, CHEMBL3706088, screens at **34.0 pairs per
+209 and 574 compounds. The largest, CHEMBL3706088, screens at **34.0 pairs per
 compound: nearly five times denser than the corpus all of this paper's
 matched-pair results were computed on.** Its 574 compounds also clear
 trainability, being three times MUTAG's 188.
@@ -122,3 +122,30 @@ python -I scripts/pair_density.py <dir>/CHEMBL3301363.csv
 The PI3Kα key is committed as `results/chembl_sar_key.json.gz`. The pIC50
 transform (`-log10` of IC50 in nM, the standard potency scale) was fixed on
 the command line before the key was built, and is in the run log.
+
+---
+
+## Correction 2026-12-25
+
+This file said the largest sampled assay held **596** compounds in one sentence
+and **574** in the next, for the same assay (CHEMBL3706088). The manuscript
+picked up 596 while the trainability claim beside it used 574.
+
+Recomputed from the committed source, `/home/user/chembl_sar/CHEMBL3706088.csv`:
+**574 rows, 574 distinct SMILES.** 574 is correct; 596 is not supported by the
+data and is most likely a pre-deduplication activity count. Corrected above and
+in `paper/body.tex`.
+
+### Provenance gap this exposed
+
+This file has **no machine-readable artifact**. Every number in it was written
+into Markdown by hand, so nothing regenerates it and nothing checks it — which
+is how two different values for one assay survived in adjacent sentences, and
+how the wrong one reached the manuscript. CLAUDE.md requires every reported
+number to be traceable to a logged artifact; these were not.
+
+Two numbers here **cannot** be verified: the 225 and 209 compound counts for the
+largest EGFR and VEGFR2 assays. Only CHEMBL3706088 was kept; those source files
+are gone. They are left as written rather than silently dropped, and they should
+be treated as unverified until refetched. The 551/481/413 assay counts and the
+34.0 pairs-per-compound density have the same status.

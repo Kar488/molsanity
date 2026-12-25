@@ -1,0 +1,81 @@
+# Matched fingerprint-cluster split sweep (Reviewer 1, R1.4).
+#
+# R1.4 asks for more than an implemented alternative split: a matched
+# attribution comparison on representative benchmarks. This config is derived
+# from configs/full.yaml by scripts, not retyped, so the cell list, model,
+# training schedule, split fractions and reference split are identical and the
+# only difference is split.kind: fingerprint instead of scaffold. Retyping the
+# cells is how a matched comparison quietly stops being matched.
+#
+# Restricted to the 6 benchmarks carrying a node-level ground truth, because
+# those are the only ones where the comparison can be matched on localisation
+# as well as on faithfulness.
+#
+# Generated from full.yaml; regenerate rather than edit by hand.
+seed: 0
+seeds: [0, 1, 2]
+budget: {epochs: 150, ig_steps: 50, pg_epochs: 30, max_eval_molecules: 200, attribution_workers: auto,
+  sgx_max_nodes: 8, sgx_rollouts: 20}
+split: {kind: fingerprint, frac_train: 0.6, frac_val: 0.1}
+extra_splits: [random]
+model: {hidden_channels: 64, num_layers: 3, dropout: 0.5, pool: mean}
+train: {lr: 0.001, weight_decay: 0.0005, batch_size: 64, class_weight: true}
+cells:
+- {dataset: SynthMotifs, backbone: GINE, attributor: IntegratedGradients}
+- {dataset: SynthMotifs, backbone: GINE, attributor: Saliency}
+- {dataset: SynthMotifs, backbone: GINE, attributor: InputXGradient}
+- {dataset: SynthMotifs, backbone: GINE, attributor: GuidedBackprop}
+- {dataset: SynthMotifs, backbone: GINE, attributor: GNNExplainer}
+- {dataset: SynthMotifs, backbone: GINE, attributor: PGExplainer}
+- {dataset: SynthMotifs, backbone: GINE, attributor: SubgraphX}
+- {dataset: SynthMotifs, backbone: GCN, attributor: IntegratedGradients}
+- {dataset: SynthMotifs, backbone: GAT, attributor: IntegratedGradients}
+- {dataset: SynthMotifs, backbone: MPNN, attributor: IntegratedGradients}
+- {dataset: SynthMotifs, backbone: AttentiveFP, attributor: IntegratedGradients}
+- {dataset: MUTAG, backbone: GINE, attributor: IntegratedGradients}
+- {dataset: MUTAG, backbone: GINE, attributor: Saliency}
+- {dataset: MUTAG, backbone: GINE, attributor: InputXGradient}
+- {dataset: MUTAG, backbone: GINE, attributor: GuidedBackprop}
+- {dataset: MUTAG, backbone: GINE, attributor: GNNExplainer}
+- {dataset: MUTAG, backbone: GINE, attributor: PGExplainer}
+- {dataset: MUTAG, backbone: GINE, attributor: SubgraphX}
+- {dataset: MUTAG, backbone: GCN, attributor: IntegratedGradients}
+- {dataset: MUTAG, backbone: GAT, attributor: IntegratedGradients}
+- {dataset: MUTAG, backbone: MPNN, attributor: IntegratedGradients}
+- {dataset: MUTAG, backbone: AttentiveFP, attributor: IntegratedGradients}
+- {dataset: MolMotif, backbone: GINE, attributor: IntegratedGradients}
+- {dataset: MolMotif, backbone: GINE, attributor: Saliency}
+- {dataset: MolMotif, backbone: GINE, attributor: InputXGradient}
+- {dataset: MolMotif, backbone: GINE, attributor: GuidedBackprop}
+- {dataset: MolMotif, backbone: GINE, attributor: GNNExplainer}
+- {dataset: MolMotif, backbone: GINE, attributor: PGExplainer}
+- {dataset: MolMotif, backbone: GINE, attributor: SubgraphX}
+- {dataset: MolMotif, backbone: GCN, attributor: IntegratedGradients}
+- {dataset: MolMotif, backbone: GAT, attributor: IntegratedGradients}
+- {dataset: MolMotif, backbone: MPNN, attributor: IntegratedGradients}
+- {dataset: MolMotif, backbone: AttentiveFP, attributor: IntegratedGradients}
+- {dataset: MolMotifHard, backbone: GINE, attributor: IntegratedGradients}
+- {dataset: MolMotifHard, backbone: GINE, attributor: Saliency}
+- {dataset: MolMotifHard, backbone: GINE, attributor: InputXGradient}
+- {dataset: MolMotifHard, backbone: GINE, attributor: GuidedBackprop}
+- {dataset: MolMotifHard, backbone: GINE, attributor: GNNExplainer}
+- {dataset: MolMotifHard, backbone: GINE, attributor: PGExplainer}
+- {dataset: MolMotifHard, backbone: GINE, attributor: SubgraphX}
+- {dataset: MolMotifHard, backbone: GCN, attributor: IntegratedGradients}
+- {dataset: MolMotifHard, backbone: GAT, attributor: IntegratedGradients}
+- {dataset: MolMotifHard, backbone: MPNN, attributor: IntegratedGradients}
+- {dataset: MolMotifHard, backbone: AttentiveFP, attributor: IntegratedGradients}
+- {dataset: FluorideCarbonyl, backbone: GINE, attributor: IntegratedGradients}
+- {dataset: FluorideCarbonyl, backbone: GINE, attributor: Saliency}
+- {dataset: FluorideCarbonyl, backbone: GINE, attributor: InputXGradient}
+- {dataset: FluorideCarbonyl, backbone: GINE, attributor: GuidedBackprop}
+- {dataset: FluorideCarbonyl, backbone: GINE, attributor: GNNExplainer}
+- {dataset: FluorideCarbonyl, backbone: GINE, attributor: PGExplainer}
+- {dataset: FluorideCarbonyl, backbone: GINE, attributor: SubgraphX}
+- {dataset: Benzene, backbone: GINE, attributor: IntegratedGradients}
+- {dataset: Benzene, backbone: GINE, attributor: Saliency}
+- {dataset: Benzene, backbone: GINE, attributor: InputXGradient}
+- {dataset: Benzene, backbone: GINE, attributor: GuidedBackprop}
+- {dataset: Benzene, backbone: GINE, attributor: GNNExplainer}
+- {dataset: Benzene, backbone: GINE, attributor: PGExplainer}
+- {dataset: Benzene, backbone: GINE, attributor: SubgraphX}

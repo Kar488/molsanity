@@ -441,6 +441,22 @@ def run_cell(cell: dict, cfg: dict, split_kind: str, log, ts: str) -> dict:
         return out, first
 
     records, first_attribution = [], None
+    # The pool is fork-based by design: the model and the attributor are
+    # inherited copy-on-write because DIG's explainer does not pickle. Windows
+    # has no fork, and finding that out *after* model.to("cpu") left the cell
+    # auditing serially on the CPU with an idle accelerator -- the worst of both,
+    # since the handover to CPU is only worth paying for if a pool actually
+    # starts. Check the start method first and, where there is none, stay on
+    # whatever device the model is already on.
+    import multiprocessing as _mp
+
+    if n_workers > 1 and "fork" not in _mp.get_all_start_methods():
+        log.warning(
+            "[cell %s] no fork start method on this platform, so the worker "
+            "pool cannot start; auditing serially on %s instead of moving to "
+            "CPU for a pool that will not exist",
+            cell_id, next(model.parameters()).device)
+        n_workers = 1
     if n_workers > 1:
         # CUDA cannot survive fork, and the GPU was not helping: the cost is
         # Python dispatch, not arithmetic. Every module has to be off the

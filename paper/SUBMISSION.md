@@ -351,9 +351,9 @@ labelled atoms but breaking on one of 5 targets. A localisation score is a
 property of the (model, attributor, key) triple; reported against one axis, it
 describes the other two. Consistent with this, one widely used attributor
 never exceeds chance over 50 runs on each of two real keys while scoring 0.774
-on planted ground truth, and attention ranks last of 7: its attention locates
-their own planted key at 0.496 AUROC. We ship a suitability check for answer
-keys, three of whose four tests need no model.
+on planted ground truth, and attention ranks last of 7: it locates the model's
+own planted key at 0.496 AUROC. We ship a suitability check for answer keys,
+three of whose four tests need no model.
 
 ## The abstract length is an open decision
 

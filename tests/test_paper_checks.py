@@ -972,7 +972,10 @@ def test_the_live_abstract_states_the_significance_claim_once():
 
     # The two conditionals the abstract carries now. A claim that ships while
     # its flag is false is the same defect in a new place.
-    for flag, needle in (("HasAttention", "attention locates their own planted key"),
+    # The needle tracks the claim, not a particular wording: it was updated when
+    # the sentence was fixed from "its attention locates their own planted key",
+    # which pinned a number disagreement into the abstract.
+    for flag, needle in (("HasAttention", "locates the model's own planted key"),
                          ("MmpVoid", "is void")):
         on = f"\\{flag}true" in macros
         assert flat.count(needle) == (1 if on else 0), (flag, on, text)

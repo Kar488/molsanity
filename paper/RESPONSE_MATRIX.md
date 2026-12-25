@@ -98,15 +98,71 @@ labels, so calling it removal obscured the paper's own mechanism.
 
 ---
 
+## R1.5 — Recompute the selection table from seed-labelled results
+
+**Status: resolved for the recomputation itself; the manuscript text correcting
+it is still owed.**
+
+The manuscript says Table~\ref{tab:selection} "cannot be recomputed this way,
+because the records behind it predate that layout and record no seed at all".
+That is true of *that table's own records root* and false as a claim about the
+question. A fully seeded root already sits at `results/artifacts/selection` and
+covers the **identical ten cell families** — five datasets on GINE, both splits,
+three seeds each — with the same eligible molecule counts (MUTAG 58
+in-distribution, 53 under scaffold shift, 200 elsewhere) and a seven-attributor
+pool. The reviewer's request therefore needs **no new compute at all**. It needed
+the table generated from the other root, which
+`scripts/selection_table_by_seed.py` now does; it trains nothing.
+
+`results/SELECTION_BY_SEED.md` and `results/selection_by_seed.json`:
+
+- The **ground-truth-best attributor is stable across seeds in only 4 of 10
+  families.** The answer key's own verdict about which attributor wins moves when
+  nothing changes but initialisation.
+- Each ranking metric's top pick is stable in 2–3 of 10 families
+  (`occ_spearman` 2, `fidelity_plus` 2, `characterization` 3).
+- Uncertainty is reported at the family level. Ten families with three seeds is
+  thirty trained models, not ninety independent experiments: selections inside a
+  family share a dataset, a split and an eligible-molecule pool, and the seeds
+  share everything but initialisation. No aggregate here uses the
+  (family × seed × metric) count as a denominator.
+
+On the reviewer's related point about confusing failure to reject with proof of
+no effect: the seeded passage already in the manuscript does the harder version
+of this correctly — it declines to quote its own significant count as the cost,
+because a majority of those have a median paired gap of exactly zero, and reports
+a smaller defensible figure instead. That passage stands.
+
+**Still owed:** the manuscript's impossibility claim must be replaced with this
+result, and the new numbers wired through macros rather than quoted by hand.
+
+## R1.6 — Predictive performance as a confounder
+
+**Status: partially resolved.** The same seeded root carries per-seed held-out
+accuracy, so the confounder can be measured rather than argued about.
+
+Within-family test-AUC spread is **0.293 at worst, 0.008 at the median**. The
+worst case is MUTAG under scaffold shift, where three seeds give 0.929, 0.886 and
+**0.636** — the last is a checkpoint that barely fits, and a selection made on it
+is not evidence about attributors.
+
+The separation the reviewer asks for comes out cleanly, and it does not go the
+way a confounding story would predict: **Benzene scores 1.000 test AUC at every
+seed and its ground-truth-best attributor still changes** (InputXGradient,
+GuidedBackprop, InputXGradient on the random split). Where accuracy is identical
+and saturated, the key's verdict still moves. Instability is therefore not an
+artefact of uneven model quality, though MUTAG shows the two can compound.
+
+**Still owed:** matching on calibration as well as accuracy, and separating
+implementation differences, neither of which this root can answer.
+
 ## Items not yet started
 
 R1.1 (benchmark coverage taxonomy), R1.2 (CF-GNNExplainer, RCExplainer, GSAT,
 GFlowExplainer, MAGE; structural and random baselines), R1.3 (native edge
 attributions; signed contributions separate from localisation), R1.4
-(fingerprint-cluster sensitivity with an independent similarity measure), R1.5
-(recompute selection tables by seed; correct the 450-comparison independence
-claim), R1.6 (predictive performance as a confounder), R2.7 (rewrite from a
-blank outline), R2.8 (rebuild figures and tables).
+(fingerprint-cluster sensitivity with an independent similarity measure), R2.7
+(rewrite from a blank outline), R2.8 (rebuild figures and tables).
 
 **Unresolved**, all of them. R1.2 is partly addressed only in that GraphGPS now
 has a matched five-target panel (`results/gps_posthoc.json`), which was run

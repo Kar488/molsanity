@@ -1,0 +1,695 @@
+{
+  "version": 1,
+  "unit": "cell family = (dataset, backbone, split); seeds vary within",
+  "n_families": 10,
+  "n_trained_models": 30,
+  "families_with_stable_gt_best": 4,
+  "per_metric": {
+    "characterization": {
+      "families": 10,
+      "families_stable": 3
+    },
+    "fidelity_plus": {
+      "families": 10,
+      "families_stable": 2
+    },
+    "occ_spearman": {
+      "families": 10,
+      "families_stable": 2
+    }
+  },
+  "test_auc_spread_max": 0.293,
+  "test_auc_spread_median": 0.008,
+  "rows": [
+    {
+      "dataset": "Benzene",
+      "backbone": "GINE",
+      "split": "random",
+      "n_seeds": 3,
+      "n_molecules": {
+        "0": 200,
+        "1": 200,
+        "2": 200
+      },
+      "test_auc": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0
+      },
+      "test_auc_spread": 0.0,
+      "gt_best_by_seed": {
+        "0": "InputXGradient",
+        "1": "GuidedBackprop",
+        "2": "InputXGradient"
+      },
+      "gt_best_stable": false,
+      "metrics": {
+        "characterization": {
+          "by_seed": {
+            "0": "SubgraphX",
+            "1": "SubgraphX",
+            "2": "SubgraphX"
+          },
+          "gt_auroc": {
+            "0": 0.520945830154868,
+            "1": 0.5299617091258748,
+            "2": 0.5670527828520273
+          },
+          "stable": true,
+          "n_distinct_picks": 1
+        },
+        "fidelity_plus": {
+          "by_seed": {
+            "0": "InputXGradient",
+            "1": "GuidedBackprop",
+            "2": "GuidedBackprop"
+          },
+          "gt_auroc": {
+            "0": 1.0,
+            "1": 1.0,
+            "2": 0.8735957382410805
+          },
+          "stable": false,
+          "n_distinct_picks": 2
+        },
+        "occ_spearman": {
+          "by_seed": {
+            "0": "IntegratedGradients",
+            "1": "GuidedBackprop",
+            "2": "GuidedBackprop"
+          },
+          "gt_auroc": {
+            "0": 0.9901964355089354,
+            "1": 1.0,
+            "2": 0.8735957382410805
+          },
+          "stable": false,
+          "n_distinct_picks": 2
+        }
+      }
+    },
+    {
+      "dataset": "Benzene",
+      "backbone": "GINE",
+      "split": "scaffold",
+      "n_seeds": 3,
+      "n_molecules": {
+        "0": 200,
+        "1": 200,
+        "2": 200
+      },
+      "test_auc": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0
+      },
+      "test_auc_spread": 0.0,
+      "gt_best_by_seed": {
+        "0": "InputXGradient",
+        "1": "IntegratedGradients",
+        "2": "IntegratedGradients"
+      },
+      "gt_best_stable": false,
+      "metrics": {
+        "characterization": {
+          "by_seed": {
+            "0": "SubgraphX",
+            "1": "IntegratedGradients",
+            "2": "SubgraphX"
+          },
+          "gt_auroc": {
+            "0": 0.7006730354136093,
+            "1": 1.0,
+            "2": 0.6909728852639899
+          },
+          "stable": false,
+          "n_distinct_picks": 2
+        },
+        "fidelity_plus": {
+          "by_seed": {
+            "0": "GuidedBackprop",
+            "1": "GuidedBackprop",
+            "2": "GuidedBackprop"
+          },
+          "gt_auroc": {
+            "0": 0.8997443856834982,
+            "1": 0.9989396326712503,
+            "2": 0.981325527153977
+          },
+          "stable": true,
+          "n_distinct_picks": 1
+        },
+        "occ_spearman": {
+          "by_seed": {
+            "0": "GuidedBackprop",
+            "1": "GuidedBackprop",
+            "2": "GuidedBackprop"
+          },
+          "gt_auroc": {
+            "0": 0.8997443856834982,
+            "1": 0.9989396326712503,
+            "2": 0.981325527153977
+          },
+          "stable": true,
+          "n_distinct_picks": 1
+        }
+      }
+    },
+    {
+      "dataset": "FluorideCarbonyl",
+      "backbone": "GINE",
+      "split": "random",
+      "n_seeds": 3,
+      "n_molecules": {
+        "0": 200,
+        "1": 200,
+        "2": 200
+      },
+      "test_auc": {
+        "0": 0.974,
+        "1": 0.985,
+        "2": 0.989
+      },
+      "test_auc_spread": 0.015,
+      "gt_best_by_seed": {
+        "0": "GuidedBackprop",
+        "1": "GuidedBackprop",
+        "2": "GuidedBackprop"
+      },
+      "gt_best_stable": true,
+      "metrics": {
+        "characterization": {
+          "by_seed": {
+            "0": "GuidedBackprop",
+            "1": "SubgraphX",
+            "2": "IntegratedGradients"
+          },
+          "gt_auroc": {
+            "0": 0.9250696034932013,
+            "1": 0.44161316126170796,
+            "2": 0.6317782071608969
+          },
+          "stable": false,
+          "n_distinct_picks": 3
+        },
+        "fidelity_plus": {
+          "by_seed": {
+            "0": "IntegratedGradients",
+            "1": "SubgraphX",
+            "2": "IntegratedGradients"
+          },
+          "gt_auroc": {
+            "0": 0.7718185223385376,
+            "1": 0.44161316126170796,
+            "2": 0.6317782071608969
+          },
+          "stable": false,
+          "n_distinct_picks": 2
+        },
+        "occ_spearman": {
+          "by_seed": {
+            "0": "GuidedBackprop",
+            "1": "GuidedBackprop",
+            "2": "GuidedBackprop"
+          },
+          "gt_auroc": {
+            "0": 0.9250696034932013,
+            "1": 0.9429023707104623,
+            "2": 0.9161249003809361
+          },
+          "stable": true,
+          "n_distinct_picks": 1
+        }
+      }
+    },
+    {
+      "dataset": "FluorideCarbonyl",
+      "backbone": "GINE",
+      "split": "scaffold",
+      "n_seeds": 3,
+      "n_molecules": {
+        "0": 200,
+        "1": 200,
+        "2": 200
+      },
+      "test_auc": {
+        "0": 0.98,
+        "1": 0.996,
+        "2": 0.992
+      },
+      "test_auc_spread": 0.016,
+      "gt_best_by_seed": {
+        "0": "GuidedBackprop",
+        "1": "GuidedBackprop",
+        "2": "GuidedBackprop"
+      },
+      "gt_best_stable": true,
+      "metrics": {
+        "characterization": {
+          "by_seed": {
+            "0": "IntegratedGradients",
+            "1": "IntegratedGradients",
+            "2": "GuidedBackprop"
+          },
+          "gt_auroc": {
+            "0": 0.7284360381602545,
+            "1": 0.7367056108254347,
+            "2": 0.9036366645695206
+          },
+          "stable": false,
+          "n_distinct_picks": 2
+        },
+        "fidelity_plus": {
+          "by_seed": {
+            "0": "IntegratedGradients",
+            "1": "GNNExplainer",
+            "2": "GuidedBackprop"
+          },
+          "gt_auroc": {
+            "0": 0.7284360381602545,
+            "1": 0.7529538544244427,
+            "2": 0.9036366645695206
+          },
+          "stable": false,
+          "n_distinct_picks": 3
+        },
+        "occ_spearman": {
+          "by_seed": {
+            "0": "GuidedBackprop",
+            "1": "SubgraphX",
+            "2": "GuidedBackprop"
+          },
+          "gt_auroc": {
+            "0": 0.9127339414935196,
+            "1": 0.6587788863398384,
+            "2": 0.9036366645695206
+          },
+          "stable": false,
+          "n_distinct_picks": 2
+        }
+      }
+    },
+    {
+      "dataset": "MUTAG",
+      "backbone": "GINE",
+      "split": "random",
+      "n_seeds": 3,
+      "n_molecules": {
+        "0": 58,
+        "1": 58,
+        "2": 58
+      },
+      "test_auc": {
+        "0": 0.923,
+        "1": 0.931,
+        "2": 0.991
+      },
+      "test_auc_spread": 0.068,
+      "gt_best_by_seed": {
+        "0": "GNNExplainer",
+        "1": "IntegratedGradients",
+        "2": "GNNExplainer"
+      },
+      "gt_best_stable": false,
+      "metrics": {
+        "characterization": {
+          "by_seed": {
+            "0": "SubgraphX",
+            "1": "SubgraphX",
+            "2": "IntegratedGradients"
+          },
+          "gt_auroc": {
+            "0": 0.3663121945386144,
+            "1": 0.4914604201475665,
+            "2": 0.39215116990852283
+          },
+          "stable": false,
+          "n_distinct_picks": 2
+        },
+        "fidelity_plus": {
+          "by_seed": {
+            "0": "SubgraphX",
+            "1": "SubgraphX",
+            "2": "IntegratedGradients"
+          },
+          "gt_auroc": {
+            "0": 0.3663121945386144,
+            "1": 0.4914604201475665,
+            "2": 0.39215116990852283
+          },
+          "stable": false,
+          "n_distinct_picks": 2
+        },
+        "occ_spearman": {
+          "by_seed": {
+            "0": "SubgraphX",
+            "1": "SubgraphX",
+            "2": "GuidedBackprop"
+          },
+          "gt_auroc": {
+            "0": 0.3663121945386144,
+            "1": 0.4914604201475665,
+            "2": 0.0795211301169719
+          },
+          "stable": false,
+          "n_distinct_picks": 2
+        }
+      }
+    },
+    {
+      "dataset": "MUTAG",
+      "backbone": "GINE",
+      "split": "scaffold",
+      "n_seeds": 3,
+      "n_molecules": {
+        "0": 53,
+        "1": 53,
+        "2": 53
+      },
+      "test_auc": {
+        "0": 0.929,
+        "1": 0.886,
+        "2": 0.636
+      },
+      "test_auc_spread": 0.293,
+      "gt_best_by_seed": {
+        "0": "IntegratedGradients",
+        "1": "GNNExplainer",
+        "2": "GNNExplainer"
+      },
+      "gt_best_stable": false,
+      "metrics": {
+        "characterization": {
+          "by_seed": {
+            "0": "SubgraphX",
+            "1": "IntegratedGradients",
+            "2": "GuidedBackprop"
+          },
+          "gt_auroc": {
+            "0": 0.3560551037937275,
+            "1": 0.8253984721243323,
+            "2": 0.12065938798735691
+          },
+          "stable": false,
+          "n_distinct_picks": 3
+        },
+        "fidelity_plus": {
+          "by_seed": {
+            "0": "SubgraphX",
+            "1": "IntegratedGradients",
+            "2": "GuidedBackprop"
+          },
+          "gt_auroc": {
+            "0": 0.3560551037937275,
+            "1": 0.8253984721243323,
+            "2": 0.12065938798735691
+          },
+          "stable": false,
+          "n_distinct_picks": 3
+        },
+        "occ_spearman": {
+          "by_seed": {
+            "0": "InputXGradient",
+            "1": "IntegratedGradients",
+            "2": "GuidedBackprop"
+          },
+          "gt_auroc": {
+            "0": 0.03872365148724749,
+            "1": 0.8253984721243323,
+            "2": 0.12065938798735691
+          },
+          "stable": false,
+          "n_distinct_picks": 3
+        }
+      }
+    },
+    {
+      "dataset": "MolMotif",
+      "backbone": "GINE",
+      "split": "random",
+      "n_seeds": 3,
+      "n_molecules": {
+        "0": 200,
+        "1": 200,
+        "2": 200
+      },
+      "test_auc": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 0.999
+      },
+      "test_auc_spread": 0.001,
+      "gt_best_by_seed": {
+        "0": "InputXGradient",
+        "1": "InputXGradient",
+        "2": "InputXGradient"
+      },
+      "gt_best_stable": true,
+      "metrics": {
+        "characterization": {
+          "by_seed": {
+            "0": "SubgraphX",
+            "1": "SubgraphX",
+            "2": "SubgraphX"
+          },
+          "gt_auroc": {
+            "0": 0.5535506436840208,
+            "1": 0.52312865363974,
+            "2": 0.524991870016709
+          },
+          "stable": true,
+          "n_distinct_picks": 1
+        },
+        "fidelity_plus": {
+          "by_seed": {
+            "0": "IntegratedGradients",
+            "1": "SubgraphX",
+            "2": "SubgraphX"
+          },
+          "gt_auroc": {
+            "0": 0.8986132615470894,
+            "1": 0.52312865363974,
+            "2": 0.524991870016709
+          },
+          "stable": false,
+          "n_distinct_picks": 2
+        },
+        "occ_spearman": {
+          "by_seed": {
+            "0": "SubgraphX",
+            "1": "GNNExplainer",
+            "2": "SubgraphX"
+          },
+          "gt_auroc": {
+            "0": 0.5535506436840208,
+            "1": 0.5947485381889207,
+            "2": 0.524991870016709
+          },
+          "stable": false,
+          "n_distinct_picks": 2
+        }
+      }
+    },
+    {
+      "dataset": "MolMotif",
+      "backbone": "GINE",
+      "split": "scaffold",
+      "n_seeds": 3,
+      "n_molecules": {
+        "0": 200,
+        "1": 200,
+        "2": 200
+      },
+      "test_auc": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0
+      },
+      "test_auc_spread": 0.0,
+      "gt_best_by_seed": {
+        "0": "InputXGradient",
+        "1": "InputXGradient",
+        "2": "InputXGradient"
+      },
+      "gt_best_stable": true,
+      "metrics": {
+        "characterization": {
+          "by_seed": {
+            "0": "SubgraphX",
+            "1": "SubgraphX",
+            "2": "SubgraphX"
+          },
+          "gt_auroc": {
+            "0": 0.48693662065499616,
+            "1": 0.5802403650908304,
+            "2": 0.4747556599183733
+          },
+          "stable": true,
+          "n_distinct_picks": 1
+        },
+        "fidelity_plus": {
+          "by_seed": {
+            "0": "SubgraphX",
+            "1": "SubgraphX",
+            "2": "SubgraphX"
+          },
+          "gt_auroc": {
+            "0": 0.48693662065499616,
+            "1": 0.5802403650908304,
+            "2": 0.4747556599183733
+          },
+          "stable": true,
+          "n_distinct_picks": 1
+        },
+        "occ_spearman": {
+          "by_seed": {
+            "0": "SubgraphX",
+            "1": "GNNExplainer",
+            "2": "IntegratedGradients"
+          },
+          "gt_auroc": {
+            "0": 0.48693662065499616,
+            "1": 0.5894607163468529,
+            "2": 0.5139479643814339
+          },
+          "stable": false,
+          "n_distinct_picks": 3
+        }
+      }
+    },
+    {
+      "dataset": "MolMotifHard",
+      "backbone": "GINE",
+      "split": "random",
+      "n_seeds": 3,
+      "n_molecules": {
+        "0": 200,
+        "1": 200,
+        "2": 200
+      },
+      "test_auc": {
+        "0": 0.999,
+        "1": 1.0,
+        "2": 0.992
+      },
+      "test_auc_spread": 0.008,
+      "gt_best_by_seed": {
+        "0": "Saliency",
+        "1": "InputXGradient",
+        "2": "Saliency"
+      },
+      "gt_best_stable": false,
+      "metrics": {
+        "characterization": {
+          "by_seed": {
+            "0": "PGExplainer",
+            "1": "GuidedBackprop",
+            "2": "SubgraphX"
+          },
+          "gt_auroc": {
+            "0": 0.5930779523569484,
+            "1": 0.8718612385057712,
+            "2": 0.42415164348201967
+          },
+          "stable": false,
+          "n_distinct_picks": 3
+        },
+        "fidelity_plus": {
+          "by_seed": {
+            "0": "InputXGradient",
+            "1": "GuidedBackprop",
+            "2": "InputXGradient"
+          },
+          "gt_auroc": {
+            "0": 0.9978816945287738,
+            "1": 0.8718612385057712,
+            "2": 0.967904753393287
+          },
+          "stable": false,
+          "n_distinct_picks": 2
+        },
+        "occ_spearman": {
+          "by_seed": {
+            "0": "PGExplainer",
+            "1": "GuidedBackprop",
+            "2": "GuidedBackprop"
+          },
+          "gt_auroc": {
+            "0": 0.5930779523569484,
+            "1": 0.8718612385057712,
+            "2": 0.9288688590294842
+          },
+          "stable": false,
+          "n_distinct_picks": 2
+        }
+      }
+    },
+    {
+      "dataset": "MolMotifHard",
+      "backbone": "GINE",
+      "split": "scaffold",
+      "n_seeds": 3,
+      "n_molecules": {
+        "0": 200,
+        "1": 200,
+        "2": 200
+      },
+      "test_auc": {
+        "0": 0.998,
+        "1": 0.992,
+        "2": 1.0
+      },
+      "test_auc_spread": 0.008,
+      "gt_best_by_seed": {
+        "0": "IntegratedGradients",
+        "1": "InputXGradient",
+        "2": "InputXGradient"
+      },
+      "gt_best_stable": false,
+      "metrics": {
+        "characterization": {
+          "by_seed": {
+            "0": "SubgraphX",
+            "1": "GNNExplainer",
+            "2": "SubgraphX"
+          },
+          "gt_auroc": {
+            "0": 0.4989302131657071,
+            "1": 0.6533367123808024,
+            "2": 0.4762963601585785
+          },
+          "stable": false,
+          "n_distinct_picks": 2
+        },
+        "fidelity_plus": {
+          "by_seed": {
+            "0": "GuidedBackprop",
+            "1": "GNNExplainer",
+            "2": "GuidedBackprop"
+          },
+          "gt_auroc": {
+            "0": 0.8270576622370366,
+            "1": 0.6533367123808024,
+            "2": 0.9530055133758583
+          },
+          "stable": false,
+          "n_distinct_picks": 2
+        },
+        "occ_spearman": {
+          "by_seed": {
+            "0": "GNNExplainer",
+            "1": "Saliency",
+            "2": "PGExplainer"
+          },
+          "gt_auroc": {
+            "0": 0.2769607306469938,
+            "1": 0.9997793872793873,
+            "2": 0.7609861053738978
+          },
+          "stable": false,
+          "n_distinct_picks": 3
+        }
+      }
+    }
+  ]
+}

@@ -1,16 +1,31 @@
 # Matched fingerprint-cluster split sweep (Reviewer 1, R1.4).
 #
-# R1.4 asks for more than an implemented alternative split: a matched
-# attribution comparison on representative benchmarks. This config is derived
-# from configs/full.yaml by scripts, not retyped, so the cell list, model,
-# training schedule, split fractions and reference split are identical and the
-# only difference is split.kind: fingerprint instead of scaffold. Retyping the
-# cells is how a matched comparison quietly stops being matched.
+# R1.4 asks for more than an implemented alternative split: a matched attribution
+# comparison on representative benchmarks. Derived from configs/full.yaml by
+# script, not retyped, so cells, model, training schedule, split fractions and
+# reference split are identical; the only difference is split.kind.
 #
-# Restricted to the 6 benchmarks carrying a node-level ground truth, because
-# those are the only ones where the comparison can be matched on localisation
-# as well as on faithfulness.
+# WHICH BENCHMARKS, AND WHY ONLY THREE. The split rule was run against all six
+# GT benchmarks first and reports its own suitability. Measured:
 #
+#   MUTAG             frac_grouped 0.644  usable
+#   MolMotif          frac_grouped 0.298  usable
+#   MolMotifHard      frac_grouped 0.165  usable, but thin
+#   SynthMotifs       frac_grouped 0.000, 1000/1000 fingerprints unreadable
+#                     -> the rule's own degenerate flag fires. These are
+#                     synthetic graphs with no SMILES, so a chemical
+#                     fingerprint cannot be computed and the partition is
+#                     deterministic but not a shift regime. splits.py says
+#                     "Do not report it as one", and we do not.
+#   Benzene           DatasetBlocked: GraphXAI not importable
+#   FluorideCarbonyl  DatasetBlocked: GraphXAI not importable
+#
+# An earlier version of this config included all six and was launched; it spent
+# its first cells on SynthMotifs, whose fingerprint split is void. Stopped and
+# narrowed. The exclusions are a measured property of the benchmarks, not a
+# convenience.
+#
+# 33 cells x 3 seeds x 2 splits = 198 cell-runs.
 # Generated from full.yaml; regenerate rather than edit by hand.
 seed: 0
 seeds: [0, 1, 2]
@@ -21,17 +36,6 @@ extra_splits: [random]
 model: {hidden_channels: 64, num_layers: 3, dropout: 0.5, pool: mean}
 train: {lr: 0.001, weight_decay: 0.0005, batch_size: 64, class_weight: true}
 cells:
-- {dataset: SynthMotifs, backbone: GINE, attributor: IntegratedGradients}
-- {dataset: SynthMotifs, backbone: GINE, attributor: Saliency}
-- {dataset: SynthMotifs, backbone: GINE, attributor: InputXGradient}
-- {dataset: SynthMotifs, backbone: GINE, attributor: GuidedBackprop}
-- {dataset: SynthMotifs, backbone: GINE, attributor: GNNExplainer}
-- {dataset: SynthMotifs, backbone: GINE, attributor: PGExplainer}
-- {dataset: SynthMotifs, backbone: GINE, attributor: SubgraphX}
-- {dataset: SynthMotifs, backbone: GCN, attributor: IntegratedGradients}
-- {dataset: SynthMotifs, backbone: GAT, attributor: IntegratedGradients}
-- {dataset: SynthMotifs, backbone: MPNN, attributor: IntegratedGradients}
-- {dataset: SynthMotifs, backbone: AttentiveFP, attributor: IntegratedGradients}
 - {dataset: MUTAG, backbone: GINE, attributor: IntegratedGradients}
 - {dataset: MUTAG, backbone: GINE, attributor: Saliency}
 - {dataset: MUTAG, backbone: GINE, attributor: InputXGradient}
@@ -65,17 +69,3 @@ cells:
 - {dataset: MolMotifHard, backbone: GAT, attributor: IntegratedGradients}
 - {dataset: MolMotifHard, backbone: MPNN, attributor: IntegratedGradients}
 - {dataset: MolMotifHard, backbone: AttentiveFP, attributor: IntegratedGradients}
-- {dataset: FluorideCarbonyl, backbone: GINE, attributor: IntegratedGradients}
-- {dataset: FluorideCarbonyl, backbone: GINE, attributor: Saliency}
-- {dataset: FluorideCarbonyl, backbone: GINE, attributor: InputXGradient}
-- {dataset: FluorideCarbonyl, backbone: GINE, attributor: GuidedBackprop}
-- {dataset: FluorideCarbonyl, backbone: GINE, attributor: GNNExplainer}
-- {dataset: FluorideCarbonyl, backbone: GINE, attributor: PGExplainer}
-- {dataset: FluorideCarbonyl, backbone: GINE, attributor: SubgraphX}
-- {dataset: Benzene, backbone: GINE, attributor: IntegratedGradients}
-- {dataset: Benzene, backbone: GINE, attributor: Saliency}
-- {dataset: Benzene, backbone: GINE, attributor: InputXGradient}
-- {dataset: Benzene, backbone: GINE, attributor: GuidedBackprop}
-- {dataset: Benzene, backbone: GINE, attributor: GNNExplainer}
-- {dataset: Benzene, backbone: GINE, attributor: PGExplainer}
-- {dataset: Benzene, backbone: GINE, attributor: SubgraphX}

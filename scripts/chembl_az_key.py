@@ -107,7 +107,7 @@ def main(argv=None) -> int:
             with gzip.open(args.json, "wt", encoding="utf-8") as fh:
                 fh.write(blob)
         else:
-            args.json.write_text(blob)
+            args.json.write_text(blob, encoding="utf-8")
         print(f"wrote {args.json}")
     return 0
 

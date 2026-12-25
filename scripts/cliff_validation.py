@@ -173,7 +173,7 @@ def main(argv=None) -> int:
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    cfg = yaml.safe_load(Path(args.config).read_text())
+    cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
     cfg["budget"]["epochs"] = args.epochs
 
     from molsanity.data.cliff import load_cliff_pairs
@@ -240,7 +240,7 @@ def main(argv=None) -> int:
                      name, int(time.time() - t0), done, failed, skipped)
         except Exception:                        # noqa: BLE001
             failed += 1
-            (out / f"{name}.failed").write_text(traceback.format_exc())
+            (out / f"{name}.failed").write_text(traceback.format_exc(), encoding="utf-8")
             log.warning("FAILED %s -- logged and continuing", name)
     log.info("finished: %d done, %d failed, %d already present",
              done, failed, skipped)

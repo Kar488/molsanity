@@ -98,7 +98,7 @@ def main(argv=None) -> int:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from cliff_validation import EVAL_NAME, predict_all
 
-    cfg = yaml.safe_load(Path(args.config).read_text())
+    cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
     cfg["budget"]["epochs"] = args.epochs
 
     graphs, pairs, stats = load_cliff_pairs(Path(args.key), args.target)
@@ -200,7 +200,7 @@ def main(argv=None) -> int:
         "eval_set_stats": stats,
         "per_attributor": per_attributor,
     }
-    Path(args.json).write_text(json.dumps(payload, indent=2, sort_keys=True))
+    Path(args.json).write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
     log.info("wrote %s", args.json)
 
     if args.markdown:
@@ -260,7 +260,7 @@ def main(argv=None) -> int:
             "*failure* to collapse here would have been decisive against the "
             "whole AttentiveFP result.",
         ]
-        Path(args.markdown).write_text("\n".join(lines) + "\n")
+        Path(args.markdown).write_text("\n".join(lines) + "\n", encoding="utf-8")
         log.info("wrote %s", args.markdown)
     return 0
 

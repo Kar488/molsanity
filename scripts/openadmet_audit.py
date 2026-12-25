@@ -91,7 +91,7 @@ def load(root: Path) -> dict[tuple, dict]:
             if not agg.exists():
                 continue
             sd = int(seed_dir.name.split("-")[1])
-            cells[(ds, bb, at, sp, sd)] = json.loads(agg.read_text())
+            cells[(ds, bb, at, sp, sd)] = json.loads(agg.read_text(encoding="utf-8"))
     return cells
 
 
@@ -108,7 +108,7 @@ def load_performance(root: Path) -> dict[tuple, dict]:
     if not md.exists():
         return {}
     out, header = {}, None
-    for line in md.read_text().splitlines():
+    for line in md.read_text(encoding="utf-8").splitlines():
         if not line.startswith("|"):
             header = None
             continue
@@ -487,7 +487,7 @@ def main(argv=None) -> int:
     R = analyse(Path(a.root), bench)
     print(report(R))
     if a.json:
-        Path(a.json).write_text(json.dumps(R, indent=2, sort_keys=True))
+        Path(a.json).write_text(json.dumps(R, indent=2, sort_keys=True), encoding="utf-8")
         print(f"wrote {a.json}", file=sys.stderr)
     return 0
 

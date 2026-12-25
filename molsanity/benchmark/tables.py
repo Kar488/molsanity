@@ -35,7 +35,7 @@ def _load_cell_records(cell_dir: Path) -> list[dict]:
     rec_path = cell_dir / "records.json"
     if not rec_path.exists():
         return []
-    return json.loads(rec_path.read_text())
+    return json.loads(rec_path.read_text(encoding="utf-8"))
 
 
 def discover_cells_by_seed(root: Path = AUDIT_ROOT) -> dict[tuple, list[dict]]:
@@ -48,7 +48,7 @@ def discover_cells_by_seed(root: Path = AUDIT_ROOT) -> dict[tuple, list[dict]]:
     out: dict[tuple, list[dict]] = {}
     for rf in iter_record_files(root):
         try:
-            recs = json.loads(rf.path.read_text())
+            recs = json.loads(rf.path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001 - a partial write must not kill a report
             continue
         if recs:

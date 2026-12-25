@@ -178,7 +178,7 @@ def update_results_md(rows: list[dict], path: str | Path = "RESULTS.md", notes: 
     if notes:
         lines += ["", "### Run notes", notes]
     lines.append("")
-    path.write_text("\n".join(lines))
+    path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def _parse_existing_rows(path: Path) -> dict:
@@ -203,7 +203,7 @@ def _parse_existing_rows(path: Path) -> dict:
         return rows
     header: list[str] | None = None
     task = "graph-classification"
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line.startswith("|"):
             header = None          # a non-table line ends the current table
@@ -252,4 +252,4 @@ def update_progress_md(
     lines += ["", "## Blockers", ""]
     lines += [f"- {b}" for b in blockers] or ["_None._"]
     lines.append("")
-    path.write_text("\n".join(lines))
+    path.write_text("\n".join(lines), encoding="utf-8")

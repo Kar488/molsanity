@@ -32,7 +32,7 @@ def _timestamp() -> str:
 
 
 def _load_config(path: str) -> dict:
-    return yaml.safe_load(Path(path).read_text())
+    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
 
 
 def _rationale_md(fp: dict) -> str:
@@ -521,7 +521,7 @@ def run_cell(cell: dict, cfg: dict, split_kind: str, log, ts: str) -> dict:
     (rec_dir / "records.json").write_text(
         json.dumps([asdict(r) for r in records], indent=2, default=str)
     )
-    (rec_dir / "aggregate.json").write_text(json.dumps(agg, indent=2, default=str))
+    (rec_dir / "aggregate.json").write_text(json.dumps(agg, indent=2, default=str), encoding="utf-8")
     # The per-molecule cache exists only to survive an interrupted audit. Once
     # records.json is on disk the cell is complete, and leaving the partials
     # behind would put a second, half-readable copy of every record in the
@@ -673,7 +673,7 @@ def main(argv=None):
                     tb = traceback.format_exc()
                     err_path = Path("logs") / f"error_{cell_id}_{ts}.log"
                     err_path.parent.mkdir(parents=True, exist_ok=True)
-                    err_path.write_text(tb)
+                    err_path.write_text(tb, encoding="utf-8")
                     ledger.record({**cell, "split": split_kind, "seed": seed}, "failed", f"{exc} (see {err_path})")
                     blockers.append(f"{cell_id}: FAILED {exc}")
                     log.error("[cell %s] FAILED — %s (traceback -> %s)", cell_id, exc, err_path)
@@ -734,7 +734,7 @@ def main(argv=None):
                  ab["n_signals"], len(all_recs))
 
         fp = faber_partition(all_recs)
-        Path("RATIONALE_USE.md").write_text(_rationale_md(fp))
+        Path("RATIONALE_USE.md").write_text(_rationale_md(fp), encoding="utf-8")
         log.info("Wrote RATIONALE_USE.md (%d molecules where the model reads "
                  "the ground truth, %d anti-aligned despite that)",
                  fp["n_uses_rationale"],

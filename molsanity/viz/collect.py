@@ -150,7 +150,7 @@ def _write_index(dest_root: Path, key_files, summary_files, cell_files) -> None:
     if not cell_files:
         lines.append("| _(none yet)_ | |")
     lines.append("")
-    (dest_root / "INDEX.md").write_text("\n".join(lines))
+    (dest_root / "INDEX.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 def main() -> None:

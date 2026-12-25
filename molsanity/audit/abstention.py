@@ -155,7 +155,7 @@ def write_abstention_md(records, out_path: str | Path = "ABSTENTION.md",
         L += ["_No molecule carries both a ground-truth score and an abstention "
               "signal, so no curve can be computed. This needs Tier-1 cells with "
               "per-molecule records._", ""]
-        out.write_text("\n".join(L) + "\n")
+        out.write_text("\n".join(L) + "\n", encoding="utf-8")
         return {"signals": [], "n_signals": 0}
 
     L += ["The audit cannot tell a practitioner which attributor to pick without "
@@ -238,7 +238,7 @@ def write_abstention_md(records, out_path: str | Path = "ABSTENTION.md",
           "such transfer fails across splits, so the assumption is stated here "
           "rather than relied on silently.", ""]
 
-    out.write_text("\n".join(L) + "\n")
+    out.write_text("\n".join(L) + "\n", encoding="utf-8")
     log.info("Wrote %s (%d signals ranked)", out, len(ranked))
     return {"signals": [{k: v for k, v in d.items() if k != "curve"}
                         for d in ranked], "n_signals": len(ranked)}
@@ -260,7 +260,7 @@ def load_all_records(root: str | Path = "artifacts/audit") -> list[dict]:
     out: list[dict] = []
     for rf in iter_record_files(root):
         try:
-            recs = json.loads(rf.path.read_text())
+            recs = json.loads(rf.path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001 - a partial write must not kill the run
             continue
         for r in recs:

@@ -67,7 +67,7 @@ def main(argv=None) -> int:
     out = summarise(key)
     out["source"] = str(args.key)
     args.json.parent.mkdir(parents=True, exist_ok=True)
-    args.json.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
+    args.json.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"{out['n_pair_key_total']} pair-key entries over "
           f"{out['n_endpoints']} endpoints, "
           f"{out['n_molecules_total']} distinct molecules "

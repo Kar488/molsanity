@@ -141,7 +141,7 @@ def load_arms(root: Path | str = CROSSED_ROOT,
         if len(parts) != 4:
             continue
         try:
-            recs = json.loads(rf.path.read_text())
+            recs = json.loads(rf.path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001 - a partial write must not kill a report
             continue
         recs = [r for r in recs if isinstance(r, dict)]
@@ -774,7 +774,7 @@ def prediction_consensus(root: Path | str = CROSSED_ROOT,
             continue
         dataset, backbone, attributor, split = parts
         try:
-            recs = json.loads(rf.path.read_text())
+            recs = json.loads(rf.path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             continue
         vec = tuple((r.get("graph_id"), r.get("pred")) for r in recs)
@@ -914,8 +914,8 @@ def revalidation(reval_root: Path | str = REVALIDATION_ROOT,
             if rf_old is None:
                 continue
             try:
-                old = json.loads(rf_old.path.read_text())
-                new = json.loads(rf_new.path.read_text())
+                old = json.loads(rf_old.path.read_text(encoding="utf-8"))
+                new = json.loads(rf_new.path.read_text(encoding="utf-8"))
             except Exception:  # noqa: BLE001
                 continue
             diffs[(parts[1], rf_new.seed)] = {
@@ -1040,7 +1040,7 @@ def schema_provenance(parent: Path | str = _RESULTS / "artifacts",
         per_seed: dict = {}
         for path in sorted(Path(root).glob("*/seed-*/records.json")):
             try:
-                recs = json.loads(path.read_text())
+                recs = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
                 continue
             if not recs:
@@ -1107,8 +1107,8 @@ def reproduction_diff(committed: Path | str, recomputed: Path | str,
         if not old_path.exists():
             missing.append(str(rel))
             continue
-        old = json.loads(old_path.read_text())
-        new = json.loads(path.read_text())
+        old = json.loads(old_path.read_text(encoding="utf-8"))
+        new = json.loads(path.read_text(encoding="utf-8"))
         if not old or not new or len(old) != len(new):
             missing.append(f"{rel} (length {len(old)} vs {len(new)})")
             continue
@@ -1184,7 +1184,7 @@ def predictive_quality(root: Path | str = CROSSED_ROOT) -> dict:
              or re.fullmatch(r"RESULTS_seed\d+\.md", p.name)]
     for path in paths:
         header: list[str] | None = None
-        for line in path.read_text().splitlines():
+        for line in path.read_text(encoding="utf-8").splitlines():
             if not line.startswith("|"):
                 continue
             parts = [c.strip() for c in line.strip("|").split("|")]

@@ -216,10 +216,10 @@ def main(argv=None) -> int:
     res = build(sr.per_seed_report())
 
     if args.json:
-        Path(args.json).write_text(json.dumps(res, indent=2, default=str))
+        Path(args.json).write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
     md = markdown(res)
     if args.markdown:
-        Path(args.markdown).write_text(md)
+        Path(args.markdown).write_text(md, encoding="utf-8")
     print(md)
     return 0
 

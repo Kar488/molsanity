@@ -277,7 +277,7 @@ def main(argv=None) -> int:
         ap.error(f"unknown attributor(s): {_unknown}; "
                  f"known: {sorted(_ALL_ATTRIBUTORS)}")
 
-    cfg = yaml.safe_load((args.run / f"{args.run.name}.yaml").read_text())
+    cfg = yaml.safe_load((args.run / f"{args.run.name}.yaml").read_text(encoding="utf-8"))
     model_cfg = cfg["model"]
     ig_steps = cfg.get("budget", {}).get("ig_steps", 25)
     endpoints = args.endpoint or list(DATASETS)
@@ -364,7 +364,7 @@ def main(argv=None) -> int:
                     for a in scored))
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
+        args.json.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print()
     if scored:
         print(f"arms scored {len(scored)}; above floor {FLOOR}: "

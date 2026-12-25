@@ -61,7 +61,7 @@ def collect(run_dir: Path) -> tuple[list[dict], dict]:
     for path in sorted(run_dir.glob("*.json")):
         if path.name in ("config.json", "eval_set_stats.json"):
             continue
-        blob = json.loads(path.read_text())
+        blob = json.loads(path.read_text(encoding="utf-8"))
         agg = blob.get("aggregate") or {}
         arm = (blob["dataset"], blob["backbone"], blob["attributor"])
         by_arm[arm][blob["split"]] = agg
@@ -154,10 +154,10 @@ def main(argv=None) -> int:
 
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
+        args.json.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if args.markdown:
         args.markdown.parent.mkdir(parents=True, exist_ok=True)
-        args.markdown.write_text(body)
+        args.markdown.write_text(body, encoding="utf-8")
     print(body)
     return 0
 

@@ -58,7 +58,7 @@ def main() -> int:
     out = rep.to_dict()
     text = json.dumps(out, indent=2, default=float)
     if args.json:
-        Path(args.json).write_text(text + "\n")
+        Path(args.json).write_text(text + "\n", encoding="utf-8")
     print(text)
 
     # A short human summary after the JSON, naming only what was measured.

@@ -117,7 +117,7 @@ def load(roots: list[Path]) -> dict[tuple, dict]:
                     continue
                 sd = int(seed_dir.name.split("-")[1])
                 cells[(root.name, ds, bb, at, sp, sd)] = json.loads(
-                    agg.read_text())
+                    agg.read_text(encoding="utf-8"))
     return cells
 
 
@@ -463,7 +463,7 @@ def main(argv=None) -> int:
     R["faith_field"] = a.faith
     print(report(R))
     if a.json:
-        Path(a.json).write_text(json.dumps(R, indent=2, sort_keys=True))
+        Path(a.json).write_text(json.dumps(R, indent=2, sort_keys=True), encoding="utf-8")
         print(f"wrote {a.json}", file=sys.stderr)
     return 0
 

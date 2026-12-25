@@ -85,7 +85,7 @@ def _verify_or_record_checksum(spec: DatasetSpec, dataset, cache_dir: Path) -> s
     checksum = dataset_checksum(dataset)
     stamp = cache_dir / "checksum.sha256"
     if stamp.exists():
-        prev = stamp.read_text().strip()
+        prev = stamp.read_text(encoding="utf-8").strip()
         if prev != checksum:
             log.warning(
                 "%s checksum changed (%s -> %s); data cache may have been "
@@ -94,7 +94,7 @@ def _verify_or_record_checksum(spec: DatasetSpec, dataset, cache_dir: Path) -> s
             )
     else:
         cache_dir.mkdir(parents=True, exist_ok=True)
-        stamp.write_text(checksum)
+        stamp.write_text(checksum, encoding="utf-8")
         log.info("%s checksum recorded: %s", spec.name, checksum[:12])
     return checksum
 

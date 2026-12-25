@@ -308,7 +308,7 @@ def main() -> int:
     args = ap.parse_args()
 
     path = Path(args.path)
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     block = build()
 
     if BEGIN in text and END in text:
@@ -326,7 +326,7 @@ def main() -> int:
         print("RESULTS.md: crossed-results block up to date")
         return 0
 
-    path.write_text(new)
+    path.write_text(new, encoding="utf-8")
     print("wrote the crossed-results block into RESULTS.md")
     return 0
 

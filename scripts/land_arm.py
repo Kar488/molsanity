@@ -46,7 +46,7 @@ REPO = Path(__file__).resolve().parent.parent
 
 
 def _seeds(config: Path) -> list:
-    cfg = yaml.safe_load(config.read_text())
+    cfg = yaml.safe_load(config.read_text(encoding="utf-8"))
     return list(cfg.get("seeds", [cfg.get("seed", 0)]))
 
 
@@ -58,7 +58,7 @@ def _planned_cells(config: Path) -> list[str]:
     the rest, so an on-disk check passes a half-finished arm. The planned set
     is what a complete run means.
     """
-    cfg = yaml.safe_load(config.read_text())
+    cfg = yaml.safe_load(config.read_text(encoding="utf-8"))
     splits = [cfg.get("split", {}).get("kind", "scaffold")]
     splits += [s for s in (cfg.get("extra_splits") or []) if s not in splits]
     out = []
@@ -107,7 +107,7 @@ def check(run: Path, config_name: str) -> tuple[bool, list[str]]:
                 problems.append(f"{cell.name}: missing seed-{seed} records")
                 continue
             try:
-                if not json.loads(recs.read_text()):
+                if not json.loads(recs.read_text(encoding="utf-8")):
                     problems.append(f"{cell.name}/seed-{seed}: empty records")
             except Exception as exc:  # noqa: BLE001
                 problems.append(f"{cell.name}/seed-{seed}: unreadable ({exc})")
@@ -234,7 +234,7 @@ def ledger_failures(run: Path) -> list[str]:
         if not p.exists():
             continue
         try:
-            blob = json.loads(p.read_text())
+            blob = json.loads(p.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             continue
         rows = blob if isinstance(blob, list) else blob.get("cells", [])
@@ -326,7 +326,7 @@ def reproduction_controls(run: Path, name: str) -> list[tuple[Path, dict]]:
             continue
         for p in sorted(root.glob(CONTROL_GLOB)):
             try:
-                blob = json.loads(p.read_text())
+                blob = json.loads(p.read_text(encoding="utf-8"))
             except Exception:  # noqa: BLE001
                 continue
             counts = _diff_block(blob)
@@ -417,8 +417,8 @@ def land(run: Path, name: str, config_name: str, dry: bool,
                 # anything was wrong. Merge by cell instead: the run's rows
                 # replace the arm's for the cells it landed, and the arm keeps
                 # the rest.
-                merged = _merge_matrix((dest / as_name).read_text(),
-                                       src.read_text())
+                merged = _merge_matrix((dest / as_name).read_text(encoding="utf-8"),
+                                       src.read_text(encoding="utf-8"))
             print(f"  {'would copy' if dry else 'copy'} {as_name}"
                   + ("" if merged is None else " (merged by cell)"))
             if not dry:
@@ -426,7 +426,7 @@ def land(run: Path, name: str, config_name: str, dry: bool,
                 if merged is None:
                     shutil.copy2(src, dest / as_name)
                 else:
-                    (dest / as_name).write_text(merged)
+                    (dest / as_name).write_text(merged, encoding="utf-8")
     return moved
 
 

@@ -61,7 +61,7 @@ def _failed(root: Path) -> int | None:
         if not p.exists():
             continue
         try:
-            blob = json.loads(p.read_text())
+            blob = json.loads(p.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             return None
         rows = blob if isinstance(blob, list) else blob.get("cells", [])
@@ -119,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     block = build(parent)
     path = Path(args.progress)
-    text = path.read_text() if path.exists() else "# PROGRESS.md\n"
+    text = path.read_text(encoding="utf-8") if path.exists() else "# PROGRESS.md\n"
     if BEGIN in text and END in text:
         head, rest = text.split(BEGIN, 1)
         _old, tail = rest.split(END, 1)
@@ -133,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(f"{path}: arm index up to date")
         return 0
-    path.write_text(new)
+    path.write_text(new, encoding="utf-8")
     print(f"wrote the arm index into {path}")
     return 0
 

@@ -47,17 +47,17 @@ def stage(
     payload_path = out_dir / "payload.json"
 
     if done.exists():
-        prev = done.read_text().strip()
+        prev = done.read_text(encoding="utf-8").strip()
         if prev == cfg_hash and payload_path.exists():
-            payload = json.loads(payload_path.read_text())
+            payload = json.loads(payload_path.read_text(encoding="utf-8"))
             log.info("[stage %s] cache hit (%s) — skipping", name, cfg_hash)
             return StageResult(name, cfg_hash, True, str(out_dir), payload)
         log.info("[stage %s] config changed (%s -> %s) — rerunning", name, prev, cfg_hash)
 
     log.info("[stage %s] running (%s)", name, cfg_hash)
     payload = fn(out_dir)
-    payload_path.write_text(json.dumps(payload, indent=2, default=str))
-    done.write_text(cfg_hash)
+    payload_path.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
+    done.write_text(cfg_hash, encoding="utf-8")
     return StageResult(name, cfg_hash, False, str(out_dir), payload)
 
 

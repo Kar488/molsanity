@@ -80,7 +80,7 @@ def load_spreads(path: Path = SEED_VARIANCE) -> dict[str, dict[tuple, Spread]]:
     if not Path(path).is_file():
         return out
     section = None
-    for line in Path(path).read_text().splitlines():
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
             section = line[3:].strip()
             out.setdefault(section, {})

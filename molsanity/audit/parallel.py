@@ -222,7 +222,7 @@ def _cache_dir_is_for(cache_dir: Path, cache_key: dict) -> bool:
     cache and removed rather than read.
     """
     try:
-        return json.loads((cache_dir / "key.json").read_text()) == cache_key
+        return json.loads((cache_dir / "key.json").read_text(encoding="utf-8")) == cache_key
     except Exception:  # noqa: BLE001 - absent or unreadable is "not ours"
         return False
 
@@ -249,7 +249,7 @@ def _cache_read(cache_dir: Path | None, cache_key: dict, indices, skip) -> dict:
         if i == skip:
             continue
         try:
-            payload = json.loads((cache_dir / f"{i}.json").read_text())
+            payload = json.loads((cache_dir / f"{i}.json").read_text(encoding="utf-8"))
             out[i] = MoleculeAuditRecord(**payload)
         except Exception:  # noqa: BLE001 - a torn or absent entry is recomputed
             continue
@@ -267,7 +267,7 @@ def _cache_write(cache_dir: Path | None, index: int, record) -> None:
         return
     tmp = cache_dir / f".{index}.json.tmp"
     try:
-        tmp.write_text(json.dumps(asdict(record), default=str))
+        tmp.write_text(json.dumps(asdict(record), default=str), encoding="utf-8")
         tmp.replace(cache_dir / f"{index}.json")
     except Exception:  # noqa: BLE001 - the cache is an optimisation only
         log.debug("could not cache molecule %s", index, exc_info=True)
@@ -318,7 +318,7 @@ def parallel_audit(*, attributor, dataset, indices, workers: int, model,
     todo = [i for i in indices if i not in cached]
     if cache_dir is not None:
         cache_dir.mkdir(parents=True, exist_ok=True)
-        (cache_dir / "key.json").write_text(json.dumps(cache_key, default=str))
+        (cache_dir / "key.json").write_text(json.dumps(cache_key, default=str), encoding="utf-8")
         if cached:
             log.info("resuming: %d of %d molecules already recorded",
                      len(cached), len(indices))

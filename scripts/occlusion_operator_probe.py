@@ -134,7 +134,7 @@ def main(argv=None) -> int:
     print(f"{'dataset':14s} {'':3s}      zeroing   deleting   ratio")
     res = run(names, args.limit)
     if args.json:
-        Path(args.json).write_text(json.dumps(res, indent=2))
+        Path(args.json).write_text(json.dumps(res, indent=2), encoding="utf-8")
         print(f"\nwrote {args.json}")
     return 0
 

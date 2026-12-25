@@ -14,7 +14,7 @@ import re, sys, pathlib
 
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 IMPL_ONLY = "--impl" in sys.argv[1:]
-src = pathlib.Path(ARGS[0]).read_text()
+src = pathlib.Path(ARGS[0]).read_text(encoding="utf-8")
 # strip comment-only and trailing comments (not \%)
 lines = []
 for i, ln in enumerate(src.splitlines(), 1):

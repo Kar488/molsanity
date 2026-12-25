@@ -139,7 +139,7 @@ def cell_means_from_records(arms: Iterable[str],
         if len(parts) != 4 or parts[0] not in arms:
             continue
         try:
-            recs = json.loads(rf.path.read_text())
+            recs = json.loads(rf.path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001 - a partial write must not kill a report
             continue
         row = dict(zip(("dataset", "backbone", "attributor", "split"), parts))

@@ -383,15 +383,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json")
     args = ap.parse_args(argv)
 
-    A = analyse(json.loads(Path(args.result).read_text()))
+    A = analyse(json.loads(Path(args.result).read_text(encoding="utf-8")))
     # Dispatch on the document the result names, not on a flag: the narrative
     # is a property of which test ran, and must not be selectable.
     text = (report_transfer(A) if A.get("shift_split") == "motif"
             else report(A))
     if args.markdown:
-        Path(args.markdown).write_text(text + "\n")
+        Path(args.markdown).write_text(text + "\n", encoding="utf-8")
     if args.json:
-        Path(args.json).write_text(json.dumps(A, indent=2) + "\n")
+        Path(args.json).write_text(json.dumps(A, indent=2) + "\n", encoding="utf-8")
     print(text)
     return 0
 

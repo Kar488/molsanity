@@ -56,7 +56,7 @@ def planned_cells(config: Path) -> list[str]:
     disagreed, a merge could satisfy this script and then be refused at
     landing, or worse, pass both while meaning different things.
     """
-    cfg = yaml.safe_load(config.read_text())
+    cfg = yaml.safe_load(config.read_text(encoding="utf-8"))
     splits = [cfg.get("split", {}).get("kind", "scaffold")]
     splits += [s for s in (cfg.get("extra_splits") or []) if s not in splits]
     out = []
@@ -113,7 +113,7 @@ def check(runs: list[Path], config: Path, seeds: list) -> tuple[dict, list[str]]
                 problems.append(f"{name}: missing seed-{seed} records")
                 continue
             try:
-                if not json.loads(recs.read_text()):
+                if not json.loads(recs.read_text(encoding="utf-8")):
                     problems.append(f"{name}/seed-{seed}: empty records")
             except Exception as exc:  # noqa: BLE001
                 problems.append(f"{name}/seed-{seed}: unreadable ({exc})")
@@ -130,7 +130,7 @@ def merge_ledgers(runs: list[Path], out: Path) -> dict:
             if not p.exists():
                 continue
             try:
-                blob = json.loads(p.read_text())
+                blob = json.loads(p.read_text(encoding="utf-8"))
             except Exception:  # noqa: BLE001
                 continue
             got = blob if isinstance(blob, list) else blob.get("cells", [])
@@ -142,7 +142,7 @@ def merge_ledgers(runs: list[Path], out: Path) -> dict:
             break
     ledger = {"cells": rows}
     (out / "artifacts").mkdir(parents=True, exist_ok=True)
-    (out / "artifacts" / "ledger.json").write_text(json.dumps(ledger, indent=2))
+    (out / "artifacts" / "ledger.json").write_text(json.dumps(ledger, indent=2), encoding="utf-8")
     return ledger
 
 
@@ -184,7 +184,7 @@ def write_provenance(out: Path, owner: dict[str, Path], runs: list[Path],
     if failures:
         lines += ["", "```"] + failures + ["```"]
     lines.append("")
-    (out / "RESULTS.md").write_text("\n".join(lines))
+    (out / "RESULTS.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -218,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"no audit directory under {r}", file=sys.stderr)
         return 2
 
-    cfg = yaml.safe_load(config.read_text())
+    cfg = yaml.safe_load(config.read_text(encoding="utf-8"))
     seeds = list(cfg.get("seeds", [cfg.get("seed", 0)]))
 
     owner, problems = check(runs, config, seeds)

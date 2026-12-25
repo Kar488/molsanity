@@ -81,5 +81,5 @@ def write_benchmark_md(path: str | Path = "BENCHMARK.md", seed: int = 0) -> dict
         lines.append("_No cell has ≥2 attributors yet; add attributor rows to compare._")
 
     lines.append("")
-    Path(path).write_text("\n".join(lines))
+    Path(path).write_text("\n".join(lines), encoding="utf-8")
     return {"n_cells": len(cells), "n_rows": len(rows)}

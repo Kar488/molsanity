@@ -75,7 +75,7 @@ def load_cells(root: Path) -> dict[tuple, dict]:
                 seed = int(seed_dir.name.split("-", 1)[1])
             except ValueError:
                 continue
-            out[(*parts, seed)] = json.loads(agg.read_text())
+            out[(*parts, seed)] = json.loads(agg.read_text(encoding="utf-8"))
     return out
 
 
@@ -483,7 +483,7 @@ def main(argv=None) -> int:
     print(report(result))
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(result, indent=2, sort_keys=True))
+        args.json.write_text(json.dumps(result, indent=2, sort_keys=True), encoding="utf-8")
         print(f"\nwrote {args.json}")
     return 0
 

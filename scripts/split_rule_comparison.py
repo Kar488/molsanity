@@ -470,8 +470,8 @@ def main() -> int:
            "frac_val": FRAC_VAL, "seed": SEED, "rules": list(RULES),
            "datasets": rows}
     Path(args.json).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.json).write_text(json.dumps(res, indent=2) + "\n")
-    Path(args.md).write_text(report(res))
+    Path(args.json).write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+    Path(args.md).write_text(report(res), encoding="utf-8")
     print(f"wrote {args.json} and {args.md}")
     return 0
 

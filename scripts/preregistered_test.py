@@ -425,10 +425,10 @@ def main(argv=None) -> int:
     text = report(R)
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(R, indent=2, sort_keys=True) + "\n")
+        args.json.write_text(json.dumps(R, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if args.markdown:
         args.markdown.parent.mkdir(parents=True, exist_ok=True)
-        args.markdown.write_text(text)
+        args.markdown.write_text(text, encoding="utf-8")
     print(text)
     return 0
 

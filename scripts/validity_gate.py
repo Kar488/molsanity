@@ -74,7 +74,7 @@ def load_cells(root: Path) -> dict[tuple, dict]:
             continue
         dataset, backbone, attributor, split = parts
         try:
-            recs = json.loads(records.read_text())
+            recs = json.loads(records.read_text(encoding="utf-8"))
         except Exception:
             continue
         if not isinstance(recs, list):
@@ -701,7 +701,7 @@ def main() -> int:
     print(text)
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.out).write_text(text)
+        Path(args.out).write_text(text, encoding="utf-8")
         print(f"\nwrote {args.out}")
     return 0
 

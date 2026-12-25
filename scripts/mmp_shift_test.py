@@ -216,7 +216,7 @@ def landed_fidelity(landed: Path, dataset_name: str, backbone: str,
             agg = sd / "aggregate.json"
             if not agg.is_file():
                 continue
-            A = json.loads(agg.read_text())
+            A = json.loads(agg.read_text(encoding="utf-8"))
             # An aggregate entry is a summary dict, not a scalar: the cell-mean
             # is its "mean" field. Reading the dict as a number is the bug this
             # comment exists to stop being reintroduced.
@@ -517,7 +517,7 @@ def main(argv=None) -> int:
     out_json = args.json.resolve() if args.json else None
     out_md = args.md.resolve() if args.md else None
     cfg_path = (args.config or (run / f"{run.name}.yaml")).resolve()
-    cfg = yaml.safe_load(cfg_path.read_text())
+    cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
 
     # Dataset loading resolves `data/` against the working directory, so the
     # scoring must happen where the run happened -- same symlink, same files,
@@ -530,11 +530,11 @@ def main(argv=None) -> int:
                        "seeds": cfg.get("seeds", [cfg.get("seed", 0)])})
     if out_json:
         out_json.parent.mkdir(parents=True, exist_ok=True)
-        out_json.write_text(json.dumps(A, indent=2, sort_keys=True) + "\n")
+        out_json.write_text(json.dumps(A, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     md = report(A)
     if out_md:
         out_md.parent.mkdir(parents=True, exist_ok=True)
-        out_md.write_text(md + "\n")
+        out_md.write_text(md + "\n", encoding="utf-8")
     print()
     print(_verdict(A))
     return 0

@@ -89,7 +89,7 @@ def write_seed_variance_md(rows, out_path: str | Path = "SEED_VARIANCE.md") -> d
               "computed. Set `seeds: [0, 1, 2]` in the config to populate this "
               "file. A single-seed run is reported as such rather than as a "
               "standard deviation of zero._", ""]
-        out.write_text("\n".join(L))
+        out.write_text("\n".join(L), encoding="utf-8")
         return summary
 
     n_seeds = max(c["n_seeds"] for c in summary["cells"])
@@ -115,7 +115,7 @@ def write_seed_variance_md(rows, out_path: str | Path = "SEED_VARIANCE.md") -> d
         L += ["", f"Median across-seed sd: **{st.median(sds):.3f}**  ·  "
                   f"worst cell: **{max(sds):.3f}**", ""]
 
-    out.write_text("\n".join(L) + "\n")
+    out.write_text("\n".join(L) + "\n", encoding="utf-8")
     log.info("Wrote %s (%d cells with >1 seed)", out, summary["n_cells"])
     return summary
 

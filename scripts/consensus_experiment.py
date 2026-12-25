@@ -271,7 +271,7 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     global ALLOW_RESULTS_WRITE
     ALLOW_RESULTS_WRITE = args.allow_results_write
-    cfg = yaml.safe_load(Path(args.config).read_text())
+    cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
     methods = tuple(m.strip() for m in args.methods.split(",") if m.strip())
 
     result = run_cell(args.dataset, args.backbone, args.split, args.seed, cfg,
@@ -296,7 +296,7 @@ def main() -> int:
 
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.out).write_text(json.dumps(result, indent=2, sort_keys=True))
+        Path(args.out).write_text(json.dumps(result, indent=2, sort_keys=True), encoding="utf-8")
         print(f"\nwrote {args.out}")
     return 0
 

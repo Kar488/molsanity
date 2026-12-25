@@ -106,7 +106,7 @@ def load_sign_recount(root: Path | str) -> dict | None:
     if not path.exists():
         return None
     try:
-        blob = json.loads(path.read_text())
+        blob = json.loads(path.read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001
         return None
     counts = blob.get("counts")
@@ -204,7 +204,7 @@ def tie_reachability(records_root: Path | str, dataset_name: str,
     ids: set[int] = set()
     for rf in iter_record_files(Path(records_root)):
         try:
-            recs = _json.loads(rf.path.read_text())
+            recs = _json.loads(rf.path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             continue
         for r in recs:
@@ -260,7 +260,7 @@ def recount(config_path: Path | str, ckpt_root: Path | str,
     from ..attributors import build_attributor
     from ..models import train_model
 
-    cfg_all = yaml.safe_load(Path(config_path).read_text())
+    cfg_all = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
     wanted = None if attributors is None else set(attributors)
 
     # Cells as the arm declared them, grouped by what a checkpoint is keyed
@@ -425,7 +425,7 @@ def main(argv: list[str] | None = None) -> int:
     # datasets come from the config for the same reason the cells do: an arm
     # on another dataset would otherwise record an empty checkpoint list and
     # still claim to have been re-derived from cached checkpoints.
-    cfg_all = yaml.safe_load(Path(args.config).read_text())
+    cfg_all = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
     loaded = {}
     for ds in sorted({c.get("dataset") for c in cfg_all.get("cells", [])
                       if c.get("dataset")}):

@@ -70,7 +70,7 @@ def write_manifest(root: Path = CKPT_ROOT) -> tuple[Path, Path]:
     rows = scan_checkpoints(root)
     json_path = root / "MANIFEST.json"
     md_path = root / "MANIFEST.md"
-    json_path.write_text(json.dumps(rows, indent=2) + "\n")
+    json_path.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
 
     n_cls = sum(1 for r in rows if r["task"] == "graph-classification")
     n_reg = sum(1 for r in rows if r["task"] == "graph-regression")
@@ -102,13 +102,13 @@ def write_manifest(root: Path = CKPT_ROOT) -> tuple[Path, Path]:
             f"| {_fmt(r['temperature'])} | {'✓' if r['has_early'] else '—'} |"
         )
     lines.append("")
-    md_path.write_text("\n".join(lines))
+    md_path.write_text("\n".join(lines), encoding="utf-8")
     return md_path, json_path
 
 
 def main() -> None:
     md_path, json_path = write_manifest()
-    rows = json.loads(json_path.read_text())
+    rows = json.loads(json_path.read_text(encoding="utf-8"))
     print(f"Wrote {md_path} and {json_path} ({len(rows)} checkpoints).")
 
 

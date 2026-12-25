@@ -103,7 +103,7 @@ def load_direction_cells(root: Path | str = DIRECTION_ROOT,
         if len(parts) != 4:
             continue
         try:
-            recs = json.loads(rf.path.read_text())
+            recs = json.loads(rf.path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001 - a partial write must not kill a report
             continue
         recs = [r for r in recs if isinstance(r, dict)]
@@ -264,7 +264,7 @@ def single_sign_share(root: Path | str = DIRECTION_ROOT,
             continue
         attributor = parts[2]
         try:
-            recs = json.loads(rf.path.read_text())
+            recs = json.loads(rf.path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             continue
         for r in recs:
@@ -310,7 +310,7 @@ def single_sign_by_cell(root: Path | str = DIRECTION_ROOT,
             continue
         _ds, _bb, attributor, split = parts
         try:
-            recs = json.loads(rf.path.read_text())
+            recs = json.loads(rf.path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             continue
         key = f"{attributor}|{split}|{rf.seed}"
@@ -402,7 +402,7 @@ def nearest_tie_margin(root: Path | str = DIRECTION_ROOT,
     best = None
     for rf in iter_record_files(Path(root)):
         try:
-            recs = json.loads(rf.path.read_text())
+            recs = json.loads(rf.path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             continue
         for r in recs:
@@ -439,7 +439,7 @@ def max_weighted_chance(root: Path | str = DIRECTION_ROOT) -> float | None:
     best = None
     for rf in iter_record_files(Path(root)):
         try:
-            recs = json.loads(rf.path.read_text())
+            recs = json.loads(rf.path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             continue
         for r in recs:
@@ -466,7 +466,7 @@ def regression_quality(root: Path | str = DIRECTION_ROOT) -> dict:
         return {}
     out: dict[tuple, tuple] = {}
     header: list[str] | None = None
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         if not line.startswith("|"):
             continue
         parts = [c.strip() for c in line.strip("|").split("|")]
@@ -514,7 +514,7 @@ def single_sign_branches(root: Path | str = DIRECTION_ROOT,
             continue
         dataset, backbone, attributor, split = parts
         try:
-            recs = json.loads(rf.path.read_text())
+            recs = json.loads(rf.path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             continue
         at_chance = at_inv = varying = 0
@@ -567,7 +567,7 @@ def edge_on_sign_varying(root: Path | str = DIRECTION_ROOT,
             continue
         _ds, backbone, attributor, split = parts
         try:
-            recs = json.loads(rf.path.read_text())
+            recs = json.loads(rf.path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             continue
         kept = []
@@ -623,7 +623,7 @@ def backfill_direction_columns(root: Path | str = DIRECTION_ROOT) -> int:
         if not agg.exists():
             continue
         try:
-            a = json.loads(agg.read_text())
+            a = json.loads(agg.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001 - a bad artifact must not kill the backfill
             continue
         parts = rf.cell_id.split("__")

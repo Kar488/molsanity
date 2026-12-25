@@ -138,7 +138,7 @@ def _cliff_items(args):
     if not kp.exists():
         return None
     key = (json.loads(gzip.open(kp, "rt").read()) if kp.suffix == ".gz"
-           else json.loads(kp.read_text()))
+           else json.loads(kp.read_text(encoding="utf-8")))
     out = []
     for _target, blk in sorted(key["targets"].items()):
         for pair in blk["pairs"]:
@@ -272,7 +272,7 @@ def main() -> int:
             if len(parts) < 4:
                 continue
             try:
-                j = json.loads(f.read_text())
+                j = json.loads(f.read_text(encoding="utf-8"))
             except Exception:
                 continue
             g = (j.get("aggregate") or {}).get("gt_auroc", {}).get("mean")
@@ -289,7 +289,7 @@ def main() -> int:
 
     out = {"post_hoc": True, "not_a_hypothesis_test": True, "keys": results,
            "measured_localisation": measured}
-    Path(args.json).write_text(json.dumps(out, indent=2) + "\n")
+    Path(args.json).write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
 
     lines = [
         "# Where each answer key puts its atoms",
@@ -364,7 +364,7 @@ def main() -> int:
             bs = f"{bi:.3f}" if bi is not None and bi == bi else "—"
             lines.append(f"| {a} | {v['n']} | {v['mean_gt_auroc']:.3f} | {bs} |")
         lines.append("")
-    Path(args.markdown).write_text("\n".join(lines))
+    Path(args.markdown).write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
     return 0
 

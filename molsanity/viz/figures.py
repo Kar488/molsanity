@@ -138,6 +138,6 @@ def molecule_attribution_svg(
         return None
     drawer.FinishDrawing()
     svg = drawer.GetDrawingText()
-    out_path.write_text(svg)
+    out_path.write_text(svg, encoding="utf-8")
     log.info("Wrote molecule attribution SVG: %s (GT atoms: %s)", out_path, gt_atoms)
     return str(out_path)

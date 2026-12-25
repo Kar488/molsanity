@@ -68,8 +68,8 @@ def load(root: Path) -> dict[tuple, dict]:
             except (ValueError, IndexError):
                 continue
             out[(*parts, seed)] = {
-                "records": json.loads(recs.read_text()),
-                "aggregate": json.loads(agg.read_text()) if agg.exists() else {},
+                "records": json.loads(recs.read_text(encoding="utf-8")),
+                "aggregate": json.loads(agg.read_text(encoding="utf-8")) if agg.exists() else {},
             }
     return out
 
@@ -256,7 +256,7 @@ def reference_control(cells: dict, ref_root: Path) -> dict:
                         seed = int(sd.name.split("-", 1)[1])
                     except (ValueError, IndexError):
                         continue
-                    ref[(*parts, seed)] = json.loads(agg.read_text())
+                    ref[(*parts, seed)] = json.loads(agg.read_text(encoding="utf-8"))
     common = sorted(set(cells) & set(ref))
     out: dict = {"reference_root": str(ref_root), "n_reference_cells": len(ref),
                  "n_comparable": len(common), "fields": {}}
@@ -581,7 +581,7 @@ def main(argv=None) -> int:
     print(report(R))
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(R, indent=2, sort_keys=True))
+        args.json.write_text(json.dumps(R, indent=2, sort_keys=True), encoding="utf-8")
         print(f"\nwrote {args.json}")
     return 0
 

@@ -2752,3 +2752,24 @@ for the paper: localisation does not travel with architecture family. But it was
 reached by the sweep finishing, not by my reasoning, and the arm was never
 powered for a GPS-versus-AttentiveFP contrast in the first place — five targets
 is five independent units whatever the cell count says.
+
+### The audit crashed on Windows for an encoding default, not a bug in the science 2026-12-26
+
+Every attempt to run the fingerprint sweep on a Windows GPU box died within
+seconds of launch, always at the same place: `reporting.py::_parse_existing_rows`
+calls `path.read_text()` with no encoding, so Python used the platform default
+(cp1252) and raised `UnicodeDecodeError` on the first non-ASCII byte in
+`RESULTS.md`. The run had already completed a cell; the crash was in writing the
+summary, after the work.
+
+This never appears on Linux, where the default is already UTF-8, so the whole
+project carried it invisibly: 70 bare `read_text()` calls and 61 `write_text()`
+calls across `molsanity/` and `scripts/`. All are now explicit. Thirteen
+multi-line `write_text()` calls are not yet converted and are covered for now by
+setting `PYTHONUTF8=1` in the launch environment, which is a mitigation and not a
+fix; they are listed in TASKS.md.
+
+Worth recording for its own sake: the failure was silent from the outside. The
+process started, logged a clean preflight, completed a cell, and exited non-zero
+into a file nobody was reading. A launch that succeeds is not a run that runs,
+and three times in one session this was reported as though it were.

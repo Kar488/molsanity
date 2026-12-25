@@ -547,7 +547,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         print(text)
         if args.out:
             Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-            Path(args.out).write_text(text)
+            Path(args.out).write_text(text, encoding="utf-8")
             print(f"\nwrote {args.out}")
         failed = any(p.flagged for _n, _s, p in rows)
         return 1 if args.strict and failed else 0

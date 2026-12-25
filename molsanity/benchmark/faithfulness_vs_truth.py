@@ -345,7 +345,7 @@ def write_report(cells=None, path: str | Path = "BENCHMARK_GT.md",
         lines += _section(res, regime)
 
     lines += _conclusions(results)
-    Path(path).write_text("\n".join(lines) + "\n")
+    Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
     Path(path).with_suffix(".json").write_text(
         json.dumps(results, indent=2, default=float) + "\n")
     return {"results": results}

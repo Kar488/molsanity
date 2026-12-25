@@ -323,7 +323,7 @@ def write(path: str | Path = "results/AUDIT_ANALYSES.md") -> Path:
         direction_section(),
     ])
     out = Path(path)
-    out.write_text(body)
+    out.write_text(body, encoding="utf-8")
     return out
 
 

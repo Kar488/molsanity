@@ -116,7 +116,7 @@ def read_per_seed_auc(root: Path) -> dict[tuple, float]:
     the run wrote. Every attributor of a (cell, seed) shares the predictor, so
     all of that seed's rows carry the same AUC and the first one wins.
     """
-    txt = (root / "RESULTS.md").read_text()
+    txt = (root / "RESULTS.md").read_text(encoding="utf-8")
     out: dict[tuple, float] = {}
     for header, rows in D._md_tables(txt):
         if not {"dataset", "backbone", "split", "seed", "auc"} <= set(header):
@@ -150,7 +150,7 @@ def load_seeded_records(root: Path) -> dict[tuple, list[dict]]:
                 seed = float(seed_dir.name.split("-", 1)[1])
             except ValueError:
                 continue
-            out[(*parts, seed)] = json.loads(recs.read_text())
+            out[(*parts, seed)] = json.loads(recs.read_text(encoding="utf-8"))
     return out
 
 

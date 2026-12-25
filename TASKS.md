@@ -1935,3 +1935,11 @@ Open, in priority order:
   checkpoint models, so the arm must be re-run with the model saved. Cheap once
   the sweep releases the cores. **Owed before this is reported as a finding
   outside `results/PREREGISTRATION_cliff.md`.**
+
+- [ ] **Convert the remaining 13 multi-line `write_text()` calls to explicit
+      UTF-8.** The single-line forms were done mechanically on 2026-12-26 after a
+      cp1252 `UnicodeDecodeError` killed every Windows run; these were skipped
+      because a regex cannot safely rewrite a call spanning lines. Until then,
+      Windows runs need `PYTHONUTF8=1`, which is a mitigation rather than a fix.
+      Find them with:
+      `grep -rn "write_text(" molsanity/ scripts/ --include=*.py | grep -v encoding=`

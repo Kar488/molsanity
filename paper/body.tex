@@ -3694,15 +3694,39 @@ Localisation itself, declared as a secondary outcome before the data existed
 rather than reached for afterwards, is \cliffLevelMean{} over
 \cliffLevelN{} cell-runs with a 95\% interval of [\cliffLevelCILo{},
 \cliffLevelCIHi{}], exceeding chance in \cliffLevelAbove{} of them. The
-interval \ifCliffLevelExcludesChance sits clear of chance\else includes
-chance\fi{}.
+interval \ifCliffLevelBelowChance excludes chance \emph{from below}%
+\else\ifCliffLevelAboveChance sits clear of chance from above%
+\else includes chance\fi{}\fi{}.
+
+\ifCliffLevelBelowChance
+A significant result in the wrong direction is not the result the secondary
+outcome was declared to detect, and the obvious first explanation is a sign
+convention inverted somewhere in the adapter rather than anything about these
+molecules. Three measurements argue against that reading, and they are placed
+here rather than in the limitations because this is where a reader forms the
+suspicion. First, the same adapters recover planted ground truth on synthetic
+keys through the identical code path, GNNExplainer at \mutagGNNEGt{} on MUTAG,
+so the convention is not inverted in general. Second, the deficit is not shared
+equally: \ifCliffGnnNeverAboveChance{}GNNExplainer is above chance in
+\cliffGnnAbove{} of \cliffGnnN{} cell-runs here and in \somLocWorstAbove{} of
+\somLocWorstN{} on the metabolism key, maximum \cliffGnnMax{}, while\fi{} the
+gradient attributors sit much nearer chance, which a global sign error could not
+produce. \ifHasShuffledKey{}Third, and most directly, permuting which atoms the
+key labels raises the score on the weak arms: on a \shufNegativeArms{}-arm
+control the permuted key describes where the attribution points better than the
+real key does. An inverted sign would survive that permutation; pointing at the
+wrong atoms does not.\fi{} We therefore read the deficit as these models
+distributing importance away from the atoms the pair differs at, and report it
+as a property of the (model, key) pairing rather than of the attribution
+software.
+\fi{}
 
 \ifCliffConfirmed
 This is the real-molecule validation the framework has lacked. Its scope is the
 conditions tested: binding potency across five protein targets, matched pairs
 of at most three differing atoms, and only those pairs the model resolved.
 \else
-\ifCliffLevelExcludesChance
+\ifCliffLevelAboveChance
 Attributions localise the causal atoms above chance while the degradation of
 the reliability signal does not track the loss of that localisation. The signal
 is therefore not validated as a label-free warning on these data even though

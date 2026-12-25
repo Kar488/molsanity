@@ -3995,6 +3995,16 @@ def macros():
         add_flag("CliffConfirmed", _cl.get("outcome") == "confirmed")
         add_flag("CliffLevelExcludesChance",
                  bool(_s2.get("excludes_chance")))
+        # Direction, which "excludes chance" alone does not carry. The body
+        # rendered "attributions localise the causal atoms above chance" off the
+        # flag above while the interval excluded chance from *below*; a
+        # significant result in the wrong direction is not the same claim.
+        add_flag("CliffLevelBelowChance",
+                 bool(_s2.get("excludes_chance"))
+                 and float(_s2["mean"]) < 0.5)
+        add_flag("CliffLevelAboveChance",
+                 bool(_s2.get("excludes_chance"))
+                 and float(_s2["mean"]) > 0.5)
         # True only when the models actually discriminated. Guards the prose
         # from claiming a localisation result the ordering accuracy does not
         # license.
@@ -4005,6 +4015,8 @@ def macros():
         add_flag("HasCliff", False)
         add_flag("CliffConfirmed", False)
         add_flag("CliffLevelExcludesChance", False)
+        add_flag("CliffLevelBelowChance", False)
+        add_flag("CliffLevelAboveChance", False)
         add_flag("CliffOrderingAboveFloor", False)
         print(f"  cliff macros unavailable ({type(exc).__name__}: {exc})")
 

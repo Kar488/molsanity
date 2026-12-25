@@ -155,6 +155,16 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int,
                     help="operational only: stop after N cells. Never used to "
                          "select which cells count.")
+    ap.add_argument("--backbones", default=None,
+                    help="POST HOC ONLY. Comma-separated backbones to run "
+                         "instead of the five Pre-registration 6 fixes. The "
+                         "pre-registered result is computed from the five and "
+                         "nothing added here enters it; a run using this flag "
+                         "writes to a separate --out and is reported as post "
+                         "hoc. Added to test whether the AttentiveFP "
+                         "localisation effect is a property of attention or of "
+                         "that one architecture, which one attention backbone "
+                         "cannot distinguish.")
     args = ap.parse_args(argv)
 
     logging.basicConfig(
@@ -188,14 +198,21 @@ def main(argv=None) -> int:
     log.info("evaluation set: %d pairs over %d targets", total_pairs,
              len(TARGETS))
 
-    todo = [(t, b, a, s) for t in TARGETS for b in BACKBONES
+    backbones = ([b.strip() for b in args.backbones.split(",") if b.strip()]
+                 if args.backbones else BACKBONES)
+    if backbones != BACKBONES:
+        log.warning("POST HOC RUN: backbones %s replace the five fixed by "
+                    "Pre-registration 6; nothing here enters that result",
+                    backbones)
+    todo = [(t, b, a, s) for t in TARGETS for b in backbones
             for s in SPLITS for a in ATTRIBUTORS]
     log.info("%d cell-runs planned (%d arms x 2 splits)",
              len(todo), len(todo) // 2)
 
     (out / "config.json").write_text(json.dumps({
         "preregistration": "results/PREREGISTRATION_cliff.md",
-        "targets": TARGETS, "backbones": BACKBONES,
+        "targets": TARGETS, "backbones": backbones,
+        "post_hoc_backbone_override": backbones != BACKBONES,
         "attributors": ATTRIBUTORS, "epochs": args.epochs,
         "seed": cfg["seed"], "eval_name": EVAL_NAME,
     }, indent=2, sort_keys=True))

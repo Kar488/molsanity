@@ -338,22 +338,22 @@ keys: per-atom labels asserting which substructure ought to matter. We show
 this scoring is unreliable, and that the fault lies in the answer key rather
 than the faithfulness metrics usually blamed. Whether a key is right is
 empirical: does removing its atoms move the prediction more than removing
-everything else? Across 6 benchmarks the key describes the model for 53.7% of
-5,031 molecules (MUTAG: 8.6%), and validity is a property of the (model,
-benchmark) pair, spanning 0.0-99.0% across 5 backbones. We therefore audit
-without presuming the key, validating where ground truth is planted: across
-120 arms the reliability signal predicts loss of localisation (rho=+0.286,
-p=0.0008), and the same battery ranks attention last of 7: its attention
-locates their own planted key at 0.496 AUROC. On real per-atom keys it does
-not transfer. Three pre-registered tests return no confirmation, one is void
-at its validity gate; 125 arms against an activity-cliff key give rho=+0.044
-at power 0.87. Those 250 runs instead make a localisation score a property of
-the (model, attributor, key) triple: pooled 0.397 (CI 0.374-0.419), yet
-AttentiveFP reaches 0.797 where other backbones give 0.388-0.416%, surviving a
-permutation control% and failing on one of 5 targets. One widely used
-attributor is above chance in 0 of 50 and 0 of 50 real-key runs while scoring
-0.774 on planted ground truth. We ship a suitability check for answer keys,
-three of whose four tests need no model.
+everything else? Across 6 benchmarks the key describes the model for only
+53.7% of 5,031 molecules. Validity belongs not to a benchmark but to the
+benchmark-model pair. We therefore audit without presuming the key, validating
+that audit where ground truth is planted (120 arms, rho=+0.286, p=0.0008). On
+real per-atom keys the signal does not transfer. Three pre-registered tests
+return no confirmation at adequate power, and one is void at its validity
+gate. The same runs show why such scores resist interpretation: holding
+molecules and attributors fixed and changing only the backbone moves
+localisation from 0.388 to 0.797 AUROC, a gap surviving permutation of the
+labelled atoms but breaking on one of 5 targets. A localisation score is a
+property of the (model, attributor, key) triple; reported against one axis, it
+describes the other two. Consistent with this, one widely used attributor
+never exceeds chance over 50 runs on each of two real keys while scoring 0.774
+on planted ground truth, and attention ranks last of 7: its attention locates
+their own planted key at 0.496 AUROC. We ship a suitability check for answer
+keys, three of whose four tests need no model.
 
 ## The abstract length is an open decision
 

@@ -36,10 +36,10 @@ model does not use that substructure, because a low ground-truth score is then
 a fact about the model and not about the explanation. We test the condition
 rather than assume it, occluding the labelled substructure on every molecule
 and keeping those whose prediction collapses.\ifHasFaberPartition{} The
-objection holds for close to half of the audited molecules --- of
-\nFaberMolecules{} molecules, \nFaberIgnores{} carry a rationale the model does
+objection holds for close to half of the audited molecule--model pairs --- of
+\nFaberMolecules{} pairs, \nFaberIgnores{} carry a rationale the model does
 not rely on, against \nFaberUses{} that it does --- and what survives it is
-still unambiguous: on the \nFaberUses{} molecules whose prediction demonstrably
+still unambiguous: on the \nFaberUses{} pairs whose prediction demonstrably
 depends on the labelled substructure, \nFaberAntiDespiteUse{} of the
 \nFaberUsesRecords{} attributions measured are anti-aligned with it
 (\S\ref{sec:rationale}).\else{} Where the two measurements do not coexist on
@@ -843,8 +843,10 @@ occlude the ground-truth substructure and record whether the prediction
 collapses; if it does, the model demonstrably reads that substructure, and its
 attribution can be judged against it on the model's own behaviour.
 
-The objection applies to close to half of the molecules. Of the
-\nFaberMolecules{} audited molecules carrying both measurements,
+The objection applies to close to half of the audited pairs. Of the
+\nFaberMolecules{} audited molecule--model pairs carrying both measurements ---
+\nGateDistinctMolecules{} distinct molecules, each counted once per trained
+model, because reliance is a property of the pairing and not of the molecule ---
 \nFaberIgnores{} carry a rationale the model does not rely on, against
 \nFaberUses{} that it does, and the split is visible in the
 scores: mean GT AUROC is $\faberGtUses{}$ where the model reads the rationale
@@ -860,7 +862,7 @@ partition above counts molecules, each once, pooled over the
 each half, and the anti-aligned count below, are over those records, because an
 attribution is what is being judged. Two datasets are excluded entirely
 (\inertDatasets{}): occlusion does not move the prediction there, so reliance
-is a ratio of noise to noise. On \nFaberDisputedMolecules{} molecules the arms
+is a ratio of noise to noise. On \nFaberDisputedMolecules{} molecule--model pairs the arms
 disagree about reliance although they share a model and a mask, which cannot
 happen unless an arm was scored against a different predictor; the median over
 arms is used, so no single arm can flip a verdict, and those cells are listed
@@ -883,7 +885,7 @@ it, and a one-arm family has no within-block comparison to check. It detects
 disagreement, so a defect that displaced every arm of a family alike would
 escape it. What it rules out is the failure mode we actually encountered twice.
 
-The number that settles it is what remains. Among the \nFaberUses{} molecules
+The number that settles it is what remains. Among the \nFaberUses{} pairs
 whose prediction demonstrably depends on the labelled substructure,
 \nFaberAntiDespiteUse{} of the \nFaberUsesRecords{} attributions measured on
 them --- a fraction of $\faberFracAntiDespiteUse{}$ ---
@@ -922,12 +924,14 @@ it as one. The worst benchmark is \gateWorstDataset{}, at
 $\pctGateWorstDataset{}\%$.
 
 That single number conceals the finding. Restricting to the
-\nGateBackboneMolecules{} molecules every backbone was run on, so that the
+\nGateBackboneMolecules{} molecule--split rows every backbone was run on
+(\nGateBackboneDistinctMolecules{} distinct molecules, some of which appear in
+both the random and the scaffold test set), so that the
 comparison is like-for-like rather than a reflection of uneven coverage, pooled
 survival runs from $\pctGateBackboneMin{}\%$ on \gateBackboneMin{} to
 $\pctGateBackboneMax{}\%$ on \gateBackboneMax{}. The comparison is paired, so
 the extremes can be tested directly: \gateBackboneMax{} and \gateBackboneMin{}
-disagree about \nGateMcnemarPairs{} molecules in total, with
+disagree about \nGateMcnemarPairs{} molecule--split rows in total, with
 \nGateMcnemarOnlyMax{} used by \gateBackboneMax{} alone against
 \nGateMcnemarOnlyMin{} by \gateBackboneMin{} alone, exact McNemar
 $p=\pGateMcnemar{}$.

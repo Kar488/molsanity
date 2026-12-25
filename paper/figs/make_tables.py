@@ -4382,6 +4382,17 @@ def macros():
         _bb_n = max((r["valid"] + r["invalid"] for r in _pb.values()), default=0)
         add("nGateBackbones", str(len(_bb_rates)))
         add("nGateBackboneMolecules", f"{_bb_n:,}")
+        # Restricting to one backbone removes the backbone dimension from the
+        # dedup key but not the split: a molecule in both the random and the
+        # scaffold test set still contributes two rows. Ship the distinct count
+        # so the prose can name the unit instead of calling rows "molecules".
+        _bb_best = max(_pb, key=lambda _k: _pb[_k]["valid"] + _pb[_k]["invalid"])
+        _bb_distinct = {(_ds, _r.get("graph_id"))
+                        for (_ds, _b, _x, _sp), _d in _cells.items()
+                        if _b == _bb_best and _ds in _common
+                        for _r in _d["valid"] + _d["invalid"]
+                        if _r.get("graph_id") is not None}
+        add("nGateBackboneDistinctMolecules", f"{len(_bb_distinct):,}")
         add("pctGateBackboneMax", f"{100 * max(_bb_rates.values()):.1f}")
         add("pctGateBackboneMin", f"{100 * min(_bb_rates.values()):.1f}")
         add("gateBackboneMax", max(_bb_rates, key=_bb_rates.get))

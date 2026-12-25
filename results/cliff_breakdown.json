@@ -1,0 +1,239 @@
+{
+  "per_attributor": {
+    "GNNExplainer": {
+      "above_chance": 0,
+      "ci95_hi": 0.19074797964722284,
+      "ci95_lo": 0.16658173854675024,
+      "max": 0.29608895520835304,
+      "mean": 0.17866485909698654,
+      "min": 0.10302875626962985,
+      "n": 50
+    },
+    "GuidedBackprop": {
+      "above_chance": 15,
+      "ci95_hi": 0.47930095120414073,
+      "ci95_lo": 0.39390534137793887,
+      "max": 0.849110157317143,
+      "mean": 0.4366031462910398,
+      "min": 0.17790792957657303,
+      "n": 50
+    },
+    "InputXGradient": {
+      "above_chance": 16,
+      "ci95_hi": 0.4914694446052355,
+      "ci95_lo": 0.41283082263156706,
+      "max": 0.7941274115811723,
+      "mean": 0.4521501336184013,
+      "min": 0.23470599532835706,
+      "n": 50
+    },
+    "IntegratedGradients": {
+      "above_chance": 23,
+      "ci95_hi": 0.5135370981351778,
+      "ci95_lo": 0.4129362904168162,
+      "max": 0.8050185071105602,
+      "mean": 0.463236694275997,
+      "min": 0.13278621118608724,
+      "n": 50
+    },
+    "Saliency": {
+      "above_chance": 20,
+      "ci95_hi": 0.49352512286260863,
+      "ci95_lo": 0.4104590071572122,
+      "max": 0.849110157317143,
+      "mean": 0.4519920650099104,
+      "min": 0.20342868929228866,
+      "n": 50
+    }
+  },
+  "per_target_backbone": {
+    "CHEMBL214_Ki": {
+      "AttentiveFP": {
+        "gradient_above": 8,
+        "gradient_mean": 0.7968170951638527,
+        "gradient_min": 0.7102347343642229,
+        "n_gradient": 8
+      },
+      "GAT": {
+        "gradient_above": 1,
+        "gradient_mean": 0.31879195949518807,
+        "gradient_min": 0.23470599532835706,
+        "n_gradient": 8
+      },
+      "GCN": {
+        "gradient_above": 1,
+        "gradient_mean": 0.38178516288044556,
+        "gradient_min": 0.2656641505726377,
+        "n_gradient": 8
+      },
+      "GINE": {
+        "gradient_above": 0,
+        "gradient_mean": 0.3414317768750505,
+        "gradient_min": 0.1691853921217712,
+        "n_gradient": 8
+      },
+      "MPNN": {
+        "gradient_above": 0,
+        "gradient_mean": 0.334501786651117,
+        "gradient_min": 0.2549630229193562,
+        "n_gradient": 8
+      }
+    },
+    "CHEMBL233_Ki": {
+      "AttentiveFP": {
+        "gradient_above": 8,
+        "gradient_mean": 0.6450254970862143,
+        "gradient_min": 0.6127173662523688,
+        "n_gradient": 8
+      },
+      "GAT": {
+        "gradient_above": 6,
+        "gradient_mean": 0.5203647908618423,
+        "gradient_min": 0.24193340741354727,
+        "n_gradient": 8
+      },
+      "GCN": {
+        "gradient_above": 6,
+        "gradient_mean": 0.5090676869808556,
+        "gradient_min": 0.36799105491098816,
+        "n_gradient": 8
+      },
+      "GINE": {
+        "gradient_above": 3,
+        "gradient_mean": 0.4224998320499019,
+        "gradient_min": 0.18583491869392757,
+        "n_gradient": 8
+      },
+      "MPNN": {
+        "gradient_above": 0,
+        "gradient_mean": 0.44811695083779635,
+        "gradient_min": 0.37605561563716855,
+        "n_gradient": 8
+      }
+    },
+    "CHEMBL234_Ki": {
+      "AttentiveFP": {
+        "gradient_above": 8,
+        "gradient_mean": 0.7050372253139752,
+        "gradient_min": 0.6391335229010406,
+        "n_gradient": 8
+      },
+      "GAT": {
+        "gradient_above": 0,
+        "gradient_mean": 0.25594251312719823,
+        "gradient_min": 0.13278621118608724,
+        "n_gradient": 8
+      },
+      "GCN": {
+        "gradient_above": 2,
+        "gradient_mean": 0.36443801354816907,
+        "gradient_min": 0.17790792957657303,
+        "n_gradient": 8
+      },
+      "GINE": {
+        "gradient_above": 3,
+        "gradient_mean": 0.38169710671512314,
+        "gradient_min": 0.21972837193622324,
+        "n_gradient": 8
+      },
+      "MPNN": {
+        "gradient_above": 0,
+        "gradient_mean": 0.373119223809382,
+        "gradient_min": 0.28689177855207304,
+        "n_gradient": 8
+      }
+    },
+    "CHEMBL244_Ki": {
+      "AttentiveFP": {
+        "gradient_above": 8,
+        "gradient_mean": 0.6111171084118299,
+        "gradient_min": 0.5426525016831227,
+        "n_gradient": 8
+      },
+      "GAT": {
+        "gradient_above": 3,
+        "gradient_mean": 0.5169561334771176,
+        "gradient_min": 0.4542625038537582,
+        "n_gradient": 8
+      },
+      "GCN": {
+        "gradient_above": 1,
+        "gradient_mean": 0.3605820452675678,
+        "gradient_min": 0.2629861397615834,
+        "n_gradient": 8
+      },
+      "GINE": {
+        "gradient_above": 3,
+        "gradient_mean": 0.4749923834406459,
+        "gradient_min": 0.34276115808412544,
+        "n_gradient": 8
+      },
+      "MPNN": {
+        "gradient_above": 0,
+        "gradient_mean": 0.38169434516569684,
+        "gradient_min": 0.34144826777664783,
+        "n_gradient": 8
+      }
+    },
+    "CHEMBL264_Ki": {
+      "AttentiveFP": {
+        "gradient_above": 2,
+        "gradient_mean": 0.444551468278092,
+        "gradient_min": 0.38384954680822647,
+        "n_gradient": 8
+      },
+      "GAT": {
+        "gradient_above": 2,
+        "gradient_mean": 0.40393811664183366,
+        "gradient_min": 0.27378455518490874,
+        "n_gradient": 8
+      },
+      "GCN": {
+        "gradient_above": 4,
+        "gradient_mean": 0.42075448185423353,
+        "gradient_min": 0.21459305321343408,
+        "n_gradient": 8
+      },
+      "GINE": {
+        "gradient_above": 4,
+        "gradient_mean": 0.45910111719732305,
+        "gradient_min": 0.2695564650902501,
+        "n_gradient": 8
+      },
+      "MPNN": {
+        "gradient_above": 1,
+        "gradient_mean": 0.40256392384047573,
+        "gradient_min": 0.22737287229190675,
+        "n_gradient": 8
+      }
+    }
+  },
+  "pooled_gradient_by_backbone": {
+    "AttentiveFP": {
+      "above_chance": 34,
+      "mean": 0.6405096788507928,
+      "n": 40
+    },
+    "GAT": {
+      "above_chance": 12,
+      "mean": 0.40319870272063596,
+      "n": 40
+    },
+    "GCN": {
+      "above_chance": 14,
+      "mean": 0.4073254781062543,
+      "n": 40
+    },
+    "GINE": {
+      "above_chance": 13,
+      "mean": 0.4159444432556089,
+      "n": 40
+    },
+    "MPNN": {
+      "above_chance": 1,
+      "mean": 0.3879992460608936,
+      "n": 40
+    }
+  },
+  "source": "cliff_run 250 cell-runs"
+}

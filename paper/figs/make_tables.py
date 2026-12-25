@@ -4072,6 +4072,101 @@ def macros():
         print(f"  key-geometry macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # -------------------------------------------- cliff per-attributor/backbone
+    # The breakdown the pooled Pre-registration 6 figures hide. Read from a
+    # committed summary of the 250 cell-runs rather than from the run directory,
+    # which is ephemeral.
+    import json as _jcb
+    try:
+        _cb = _jcb.loads((HERE.parents[1] / "results"
+                          / "cliff_breakdown.json").read_text())
+        _pa = _cb["per_attributor"]
+        _gn = _pa["GNNExplainer"]
+        add("cliffGnnMean", f"{float(_gn['mean']):.3f}")
+        add("cliffGnnAbove", str(_gn["above_chance"]))
+        add("cliffGnnN", str(_gn["n"]))
+        add("cliffGnnMax", f"{float(_gn['max']):.3f}")
+        _pb = _cb["pooled_gradient_by_backbone"]
+        _best = max(_pb, key=lambda k: _pb[k]["mean"])
+        add("cliffBestBackbone", _best)
+        add("cliffBestBackboneMean", f"{float(_pb[_best]['mean']):.3f}")
+        add("cliffBestBackboneAbove", str(_pb[_best]["above_chance"]))
+        add("cliffBestBackboneN", str(_pb[_best]["n"]))
+        _rest = [v["mean"] for k, v in _pb.items() if k != _best]
+        add("cliffOtherBackboneLo", f"{min(_rest):.3f}")
+        add("cliffOtherBackboneHi", f"{max(_rest):.3f}")
+        # Per-target spread of the leading backbone: the range is the result,
+        # not the mean, because one target breaks the pattern.
+        _ptb = _cb["per_target_backbone"]
+        _bestv = [_ptb[t][_best]["gradient_mean"] for t in _ptb
+                  if _best in _ptb[t]]
+        add("cliffBestTargetHi", f"{max(_bestv):.3f}")
+        add("cliffBestTargetLo", f"{min(_bestv):.3f}")
+        add("cliffTargetsN", str(len(_ptb)))
+        _lead = sum(1 for t in _ptb
+                    if _best in _ptb[t]
+                    and _ptb[t][_best]["gradient_mean"]
+                    == max(v["gradient_mean"] for v in _ptb[t].values()))
+        add("cliffBestTargetsLeading", str(_lead))
+        add_flag("HasCliffBreakdown", True)
+        # True only when the leading backbone does NOT lead everywhere, so the
+        # prose cannot state a clean sweep the data does not show.
+        add_flag("CliffBestBackboneBreaksSomewhere", _lead < len(_ptb))
+        add_flag("CliffGnnNeverAboveChance", _gn["above_chance"] == 0)
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasCliffBreakdown", False)
+        add_flag("CliffBestBackboneBreaksSomewhere", False)
+        add_flag("CliffGnnNeverAboveChance", False)
+        print(f"  cliff breakdown macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
+    # ------------------------------------------------- shuffled-key control
+    # Post hoc, and labelled so in the manuscript. Three arms: the strong one,
+    # a weak one and the target where the strong backbone failed.
+    import json as _jsk
+    try:
+        _sk = _jsk.loads((HERE.parents[1] / "results"
+                          / "shuffled_key_control.json").read_text())
+        _skp = _sk["per_attributor"]
+        _reals = [v["real_mean_auroc"] for v in _skp.values()]
+        _perms = [v["permuted_mean"] for v in _skp.values()]
+        add("shufArmBackbone", _sk["backbone"])
+        add("shufArmTarget", _sk["target"].replace("_", r"\_"))
+        add("shufPerms", str(_sk["permutations"]))
+        add("shufRealLo", f"{min(_reals):.3f}")
+        add("shufRealHi", f"{max(_reals):.3f}")
+        add("shufPermLo", f"{min(_perms):.3f}")
+        add("shufPermHi", f"{max(_perms):.3f}")
+        _ge = sum(v["permutations_ge_real"] for v in _skp.values())
+        _tot = sum(v["permutations"] for v in _skp.values())
+        add("shufPermsGeReal", str(_ge))
+        add("shufPermRuns", str(_tot))
+        add("shufPFloor", f"{1 / (int(_sk['permutations']) + 1):.3f}")
+        add_flag("HasShuffledKey", True)
+        # The control only licenses the prose when NO permutation reached the
+        # real score. Anything else and the paragraph must not claim a collapse.
+        add_flag("ShuffledKeyCollapsed", _ge == 0)
+        _neg = []
+        for _f in ("shuffled_key_control_gcn.json",
+                   "shuffled_key_control_t5.json"):
+            try:
+                _d = _jsk.loads((HERE.parents[1] / "results" / _f).read_text())
+                _neg.append(all(v["permutations_ge_real"] > 0
+                                for v in _d["per_attributor"].values()
+                                if v["real_mean_auroc"] < 0.5))
+            except Exception:  # noqa: BLE001
+                _neg.append(False)
+        # True when the same procedure failed to separate on arms where it
+        # should not: the control's own control.
+        add_flag("ShuffledKeyNegativeArmsHeld", bool(_neg) and all(_neg))
+        add("shufNegativeArms", str(len(_neg)))
+    except Exception as exc:  # noqa: BLE001
+        add_flag("HasShuffledKey", False)
+        add_flag("ShuffledKeyCollapsed", False)
+        add_flag("ShuffledKeyNegativeArmsHeld", False)
+        print(f"  shuffled-key macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+
     # ------------------------------------------------------------- attention
     # The R1.4 arm. Read from the landed per-seed aggregates so the manuscript
     # cannot quote a number the records do not carry. The like-for-like

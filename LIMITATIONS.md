@@ -2722,3 +2722,33 @@ membership — which is not implemented. Recorded as open rather than done.
 
 Nor does the control rescue the pre-registered hypothesis. It validates one
 measurement on one arm. The detector still failed three times.
+
+### I read the GPS arm too early, for the third time 2026-12-25
+
+At 25 of 50 cells the GPS arm had two complete targets, on which GPS scored
+0.541 and 0.586 against 0.256–0.382 for all four message-passing backbones. I
+reported that as attention doing real work and generalising beyond one
+architecture, and said it closed the hole R1.4 leaves open.
+
+The complete five-target arm does not support that. GPS pools at 0.483 with a
+95% interval of [0.443, 0.523], which includes chance; it beats all four
+message-passing backbones on two of five targets, not five; and on CHEMBL264_Ki
+it is the lowest of all six backbones at 0.317. The two targets I happened to
+read first were the two it does best on.
+
+This is the third time in this session that I have drawn a conclusion from a
+partial sweep and had to withdraw it — the same error as the third and fourth
+interim looks at Pre-registration 6, which is why those looks are disclosed in
+`results/PREREGISTRATION_cliff.md` rather than quietly amended. The cost is not
+the wrong intermediate claim, which costs nothing once corrected. It is that
+anyone reading only my interim summary gets a finding the data do not carry.
+Partial sweeps in this project are not random subsets: cells run in target
+order, so the first-completed targets are a fixed, arbitrary subset, and
+differences between targets here are larger than differences between backbones
+within a target.
+
+The corrected reading is in RESULTS.md and is, if anything, the stronger result
+for the paper: localisation does not travel with architecture family. But it was
+reached by the sweep finishing, not by my reasoning, and the arm was never
+powered for a GPS-versus-AttentiveFP contrast in the first place — five targets
+is five independent units whatever the cell count says.

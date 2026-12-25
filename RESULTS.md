@@ -252,6 +252,50 @@ and 0.26 under another, so a localisation score is not a property of a key or
 of an attributor alone, and an audit that reports one without the other is
 reporting an artefact of the pairing.
 
+### A second attention backbone, run post hoc (GPS) 2026-12-25
+
+The five backbones above were fixed before Pre-registration 6 ran and nothing
+here enters that result. AttentiveFP led on four of its five targets, which
+leaves two readings open: attention localises, or AttentiveFP localises. A
+second attention architecture separates them. GPS (a graph transformer) was run
+over the identical 50 cells — same key, same targets, same attributors, same
+two splits, same 150 epochs — with `--backbones GPS`, which logs a `POST HOC
+RUN` warning and sets `post_hoc_backbone_override` in the run config.
+
+Gradient attributors only, mean `gt_auroc`:
+
+| target | GPS | AttentiveFP | GAT | GCN | GINE | MPNN |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CHEMBL214_Ki | 0.541 | **0.797** | 0.319 | 0.382 | 0.341 | 0.335 |
+| CHEMBL233_Ki | 0.456 | **0.645** | 0.520 | 0.509 | 0.422 | 0.448 |
+| CHEMBL234_Ki | 0.586 | **0.705** | 0.256 | 0.364 | 0.382 | 0.373 |
+| CHEMBL244_Ki | 0.515 | **0.611** | 0.517 | 0.361 | 0.475 | 0.382 |
+| CHEMBL264_Ki | 0.317 | **0.445** | 0.404 | 0.421 | 0.459 | 0.403 |
+| **pooled** | 0.483 | **0.641** | 0.403 | 0.407 | 0.416 | 0.388 |
+| 95% CI | [0.443, 0.523] | [0.601, 0.680] | [0.359, 0.447] | [0.360, 0.454] | [0.379, 0.453] | [0.366, 0.410] |
+| above chance | 23/40 | 34/40 | 12/40 | 14/40 | 13/40 | 1/40 |
+
+**Attention is not the explanation.** GPS does not replicate AttentiveFP: it
+trails it on all five targets, its pooled interval [0.443, 0.523] *includes*
+chance, and it beats all four message-passing backbones on only two of five
+targets. On CHEMBL264_Ki it is 0.317, the lowest of all six backbones. GPS is
+intermediate on the above-chance count (23/40 against 1–14/40 for
+message-passing and 34/40 for AttentiveFP) but not consistently so per target.
+
+The claim this supports is the paper's, not a weaker version of it: localisation
+does not travel with architecture family any more than it travels with
+attributor. Knowing a backbone uses attention does not predict whether
+attributions on it will find the causal atoms. AttentiveFP is distinctive among
+the six and this arm does not explain why.
+
+GPS GNNExplainer: mean 0.148, above chance in **0 of 10**, maximum 0.199. That is
+a third independent (key, backbone) setting in which GNNExplainer never clears
+chance, alongside 0/50 on this key and 0/50 on the metabolism key.
+
+Artifact: `results/gps_posthoc.json`. Interpretive note: an interim reading of
+this arm at two complete targets is corrected in LIMITATIONS.md; the five-target
+result above is the one that stands.
+
 ## Benchmark validity: does the model use the answer key?
 
 Computed by `scripts/validity_gate.py` from the committed per-molecule records;

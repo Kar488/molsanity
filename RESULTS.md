@@ -755,6 +755,67 @@ experimental key. Three of the eight datasets have only two distinct accuracy
 values, which makes their within-dataset correlation nearly uninformative on its
 own.
 
+### Backbones matched at checkpoint level, on shared same-prediction molecules (R1.6) 2026-12-26
+
+`scripts/backbone_matched_v2.py`, `results/backbone_matched_v2.json`. **Supersedes
+both earlier attempts**, each of which was withdrawn: the first correlated five
+per-backbone averages, the second matched on means over three seeds using one
+attributor with nothing holding the predicted class fixed.
+
+This one matches on **per-checkpoint** accuracy, pairs backbones within a fixed
+(dataset, split, seed, attributor) so the seed is identical on both sides, joins
+the two sides **per molecule on `graph_id`**, and keeps only molecules where both
+models predict the same class. Built from the 930 seeded records
+recovered by `scripts/checkpoint_provenance.py`; nothing retrained.
+
+| comparison | pairs | attributors | median absolute localisation gap | gap > 0.10 |
+| --- | ---: | ---: | ---: | ---: |
+| any two backbones | 1800 | 6 | 0.092 | 48% |
+| matched on per-checkpoint accuracy (0.02) | 432 | 6 | 0.072 | 44% |
+| matched, looser (0.05) | 744 | 6 | 0.069 | 42% |
+
+The panel is balanced — **432 pairs, 72 per attributor across all six**,
+over five datasets — and the matching is tight: the median accuracy gap inside a
+matched pair is **0.005**.
+
+**Accuracy explains part of the backbone difference, not all of it.** Matching
+cuts the median gap from 0.092 to 0.072,
+about a fifth, and **44% of matched pairs still differ by
+more than 0.10 AUROC**. So the manuscript may say the backbone moves localisation
+beyond what predictive quality accounts for; it may not say predictive quality is
+irrelevant, and the earlier draft of this section said both at different times.
+
+**Holding the predicted class fixed is doing real work.** Among matched pairs a
+median 1.7% of shared molecules
+are dropped for disagreeing predictions; among unmatched pairs that figure is
+14.5%. Models of differing
+accuracy disagree about predictions far more often, which is exactly the
+contamination the control removes.
+
+**The size of the backbone effect depends on the attributor, and that is the
+finding here:**
+
+| attributor | matched pairs | median absolute localisation gap |
+| --- | ---: | ---: |
+| PGExplainer | 72 | 0.381 |
+| GNNExplainer | 72 | 0.138 |
+| IntegratedGradients | 72 | 0.094 |
+| InputXGradient | 72 | 0.030 |
+| Saliency | 72 | 0.028 |
+| GuidedBackprop | 72 | 0.023 |
+
+The gradient methods are close to backbone-invariant at matched accuracy
+(GuidedBackprop 0.023, Saliency 0.028, InputXGradient 0.030) while the
+learned-mask methods are strongly backbone-dependent (PGExplainer 0.381,
+GNNExplainer 0.138). IntegratedGradients sits in the middle at 0.094, which is why
+the earlier IntegratedGradients-only panel reported a middling 0.079 and read it
+as a result about backbones in general.
+
+**Limits.** Pairs share datasets and seeds and are not independent, so no p-value
+is attached. Every dataset here carries a planted or proxy key, so this says
+nothing about matched behaviour on a real experimental key. Calibration is
+recorded per seed as `calibration_linkage` but is not matched on here.
+
 ## Benchmark validity: does the model use the answer key?
 
 Computed by `scripts/validity_gate.py` from the committed per-molecule records;

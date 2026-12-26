@@ -156,6 +156,56 @@ artefact of uneven model quality, though MUTAG shows the two can compound.
 **Still owed:** matching on calibration as well as accuracy, and separating
 implementation differences, neither of which this root can answer.
 
+## R2.9c — An accurate AI-use declaration
+
+**Status: unresolved, and it needs the author, not me.**
+
+The manuscript currently says:
+
+> An AI coding assistant was used during software development and manuscript
+> preparation. It was not used to generate, select or interpret results: every
+> number, figure and table is computed by the released code from the committed
+> artifacts. The authors designed the study, verified the analyses and take full
+> responsibility for the content.
+
+Two things are wrong with it.
+
+**1. "Not used to ... interpret results" does not match what happened.** The
+claim about *generating* results is true and verifiable: every number comes from
+the released code over committed artifacts, and that is what the reproduction
+section demonstrates. But the interpretive prose in this manuscript — including
+the passages arguing what the negative results mean, the "localisation is a
+property of the triple" framing, and the sentence explaining why a below-chance
+interval is not a sign-convention bug — was drafted by the assistant and then
+reviewed and corrected by the author. Saying it was not used to interpret
+results is not accurate.
+
+It is also demonstrably a place where review mattered rather than rubber-stamped:
+within this project the assistant's interpretations were overturned more than
+once by the author pressing on them, and at least three interim readings were
+withdrawn after further data. That is a reason to describe the arrangement
+accurately, not to hide it.
+
+**2. "Compute for the reported sweep was provided by Google Colab" is going
+stale.** Earlier arms ran on Colab; later arms ran on a CPU cloud container; the
+fingerprint sweep (R1.4) is running on a local RTX 5090. Once R1.4 is reported
+this sentence is simply false and must list all three.
+
+Proposed replacement, **for the author to accept, amend or reject** — this is a
+statement the authors sign, so it is not mine to commit:
+
+> **Generative AI disclosure.** An AI coding assistant (Claude Code) was used
+> extensively to write the software, to run the reported analyses, and to draft
+> the manuscript, including interpretive text. It was not used to generate or
+> alter any reported number: every number, figure and table is computed by the
+> released code from the committed artifacts (\S\ref{sec:repro}), and the
+> pre-registered analyses were fixed before their data existed. The authors set
+> the research questions, directed the work, reviewed and corrected the
+> interpretations, and take full responsibility for the content.
+
+The compute sentence should become a factual list of the three environments once
+the fingerprint arm lands.
+
 ## Items not yet started
 
 R1.1 (benchmark coverage taxonomy), R1.2 (CF-GNNExplainer, RCExplainer, GSAT,

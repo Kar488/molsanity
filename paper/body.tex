@@ -301,7 +301,11 @@ combination --- as the unit of every claim in this paper. Each cell is scored
 on axes that ask whether the attribution describes the \emph{model}, which are
 computable wherever an attribution is, and on one axis that asks whether it
 describes the \emph{chemistry}, which needs per-atom labels and is therefore
-unavailable on every real molecular property dataset in the sweep. The
+unavailable on every real molecular property dataset \emph{in this audit
+matrix}. Real per-atom keys are not unobtainable in general, and this paper
+builds or obtains four of them off the matrix
+(\S\ref{sec:mmpkey}, \S\ref{sec:som}, \S\ref{sec:cliff}); none carries the
+result across. The
 model-side panel also carries Fidelity$\pm$, sparsity and the GraphFramEx
 characterisation score, computed on the same molecules for comparability. An
 evaluation framework that reports only the first column rates a cell in the
@@ -2814,8 +2818,11 @@ not of the attributor.} All GINE cells at the scaffold split.
 \textbf{(a)} Occlusion faithfulness over every audited dataset; blue $=$
 anti-faithful. \textbf{(b)} Ground-truth localisation, which exists only for
 the arms built to have it. Panel~b is short because correctness is unmeasurable
-elsewhere, not because it scores badly there: no real molecular property
-dataset in the sweep publishes per-atom labels. Blank cells were not audited.}
+elsewhere, not because it scores badly there: no real molecular property dataset
+\emph{in this matrix} publishes per-atom labels. Keys for real molecules are
+obtainable and are pursued separately in \S\ref{sec:mmpkey},
+\S\ref{sec:som} and \S\ref{sec:cliff}, which is where the real-key results live.
+Blank cells were not audited.}
 \label{fig:heatmaps}
 \end{figure*}
 

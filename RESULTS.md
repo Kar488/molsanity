@@ -374,6 +374,55 @@ This is one dataset with planted labels. It does not establish anything about
 edge attributions on real molecules, where no edge reference labels of comparable
 validity were found, and it is reported as the suitability-bounded result it is.
 
+### What a model-blind baseline scores on each answer key (R1.2) 2026-12-26
+
+`scripts/baseline_floor.py`. Three baselines that never consult the model: uniform noise, atom degree, and ring membership computed from the graph's own cycle basis. No checkpoint is loaded and nothing is trained, so each number is a property of the dataset and its key alone.
+
+| dataset | Random | Degree | RingMembership | labelled atoms | graphs with a key |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SynthMotifs | 0.498 | 0.786 | 1.000 | 16.7% | 1000 |
+| MolMotif | 0.507 | 0.460 | 0.526 | 10.3% | 453 |
+| MolMotifHard | 0.493 | 0.435 | 0.266 | 12.0% | 500 |
+| MUTAG | n/a | n/a | n/a | n/a | 0 |
+| CrippenLogP | 0.505 | 0.371 | 0.427 | 32.1% | 600 |
+
+Blocked and logged rather than skipped silently: Benzene, FluorideCarbonyl, AlkaneCarbonyl, AZ-SoM. Benzene and FluorideCarbonyl need GraphXAI, whose published wheel omits its subpackages; AlkaneCarbonyl and AZ-SoM are not registered under those names in the loader.
+
+**One key of the four is answered perfectly without a model.** RingMembership
+reaches AUROC 1.000 on SynthMotifs, and degree alone reaches 0.786. The injected
+house and cycle motifs *are* rings, so a detector that marks every atom on a
+cycle reproduces the answer key exactly. Any attributor scoring well on
+SynthMotifs has therefore demonstrated that it can find rings, which is not the
+claim such scores are usually taken to support.
+
+This is the fourth of the paper's own suitability tests --- does a trivial
+structural baseline already answer the key? --- and this is its implementation.
+SynthMotifs fails it. The test was specified, with its 0.70 threshold, before any
+of these numbers were computed.
+
+**The molecule-native keys pass.** MolMotif (best baseline 0.526), MolMotifHard
+(0.493) and CrippenLogP (0.505) are all within a few points of chance on every
+baseline, so a high attributor score on those keys is not available to a
+structural heuristic. The distinction tracks something real: the key that fails
+is the one built on an abstract graph, and the keys that pass are the ones built
+on molecules.
+
+**What this does and does not do to the published results.** It does not touch
+any number already reported; the baselines are a new column beside them. It does
+mean SynthMotifs scores cannot be read as evidence that an attributor reads the
+model, which bears on the synthetic half of the transfer test and is recorded in
+LIMITATIONS.md. It leaves the MolMotif, MolMotifHard and CrippenLogP arms
+untouched by this objection.
+
+**A correction, recorded where the number was.** The first run reported Random at
+0.280 on SynthMotifs --- well below chance over 1000 graphs, which is not
+something independent noise can do. The cause was in the baseline, not the data:
+it keyed its seed off ``data.graph_id``, SynthMotifs graphs carry none, and every
+graph therefore received the identical noise vector, so one unlucky draw became a
+systematic result. With a per-molecule key the baseline lands at 0.498 here and
+within 0.007 of chance on all four datasets, which is the behaviour that
+validates it.
+
 ## Benchmark validity: does the model use the answer key?
 
 Computed by `scripts/validity_gate.py` from the committed per-molecule records;

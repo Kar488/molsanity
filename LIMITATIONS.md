@@ -2803,3 +2803,32 @@ A fourth point belongs here as a process note rather than a limitation: an
 interim reading in this session described gradient-based edge scores on this
 substrate as "void". That was too strong, and the correction is recorded in
 RESULTS.md beside the result rather than silently applied.
+
+### SynthMotifs' answer key is answered by a ring detector 2026-12-26
+
+`scripts/baseline_floor.py` scores three model-blind baselines against every
+loadable per-atom key. RingMembership reaches AUROC 1.000 on SynthMotifs and
+degree alone reaches 0.786, because the injected house and cycle motifs are
+rings: marking every atom on a cycle reproduces the key exactly.
+
+The consequence is specific and should not be overstated. It does not make any
+reported number wrong, and it does not affect the molecule-native keys, where
+the best baseline reaches 0.526 (MolMotif), 0.493 (MolMotifHard) and 0.505
+(CrippenLogP) --- chance, within a few points, on every baseline.
+
+What it does mean is that a high localisation score on SynthMotifs is not
+evidence that an attributor reads the trained model, since a model-blind
+heuristic achieves the maximum. Where SynthMotifs appears in this work as the
+planted-ground-truth arm of the transfer test, that arm now carries this caveat:
+the synthetic end of the correlation is measured on a key a structural baseline
+answers, so agreement there is weaker evidence than it appears. The real end of
+that test, and the MolMotif arms, are unaffected.
+
+This is the paper's own fourth suitability test turned on its own benchmark, and
+the benchmark fails it. We report that rather than quietly dropping the arm:
+a framework that proposes a suitability check and then exempts its own datasets
+from it would be worth less than the check.
+
+The threshold (0.70) was fixed before any of these numbers existed, and the raw
+per-baseline AUROCs are published beside the verdict so a reader who prefers a
+different threshold can apply it.

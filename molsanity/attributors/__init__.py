@@ -95,11 +95,24 @@ def build_attributor(name, model, **kwargs):
             rollouts=kwargs.pop("sgx_rollouts", 20),
             seed=kwargs.pop("seed", 0),
         )
+    if name in BASELINE_NAMES:
+        # Model-blind reference points. They take the model for interface
+        # symmetry and never consult it, which is what makes them a floor: an
+        # attributor that cannot beat them has not been shown to read anything.
+        from .baselines import BASELINES
+        return BASELINES[name](
+            model, task=kwargs.pop("task", "graph-classification"),
+            seed=kwargs.pop("seed", 0))
     raise KeyError(f"Unknown attributor '{name}'. Known: {ATTRIBUTORS}.")
 
 
+#: Model-blind baselines, kept in a named set so a table can separate "methods"
+#: from "reference points" without matching on strings at the call site.
+BASELINE_NAMES = frozenset({"Random", "Degree", "RingMembership"})
+
 ATTRIBUTORS = sorted(_CAPTUM_METHODS | {"GNNExplainer", "PGExplainer",
-                                        "SubgraphX", "GraphMask", "Attention"})
+                                        "SubgraphX", "GraphMask", "Attention"}
+                     | set(BASELINE_NAMES))
 
 #: Attributors that do not apply to every backbone. "Attention" reads
 #: coefficients the architecture has to produce in the first place: measured on
@@ -115,4 +128,5 @@ __all__ = [
     "PGExplainerAttributor", "SubgraphXAttributor", "SubgraphXUnavailable",
     "GraphMaskAttributor", "AttentionAttributor", "AttentionUnavailable",
     "build_attributor", "ATTRIBUTORS", "BACKBONE_RESTRICTED",
+    "BASELINE_NAMES",
 ]

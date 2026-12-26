@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "answered_by_baseline_threshold": 0.7,
+  "seed": 0,
+  "datasets": [
+    {
+      "dataset": "SynthMotifs",
+      "n_graphs_seen": 1000,
+      "baselines": {
+        "Degree": {
+          "auroc": 0.7862556479999999,
+          "n_graphs": 1000
+        },
+        "Random": {
+          "auroc": 0.49817790399999995,
+          "n_graphs": 1000
+        },
+        "RingMembership": {
+          "auroc": 1.0,
+          "n_graphs": 1000
+        }
+      },
+      "graphs_with_a_usable_key": 1000,
+      "labelled_atoms": 5000,
+      "total_atoms": 30000,
+      "labelled_fraction": 0.16666666666666666,
+      "best_baseline_auroc": 1.0,
+      "key_answered_by_baseline": true
+    },
+    {
+      "dataset": "MolMotif",
+      "n_graphs_seen": 906,
+      "baselines": {
+        "Degree": {
+          "auroc": 0.4597337983181914,
+          "n_graphs": 453
+        },
+        "Random": {
+          "auroc": 0.5072821932059373,
+          "n_graphs": 453
+        },
+        "RingMembership": {
+          "auroc": 0.5258424089013843,
+          "n_graphs": 453
+        }
+      },
+      "graphs_with_a_usable_key": 453,
+      "labelled_atoms": 2276,
+      "total_atoms": 22057,
+      "labelled_fraction": 0.10318719680826949,
+      "best_baseline_auroc": 0.5258424089013843,
+      "key_answered_by_baseline": false
+    },
+    {
+      "dataset": "MolMotifHard",
+      "n_graphs_seen": 1000,
+      "baselines": {
+        "Degree": {
+          "auroc": 0.43488260173664095,
+          "n_graphs": 500
+        },
+        "Random": {
+          "auroc": 0.49299189095656826,
+          "n_graphs": 500
+        },
+        "RingMembership": {
+          "auroc": 0.2658638569473502,
+          "n_graphs": 500
+        }
+      },
+      "graphs_with_a_usable_key": 500,
+      "labelled_atoms": 2416,
+      "total_atoms": 20155,
+      "labelled_fraction": 0.1198709997519226,
+      "best_baseline_auroc": 0.49299189095656826,
+      "key_answered_by_baseline": false
+    },
+    {
+      "dataset": "MUTAG",
+      "n_graphs_seen": 188,
+      "baselines": {
+        "Degree": {
+          "auroc": null,
+          "n_graphs": 0,
+          "note": "no graph carried a usable key"
+        },
+        "Random": {
+          "auroc": null,
+          "n_graphs": 0,
+          "note": "no graph carried a usable key"
+        },
+        "RingMembership": {
+          "auroc": null,
+          "n_graphs": 0,
+          "note": "no graph carried a usable key"
+        }
+      },
+      "graphs_with_a_usable_key": 0,
+      "labelled_atoms": 0,
+      "total_atoms": 0,
+      "labelled_fraction": null,
+      "best_baseline_auroc": null,
+      "key_answered_by_baseline": false
+    },
+    {
+      "dataset": "Benzene",
+      "error": "DatasetBlocked: Benzene requires GraphXAI's Benzene, which is not importable (No module named 'graphxai'). GraphXAI's published wheel omits its subpackages; install from a source checkout. Skipping and logging.",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/user/molsanity/molsanity/data/datasets.py\", line 477, in _graphxai_load_graphs\n    from graphxai.datasets.real_world.extract_google_datasets import (\n        load_graphs)\nModuleNotFoundError: No module named 'graphxai'\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 146, in main\n    row = score_dataset(name, args.limit, args.seed)\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 73, in score_dataset\n    ld = load_dataset(name)\n  File \"/home/user/molsanity/molsanity/data/datasets.py\", line 922, in load_dataset\n    return loader(spec)\nmolsanity.data.datasets.DatasetBlocked: Benzene requires GraphXAI's Benzene, which is not importable (No module named 'graphxai'). GraphXAI's published wheel omits its subpackages; install from a source checkout. Skipping and logging.\n"
+    },
+    {
+      "dataset": "FluorideCarbonyl",
+      "error": "DatasetBlocked: FluorideCarbonyl requires GraphXAI's FluorideCarbonyl, which is not importable (No module named 'graphxai'). GraphXAI's published wheel omits its subpackages; install from a source checkout. Skipping and logging.",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/user/molsanity/molsanity/data/datasets.py\", line 477, in _graphxai_load_graphs\n    from graphxai.datasets.real_world.extract_google_datasets import (\n        load_graphs)\nModuleNotFoundError: No module named 'graphxai'\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 146, in main\n    row = score_dataset(name, args.limit, args.seed)\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 73, in score_dataset\n    ld = load_dataset(name)\n  File \"/home/user/molsanity/molsanity/data/datasets.py\", line 922, in load_dataset\n    return loader(spec)\nmolsanity.data.datasets.DatasetBlocked: FluorideCarbonyl requires GraphXAI's FluorideCarbonyl, which is not importable (No module named 'graphxai'). GraphXAI's published wheel omits its subpackages; install from a source checkout. Skipping and logging.\n"
+    },
+    {
+      "dataset": "AlkaneCarbonyl",
+      "error": "KeyError: \"Unknown dataset 'AlkaneCarbonyl'. Known: ['BA-2Motifs', 'BACE', 'BBBP', 'Benzene', 'ClinTox', 'CrippenLogP', 'DILI', 'ESOL', 'FluorideCarbonyl', 'FreeSolv', 'Lipophilicity', 'MUTAG', 'MolMotif', 'MolMotifHard', 'OpenADMET-Caco2-Efflux', 'OpenADMET-Caco2-Papp', 'OpenADMET-HLM', 'OpenADMET-KSOL', 'OpenADMET-LogD', 'OpenADMET-MLM', 'SIDER', 'ShapeGGen', 'ShapeGGenT0', 'ShapeGGenT1', 'ShapeGGenT2', 'ShapeGGenT3', 'SynthMotifs', 'SynthMotifsXL', 'Tox21', 'hERG']\"",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 146, in main\n    row = score_dataset(name, args.limit, args.seed)\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 73, in score_dataset\n    ld = load_dataset(name)\n  File \"/home/user/molsanity/molsanity/data/datasets.py\", line 918, in load_dataset\n    spec = get_spec(name)\nKeyError: \"Unknown dataset 'AlkaneCarbonyl'. Known: ['BA-2Motifs', 'BACE', 'BBBP', 'Benzene', 'ClinTox', 'CrippenLogP', 'DILI', 'ESOL', 'FluorideCarbonyl', 'FreeSolv', 'Lipophilicity', 'MUTAG', 'MolMotif', 'MolMotifHard', 'OpenADMET-Caco2-Efflux', 'OpenADMET-Caco2-Papp', 'OpenADMET-HLM', 'OpenADMET-KSOL', 'OpenADMET-LogD', 'OpenADMET-MLM', 'SIDER', 'ShapeGGen', 'ShapeGGenT0', 'ShapeGGenT1', 'ShapeGGenT2', 'ShapeGGenT3', 'SynthMotifs', 'SynthMotifsXL', 'Tox21', 'hERG']\"\n"
+    },
+    {
+      "dataset": "AZ-SoM",
+      "error": "KeyError: \"Unknown dataset 'AZ-SoM'. Known: ['BA-2Motifs', 'BACE', 'BBBP', 'Benzene', 'ClinTox', 'CrippenLogP', 'DILI', 'ESOL', 'FluorideCarbonyl', 'FreeSolv', 'Lipophilicity', 'MUTAG', 'MolMotif', 'MolMotifHard', 'OpenADMET-Caco2-Efflux', 'OpenADMET-Caco2-Papp', 'OpenADMET-HLM', 'OpenADMET-KSOL', 'OpenADMET-LogD', 'OpenADMET-MLM', 'SIDER', 'ShapeGGen', 'ShapeGGenT0', 'ShapeGGenT1', 'ShapeGGenT2', 'ShapeGGenT3', 'SynthMotifs', 'SynthMotifsXL', 'Tox21', 'hERG']\"",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 146, in main\n    row = score_dataset(name, args.limit, args.seed)\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 73, in score_dataset\n    ld = load_dataset(name)\n  File \"/home/user/molsanity/molsanity/data/datasets.py\", line 918, in load_dataset\n    spec = get_spec(name)\nKeyError: \"Unknown dataset 'AZ-SoM'. Known: ['BA-2Motifs', 'BACE', 'BBBP', 'Benzene', 'ClinTox', 'CrippenLogP', 'DILI', 'ESOL', 'FluorideCarbonyl', 'FreeSolv', 'Lipophilicity', 'MUTAG', 'MolMotif', 'MolMotifHard', 'OpenADMET-Caco2-Efflux', 'OpenADMET-Caco2-Papp', 'OpenADMET-HLM', 'OpenADMET-KSOL', 'OpenADMET-LogD', 'OpenADMET-MLM', 'SIDER', 'ShapeGGen', 'ShapeGGenT0', 'ShapeGGenT1', 'ShapeGGenT2', 'ShapeGGenT3', 'SynthMotifs', 'SynthMotifsXL', 'Tox21', 'hERG']\"\n"
+    },
+    {
+      "dataset": "CrippenLogP",
+      "n_graphs_seen": 600,
+      "baselines": {
+        "Degree": {
+          "auroc": 0.3707173774336842,
+          "n_graphs": 600
+        },
+        "Random": {
+          "auroc": 0.5046899898776955,
+          "n_graphs": 600
+        },
+        "RingMembership": {
+          "auroc": 0.4271019372528249,
+          "n_graphs": 600
+        }
+      },
+      "graphs_with_a_usable_key": 600,
+      "labelled_atoms": 4443,
+      "total_atoms": 13841,
+      "labelled_fraction": 0.321002817715483,
+      "best_baseline_auroc": 0.5046899898776955,
+      "key_answered_by_baseline": false
+    }
+  ],
+  "n_datasets_scored": 5,
+  "n_keys_answered_by_baseline": 1
+}

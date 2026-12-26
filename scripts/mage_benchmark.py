@@ -136,10 +136,20 @@ def main(argv=None) -> int:
 
     for bb, path in sorted(backbones.items()):
         ck = torch.load(path, map_location="cpu", weights_only=False)
-        model = build_backbone(bb, dataset[0], model_cfg)
-        model.load_state_dict(ck["state_dict"])
-        model.eval()
         for name in pool:
+            # A FRESH model per attributor. Sharing one instance across the pool
+            # is not safe: PyG's GNNExplainer installs edge masks on the
+            # message-passing modules, and the next gradient attributor then
+            # fails with "One of the differentiated Tensors appears to not have
+            # been used in the graph". An earlier version of this script shared
+            # the model and lost Saliency, InputXGradient and GuidedBackprop on
+            # every backbone -- which looked like a compatibility limit of the
+            # backbones and was nothing of the kind. The audit's own run_one_cell
+            # builds one model per (dataset, backbone, attributor) for the same
+            # reason; this now matches it.
+            model = build_backbone(bb, dataset[0], model_cfg)
+            model.load_state_dict(ck["state_dict"])
+            model.eval()
             cell = {"backbone": bb, "attributor": name,
                     "checkpoint": path.name,
                     "checkpoint_acc": ck.get("test_acc")}

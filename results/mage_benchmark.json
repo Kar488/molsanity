@@ -37,7 +37,7 @@
       "gt_auroc_median": 0.812,
       "gt_auroc_sd": 0.14197999136750905,
       "frac_above_chance": 0.95,
-      "seconds_per_molecule": 4.912243324518204
+      "seconds_per_molecule": 12.252373164892196
     },
     {
       "backbone": "AttentiveFP",
@@ -49,7 +49,7 @@
       "gt_auroc_median": 0.896,
       "gt_auroc_sd": 0.17393473577089857,
       "frac_above_chance": 0.95,
-      "seconds_per_molecule": 22.84608867764473
+      "seconds_per_molecule": 0.17734957337379456
     },
     {
       "backbone": "AttentiveFP",
@@ -61,28 +61,43 @@
       "gt_auroc_median": 0.652,
       "gt_auroc_sd": 0.1453970690636771,
       "frac_above_chance": 0.8,
-      "seconds_per_molecule": 22.713570803403854
+      "seconds_per_molecule": 24.98828423023224
     },
     {
       "backbone": "AttentiveFP",
       "attributor": "Saliency",
       "checkpoint": "attentivefp_4b8dbdf7c91df15f.pt",
       "checkpoint_acc": 0.99,
-      "error": "RuntimeError: One of the differentiated Tensors appears to not have been used in the graph. Set allow_unused=True if this is the desired behavior."
+      "n_scored": 40,
+      "gt_auroc_mean": 0.8899999999999999,
+      "gt_auroc_median": 0.952,
+      "gt_auroc_sd": 0.17742777512164037,
+      "frac_above_chance": 0.925,
+      "seconds_per_molecule": 2.0746046185493467
     },
     {
       "backbone": "AttentiveFP",
       "attributor": "InputXGradient",
       "checkpoint": "attentivefp_4b8dbdf7c91df15f.pt",
       "checkpoint_acc": 0.99,
-      "error": "RuntimeError: One of the differentiated Tensors appears to not have been used in the graph. Set allow_unused=True if this is the desired behavior."
+      "n_scored": 40,
+      "gt_auroc_mean": 0.9001999999999999,
+      "gt_auroc_median": 0.968,
+      "gt_auroc_sd": 0.19602605792244912,
+      "frac_above_chance": 0.9,
+      "seconds_per_molecule": 2.072901910543442
     },
     {
       "backbone": "AttentiveFP",
       "attributor": "GuidedBackprop",
       "checkpoint": "attentivefp_4b8dbdf7c91df15f.pt",
       "checkpoint_acc": 0.99,
-      "error": "RuntimeError: One of the differentiated Tensors appears to not have been used in the graph. Set allow_unused=True if this is the desired behavior."
+      "n_scored": 40,
+      "gt_auroc_mean": 0.8899999999999999,
+      "gt_auroc_median": 0.952,
+      "gt_auroc_sd": 0.17742777512164037,
+      "frac_above_chance": 0.925,
+      "seconds_per_molecule": 1.918782103061676
     },
     {
       "backbone": "AttentiveFP",
@@ -94,7 +109,7 @@
       "gt_auroc_median": 0.78,
       "gt_auroc_sd": 0.045620395798595524,
       "frac_above_chance": 1.0,
-      "seconds_per_molecule": 2.956986427307129e-05
+      "seconds_per_molecule": 2.8336048126220702e-05
     },
     {
       "backbone": "AttentiveFP",
@@ -106,7 +121,7 @@
       "gt_auroc_median": 0.512,
       "gt_auroc_sd": 0.12210109304620054,
       "frac_above_chance": 0.55,
-      "seconds_per_molecule": 3.5369396209716796e-05
+      "seconds_per_molecule": 3.516077995300293e-05
     },
     {
       "backbone": "AttentiveFP",
@@ -118,10 +133,118 @@
       "gt_auroc_median": 1.0,
       "gt_auroc_sd": 0.0,
       "frac_above_chance": 1.0,
-      "seconds_per_molecule": 9.85264778137207e-05
+      "seconds_per_molecule": 0.00010010600090026855
+    },
+    {
+      "backbone": "GAT",
+      "attributor": "MAGE",
+      "checkpoint": "gat_e2ac6544b2f62a3d.pt",
+      "checkpoint_acc": 0.98,
+      "n_scored": 40,
+      "gt_auroc_mean": 0.3886,
+      "gt_auroc_median": 0.4,
+      "gt_auroc_sd": 0.20258746765602764,
+      "frac_above_chance": 0.325,
+      "seconds_per_molecule": 4.3195479154586796
+    },
+    {
+      "backbone": "GAT",
+      "attributor": "IntegratedGradients",
+      "checkpoint": "gat_e2ac6544b2f62a3d.pt",
+      "checkpoint_acc": 0.98,
+      "n_scored": 40,
+      "gt_auroc_mean": 0.6566,
+      "gt_auroc_median": 0.72,
+      "gt_auroc_sd": 0.31730344612543515,
+      "frac_above_chance": 0.625,
+      "seconds_per_molecule": 0.1214040994644165
+    },
+    {
+      "backbone": "GAT",
+      "attributor": "GNNExplainer",
+      "checkpoint": "gat_e2ac6544b2f62a3d.pt",
+      "checkpoint_acc": 0.98,
+      "n_scored": 40,
+      "gt_auroc_mean": 0.7007999999999999,
+      "gt_auroc_median": 0.712,
+      "gt_auroc_sd": 0.04373533453832824,
+      "frac_above_chance": 1.0,
+      "seconds_per_molecule": 0.512931102514267
+    },
+    {
+      "backbone": "GAT",
+      "attributor": "Saliency",
+      "checkpoint": "gat_e2ac6544b2f62a3d.pt",
+      "checkpoint_acc": 0.98,
+      "n_scored": 40,
+      "gt_auroc_mean": 0.9057999999999999,
+      "gt_auroc_median": 0.984,
+      "gt_auroc_sd": 0.2031666235459873,
+      "frac_above_chance": 0.9,
+      "seconds_per_molecule": 0.014047932624816895
+    },
+    {
+      "backbone": "GAT",
+      "attributor": "InputXGradient",
+      "checkpoint": "gat_e2ac6544b2f62a3d.pt",
+      "checkpoint_acc": 0.98,
+      "n_scored": 40,
+      "gt_auroc_mean": 0.9158000000000002,
+      "gt_auroc_median": 0.984,
+      "gt_auroc_sd": 0.18947040902852322,
+      "frac_above_chance": 0.9,
+      "seconds_per_molecule": 0.01413922905921936
+    },
+    {
+      "backbone": "GAT",
+      "attributor": "GuidedBackprop",
+      "checkpoint": "gat_e2ac6544b2f62a3d.pt",
+      "checkpoint_acc": 0.98,
+      "n_scored": 40,
+      "gt_auroc_mean": 0.9114000000000001,
+      "gt_auroc_median": 0.984,
+      "gt_auroc_sd": 0.19319616707988535,
+      "frac_above_chance": 0.9,
+      "seconds_per_molecule": 0.01741349697113037
+    },
+    {
+      "backbone": "GAT",
+      "attributor": "Degree",
+      "checkpoint": "gat_e2ac6544b2f62a3d.pt",
+      "checkpoint_acc": 0.98,
+      "n_scored": 40,
+      "gt_auroc_mean": 0.7808999999999999,
+      "gt_auroc_median": 0.78,
+      "gt_auroc_sd": 0.045620395798595524,
+      "frac_above_chance": 1.0,
+      "seconds_per_molecule": 3.356337547302246e-05
+    },
+    {
+      "backbone": "GAT",
+      "attributor": "Random",
+      "checkpoint": "gat_e2ac6544b2f62a3d.pt",
+      "checkpoint_acc": 0.98,
+      "n_scored": 40,
+      "gt_auroc_mean": 0.5042000000000001,
+      "gt_auroc_median": 0.512,
+      "gt_auroc_sd": 0.12210109304620054,
+      "frac_above_chance": 0.55,
+      "seconds_per_molecule": 3.690123558044434e-05
+    },
+    {
+      "backbone": "GAT",
+      "attributor": "RingMembership",
+      "checkpoint": "gat_e2ac6544b2f62a3d.pt",
+      "checkpoint_acc": 0.98,
+      "n_scored": 40,
+      "gt_auroc_mean": 1.0,
+      "gt_auroc_median": 1.0,
+      "gt_auroc_sd": 0.0,
+      "frac_above_chance": 1.0,
+      "seconds_per_molecule": 9.401440620422363e-05
     }
   ],
-  "n_cells": 9,
-  "n_failed": 3,
+  "n_cells": 18,
+  "n_failed": 0,
   "complete": false
 }

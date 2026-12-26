@@ -167,11 +167,46 @@ class RCExplainerAttributor:
                 return type(self)([self._graphs[int(i)] for i in keys])
             raise TypeError(f"cannot index graphs with {type(key)!r}")
 
+    @staticmethod
+    def _weight_fingerprint(model: torch.nn.Module) -> str:
+        """A hash of every predictor parameter, for before/after comparison."""
+        import hashlib
+
+        h = hashlib.sha256()
+        for name, p in sorted(model.state_dict().items()):
+            h.update(name.encode("utf-8"))
+            h.update(p.detach().cpu().numpy().tobytes())
+        return h.hexdigest()[:16]
+
+    def _relabel_with_predictions(self, graphs):
+        """Replace each graph's ``y`` with the model's own predicted class.
+
+        Upstream uses the ground-truth label twice: to pick which per-class head
+        scores an edge (``graph.y[ava_action_batch]``) and inside the reward. An
+        explainer that is told the right answer is not explaining the model, it
+        is explaining the dataset -- and this audit's whole subject is the gap
+        between those two things, so using it here would be self-defeating.
+
+        The graphs are cloned, so the caller's dataset is untouched.
+        """
+        out = []
+        with torch.no_grad():
+            for g in graphs:
+                c = g.clone()
+                batch = torch.zeros(c.num_nodes, dtype=torch.long)
+                logits = self.model(c.x, c.edge_index,
+                                    getattr(c, "edge_attr", None), batch)
+                pred = int(logits.argmax(dim=-1).item())
+                c.y = torch.tensor([pred], dtype=torch.long)
+                out.append(c)
+        return out
+
     def _fit(self, train_graphs, lr, weight_decay, topk_ratio):
         from torch_geometric.loader import DataLoader
 
         torch.manual_seed(self.seed)
         graphs = list(train_graphs)[: self.max_train_graphs]
+        graphs = self._relabel_with_predictions(graphs)
         n_val = max(1, len(graphs) // 10)
         train_split = self._IndexableGraphs(graphs[:-n_val])
         test_split = self._IndexableGraphs(graphs[-n_val:])
@@ -181,12 +216,87 @@ class RCExplainerAttributor:
             "test": DataLoader(list(test_split), batch_size=1,
                                shuffle=False),
         }
+        # Freeze the audited predictor BEFORE the explainer is built.
+        #
+        # RCExplainer_Batch assigns `self.model = model`, which registers the
+        # predictor as a submodule, and `get_optimizer` defaults to
+        # `scope='all'` -> `self.parameters()`. Upstream therefore hands the
+        # audited model's weights to Adam: training the explainer would update
+        # the very model the audit is measuring, and with weight_decay set it
+        # would drift even where gradients are small. Nothing downstream would
+        # report this -- the attributions would simply describe a different
+        # model than the checkpoint.
+        for prm in self.model.parameters():
+            prm.requires_grad_(False)
+        before = self._weight_fingerprint(self.model)
+        with torch.no_grad():
+            probe = graphs[0]
+            pred_before = self.model(
+                probe.x, probe.edge_index, getattr(probe, "edge_attr", None),
+                torch.zeros(probe.num_nodes, dtype=torch.long)).clone()
+
         explainer = self._cls(self.adapter, self.device, self.num_classes,
                               hidden_size=self.hidden_size)
-        return self._train(explainer, train_split, test_split, loader,
-                           self.batch_size, lr, weight_decay, topk_ratio)
+
+        # Belt as well as braces: restrict the optimizer to the explainer's own
+        # generators, which is upstream's own non-'all' branch. `train_rcexplainer`
+        # calls get_optimizer() with no scope, so the instance's method is bound
+        # to force it.
+        _get_optimizer = explainer.get_optimizer
+
+        def _restricted(lr=lr, weight_decay=weight_decay, scope="explainer"):
+            return _get_optimizer(lr=lr, weight_decay=weight_decay,
+                                  scope=scope)
+
+        explainer.get_optimizer = _restricted
+        n_opt = sum(p.numel() for p in
+                    (list(explainer.edge_action_rep_generator.parameters())
+                     + list(explainer.edge_action_prob_generator.parameters())))
+
+        policy = self._train(explainer, train_split, test_split, loader,
+                             self.batch_size, lr, weight_decay, topk_ratio)
+
+        # Verify, do not assume. If a single predictor weight moved, every
+        # attribution from this policy describes a model that is not the
+        # checkpoint, so the run must fail rather than report.
+        after = self._weight_fingerprint(self.model)
+        if after != before:
+            raise RuntimeError(
+                "RCExplainer training changed the audited model's weights "
+                f"({before} -> {after}). The attributions would describe a "
+                "different model than the checkpoint.")
+        # Restore eval mode before comparing. `train_policy` calls
+        # `rc_explainer.train()`, and because the predictor is a SUBMODULE of
+        # the explainer that call flips the audited model into training mode:
+        # dropout becomes live and BatchNorm would update its running
+        # statistics. This is a third contamination path beyond the optimizer
+        # and the labels, and the prediction check below is what caught it --
+        # weights and buffers were bit-identical and the predictions still
+        # moved.
+        self.model.eval()
+        with torch.no_grad():
+            pred_after = self.model(
+                probe.x, probe.edge_index, getattr(probe, "edge_attr", None),
+                torch.zeros(probe.num_nodes, dtype=torch.long))
+        if not torch.equal(pred_before, pred_after):
+            raise RuntimeError(
+                "RCExplainer training changed the audited model's predictions "
+                "even though its weights hash matched; refusing to report.")
+        if self.model.training:
+            raise RuntimeError("the audited model is still in training mode")
+        self.provenance = {"weights_before": before, "weights_after": after,
+                           "train_mode_restored": True,
+                           "weights_unchanged": True,
+                           "predictions_unchanged": True,
+                           "optimized_parameters": int(n_opt),
+                           "labels": "model predictions, not ground truth"}
+        return policy
 
     def attribute(self, data, target: int | None = None) -> Attribution:
+        # Guaranteed again here: test_policy calls rc_explainer.eval(), which
+        # would also flip the predictor, but nothing upstream guarantees the
+        # order, and a dropout-active forward would silently randomise scores.
+        self.model.eval()
         d = data.clone()
         if getattr(d, "batch", None) is None:
             d.batch = torch.zeros(d.num_nodes, dtype=torch.long)
@@ -219,5 +329,6 @@ class RCExplainerAttributor:
                   # Stated so no table compares this with a native atom score.
                   "node_scores_are_projected": True,
                   "projection": "mean of incident edge scores",
-                  "scatter_impl": self._scatter_impl},
+                  "scatter_impl": self._scatter_impl,
+                  **getattr(self, "provenance", {})},
         )

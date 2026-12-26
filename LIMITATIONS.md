@@ -2832,3 +2832,33 @@ from it would be worth less than the check.
 The threshold (0.70) was fixed before any of these numbers existed, and the raw
 per-baseline AUROCs are published beside the verdict so a reader who prefers a
 different threshold can apply it.
+
+### The fingerprint split rule does not demonstrably reduce leakage 2026-12-26
+
+The fingerprint-clustering split was added to this work in response to earlier
+review, and its reported leakage advantage over the scaffold split was measured
+with ECFP4 Tanimoto at 0.65 --- the same kernel and threshold the rule clusters
+on. `scripts/leakage_independence.py` repeats the comparison under MACCS keys,
+an independent notion of similarity.
+
+Under ECFP4 the fingerprint rule leaks less in 15 of 15 datasets (median
+advantage +0.109, exact sign test p = 6.1e-05). Under MACCS it leaks less in 7
+and more in 6 (median advantage +0.010, p = 1.0). The advantage shrinks in all 15
+datasets and reverses sign in 6.
+
+So the general claim --- that this split rule reduces similarity leakage --- is
+not supported. What survives is narrower and still useful: the rule partitions by
+a stated, reproducible criterion, and the ECFP4 figures are correct for what they
+measure. Any sentence implying a general leakage reduction overstates the
+evidence, and the manuscript should carry the measure-dependence rather than the
+headline.
+
+Neither measure is ground truth, so this does not establish that the rule is
+worse than the scaffold split either. A third similarity measure could rank them
+differently again. The defensible position is that the comparison is
+measure-dependent, which is enough to retire the general claim.
+
+One consequence for the matched attribution comparison across split rules, which
+is still running: if the two rules do not differ in leakage under an independent
+measure, then a difference in attribution scores between them requires an
+explanation other than leakage, and we should not reach for that one by default.

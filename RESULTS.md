@@ -478,6 +478,73 @@ FluorideCarbonyl need GraphXAI, which is not importable in this environment. A
 ring detector would plausibly answer Benzene as it answers SynthMotifs; that is a
 prediction and is labelled as one, not a result.
 
+### The fingerprint split's leakage advantage is measured by its own kernel (R1.4) 2026-12-26
+
+`scripts/leakage_independence.py`, `results/leakage_independence.json`, over the
+15 datasets where both the scaffold and fingerprint rules are
+non-degenerate. Nothing is trained or re-split: this reads
+`results/split_rule_comparison.json`, which already recorded leakage under both
+measures.
+
+The fingerprint rule clusters molecules by ECFP4 Tanimoto at 0.65, and the
+leakage column counts test molecules with a training neighbour at ECFP4 Tanimoto
+0.65. Scoring a split with the kernel it optimises against restates what the
+split was told to do. MACCS keys --- 166 predefined substructure patterns ---
+are a different notion of similarity rather than a reparameterised one, so they
+are the independent check review asked for.
+
+| measure | fingerprint leaks less | leaks more | ties | median advantage | exact sign test |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ECFP4 (the clustering kernel) | 15 | 0 | 0 | +0.109 | p = 6.1e-05 |
+| MACCS (independent) | 7 | 6 | 2 | +0.010 | p = 1 |
+
+**Under its own kernel the fingerprint rule wins everywhere; under an
+independent measure it wins nothing.** The advantage shrinks in all
+15 datasets and reverses sign in 6. The
+median advantage falls from +0.109 to
++0.010, and the sign test goes from
+p = 6.1e-05 to p = 1, which is the weakest
+result a two-sided sign test can return.
+
+Per dataset, largest ECFP4 advantage first:
+
+| dataset | ECFP4: scaffold | ECFP4: fingerprint | MACCS: scaffold | MACCS: fingerprint |
+| --- | ---: | ---: | ---: | ---: |
+| BACE | 0.639 | 0.347 | 0.652 | 0.523 |
+| Lipophilicity | 0.299 | 0.071 | 0.363 | 0.210 |
+| FreeSolv | 0.161 | 0.005 | 0.280 | 0.394 |
+| OpenADMET-LogD | 0.622 | 0.468 | 0.856 | 0.801 |
+| OpenADMET-KSOL | 0.620 | 0.469 | 0.851 | 0.802 |
+| OpenADMET-MLM | 0.600 | 0.467 | 0.852 | 0.801 |
+| Tox21 | 0.145 | 0.029 | 0.256 | 0.301 |
+| ESOL | 0.129 | 0.021 | 0.277 | 0.368 |
+| CrippenLogP | 0.100 | 0.022 | 0.156 | 0.189 |
+| BBBP | 0.114 | 0.044 | 0.191 | 0.176 |
+| MolMotif | 0.084 | 0.018 | 0.172 | 0.183 |
+| MolMotifHard | 0.070 | 0.007 | 0.130 | 0.107 |
+| SIDER | 0.077 | 0.016 | 0.126 | 0.140 |
+| MUTAG | 0.283 | 0.228 | 0.641 | 0.632 |
+| ClinTox | 0.079 | 0.025 | 0.137 | 0.140 |
+
+**This is a negative result about a feature of this paper**, added in response to
+earlier review, and it is reported as one. The fingerprint rule is not useless:
+it partitions by a stated, reproducible criterion, and the ECFP4 numbers are
+correct for what they measure. What cannot be claimed is that it reduces
+similarity leakage in general. On the evidence of an independent measure it does
+not, and any sentence implying otherwise overstates it.
+
+The matched attribution comparison across the two split rules, which review also
+asked for, is a separate question and is running; this result bears on how its
+outcome should be read, not on whether to run it. If the two splits do not differ
+in leakage under an independent measure, a difference in attribution scores
+between them needs an explanation other than leakage.
+
+**What this does not settle.** MACCS and ECFP4 disagree about similarity in
+general, so neither is ground truth; a third measure could rank the rules
+differently again. The conservative reading is that the leakage advantage is
+measure-dependent, which is enough to retire the general claim without
+establishing its opposite.
+
 ## Benchmark validity: does the model use the answer key?
 
 Computed by `scripts/validity_gate.py` from the committed per-molecule records;

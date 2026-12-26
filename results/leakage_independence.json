@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "source": "split_rule_comparison.json",
+  "tie_tolerance": 0.01,
+  "n_datasets": 15,
+  "ecfp4": {
+    "fingerprint_leaks_less": 15,
+    "leaks_more": 0,
+    "ties": 0,
+    "sign_test_p": 6.103515625e-05,
+    "median_advantage": 0.10879999999999998
+  },
+  "maccs": {
+    "fingerprint_leaks_less": 7,
+    "leaks_more": 6,
+    "ties": 2,
+    "sign_test_p": 1.0,
+    "median_advantage": 0.009899999999999909
+  },
+  "n_reversed_sign": 6,
+  "n_shrank": 15,
+  "rows": [
+    {
+      "dataset": "MUTAG",
+      "ecfp4_scaffold": 0.283,
+      "ecfp4_fingerprint": 0.2281,
+      "maccs_scaffold": 0.6415,
+      "maccs_fingerprint": 0.6316,
+      "advantage_ecfp4": 0.05489999999999998,
+      "advantage_maccs": 0.009899999999999909,
+      "reversed_sign": false,
+      "shrank": true
+    },
+    {
+      "dataset": "MolMotif",
+      "ecfp4_scaffold": 0.0842,
+      "ecfp4_fingerprint": 0.0183,
+      "maccs_scaffold": 0.1722,
+      "maccs_fingerprint": 0.1832,
+      "advantage_ecfp4": 0.0659,
+      "advantage_maccs": -0.01100000000000001,
+      "reversed_sign": true,
+      "shrank": true
+    },
+    {
+      "dataset": "MolMotifHard",
+      "ecfp4_scaffold": 0.07,
+      "ecfp4_fingerprint": 0.0067,
+      "maccs_scaffold": 0.13,
+      "maccs_fingerprint": 0.1067,
+      "advantage_ecfp4": 0.06330000000000001,
+      "advantage_maccs": 0.0233,
+      "reversed_sign": false,
+      "shrank": true
+    },
+    {
+      "dataset": "CrippenLogP",
+      "ecfp4_scaffold": 0.1,
+      "ecfp4_fingerprint": 0.0222,
+      "maccs_scaffold": 0.1556,
+      "maccs_fingerprint": 0.1889,
+      "advantage_ecfp4": 0.07780000000000001,
+      "advantage_maccs": -0.033300000000000024,
+      "reversed_sign": true,
+      "shrank": true
+    },
+    {
+      "dataset": "OpenADMET-KSOL",
+      "ecfp4_scaffold": 0.6195,
+      "ecfp4_fingerprint": 0.4691,
+      "maccs_scaffold": 0.8513,
+      "maccs_fingerprint": 0.8016,
+      "advantage_ecfp4": 0.15040000000000003,
+      "advantage_maccs": 0.049699999999999966,
+      "reversed_sign": false,
+      "shrank": true
+    },
+    {
+      "dataset": "OpenADMET-LogD",
+      "ecfp4_scaffold": 0.6221,
+      "ecfp4_fingerprint": 0.4679,
+      "maccs_scaffold": 0.8564,
+      "maccs_fingerprint": 0.8015,
+      "advantage_ecfp4": 0.1542,
+      "advantage_maccs": 0.05490000000000006,
+      "reversed_sign": false,
+      "shrank": true
+    },
+    {
+      "dataset": "OpenADMET-MLM",
+      "ecfp4_scaffold": 0.6003,
+      "ecfp4_fingerprint": 0.4665,
+      "maccs_scaffold": 0.852,
+      "maccs_fingerprint": 0.8011,
+      "advantage_ecfp4": 0.13379999999999992,
+      "advantage_maccs": 0.050899999999999945,
+      "reversed_sign": false,
+      "shrank": true
+    },
+    {
+      "dataset": "ESOL",
+      "ecfp4_scaffold": 0.1294,
+      "ecfp4_fingerprint": 0.0206,
+      "maccs_scaffold": 0.2765,
+      "maccs_fingerprint": 0.3676,
+      "advantage_ecfp4": 0.10879999999999998,
+      "advantage_maccs": -0.09109999999999996,
+      "reversed_sign": true,
+      "shrank": true
+    },
+    {
+      "dataset": "FreeSolv",
+      "ecfp4_scaffold": 0.1606,
+      "ecfp4_fingerprint": 0.0052,
+      "maccs_scaffold": 0.2798,
+      "maccs_fingerprint": 0.3938,
+      "advantage_ecfp4": 0.15539999999999998,
+      "advantage_maccs": -0.11399999999999999,
+      "reversed_sign": true,
+      "shrank": true
+    },
+    {
+      "dataset": "Lipophilicity",
+      "ecfp4_scaffold": 0.2992,
+      "ecfp4_fingerprint": 0.0714,
+      "maccs_scaffold": 0.3635,
+      "maccs_fingerprint": 0.2103,
+      "advantage_ecfp4": 0.2278,
+      "advantage_maccs": 0.1532,
+      "reversed_sign": false,
+      "shrank": true
+    },
+    {
+      "dataset": "BBBP",
+      "ecfp4_scaffold": 0.1142,
+      "ecfp4_fingerprint": 0.044,
+      "maccs_scaffold": 0.1909,
+      "maccs_fingerprint": 0.1759,
+      "advantage_ecfp4": 0.0702,
+      "advantage_maccs": 0.014999999999999986,
+      "reversed_sign": false,
+      "shrank": true
+    },
+    {
+      "dataset": "BACE",
+      "ecfp4_scaffold": 0.6388,
+      "ecfp4_fingerprint": 0.3466,
+      "maccs_scaffold": 0.652,
+      "maccs_fingerprint": 0.5232,
+      "advantage_ecfp4": 0.2922,
+      "advantage_maccs": 0.12880000000000003,
+      "reversed_sign": false,
+      "shrank": true
+    },
+    {
+      "dataset": "Tox21",
+      "ecfp4_scaffold": 0.1455,
+      "ecfp4_fingerprint": 0.0294,
+      "maccs_scaffold": 0.2556,
+      "maccs_fingerprint": 0.3011,
+      "advantage_ecfp4": 0.1161,
+      "advantage_maccs": -0.045499999999999985,
+      "reversed_sign": true,
+      "shrank": true
+    },
+    {
+      "dataset": "ClinTox",
+      "ecfp4_scaffold": 0.0788,
+      "ecfp4_fingerprint": 0.0248,
+      "maccs_scaffold": 0.1374,
+      "maccs_fingerprint": 0.1396,
+      "advantage_ecfp4": 0.05399999999999999,
+      "advantage_maccs": -0.0022000000000000075,
+      "reversed_sign": false,
+      "shrank": true
+    },
+    {
+      "dataset": "SIDER",
+      "ecfp4_scaffold": 0.0769,
+      "ecfp4_fingerprint": 0.0163,
+      "maccs_scaffold": 0.1259,
+      "maccs_fingerprint": 0.1399,
+      "advantage_ecfp4": 0.0606,
+      "advantage_maccs": -0.013999999999999985,
+      "reversed_sign": true,
+      "shrank": true
+    }
+  ]
+}

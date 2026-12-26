@@ -242,12 +242,52 @@ def main(argv=None) -> int:
 
     canon = {b.lower(): b for b in _BACKBONES}
     ckpts: dict[str, Path] = {}
-    for p in sorted(CKPT_DIR.glob("*.pt")):
-        if p.stem.endswith("_early"):
-            continue
-        bb = re.split(r"_[0-9a-f]{8,}$", p.stem)[0]
-        ckpts.setdefault(canon.get(bb.lower(), bb), p)
-    print(f"checkpoints: {sorted(ckpts)}", file=sys.stderr)
+
+    # Select by the hash the current code recomputes from the partition, never by
+    # globbing. The directory holds pre-2026-08-03 checkpoints whose hash was
+    # keyed on the split's *name*, which is why one of them appears under two
+    # datasets whose partitions cannot coincide; globbing picked those up and
+    # scored them as though their training partition were known. A file that
+    # loads under the recomputed hash is by construction the model trained on the
+    # partition being scored.
+    expected_hashes: dict[str, str] = {}
+    if args.split and args.split.lower() != "none":
+        import yaml
+
+        from molsanity.data.splits import split_digest
+        from molsanity.utils import MODEL_SELECTION_VERSION, hash_config
+        _cfg = yaml.safe_load(
+            (REPO / "configs" / "full.yaml").read_text(encoding="utf-8"))
+        _digest = split_digest(sp)
+        for bb in _BACKBONES:
+            expected_hashes[bb] = hash_config(
+                {"model": _cfg.get("model", {}), "train": _cfg.get("train", {}),
+                 "split": sp.kind, "partition": _digest,
+                 "seed": args.split_seed, "backbone": bb,
+                 "model_selection": MODEL_SELECTION_VERSION})
+        for bb, h in expected_hashes.items():
+            cand = CKPT_DIR / f"{bb.lower()}_{h}.pt"
+            if cand.exists():
+                ckpts[bb] = cand
+        orphans = sorted(p.name for p in CKPT_DIR.glob("*.pt")
+                         if not p.stem.endswith("_early")
+                         and p.name not in {c.name for c in ckpts.values()})
+        print(f"provenanced checkpoints: {sorted(ckpts)}; ignored as not keyed "
+              f"to this partition: {len(orphans)}", file=sys.stderr)
+        if not ckpts:
+            raise SystemExit(
+                f"No checkpoint in {CKPT_DIR} is keyed to the {args.split} "
+                f"seed-{args.split_seed} partition. Train them with "
+                f"scripts/retrain_for_edge.py rather than scoring a checkpoint "
+                f"whose training partition is unknown.")
+    else:
+        for p in sorted(CKPT_DIR.glob("*.pt")):
+            if p.stem.endswith("_early"):
+                continue
+            bb = re.split(r"_[0-9a-f]{8,}$", p.stem)[0]
+            ckpts.setdefault(canon.get(bb.lower(), bb), p)
+        print(f"checkpoints (UNPROVENANCED, no split given): {sorted(ckpts)}",
+              file=sys.stderr)
 
     # A suitability check for the edge key, in the same spirit as the node-side
     # one: before scoring anyone, ask whether the substrate can carry the test.

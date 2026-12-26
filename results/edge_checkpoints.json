@@ -1,0 +1,58 @@
+{
+  "dataset": "SynthMotifs",
+  "split": "random",
+  "seed": 0,
+  "partition_digest": "186ee6da268731b7",
+  "n_train": 800,
+  "n_val": 100,
+  "n_test": 100,
+  "config": "full.yaml",
+  "checkpoints": [
+    {
+      "backbone": "AttentiveFP",
+      "expected_hash": "4b8dbdf7c91df15f",
+      "checkpoint": "artifacts/checkpoints/SynthMotifs/attentivefp_4b8dbdf7c91df15f.pt",
+      "hash_in_filename": "4b8dbdf7c91df15f",
+      "test_acc": 0.99,
+      "epochs_run": 100,
+      "provenance_verified": true
+    },
+    {
+      "backbone": "GAT",
+      "expected_hash": "e2ac6544b2f62a3d",
+      "checkpoint": "artifacts/checkpoints/SynthMotifs/gat_e2ac6544b2f62a3d.pt",
+      "hash_in_filename": "e2ac6544b2f62a3d",
+      "test_acc": 0.98,
+      "epochs_run": 100,
+      "provenance_verified": true
+    },
+    {
+      "backbone": "GCN",
+      "expected_hash": "c5e8815e8d018353",
+      "checkpoint": "artifacts/checkpoints/SynthMotifs/gcn_c5e8815e8d018353.pt",
+      "hash_in_filename": "c5e8815e8d018353",
+      "test_acc": 0.99,
+      "epochs_run": 100,
+      "provenance_verified": true
+    },
+    {
+      "backbone": "GINE",
+      "expected_hash": "bafb5479d3defc8a",
+      "checkpoint": "artifacts/checkpoints/SynthMotifs/gine_bafb5479d3defc8a.pt",
+      "hash_in_filename": "bafb5479d3defc8a",
+      "test_acc": 0.98,
+      "epochs_run": 100,
+      "provenance_verified": true
+    },
+    {
+      "backbone": "MPNN",
+      "expected_hash": "e07eea46eb4aec87",
+      "checkpoint": "artifacts/checkpoints/SynthMotifs/mpnn_e07eea46eb4aec87.pt",
+      "hash_in_filename": "e07eea46eb4aec87",
+      "test_acc": 0.99,
+      "epochs_run": 100,
+      "provenance_verified": true
+    }
+  ],
+  "n_verified": 5
+}

@@ -250,21 +250,77 @@ statement the authors sign, so it is not mine to commit:
 The compute sentence should become a factual list of the three environments once
 the fingerprint arm lands.
 
+## R1.3 — Native edge attributions
+
+**Status: resolved for the planted substrate; no real edge key exists to extend it to.**
+
+`scripts/edge_attribution.py`, `results/edge_attribution.json`, RESULTS.md
+("Native edge attributions"), LIMITATIONS.md ("Edge attributions are evaluated on
+one planted substrate only").
+
+The audit discarded edge scores entirely: the adapters already carried
+`edge_attr` and `edge_attr_signed`, nothing consumed them, and no edge ground
+truth was loaded anywhere. The labels existed unread — PyG's `Explanation`
+carries `edge_mask` beside the `node_mask` the loader used.
+
+- **Scores preserved, not projected.** 25 cells, 200 graphs, five backbones from
+  saved checkpoints.
+- **Projection quantified, which is what was asked.** It costs up to 0.683 AUROC
+  (AttentiveFP/IntegratedGradients, 0.825 native against 0.142 projected — below
+  chance, so inverted rather than blurred) and *improves* the score in 2 of 25
+  cells.
+- **Signed separated from localisation.** GAT/InputXGradient: 0.881 unsigned,
+  0.589 signed.
+- **GNNExplainer below chance on edges on all five backbones** (0.327–0.387)
+  while reaching 0.70–0.74 at the atom level on the same molecules.
+
+**Unresolved:** no real molecular edge key of comparable validity was found, so
+this rests on planted labels. Backbone and accuracy are confounded in this arm,
+as R1.6 warns.
+
+## R1.2 — Modern explainers and baselines
+
+**Status: baselines resolved; explainer triage complete; integration not done.**
+
+*Baselines (resolved).* `molsanity/attributors/baselines.py`,
+`scripts/baseline_floor.py`, `results/baseline_floor.json`. Three model-blind
+baselines registered as ordinary attributors. The result is a finding, not a
+formality: **RingMembership answers SynthMotifs' key at AUROC 1.000** and degree
+alone reaches 0.786, because the injected motifs are rings. The molecule-native
+keys pass — best baseline 0.526 (MolMotif), 0.493 (MolMotifHard), 0.505
+(CrippenLogP). This is the paper's own fourth suitability test applied to its own
+benchmark, and recorded in LIMITATIONS.md rather than by dropping the arm.
+
+*Explainers (triaged, not integrated).* `scripts/explainer_triage.py`,
+`results/explainer_triage.json`, `results/EXPLAINER_TRIAGE.md`.
+
+- **GFlowExplainer, GraphCFE** — import unmodified.
+- **RCExplainer** — imports with `molsanity/compat/scatter_max.py`, a validated
+  two-symbol shim over PyG's native scatter, added because `torch_scatter` cannot
+  be built here.
+- **GSAT** — excluded. Not post hoc: trains classifier and extractor jointly and
+  requires `edge_atten` in the backbone forward, so it would explain a different
+  model than the checkpoint under audit.
+- **CF-GNNExplainer** — excluded. GraphFramEx's port collides with the stdlib
+  `code` module; the authors' own repo is dense-adjacency node classification.
+- **MAGE** — excluded. Model-level, so it yields no per-molecule score for a
+  per-molecule audit.
+
+**Unresolved:** none of the three importable methods is wrapped in the uniform
+adapter yet. The enabling step is scoped — GraphFramEx needs `get_emb`,
+`get_graph_rep`, `get_pred` and `edge_emb` on the backbones. Also recorded: the
+PyPI package named `gsat` is unrelated software, and installing it on the
+strength of its name would have failed silently.
+
 ## Items not yet started
 
-R1.1 (benchmark coverage taxonomy), R1.2 (CF-GNNExplainer, RCExplainer, GSAT,
-GFlowExplainer, MAGE; structural and random baselines), R1.3 (native edge
-attributions; signed contributions separate from localisation), R1.4
-(fingerprint-cluster sensitivity with an independent similarity measure), R2.7
-(rewrite from a blank outline), R2.8 (rebuild figures and tables).
+R1.1 (benchmark coverage taxonomy: planted rationales vs chemically motivated
+proxies vs experimentally derived atom labels, and whether each real label
+relates to the exact property predicted), R2.7 and R2.8 (rewrite from a blank
+outline, and rebuild figures and tables around the three questions).
 
-**Unresolved**, all of them. R1.2 is partly addressed only in that GraphGPS now
-has a matched five-target panel (`results/gps_posthoc.json`), which was run
-before this assignment arrived and is reported as post hoc.
+R1.4's remainder: the matched fingerprint-split comparison is running; the
+independent similarity measure and the split-ratio sweep are not started.
 
-One correction to how R1.1 was previously handled in this project: the
-reviewer's instruction not to treat a null result on an unsuitable reference as
-evidence that the method fails is a concern the manuscript already half-meets —
-the void/null distinction and the suitability check exist for exactly that — but
-the abstract's "three pre-registered tests return no confirmation" is still
-stated before any suitability caveat reaches the reader.
+R1.6's remainder: matching on calibration as well as accuracy, and separating
+implementation differences from architecture.

@@ -4259,6 +4259,42 @@ def macros():
               f"({type(exc).__name__}: {exc})")
 
     # The alternative grouping rule asked for in review, and the reason its
+    # The congeneric-corpus search, from the committed ChEMBL query rather than
+    # from the manuscript. The original figures were obtained by a manual search
+    # that left no script and no source file, and three of the five did not
+    # survive re-derivation -- all in the direction of understating the paper's
+    # own argument. Emitted as macros so the paragraph cannot drift again.
+    try:
+        import json as _jcs
+
+        _repocs = Path(__file__).resolve().parents[2]
+        _CS = _jcs.loads(
+            (_repocs / "results" / "congeneric_search.json").read_text(
+                encoding="utf-8"))
+        _tg = {t["name"]: t for t in _CS["targets"]}
+        for _nm, _mac in (("EGFR", "Egfr"), ("VEGFR2", "Vegfr"),
+                          ("PI3Kalpha", "Pithree")):
+            _t = _tg[_nm]
+            add(f"congeneric{_mac}Assays", f"{_t['n_binding_assays']:,}")
+            add(f"congeneric{_mac}Largest",
+                f"{_t['largest_assay']['n_compounds']:,}")
+        _na = _CS["named_assay"]
+        add("congenericNamedAssay", str(_na["assay_chembl_id"]))
+        add("congenericNamedCompounds", f"{_na['n_compounds']:,}")
+        add("congenericNamedDensity",
+            f"{_na['density']['pairs_per_compound']:.1f}")
+        add("congenericNamedPairs", f"{_na['density']['pairs']:,}")
+        # The biggest of the three, so the manuscript can name it without a
+        # hand-comparison that would go stale the next time ChEMBL grows.
+        _big = max(_CS["targets"], key=lambda t: t["largest_assay"]["n_compounds"])
+        add("congenericLargestOverall", f"{_big['largest_assay']['n_compounds']:,}")
+        add("congenericLargestTarget", str(_big["name"]))
+        add_flag("congenericScanComplete",
+                 all(not t["largest_assay"].get("capped") for t in _CS["targets"]))
+    except Exception as _exc:  # pragma: no cover - absent artifact
+        print(f"  (congeneric search macros unavailable: {_exc})")
+        add_flag("congenericScanComplete", False)
+
     # headline result is not reported as one. The ECFP4 column is circular --
     # the rule clusters on that kernel at that threshold -- so the verdict is
     # decided by the MACCS column and an exact sign test over the datasets.

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "api": "https://www.ebi.ac.uk/chembl/api/data",
+  "targets": [
+    {
+      "name": "EGFR",
+      "chembl_id": "CHEMBL203",
+      "n_binding_assays": 5654,
+      "claimed_assays": 551,
+      "assays_match_manuscript": false,
+      "largest_assay": {
+        "assay_chembl_id": "CHEMBL5736995",
+        "n_compounds": 916,
+        "n_assays_seen": 5654,
+        "capped": false,
+        "activities_scanned": 56021,
+        "activities_total": 56021
+      },
+      "claimed_largest_compounds": 225
+    },
+    {
+      "name": "VEGFR2",
+      "chembl_id": "CHEMBL279",
+      "n_binding_assays": 2458,
+      "claimed_assays": 481,
+      "assays_match_manuscript": false,
+      "largest_assay": {
+        "assay_chembl_id": "CHEMBL3880346",
+        "n_compounds": 647,
+        "n_assays_seen": 2458,
+        "capped": false,
+        "activities_scanned": 27093,
+        "activities_total": 27093
+      },
+      "claimed_largest_compounds": 209
+    },
+    {
+      "name": "PI3Kalpha",
+      "chembl_id": "CHEMBL4005",
+      "n_binding_assays": 1745,
+      "claimed_assays": 413,
+      "assays_match_manuscript": false,
+      "largest_assay": {
+        "assay_chembl_id": "CHEMBL3706088",
+        "n_compounds": 574,
+        "n_assays_seen": 1745,
+        "capped": false,
+        "activities_scanned": 21419,
+        "activities_total": 21419
+      },
+      "claimed_largest_compounds": 574
+    }
+  ],
+  "named_assay": {
+    "assay_chembl_id": "CHEMBL3706088",
+    "n_compounds": 574,
+    "claimed_compounds": 574,
+    "compounds_match_manuscript": true,
+    "density": {
+      "compounds": 574,
+      "cuttable": 574,
+      "cores": 3782,
+      "pairs": 19518,
+      "pairs_per_compound": 34.0
+    },
+    "claimed_density": 34.0
+  }
+}

@@ -3489,12 +3489,17 @@ corpora whose outcome we already knew --- and the premise was wrong twice
 over.
 
 \emph{Congeneric corpora are abundant.} Medicinal-chemistry series are
-congeneric by construction, and public repositories hold hundreds; sampling
-three protein targets returned 551, 481 and 413 single-protocol assays, the
-largest of 574 compounds. That assay screens at 34 matched pairs per
-compound, nearly five times the density of the corpus every matched-pair
-result in this paper rests on, and its compound count is three times that of
-the smallest dataset we train on.
+congeneric by construction, and public repositories hold thousands: sampling
+three protein targets returned \congenericEgfrAssays{}, \congenericVegfrAssays{}
+and \congenericPithreeAssays{} single-protocol binding assays, whose largest
+members hold \congenericEgfrLargest{}, \congenericVegfrLargest{} and
+\congenericPithreeLargest{} compounds.\ifcongenericScanComplete{} Every
+activity record for all three targets was scanned, so these are counts and not
+lower bounds.\fi{} The densest of them, \congenericNamedAssay{}, screens
+\congenericNamedCompounds{} compounds at \congenericNamedDensity{} matched pairs
+per compound (\congenericNamedPairs{} pairs), nearly five times the density of
+the corpus every matched-pair result in this paper rests on, and three times the
+compound count of the smallest dataset we train on.
 
 \emph{It labels nothing at all.} Not one molecule --- and the diagnosis
 inverts the earlier one. The corporate release failed because its atoms had

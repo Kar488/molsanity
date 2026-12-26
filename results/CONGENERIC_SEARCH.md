@@ -149,3 +149,46 @@ largest EGFR and VEGFR2 assays. Only CHEMBL3706088 was kept; those source files
 are gone. They are left as written rather than silently dropped, and they should
 be treated as unverified until refetched. The 551/481/413 assay counts and the
 34.0 pairs-per-compound density have the same status.
+
+## Correction 2: the search now has a script, and three of its five numbers were wrong 2026-12-26
+
+The 2026-12-25 correction recorded that this file had no machine-readable
+artifact behind it and that the assay counts therefore could not be verified.
+`scripts/congeneric_search.py` now re-derives them from the public ChEMBL REST
+API, writing `results/congeneric_search.json`, and the manuscript paragraph is
+generated from that artifact through macros instead of typed.
+
+Re-derivation scanned every binding activity record for all three targets
+(56,021 for EGFR, 27,093 for VEGFR2, 21,419 for PI3K$\alpha$) with no request
+cap reached, so the counts below are counts and not lower bounds.
+
+| quantity | this file said | re-derived | verdict |
+| --- | ---: | ---: | --- |
+| EGFR binding assays | 551 | **5,654** | wrong, 10x low |
+| VEGFR2 binding assays | 481 | **2,458** | wrong, 5x low |
+| PI3K$\alpha$ binding assays | 413 | **1,745** | wrong, 4x low |
+| EGFR largest assay, compounds | 225 | **916** | wrong, 4x low |
+| VEGFR2 largest assay, compounds | 209 | **647** | wrong, 3x low |
+| PI3K$\alpha$ largest assay, compounds | 574 | **574** | exact |
+| CHEMBL3706088 compounds | 574 | **574** | exact |
+| CHEMBL3706088 pairs/compound | 34.0 | **34.0** | exact (19,518 pairs) |
+
+Two things to be clear about.
+
+**The two load-bearing numbers held.** Every claim this section actually rests on
+-- that CHEMBL3706088 holds 574 compounds and screens at 34.0 matched pairs per
+compound, five times the density of the corpus the paper's matched-pair results
+use -- reproduces exactly, by the key builder's own cut enumeration.
+
+**The three that failed all failed in the same direction: they understated the
+argument.** The claim being made is that congeneric single-protocol corpora are
+abundant rather than rare. The true counts are four to ten times larger than the
+ones published, and the largest assay on EGFR holds 916 compounds rather than
+225. Being wrong in one's own disfavour is still being wrong, and the reason is
+the same as before: a manual search with no recorded filter. The original
+probably applied a narrower one (an activity type, or a minimum compound count)
+that nobody wrote down, which is precisely why it could not be checked.
+
+The manuscript now says "thousands" rather than "hundreds", names
+CHEMBL3706088 as the densest rather than the largest -- it is not the largest,
+EGFR's CHEMBL5736995 is -- and states that the scan was exhaustive.

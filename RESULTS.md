@@ -595,6 +595,47 @@ GINE's ECE of exactly 0.000 at accuracy 1.00 is a warning about the test split's
 size rather than a calibration triumph, and is a further reason to treat the ECE
 column as indicative.
 
+### The split comparison at four train/test ratios (R1.4) 2026-12-26
+
+`scripts/split_ratio_sweep.py`, `results/split_ratio_sweep.json`. Every leakage
+number in the manuscript comes from one ratio, 80/10/10. This re-splits four
+representative benchmarks --- two planted, one proxy, one measured-property set
+--- at 80/10/10, 70/15/15, 60/20/20 and 50/25/25 under all three rules, and
+remeasures leakage under both similarity measures. 48 cells,
+0 failed, 0 degenerate. Nothing is
+trained.
+
+| measure | fingerprint leaks less | of | datasets with one consistent ordering across ratios |
+| --- | ---: | ---: | ---: |
+| ECFP4 (the clustering kernel) | 16 | 16 | 4 of 4 |
+| MACCS (independent) | 7 | 16 | 3 of 4 |
+
+**The circularity result replicates at every ratio.** Under its own kernel the
+fingerprint rule leaks less in 16 of
+16 comparisons, in all four datasets, at all four ratios. Under
+the independent measure it leaks less in 7 of
+16, and one dataset changes its answer depending on the ratio.
+So the finding above is not an artefact of 80/10/10.
+
+**Leakage levels are strongly ratio-dependent, in the direction arithmetic
+predicts.** A wider test set means fewer training molecules to be near, so
+leakage falls for every rule. On ESOL the scaffold rule's MACCS leakage runs
+0.386, 0.359, 0.300, 0.093 as the training fraction drops from 0.8 to 0.5. Any
+absolute leakage figure quoted in the manuscript is therefore a statement about
+80/10/10 and should be labelled as one; what survives re-ratioing is the
+comparison between rules, not the levels.
+
+**One ordering reverses outright.** On ESOL under MACCS the scaffold rule leaks
+less than the fingerprint rule at all four ratios (0.386 against 0.395 at
+80/10/10, widening to 0.093 against 0.301 at 50/25/25). A reader taking the ECFP4
+column at face value would have the ordering backwards on that dataset at every
+ratio tested.
+
+**Scope.** Four datasets, one seed per cell, three rules. This varies the split
+itself, not the attribution comparison across splits, which needs trained models
+and is running separately. No rule degenerated at any ratio, so no cell here is
+excluded for that reason.
+
 ## Benchmark validity: does the model use the answer key?
 
 Computed by `scripts/validity_gate.py` from the committed per-molecule records;

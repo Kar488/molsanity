@@ -336,9 +336,21 @@ supported, and the fingerprint rule was added to this paper in response to earli
 review. What survives is narrower: it partitions by a stated reproducible
 criterion, and the ECFP4 figures are correct for what they measure.
 
+**Split ratios (resolved).** `scripts/split_ratio_sweep.py`,
+`results/split_ratio_sweep.json`. Every leakage number in the manuscript comes
+from 80/10/10. Four representative benchmarks were re-split at 80/10/10, 70/15/15,
+60/20/20 and 50/25/25 under all three rules: 48 cells, none failed, none
+degenerate. The circularity result replicates at every ratio — fingerprint leaks
+less in **16 of 16** ECFP4 comparisons and **7 of 16** MACCS comparisons. Leakage
+*levels* are strongly ratio-dependent (ESOL scaffold MACCS: 0.386 → 0.093 as
+training drops 0.8 → 0.5), so absolute leakage figures are statements about
+80/10/10 and need labelling as such. On ESOL under MACCS the scaffold rule leaks
+less at all four ratios, so the ECFP4 column has that dataset's ordering backwards
+throughout.
+
 **Unresolved:** the matched attribution comparison across split rules is still
-running, and the split-ratio sweep is not started. Neither similarity measure is
-ground truth, so this retires the general claim without establishing its inverse.
+running. Neither similarity measure is ground truth, so this retires the general
+claim without establishing its inverse.
 
 ## R1.6 — Predictive performance as a confounder
 
@@ -378,8 +390,7 @@ proxies vs experimentally derived atom labels, and whether each real label
 relates to the exact property predicted), R2.7 and R2.8 (rewrite from a blank
 outline, and rebuild figures and tables around the three questions).
 
-R1.4's remainder: the matched fingerprint-split comparison is running; the
-split-ratio sweep is not started.
+R1.4's remainder: the matched fingerprint-split comparison is running.
 
 R1.6's remainder: matching on a common performance band, and separating
 implementation differences from architecture.

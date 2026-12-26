@@ -379,7 +379,33 @@ claim without establishing its inverse.
 
 ## R1.6b — Matched comparison on comparable-performing models
 
-**Status: unresolved. Two attempts, both flawed, in opposite directions.**
+**Status: resolved by a third attempt, after two were withdrawn.**
+`scripts/backbone_matched_v2.py`, `results/backbone_matched_v2.json`, built on the
+930 records recovered by `scripts/checkpoint_provenance.py`. It matches on
+**per-checkpoint** accuracy, pairs backbones within a fixed (dataset, split, seed,
+attributor) so the seed is identical on both sides, joins **per molecule on
+`graph_id`**, and keeps only molecules where both models predict the same class.
+Balanced panel: **432 pairs, 72 per attributor across all six**, five datasets,
+median within-pair accuracy gap **0.005**.
+
+- Matching cuts the median localisation gap from **0.092 to 0.072** — about a
+  fifth — and **44% of matched pairs still differ by more than 0.10 AUROC**. So
+  the backbone moves localisation beyond what accuracy accounts for, *and*
+  accuracy is not irrelevant. Earlier drafts claimed each of those in turn.
+- Holding the predicted class fixed earns its place: matched pairs drop a median
+  **1.7%** of shared molecules for disagreeing predictions, unmatched pairs
+  **14.5%**.
+- **The effect's size depends on the attributor**, which is the reportable
+  finding: at matched accuracy GuidedBackprop 0.023, Saliency 0.028,
+  InputXGradient 0.030, IntegratedGradients 0.094, GNNExplainer 0.138,
+  PGExplainer 0.381. Gradient methods are near backbone-invariant; learned-mask
+  methods are strongly backbone-dependent.
+
+**Still unresolved:** pairs share datasets and seeds so no p-value is attached;
+every key here is planted or proxy, so nothing is shown about a real experimental
+key; and calibration is recorded per seed but not matched on.
+
+### The two withdrawn attempts, kept on the record
 
 *First attempt (withdrawn).* Five backbones on one dataset, accuracy ~
 localisation rho = +0.667, concluding the backbone claim was confounded. Five

@@ -186,7 +186,12 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--json", type=Path, default=None)
     ap.add_argument("--limit", type=int, default=None,
-                    help="score only the first N graphs (smoke runs)")
+                    help="score only the first N graphs (smoke runs). Applied "
+                         "AFTER the split restriction, never instead of it.")
+    ap.add_argument("--split", default="random",
+                    help="split rule whose test partition is scored. 'none' "
+                         "scores every graph and is not test evidence.")
+    ap.add_argument("--split-seed", type=int, default=0)
     ap.add_argument("--attributors", default=None,
                     help="comma-separated subset; default is every known one")
     args = ap.parse_args(argv)
@@ -201,8 +206,31 @@ def main(argv=None) -> int:
     regen = regenerate_with_edge_gt(len(dataset), n_nodes, seed=0)
     verify_alignment(dataset, regen)
 
-    graphs = range(len(dataset) if args.limit is None else
-                   min(args.limit, len(dataset)))
+    # Score the held-out partition, not the first N graphs by index. The earlier
+    # version of this script took range(200), which on this dataset is 159
+    # training graphs and 17 test graphs under the random split, and 200 training
+    # graphs under the scaffold split -- so its table was overwhelmingly a
+    # measurement on molecules the models had been fitted to.
+    split_info: dict = {"split": args.split, "split_seed": args.split_seed}
+    if args.split and args.split.lower() != "none":
+        from molsanity.data.splits import make_split
+        sp = make_split(dataset, kind=args.split, seed=args.split_seed)
+        if getattr(sp, "degenerate", False):
+            raise SystemExit(
+                f"The {args.split} split is degenerate on {DATASET}: almost "
+                f"every graph sits in its own group, so its 'test' partition is "
+                f"not a shift regime. Choose another rule rather than reporting "
+                f"this as held-out evidence.")
+        idx = list(sp.test)
+        split_info.update({"n_train": len(sp.train), "n_test": len(sp.test),
+                           "degenerate": False})
+    else:
+        idx = list(range(len(dataset)))
+        split_info.update({"n_train": None, "n_test": None,
+                           "warning": "no split applied; not test evidence"})
+    graphs = idx if args.limit is None else idx[:args.limit]
+    print(f"scoring {len(graphs)} graphs from the {args.split} test partition",
+          file=sys.stderr)
     names = (args.attributors.split(",") if args.attributors
              else list(ATTRIBUTORS))
 
@@ -237,6 +265,15 @@ def main(argv=None) -> int:
 
     report = {"version": EDGE_ATTRIBUTION_VERSION, "dataset": DATASET,
               "n_graphs_scored": len(list(graphs)),
+              "split_provenance": split_info,
+              # Stated, not implied: the checkpoint payloads record a config
+              # hash, test metrics and history, but no split and no seed, and
+              # the same hash appears under two datasets, so it identifies the
+              # model configuration rather than the training partition. Scoring
+              # the split's test partition therefore establishes that these
+              # graphs are held out from THIS split, not that the checkpoint was
+              # trained on its complement. That gap is in LIMITATIONS.md.
+              "checkpoint_split_provenance": "not recorded in the payloads",
               "edge_features_constant": edge_features_constant,
               "edge_feature_values": (None if _ea is None
                                       else _ea.unique().tolist()[:8]),

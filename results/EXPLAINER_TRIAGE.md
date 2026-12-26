@@ -90,16 +90,37 @@ classification** on synthetic benchmarks; this work is graph classification on
 edge-attributed molecular graphs. Bridging that gap means rewriting the
 perturbation machinery, which is reimplementation, not wrapping.
 
-**MAGE — excluded, scientifically, and not for any packaging reason.** MAGE is a
-**model-level** explainer: it generates motifs characterising what a trained
-model responds to in general, not a per-atom attribution for a given molecule.
-Its repository trains its own target model (`train_target_model.py`). Every
-metric in this audit is defined per molecule — localisation against that
-molecule's key, occlusion on that molecule's prediction, stability of that
-molecule's scores across checkpoints. A single global explanation has no
-per-molecule score to enter those comparisons. This is the clearest exclusion of
-the five: not "we could not run it" but "it does not produce the quantity being
-audited".
+**MAGE — the exclusion below was wrong and is withdrawn. 2026-12-26.**
+
+~~MAGE is a **model-level** explainer: it generates motifs characterising what a
+trained model responds to in general, not a per-atom attribution for a given
+molecule. Its repository trains its own target model (`train_target_model.py`).
+A single global explanation has no per-molecule score to enter those
+comparisons. This is the clearest exclusion of the five.~~
+
+**What was wrong.** I triaged the wrong software. I searched the acronym, found
+`ZhaoningYu1996/MAGE`, read that its README trains a target model, and concluded
+the method was model-level. That repository's README does not name a paper or
+expand the acronym, so it could not be tied to the method under review at all,
+and I asserted a scientific verdict on it anyway — calling it "the clearest
+exclusion of the five", which made an unsupported claim sound like the most
+secure one.
+
+The method review meant is **MAGE, the Myerson–Taylor Structure-Aware Graph
+Explainer**, Bui, Nguyen, Nguyen and Ying, *Explaining Graph Neural Networks via
+Structure-aware Interaction Index*, ICML 2024 (PMLR 235:4854–4883,
+`https://proceedings.mlr.press/v235/bui24b.html`). Its abstract describes using a
+second-order Myerson–Taylor index "to identify the most important motifs
+influencing the model prediction, both positively and negatively", and calls the
+output "subgraph explanations" — i.e. explanations attached to a prediction, not
+a single global summary. The ground on which I excluded it does not hold.
+
+**Current status: not triaged.** The proceedings page lists no official code
+repository, and the abstract alone does not settle whether the method explains an
+existing checkpoint post hoc or needs its own training, which is the question that
+decided GSAT. Settling that requires reading the paper and locating an
+implementation. Until then MAGE is an open item, not an exclusion, and it is the
+one method of the five with no verdict.
 
 ## What is not done
 

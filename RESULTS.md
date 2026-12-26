@@ -298,6 +298,22 @@ result above is the one that stands.
 
 ### Native edge attributions, scored against planted edge labels (R1.3) 2026-12-26
 
+> **Superseded 2026-12-26.** The table in this section was computed on graph
+> indices 0–199 with **no split applied**. On SynthMotifs that is **159 training
+> graphs and 17 test graphs** under the random split (and 200 training graphs
+> under the scaffold split, which is degenerate here anyway), so these numbers
+> are overwhelmingly a measurement on molecules the models were fitted to. They
+> are not test evidence and no conclusion in the manuscript should rest on them.
+> `scripts/edge_attribution.py` now requires a split, refuses a degenerate rule,
+> and records the partition in the artifact; the held-out re-run replaces the
+> numbers below. The qualitative points this section makes about projection and
+> about GNNExplainer must be re-checked against the re-run before being repeated.
+>
+> A second gap survives the fix: the checkpoint payloads record no split and no
+> seed, and the same config hash appears under two datasets, so scoring a test
+> partition shows those graphs are held out from *that split*, not that the
+> checkpoint was trained on its complement. See LIMITATIONS.md.
+
 `scripts/edge_attribution.py`, 200 graphs of SynthMotifs, five backbones from saved checkpoints, five attributors. Edge scores are the attributor's own, never projected.
 
 | backbone | attributor | ckpt acc | edge AUROC | edge signed | node native | node projected |
@@ -693,6 +709,42 @@ produced the model still moves how well the attribution localises.
 
 The tolerances were fixed before the numbers were computed, and the looser cut is
 reported as a sensitivity check; it does not change the reading.
+
+## Correction: the matched comparison does not establish what I said it did. 2026-12-26
+
+The matched-pair result above was checked independently and does not support the
+conclusion drawn from it. Three defects, all verifiable in
+`results/backbone_matched.json`:
+
+**Every one of the 20 matched pairs uses IntegratedGradients.** Not one other
+attributor survives matching. The write-up presented "same attributor" as a
+control, which it is, while not reporting that the control collapsed the panel to
+a single method across four datasets. A result about one attributor was stated as
+a result about backbones.
+
+**The matching is on seed means, not on checkpoints.** The `acc` field in the
+committed rows is a mean over three seeds, with `acc_sd` running as high as 0.047.
+Requiring two cells' means to agree within 0.02 therefore does not make their
+underlying checkpoints comparable: two cells can match on the mean while holding
+individual models far apart. The largest surviving contrast is GAT against MPNN
+on MUTAG scaffold, matched at 0.824 against 0.837 in the means, with a
+localisation gap of 0.533 against 0.163 — and that pair is not reliably matched
+once the per-seed spread is taken into account.
+
+**The pairs are not independent and nothing conditioned on the predicted class.**
+On the saved MUTAG scaffold records, a matched pair can explain different
+predicted classes on a substantial minority of the shared molecules, so "the same
+molecules" does not mean the same prediction being explained.
+
+**Status: R1.6 is unresolved, in both directions.** The first pass over five
+backbones claimed accuracy explains localisation; that was five confounded points.
+This pass claimed the backbone effect survives matching; the matching is too weak
+to show it. Neither conclusion is supported, and the honest statement is that the
+confounder has been *measured imperfectly twice* and not yet separated. Doing it
+properly needs per-checkpoint accuracy and calibration rather than seed means, the
+predicted class held fixed per molecule, and more than one attributor — which
+means re-deriving from per-seed records, not from the pooled table.
+
 
 **Scope and limits.** Matching shrinks the sample hard --- 20 matched
 pairs from 80 --- so this is a modest-sample result, and no p-value

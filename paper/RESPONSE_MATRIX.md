@@ -138,262 +138,83 @@ result, and the new numbers wired through macros rather than quoted by hand.
 
 ## R1.6 — Predictive performance as a confounder
 
-**Status: partially resolved.** The same seeded root carries per-seed held-out
-accuracy, so the confounder can be measured rather than argued about.
+**Status: unresolved. Two attempts, both flawed, in opposite directions.**
 
-Within-family test-AUC spread is **0.293 at worst, 0.008 at the median**. The
-worst case is MUTAG under scaffold shift, where three seeds give 0.929, 0.886 and
-**0.636** — the last is a checkpoint that barely fits, and a selection made on it
-is not evidence about attributors.
+*First attempt (withdrawn).* Five backbones on one dataset, accuracy ~
+localisation rho = +0.667, concluding the backbone claim was confounded. Five
+points in which accuracy and architecture are perfectly confounded; within
+SynthMotifs over its 22 cells the same relationship is +0.038.
 
-The separation the reviewer asks for comes out cleanly, and it does not go the
-way a confounding story would predict: **Benzene scores 1.000 test AUC at every
-seed and its ground-truth-best attributor still changes** (InputXGradient,
-GuidedBackprop, InputXGradient on the random split). Where accuracy is identical
-and saturated, the key's verdict still moves. Instability is therefore not an
-artefact of uneven model quality, though MUTAG shows the two can compound.
+*Second attempt (also insufficient).* `scripts/backbone_matched.py` over 142
+cells. The within-dataset correlations stand: median rho **−0.037** for accuracy
+and **−0.071** for calibration, so neither explains localisation within a
+benchmark. **The matched-pair conclusion does not stand**, for three reasons found
+on independent check:
 
-**Still owed:** matching on calibration as well as accuracy, and separating
-implementation differences, neither of which this root can answer.
+- **All 20 matched pairs use IntegratedGradients**, across four datasets. The
+  panel collapsed to one method and I did not report it.
+- **Matching is on seed means, not checkpoints.** `acc` is a three-seed mean with
+  `acc_sd` up to 0.047, so cells can match within 0.02 on the mean while their
+  individual models sit far apart. The largest surviving contrast (GAT vs MPNN,
+  MUTAG scaffold, 0.824 vs 0.837) is not reliably matched.
+- **Nothing held the predicted class fixed**, so "the same molecules" does not
+  mean the same prediction is being explained.
 
-## R2.9d — Numbers with no reproducible provenance
+**What it needs:** per-checkpoint accuracy and calibration rather than seed means,
+the predicted class fixed per molecule, and more than one attributor — i.e.
+re-deriving from per-seed records rather than the pooled table. Recorded in
+TASKS.md.
 
-**Status: resolved for every case found; the detection method is now systematic.**
+## R2.9 — Audit punch list for the rewrite
 
-The four errors the reviewers named were all of one kind: a number no code
-produced. Rather than fix only those, every numeric literal in `paper/body.tex`
-was extracted and classified, separating thresholds, resample counts and
-bibliography page ranges from claims. Seventy-eight literals; eight were claims.
+**Status: audited; nothing applied to the body, by the authors' instruction to
+leave it untouched until the rewrite.** Each item below names the location, the
+defect and the evidence, so the rewrite can consume it directly.
 
-**What re-derivation found.** `scripts/congeneric_search.py` was written to
-replace a manual ChEMBL search that left no script and no committed source. It
-scans every binding activity record for the three sampled targets (56,021,
-27,093 and 21,419) with no request cap reached, so it reports counts rather than
-lower bounds.
+**Already fixed, verified this pass.** The three defects review named by number
+are gone from the body and are now macro-driven, with no stray literals: the
+faithful-but-wrong figure is stated as a count over a named denominator rather
+than a bare percentage; `0.388`, `0.797` and `0.641` appear nowhere as literals;
+and "atom removal" has zero occurrences against one for feature masking, so the
+operator is described as what it is.
 
-| claim | manuscript | re-derived |
-| --- | ---: | ---: |
-| EGFR binding assays | 551 | **5,654** |
-| VEGFR2 binding assays | 481 | **2,458** |
-| PI3K$\alpha$ binding assays | 413 | **1,745** |
-| EGFR largest assay | 225 cmpd | **916** |
-| VEGFR2 largest assay | 209 cmpd | **647** |
-| PI3K$\alpha$ largest assay | 574 cmpd | **574** |
-| CHEMBL3706088 compounds | 574 | **574** |
-| CHEMBL3706088 pairs/compound | 34.0 | **34.0** |
+**1. "Cell" is defined two incompatible ways.** `paper/body.tex:22`, `:95` and
+`:299` define a cell as **(dataset, backbone, attributor, split)**, a 4-tuple, and
+that is what the counts follow — `\nGtCells{}` = 142 is built from result rows
+that each carry an `attributor` field. But the formal definition at `:491` is
+`c = (D, f_theta, pi)`: dataset, backbone and split, with the attributor set
+ranging *within* the cell. The selection analysis needs the 3-tuple, because one
+selects among attributors inside a cell. So one word denotes two different units,
+and the section that does the statistics silently redefines it. This is the noun
+family review asked to be made consistent, and it is not cosmetic: the two
+readings differ by roughly the number of attributors.
 
-The two load-bearing numbers held exactly. The three that failed all failed in
-the same direction, understating the paper's own argument that congeneric
-corpora are abundant: they are four to ten times more abundant than published.
-The manuscript now says "thousands" rather than "hundreds" and names
-CHEMBL3706088 as the densest rather than the largest, which it is not.
+**2. The faithful-but-wrong rate invites the wrong denominator.**
+`paper/body.tex:1172–1178` reads: of the 142 cells, **33** are anti-aligned, and
+**13 of those** are also positively faithful — then states two lines later that the
+13 is taken over the **116** responsive cells. The 13 is genuinely a subset of the
+33, so no sentence is false, but a reader computing 13/33 = 39.4% is using a
+denominator the numerator was not computed over. Anti-aligned **and** responsive is
+**31**, giving **41.9%**. A macro `\nAntiAlignedResponsive{}` = 31 is now generated
+for the rewrite to use. As with the congeneric counts, the error understates the
+paper's own finding.
 
-`scripts/fetch_chembl_az.py --manifest` closes the same gap for the three
-AstraZeneca assay sizes, which reproduce exactly (4,195 / 1,763 / 744).
+**3. The four real-key routes still need one consistent account.** The two figure
+captions were reconciled earlier. The body still describes the MMP-ADME, SoM,
+activity-cliff and congeneric routes in separate places without a single statement
+of what each yielded, which is what makes the "no real dataset carries per-atom
+labels" phrasing keep resurfacing. `results/key_taxonomy.json` now provides the
+table that account should be built from.
 
-**All eleven numbers are now generated as macros** from committed artifacts, so
-the manuscript cannot drift from them. The `\cite`d MolFaith figure of roughly
-14,000 molecules was checked and is correctly attributed to that work, not
-recomputed here, and needs no change.
+**4. Two claims the new results weaken, left standing at the authors'
+instruction.** The fingerprint split rule's leakage advantage (R1.4) and any
+absolute leakage figure, which is a statement about 80/10/10 only. Both are
+recorded in LIMITATIONS.md and must be reconciled in the rewrite.
 
-**Honest limitation.** The original manual filter was never recorded, so it is
-not possible to say *why* the published counts were low — only that they are.
-The re-derived query is now the definition.
-
-## R2.9c — An accurate AI-use declaration
-
-**Status: unresolved, and it needs the author, not me.**
-
-The manuscript currently says:
-
-> An AI coding assistant was used during software development and manuscript
-> preparation. It was not used to generate, select or interpret results: every
-> number, figure and table is computed by the released code from the committed
-> artifacts. The authors designed the study, verified the analyses and take full
-> responsibility for the content.
-
-Two things are wrong with it.
-
-**1. "Not used to ... interpret results" does not match what happened.** The
-claim about *generating* results is true and verifiable: every number comes from
-the released code over committed artifacts, and that is what the reproduction
-section demonstrates. But the interpretive prose in this manuscript — including
-the passages arguing what the negative results mean, the "localisation is a
-property of the triple" framing, and the sentence explaining why a below-chance
-interval is not a sign-convention bug — was drafted by the assistant and then
-reviewed and corrected by the author. Saying it was not used to interpret
-results is not accurate.
-
-It is also demonstrably a place where review mattered rather than rubber-stamped:
-within this project the assistant's interpretations were overturned more than
-once by the author pressing on them, and at least three interim readings were
-withdrawn after further data. That is a reason to describe the arrangement
-accurately, not to hide it.
-
-**2. "Compute for the reported sweep was provided by Google Colab" is going
-stale.** Earlier arms ran on Colab; later arms ran on a CPU cloud container; the
-fingerprint sweep (R1.4) is running on a local RTX 5090. Once R1.4 is reported
-this sentence is simply false and must list all three.
-
-Proposed replacement, **for the author to accept, amend or reject** — this is a
-statement the authors sign, so it is not mine to commit:
-
-> **Generative AI disclosure.** An AI coding assistant (Claude Code) was used
-> extensively to write the software, to run the reported analyses, and to draft
-> the manuscript, including interpretive text. It was not used to generate or
-> alter any reported number: every number, figure and table is computed by the
-> released code from the committed artifacts (\S\ref{sec:repro}), and the
-> pre-registered analyses were fixed before their data existed. The authors set
-> the research questions, directed the work, reviewed and corrected the
-> interpretations, and take full responsibility for the content.
-
-The compute sentence should become a factual list of the three environments once
-the fingerprint arm lands.
-
-## R1.3 — Native edge attributions
-
-**Status: resolved for the planted substrate; no real edge key exists to extend it to.**
-
-`scripts/edge_attribution.py`, `results/edge_attribution.json`, RESULTS.md
-("Native edge attributions"), LIMITATIONS.md ("Edge attributions are evaluated on
-one planted substrate only").
-
-The audit discarded edge scores entirely: the adapters already carried
-`edge_attr` and `edge_attr_signed`, nothing consumed them, and no edge ground
-truth was loaded anywhere. The labels existed unread — PyG's `Explanation`
-carries `edge_mask` beside the `node_mask` the loader used.
-
-- **Scores preserved, not projected.** 25 cells, 200 graphs, five backbones from
-  saved checkpoints.
-- **Projection quantified, which is what was asked.** It costs up to 0.683 AUROC
-  (AttentiveFP/IntegratedGradients, 0.825 native against 0.142 projected — below
-  chance, so inverted rather than blurred) and *improves* the score in 2 of 25
-  cells.
-- **Signed separated from localisation.** GAT/InputXGradient: 0.881 unsigned,
-  0.589 signed.
-- **GNNExplainer below chance on edges on all five backbones** (0.327–0.387)
-  while reaching 0.70–0.74 at the atom level on the same molecules.
-
-**Unresolved:** no real molecular edge key of comparable validity was found, so
-this rests on planted labels. Backbone and accuracy are confounded in this arm,
-as R1.6 warns.
-
-## R1.2 — Modern explainers and baselines
-
-**Status: baselines resolved; explainer triage complete; integration not done.**
-
-*Baselines (resolved).* `molsanity/attributors/baselines.py`,
-`scripts/baseline_floor.py`, `results/baseline_floor.json`. Three model-blind
-baselines registered as ordinary attributors. The result is a finding, not a
-formality: **RingMembership answers SynthMotifs' key at AUROC 1.000** and degree
-alone reaches 0.786, because the injected motifs are rings. The molecule-native
-keys pass — best baseline 0.526 (MolMotif), 0.493 (MolMotifHard), 0.505
-(CrippenLogP). This is the paper's own fourth suitability test applied to its own
-benchmark, and recorded in LIMITATIONS.md rather than by dropping the arm.
-
-*Explainers (triaged, not integrated).* `scripts/explainer_triage.py`,
-`results/explainer_triage.json`, `results/EXPLAINER_TRIAGE.md`.
-
-- **GFlowExplainer, GraphCFE** — import unmodified.
-- **RCExplainer** — imports with `molsanity/compat/scatter_max.py`, a validated
-  two-symbol shim over PyG's native scatter, added because `torch_scatter` cannot
-  be built here.
-- **GSAT** — excluded. Not post hoc: trains classifier and extractor jointly and
-  requires `edge_atten` in the backbone forward, so it would explain a different
-  model than the checkpoint under audit.
-- **CF-GNNExplainer** — excluded. GraphFramEx's port collides with the stdlib
-  `code` module; the authors' own repo is dense-adjacency node classification.
-- **MAGE** — excluded. Model-level, so it yields no per-molecule score for a
-  per-molecule audit.
-
-**Unresolved:** none of the three importable methods is wrapped in the uniform
-adapter yet. The enabling step is scoped — GraphFramEx needs `get_emb`,
-`get_graph_rep`, `get_pred` and `edge_emb` on the backbones. Also recorded: the
-PyPI package named `gsat` is unrelated software, and installing it on the
-strength of its name would have failed silently.
-
-## R1.4 — Independent similarity measure for leakage
-
-**Status: resolved, and it went against us.**
-
-`scripts/leakage_independence.py`, `results/leakage_independence.json`,
-RESULTS.md, LIMITATIONS.md ("The fingerprint split rule does not demonstrably
-reduce leakage").
-
-`split_rule_comparison.py` already recorded leakage under both ECFP4 and MACCS
-keys; nobody had asked the two columns the question they were collected for. Over
-the 15 datasets where both rules are non-degenerate:
-
-- Under **ECFP4**, the kernel the fingerprint rule clusters on, it leaks less in
-  **15 of 15** datasets, median advantage **+0.109**, exact sign test
-  **p = 6.1e-05**.
-- Under **MACCS**, independent, it leaks less in **7** and more in **6**, median
-  advantage **+0.010**, **p = 1.0**.
-- The advantage **shrinks in all 15** and **reverses sign in 6**.
-
-So the general claim — that this split rule reduces similarity leakage — is not
-supported, and the fingerprint rule was added to this paper in response to earlier
-review. What survives is narrower: it partitions by a stated reproducible
-criterion, and the ECFP4 figures are correct for what they measure.
-
-**Split ratios (resolved).** `scripts/split_ratio_sweep.py`,
-`results/split_ratio_sweep.json`. Every leakage number in the manuscript comes
-from 80/10/10. Four representative benchmarks were re-split at 80/10/10, 70/15/15,
-60/20/20 and 50/25/25 under all three rules: 48 cells, none failed, none
-degenerate. The circularity result replicates at every ratio — fingerprint leaks
-less in **16 of 16** ECFP4 comparisons and **7 of 16** MACCS comparisons. Leakage
-*levels* are strongly ratio-dependent (ESOL scaffold MACCS: 0.386 → 0.093 as
-training drops 0.8 → 0.5), so absolute leakage figures are statements about
-80/10/10 and need labelling as such. On ESOL under MACCS the scaffold rule leaks
-less at all four ratios, so the ECFP4 column has that dataset's ordering backwards
-throughout.
-
-**Unresolved:** the matched attribution comparison across split rules is still
-running. Neither similarity measure is ground truth, so this retires the general
-claim without establishing its inverse.
-
-## R1.6 — Predictive performance as a confounder
-
-**Status: measured, not matched.**
-
-`scripts/calibration_confound.py`, `results/calibration_confound.json`,
-RESULTS.md.
-
-The cliff artifacts cannot answer this: they record localisation per target and
-backbone but **not the accuracy or calibration of the checkpoint that produced
-it**, which is itself why the confounder went unaddressed. The SynthMotifs
-checkpoints do record both on their held-out split, so the analysis runs there
-without retraining.
-
-A first pass over five backbones on one dataset reported accuracy ~ localisation
-rho = +0.667. **That result was wrong and is corrected below**: it averaged
-localisation per backbone, leaving five points in which accuracy and architecture
-are perfectly confounded.
-
-`scripts/backbone_matched.py`, `results/backbone_matched.json` redoes it over the
-**142 committed cells** carrying localisation, accuracy and calibration across
-eight datasets.
-
-- **Within dataset**, median rho is **−0.037** for accuracy (positive in 4 of 8
-  datasets) and **−0.071** for calibration (positive in 2 of 8). Within SynthMotifs
-  itself, over its 22 cells rather than five averages, accuracy ~ localisation is
-  **+0.038**, not +0.667.
-- **Matched pairs**, within a fixed (dataset, attributor, split): the median
-  absolute localisation gap between backbones matched on accuracy to within 0.02
-  is **0.079**, against **0.084** for any two backbones — and **0.079** again when
-  calibration is matched too.
-
-**So the backbone effect survives matching.** Holding molecules, attributor, split
-and predictive quality fixed, which backbone produced the model still moves how
-well the attribution localises. On this evidence the manuscript's backbone claim
-stands, and the confounder review raised is answered rather than conceded.
-
-**Unresolved:** matching shrinks the sample hard — 20 matched pairs from 80 — and
-no p-value is attached, because matched pairs share cells and are not independent.
-Every dataset with a node-level key is planted or proxy, so this says nothing
-about matched behaviour on a real experimental key. Seed variation is handled
-separately by `selection_table_by_seed.py`; implementation differences are not
-addressed.
+**Unresolved:** the "cells vs cell-runs vs arms" usage counts (16 "cell-run", 6
+"cell run", 159 "cells", 165 "arms") have not been individually adjudicated —
+only the definitional contradiction above has. That adjudication belongs to the
+rewrite, where the nouns will be rewritten anyway.
 
 ## Items not yet started
 

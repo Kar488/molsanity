@@ -1943,3 +1943,15 @@ Open, in priority order:
       Windows runs need `PYTHONUTF8=1`, which is a mitigation rather than a fix.
       Find them with:
       `grep -rn "write_text(" molsanity/ scripts/ --include=*.py | grep -v encoding=`
+
+- [ ] Record `split` and `seed` in every checkpoint payload, and re-emit the
+      existing manifest with them where recoverable. Today the payload's config
+      hash identifies the model configuration only, and the same hash appears
+      under two datasets, so no held-out claim resting on a checkpoint can be
+      fully verified. See LIMITATIONS.md.
+- [ ] Re-derive the R1.6 matched comparison from per-seed records rather than the
+      pooled table: match on per-checkpoint accuracy and calibration, hold the
+      predicted class fixed per molecule, and cover more than IntegratedGradients.
+- [ ] Triage MAGE against the correct paper (Bui et al., ICML 2024, Myerson-Taylor
+      Structure-Aware Graph Explainer). The earlier exclusion was based on an
+      unrelated repository and has been withdrawn.

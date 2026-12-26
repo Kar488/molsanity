@@ -323,6 +323,13 @@ def macros():
     add("nGtCellsResponsive",
         sum(1 for r in gt_cells if r["dataset"] not in _inert_ds))
     add("nAntiAligned", sum(1 for r in gt_cells if r["gt_auroc"] < 0.5))
+    # The denominator the faithful-but-wrong count is actually taken over.
+    # nAntiAligned spans every GT cell, inert datasets included, but a cell
+    # whose occlusion operator does not move the prediction cannot qualify as
+    # faithful-but-wrong, so dividing by nAntiAligned understates the rate.
+    add("nAntiAlignedResponsive",
+        sum(1 for r in gt_cells if r["gt_auroc"] < 0.5
+            and r["dataset"] not in _inert_ds))
     add("nNoGtCells", sum(1 for r in list(CLS) + list(REG)
                           if r.get("gt_auroc") is None))
 

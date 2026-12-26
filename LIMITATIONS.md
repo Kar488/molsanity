@@ -2862,3 +2862,23 @@ One consequence for the matched attribution comparison across split rules, which
 is still running: if the two rules do not differ in leakage under an independent
 measure, then a difference in attribution scores between them requires an
 explanation other than leakage, and we should not reach for that one by default.
+
+### Checkpoint split and seed provenance is not recorded 2026-12-26
+
+The checkpoint payloads under `artifacts/checkpoints/` store a config hash, test
+metrics, temperature and training history, but **no split rule and no seed**. The
+same hash (`c4cc6bdaa0dbd4df`) appears under both MUTAG and SynthMotifs, so the
+hash identifies the model configuration, not the training partition.
+
+The consequence is concrete. Scoring a split's test partition establishes that
+those graphs are held out from *that split*; it does not establish that the
+checkpoint being scored was trained on that split's complement. Any held-out claim
+resting on these checkpoints carries that gap, and it cannot be closed from the
+committed artifacts — only by recording split and seed in the payload and
+retraining, or by matching the hash against a run configuration that was never
+committed.
+
+This was found while fixing a worse defect in the same arm: the first edge
+attribution run scored graph indices 0-199 with no split applied at all, which on
+SynthMotifs is 159 training graphs and 17 test graphs under the random split, and
+200 training graphs under the degenerate scaffold split.

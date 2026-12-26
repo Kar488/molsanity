@@ -636,6 +636,73 @@ itself, not the attribution comparison across splits, which needs trained models
 and is running separately. No rule degenerated at any ratio, so no cell here is
 excluded for that reason.
 
+### Backbones compared at matched accuracy and calibration (R1.6) 2026-12-26
+
+`scripts/backbone_matched.py`, `results/backbone_matched.json`, over the
+142 committed cells that carry localisation, accuracy and calibration
+together, across 8 datasets and five backbones. Nothing is
+trained.
+
+**This supersedes the five-backbone result reported above, and reverses its
+conclusion.** That analysis averaged localisation per backbone on one dataset,
+leaving five points in which accuracy and architecture are perfectly confounded,
+and reported Spearman +0.667. Within SynthMotifs itself, over its
+22 cells rather than five averages, the same relationship
+is +0.038. The earlier figure was five points two
+swaps away from nothing; it should not have been read as a relationship, and the
+section above is kept, with this correction attached, rather than deleted.
+
+Within each dataset --- so dataset difficulty cannot drive it:
+
+| dataset | cells | rho, accuracy ~ localisation | rho, ECE ~ localisation | distinct accuracies |
+| --- | ---: | ---: | ---: | ---: |
+| BA-2Motifs | 12 | +0.291 | -0.291 | 2 |
+| Benzene | 14 | -0.089 | +0.089 | 2 |
+| FluorideCarbonyl | 14 | +0.053 | -0.053 | 2 |
+| MUTAG | 22 | -0.120 | -0.113 | 10 |
+| MolMotif | 22 | -0.159 | +0.160 | 9 |
+| MolMotifHard | 22 | +0.015 | -0.041 | 10 |
+| ShapeGGen | 14 | -0.089 | -0.089 | 2 |
+| SynthMotifs | 22 | +0.038 | -0.157 | 10 |
+
+Median rho is -0.037 for accuracy, positive in
+4 of 8 datasets, and
+-0.071 for calibration, positive in
+2 of 8. **Neither
+predictive quality nor calibration explains localisation within a benchmark.**
+
+**The matched comparison review asked for.** Within a fixed (dataset, attributor,
+split) --- same molecules, same method, same split rule --- every pair of
+backbones whose accuracies fall within 0.02 is a matched pair, so the
+localisation gap across it cannot be an accuracy effect.
+
+| comparison | pairs | median absolute localisation gap | gap > 0.10 |
+| --- | ---: | ---: | ---: |
+| any two backbones (unmatched) | 80 | 0.084 | 41% |
+| matched on accuracy (within 0.02) | 20 | 0.079 | 30% |
+| matched on accuracy and ECE (within 0.05) | 19 | 0.079 | 26% |
+| matched on accuracy, looser (0.05) | 43 | 0.093 | 44% |
+
+**The backbone effect survives matching.** The median localisation gap between
+comparably accurate backbones (0.079) is essentially the
+gap between any two backbones (0.084), and matching on
+calibration as well leaves it unchanged (0.079). So the
+manuscript's backbone claim stands on this evidence: holding the molecules, the
+attributor, the split *and* the model's predictive quality fixed, which backbone
+produced the model still moves how well the attribution localises.
+
+The tolerances were fixed before the numbers were computed, and the looser cut is
+reported as a sensitivity check; it does not change the reading.
+
+**Scope and limits.** Matching shrinks the sample hard --- 20 matched
+pairs from 80 --- so this is a modest-sample result, and no p-value
+is attached to the gap because the pairs share cells and are not independent.
+Every dataset here is a planted or proxy benchmark, since those are the ones with
+node-level keys, so this says nothing about matched behaviour on a real
+experimental key. Three of the eight datasets have only two distinct accuracy
+values, which makes their within-dataset correlation nearly uninformative on its
+own.
+
 ## Benchmark validity: does the model use the answer key?
 
 Computed by `scripts/validity_gate.py` from the committed per-molecule records;

@@ -365,23 +365,35 @@ it**, which is itself why the confounder went unaddressed. The SynthMotifs
 checkpoints do record both on their held-out split, so the analysis runs there
 without retraining.
 
-- Accuracy ~ node localisation **rho = +0.667**; accuracy ~ edge localisation
-  **+0.718**.
-- Calibration (ECE) ~ node **+0.500**; ~ edge **−0.300** — inconsistent in sign.
+A first pass over five backbones on one dataset reported accuracy ~ localisation
+rho = +0.667. **That result was wrong and is corrected below**: it averaged
+localisation per backbone, leaving five points in which accuracy and architecture
+are perfectly confounded.
 
-The backbone that localises better is the backbone that predicts better. The
-manuscript's backbone claim therefore needs qualifying: changing the backbone
-also changes its accuracy, and accuracy moves with localisation, so architecture
-is not shown to be the cause.
+`scripts/backbone_matched.py`, `results/backbone_matched.json` redoes it over the
+**142 committed cells** carrying localisation, accuracy and calibration across
+eight datasets.
 
-No p-values are reported, deliberately: n = 5 backbones and four distinct accuracy
-values, where a non-significant p would invite the failure-to-reject reading
-review objected to.
+- **Within dataset**, median rho is **−0.037** for accuracy (positive in 4 of 8
+  datasets) and **−0.071** for calibration (positive in 2 of 8). Within SynthMotifs
+  itself, over its 22 cells rather than five averages, accuracy ~ localisation is
+  **+0.038**, not +0.667.
+- **Matched pairs**, within a fixed (dataset, attributor, split): the median
+  absolute localisation gap between backbones matched on accuracy to within 0.02
+  is **0.079**, against **0.084** for any two backbones — and **0.079** again when
+  calibration is matched too.
 
-**Unresolved:** this measures the confound rather than matching on it. Matching
-needs several checkpoints per backbone trained into a common performance band;
-these were trained once each. Seed variation is handled separately by
-`selection_table_by_seed.py`; implementation differences are not addressed.
+**So the backbone effect survives matching.** Holding molecules, attributor, split
+and predictive quality fixed, which backbone produced the model still moves how
+well the attribution localises. On this evidence the manuscript's backbone claim
+stands, and the confounder review raised is answered rather than conceded.
+
+**Unresolved:** matching shrinks the sample hard — 20 matched pairs from 80 — and
+no p-value is attached, because matched pairs share cells and are not independent.
+Every dataset with a node-level key is planted or proxy, so this says nothing
+about matched behaviour on a real experimental key. Seed variation is handled
+separately by `selection_table_by_seed.py`; implementation differences are not
+addressed.
 
 ## Items not yet started
 

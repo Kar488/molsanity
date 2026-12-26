@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "graphframex_checkout": "/tmp/claude-0/s/406924990131/scratchpad/r12/gfx/code",
+  "required_model_api": [
+    "edge_emb",
+    "get_emb",
+    "get_graph_rep"
+  ],
+  "methods": {
+    "CF-GNNExplainer": {
+      "pypi": {
+        "checked": true,
+        "on_pypi": false,
+        "http": 404
+      },
+      "source_repo": "https://github.com/a-lucic/cf-gnnexplainer.git",
+      "source_reachable": {
+        "checked": true,
+        "reachable": true
+      },
+      "graphframex_module": "explainer.cfgnnexplainer",
+      "graph_entry_point": {
+        "checked": true,
+        "found": true,
+        "symbol": "explain_cfgnnexplainer_graph"
+      },
+      "imports_bare": {
+        "checked": true,
+        "imports": false,
+        "with_shim": false,
+        "blocker": "ModuleNotFoundError: No module named 'code.utils'; 'code' is not a package"
+      },
+      "imports_with_shim": {
+        "checked": true,
+        "imports": false,
+        "with_shim": true,
+        "blocker": "ModuleNotFoundError: No module named 'code.utils'; 'code' is not a package"
+      }
+    },
+    "RCExplainer": {
+      "pypi": {
+        "checked": true,
+        "on_pypi": false,
+        "http": 404
+      },
+      "source_repo": null,
+      "source_reachable": {
+        "checked": false
+      },
+      "graphframex_module": "explainer.rcexplainer",
+      "graph_entry_point": {
+        "checked": true,
+        "found": true,
+        "symbol": "explain_rcexplainer_graph"
+      },
+      "imports_bare": {
+        "checked": true,
+        "imports": false,
+        "with_shim": false,
+        "blocker": "ModuleNotFoundError: No module named 'torch_scatter'"
+      },
+      "imports_with_shim": {
+        "checked": true,
+        "imports": true,
+        "with_shim": true
+      }
+    },
+    "GSAT": {
+      "pypi": {
+        "checked": true,
+        "on_pypi": true,
+        "version": "0.1",
+        "summary": "General Small RNA-seq Analysis Tool",
+        "author": "Michael J. Axtell",
+        "homepage": "https://github.com/MikeAxtell/gsat"
+      },
+      "source_repo": "https://github.com/Graph-COM/GSAT.git",
+      "source_reachable": {
+        "checked": true,
+        "reachable": true
+      },
+      "graphframex_module": "explainer.gsat",
+      "graph_entry_point": {
+        "checked": true,
+        "found": true,
+        "symbol": "explain_gsat_graph"
+      },
+      "imports_bare": {
+        "checked": true,
+        "imports": false,
+        "with_shim": false,
+        "blocker": "ModuleNotFoundError: No module named 'torch_scatter'"
+      },
+      "imports_with_shim": {
+        "checked": true,
+        "imports": false,
+        "with_shim": true,
+        "blocker": "ImportError: cannot import name 'segment_csr' from 'torch_scatter' (unknown location)"
+      }
+    },
+    "GFlowExplainer": {
+      "pypi": {
+        "checked": true,
+        "on_pypi": false,
+        "http": 404
+      },
+      "source_repo": null,
+      "source_reachable": {
+        "checked": false
+      },
+      "graphframex_module": "explainer.gflowexplainer",
+      "graph_entry_point": {
+        "checked": true,
+        "found": true,
+        "symbol": "explain_gflowexplainer_graph"
+      },
+      "imports_bare": {
+        "checked": true,
+        "imports": true,
+        "with_shim": false
+      },
+      "imports_with_shim": {
+        "checked": true,
+        "imports": true,
+        "with_shim": true
+      }
+    },
+    "MAGE": {
+      "pypi": {
+        "checked": true,
+        "on_pypi": false,
+        "http": 404
+      },
+      "source_repo": "https://github.com/ZhaoningYu1996/MAGE.git",
+      "source_reachable": {
+        "checked": true,
+        "reachable": true
+      },
+      "graphframex_module": null,
+      "graph_entry_point": {
+        "checked": false
+      },
+      "imports_bare": {
+        "checked": false
+      },
+      "imports_with_shim": {
+        "checked": false
+      }
+    },
+    "GraphCFE": {
+      "pypi": {
+        "checked": false
+      },
+      "source_repo": null,
+      "source_reachable": {
+        "checked": false
+      },
+      "graphframex_module": "explainer.graphcfe",
+      "graph_entry_point": {
+        "checked": true,
+        "found": true,
+        "symbol": "explain_graphcfe_graph"
+      },
+      "imports_bare": {
+        "checked": true,
+        "imports": true,
+        "with_shim": false
+      },
+      "imports_with_shim": {
+        "checked": true,
+        "imports": true,
+        "with_shim": true
+      }
+    }
+  }
+}

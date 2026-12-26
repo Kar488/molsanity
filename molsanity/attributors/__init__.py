@@ -95,6 +95,20 @@ def build_attributor(name, model, **kwargs):
             rollouts=kwargs.pop("sgx_rollouts", 20),
             seed=kwargs.pop("seed", 0),
         )
+    if name == "MAGE":
+        # The authors' Myerson--Taylor implementation, driven from a checkout.
+        # Raises ImportError at construction if the checkout is absent, so a
+        # cell is skipped with a reason rather than failing partway through.
+        task = kwargs.pop("task", "graph-classification")
+        kwargs.pop("ig_steps", None)
+        from .mage import MageAttributor
+        return MageAttributor(
+            model, task=task,
+            num_motifs=kwargs.pop("mage_motifs", 1),
+            beta=kwargs.pop("mage_beta", 0.1),
+            num_samples=kwargs.pop("mage_samples", 200),
+            seed=kwargs.pop("seed", 0),
+        )
     if name in BASELINE_NAMES:
         # Model-blind reference points. They take the model for interface
         # symmetry and never consult it, which is what makes them a floor: an
@@ -111,7 +125,8 @@ def build_attributor(name, model, **kwargs):
 BASELINE_NAMES = frozenset({"Random", "Degree", "RingMembership"})
 
 ATTRIBUTORS = sorted(_CAPTUM_METHODS | {"GNNExplainer", "PGExplainer",
-                                        "SubgraphX", "GraphMask", "Attention"}
+                                        "SubgraphX", "GraphMask", "Attention",
+                                        "MAGE"}
                      | set(BASELINE_NAMES))
 
 #: Attributors that do not apply to every backbone. "Attention" reads

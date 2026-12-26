@@ -183,10 +183,20 @@ def main(argv=None) -> int:
                 print(f"{bb:<12} {name:<20} FAILED {exc}", file=sys.stderr,
                       flush=True)
             out["cells"].append(cell)
+            # Write after every cell. MAGE costs tens of seconds a molecule, so
+            # a run can outlive its wall clock; a report that only appears at
+            # the end turns a timeout into no result at all, which is how an
+            # earlier version of this script lost an hour of compute.
+            out["n_cells"] = len(out["cells"])
+            out["n_failed"] = sum(1 for c in out["cells"] if "error" in c)
+            out["complete"] = False
+            args.json.write_text(json.dumps(out, indent=2, default=str) + "\n",
+                                 encoding="utf-8")
 
     ok = [c for c in out["cells"] if "error" not in c]
     out["n_cells"] = len(out["cells"])
     out["n_failed"] = len(out["cells"]) - len(ok)
+    out["complete"] = True
     args.json.write_text(json.dumps(out, indent=2, default=str) + "\n",
                          encoding="utf-8")
     print(f"\nwrote {args.json} ({len(ok)} cells, {out['n_failed']} failed)",

@@ -1,0 +1,223 @@
+"""RCExplainer attributor, wrapping the GraphFramEx distribution.
+
+RCExplainer (Bajaj et al., "Robust Counterfactual Explanations on Graph Neural
+Networks", NeurIPS 2021) is one of the explainers Review asked for. It is not a
+saliency method: it learns a *policy* that adds edges one at a time, and the
+explanation is the order in which edges are chosen. That makes it the only
+method in this audit's pool whose native output is a ranking over bonds produced
+by a search, which is why it is worth the integration cost even though it is
+expensive.
+
+Two consequences shape this wrapper.
+
+**It must be trained before it can explain.** The policy is fitted on graphs the
+underlying GNN classifies correctly, so the explainer is a second model with its
+own optimisation, not a read-off. The trained policy is cached per (dataset,
+backbone, seed) because refitting it for every molecule would be both wasteful
+and incomparable across molecules. Training is on the *training* partition only;
+feeding it held-out graphs would leak the molecules the audit then scores.
+
+**Its native output is an edge ranking.** This project's ground-truth and
+occlusion statistics consume per-atom scores, and this audit has now measured
+what projecting bond scores onto atoms costs -- it turns an above-chance result
+below chance in a quarter of the cells tested. So the edge ranking is reported
+natively in ``edge_attr`` and the projection onto atoms is reported separately in
+``node_attr``, flagged in ``meta`` as a projection rather than a native score, so
+no table can silently compare it with a method that scores atoms directly.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from ._graphframex_api import GraphFramExModelAdapter
+from .base import Attribution
+
+GRAPHFRAMEX_REPO_ENV = "MOLSANITY_GRAPHFRAMEX_REPO"
+DEFAULT_GRAPHFRAMEX_REPO = Path("/home/user/explainers/graphframex")
+
+#: Bumped when training or the edge-to-node projection changes.
+RCEXPLAINER_VERSION = 1
+
+
+class RCExplainerUnavailable(RuntimeError):
+    """Raised when the GraphFramEx checkout or a dependency is missing."""
+
+
+def _import_rcexplainer(repo: Path | None = None):
+    import os
+
+    root = Path(os.environ[GRAPHFRAMEX_REPO_ENV]) \
+        if os.environ.get(GRAPHFRAMEX_REPO_ENV) \
+        else (repo or DEFAULT_GRAPHFRAMEX_REPO)
+    code = root / "code"
+    if not (code / "explainer" / "rcexplainer.py").exists():
+        raise RCExplainerUnavailable(
+            f"GraphFramEx checkout not found at {root}. Clone "
+            f"https://github.com/GraphFramEx/graphframex there, or set "
+            f"${GRAPHFRAMEX_REPO_ENV}.")
+    # Appended, not prepended: the checkout contains top-level modules with
+    # generic names and must never shadow this project's own.
+    if str(code) not in sys.path:
+        sys.path.append(str(code))
+    # RCExplainer imports scatter_max from torch_scatter, a compiled extension
+    # PyG stopped requiring at 2.3 and which is not built here. The shim is
+    # verified against a brute-force reference before it is installed, and which
+    # of the two was used is recorded in every attribution's meta.
+    from ._scatter_shim import install as _install_scatter
+    scatter_impl = _install_scatter()
+
+    try:
+        from explainer.explainer_utils.rcexplainer.rc_train import (  # type: ignore
+            test_policy)
+        from explainer.rcexplainer import (  # type: ignore
+            RCExplainer_Batch, train_rcexplainer)
+    except ModuleNotFoundError as exc:
+        raise RCExplainerUnavailable(
+            f"GraphFramEx's RCExplainer needs {exc.name}, which is not "
+            f"installed.") from exc
+    return RCExplainer_Batch, train_rcexplainer, test_policy, scatter_impl
+
+
+class RCExplainerAttributor:
+    """Robust counterfactual edge ranking, via GraphFramEx's distribution."""
+
+    name = "RCExplainer"
+
+    def __init__(self, model, task: str = "graph-classification",
+                 train_graphs=None, num_classes: int = 2,
+                 hidden_size: int | None = None, batch_size: int = 16,
+                 lr: float = 0.01, weight_decay: float = 1e-5,
+                 topk_ratio: float = 1.0, max_train_graphs: int = 200,
+                 device: str = "cpu", seed: int = 0,
+                 repo: Path | None = None):
+        if train_graphs is None:
+            raise RCExplainerUnavailable(
+                "RCExplainer must be fitted before it can explain, so it needs "
+                "`train_graphs` from the TRAINING partition. Passing held-out "
+                "graphs would leak the molecules the audit then scores.")
+        (self._cls, self._train, self._test_policy,
+         self._scatter_impl) = _import_rcexplainer(repo)
+        self.model = model
+        self.task = task
+        self.device = device
+        self.seed = seed
+        self.num_classes = num_classes
+        self.batch_size = batch_size
+        self.max_train_graphs = max_train_graphs
+
+        self.adapter = GraphFramExModelAdapter(model, num_classes=num_classes)
+        self.adapter.eval()
+
+        # Infer the representation width from the model rather than trusting a
+        # config: the policy's layer sizes must match the graph representation
+        # it consumes, and a mismatch would fail deep inside the policy.
+        if hidden_size is None:
+            probe = train_graphs[0]
+            with torch.no_grad():
+                rep = self.adapter.get_graph_rep(
+                    probe.x, probe.edge_index,
+                    getattr(probe, "edge_attr", None),
+                    torch.zeros(probe.x.size(0), dtype=torch.long))
+            hidden_size = int(rep.size(-1))
+        self.hidden_size = hidden_size
+
+        self.policy = self._fit(train_graphs, lr, weight_decay, topk_ratio)
+
+    class _IndexableGraphs:
+        """A list of graphs that indexes like a PyG dataset.
+
+        ``filter_correct_data_batch`` drops the graphs the GNN gets wrong by
+        writing ``dataset[graph_mask]`` with a boolean tensor, which a plain
+        list cannot do. Rather than require callers to hand over a PyG dataset
+        -- which would stop this attributor working on any molecule list the
+        audit assembles -- the list is wrapped so that integer, slice, list and
+        tensor indexing all behave as the explainer expects.
+        """
+
+        def __init__(self, graphs):
+            self._graphs = list(graphs)
+
+        def __len__(self):
+            return len(self._graphs)
+
+        def __iter__(self):
+            return iter(self._graphs)
+
+        def __getitem__(self, key):
+            if isinstance(key, (int, np.integer)):
+                return self._graphs[int(key)]
+            if isinstance(key, slice):
+                return type(self)(self._graphs[key])
+            if torch.is_tensor(key):
+                if key.dtype == torch.bool:
+                    idx = torch.nonzero(key, as_tuple=False).ravel().tolist()
+                else:
+                    idx = key.ravel().tolist()
+                return type(self)([self._graphs[int(i)] for i in idx])
+            if isinstance(key, (list, tuple, np.ndarray)):
+                keys = list(key)
+                if keys and isinstance(keys[0], (bool, np.bool_)):
+                    return type(self)([g for g, k in zip(self._graphs, keys)
+                                       if k])
+                return type(self)([self._graphs[int(i)] for i in keys])
+            raise TypeError(f"cannot index graphs with {type(key)!r}")
+
+    def _fit(self, train_graphs, lr, weight_decay, topk_ratio):
+        from torch_geometric.loader import DataLoader
+
+        torch.manual_seed(self.seed)
+        graphs = list(train_graphs)[: self.max_train_graphs]
+        n_val = max(1, len(graphs) // 10)
+        train_split = self._IndexableGraphs(graphs[:-n_val])
+        test_split = self._IndexableGraphs(graphs[-n_val:])
+        loader = {
+            "train": DataLoader(list(train_split),
+                                batch_size=self.batch_size, shuffle=True),
+            "test": DataLoader(list(test_split), batch_size=1,
+                               shuffle=False),
+        }
+        explainer = self._cls(self.adapter, self.device, self.num_classes,
+                              hidden_size=self.hidden_size)
+        return self._train(explainer, train_split, test_split, loader,
+                           self.batch_size, lr, weight_decay, topk_ratio)
+
+    def attribute(self, data, target: int | None = None) -> Attribution:
+        d = data.clone()
+        if getattr(d, "batch", None) is None:
+            d.batch = torch.zeros(d.num_nodes, dtype=torch.long)
+        ranking = self._test_policy(self.policy, self.adapter, d, self.device)
+        ranking = np.asarray(ranking.detach().cpu(), dtype=float).ravel()
+        # The policy returns the step at which each edge was added; earlier is
+        # more important, so the mask inverts the rank, exactly as GraphFramEx
+        # does when it hands the result to its own metrics.
+        edge_score = 1.0 - ranking / max(len(ranking), 1)
+
+        n = int(d.num_nodes)
+        ei = d.edge_index.detach().cpu().numpy()
+        node_score = np.zeros(n, dtype=float)
+        counts = np.zeros(n, dtype=float)
+        for k in range(ei.shape[1]):
+            for v in (ei[0, k], ei[1, k]):
+                node_score[v] += edge_score[k] if k < edge_score.shape[0] else 0.0
+                counts[v] += 1.0
+        node_score = np.divide(node_score, np.maximum(counts, 1.0))
+
+        return Attribution(
+            graph_id=int(getattr(data, "graph_id", -1)),
+            node_attr=node_score,
+            edge_attr=edge_score,
+            method=self.name,
+            target=target,
+            meta={"rcexplainer_version": RCEXPLAINER_VERSION,
+                  "hidden_size": self.hidden_size,
+                  "n_train_graphs": self.max_train_graphs,
+                  # Stated so no table compares this with a native atom score.
+                  "node_scores_are_projected": True,
+                  "projection": "mean of incident edge scores",
+                  "scatter_impl": self._scatter_impl},
+        )

@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "dataset": "SynthMotifs",
+  "n_backbones": 5,
+  "per_backbone": {
+    "AttentiveFP": {
+      "checkpoint": "attentivefp_73c5205ecad00af7.pt",
+      "test_acc": 0.6,
+      "val_acc": 0.5,
+      "test_ece": 0.09112796783447263,
+      "val_ece": 0.010243892669677734,
+      "n_attributors": 5,
+      "node_auroc_mean": 0.7799675199999999,
+      "node_auroc_max": 0.8246863999999999,
+      "edge_auroc_mean": 0.4664329649486133,
+      "edge_auroc_max": 0.5169792614241199
+    },
+    "GAT": {
+      "checkpoint": "gat_c4cc6bdaa0dbd4df.pt",
+      "test_acc": 0.9,
+      "val_acc": 1.0,
+      "test_ece": 0.24061554074287417,
+      "val_ece": 0.30436229705810547,
+      "n_attributors": 5,
+      "node_auroc_mean": 0.85834782,
+      "node_auroc_max": 0.9492882,
+      "edge_auroc_mean": 0.7489215698608396,
+      "edge_auroc_max": 0.8879038361042833
+    },
+    "GCN": {
+      "checkpoint": "gcn_424b5b43b780bace.pt",
+      "test_acc": 0.9,
+      "val_acc": 0.9,
+      "test_ece": 0.2712386041879654,
+      "val_ece": 0.2698850452899933,
+      "n_attributors": 5,
+      "node_auroc_mean": 0.92227558,
+      "node_auroc_max": 0.9918304,
+      "edge_auroc_mean": 0.6682548435171386,
+      "edge_auroc_max": 0.7943091334894613
+    },
+    "GINE": {
+      "checkpoint": "gine_05214876020f04c9.pt",
+      "test_acc": 1.0,
+      "val_acc": 1.0,
+      "test_ece": 0.0,
+      "val_ece": 0.0,
+      "n_attributors": 5,
+      "node_auroc_mean": 0.85573956,
+      "node_auroc_max": 0.9323695999999999,
+      "edge_auroc_mean": 0.7109202343855846,
+      "edge_auroc_max": 0.864295681963342
+    },
+    "MPNN": {
+      "checkpoint": "mpnn_b081bf00c1007482.pt",
+      "test_acc": 0.85,
+      "val_acc": 0.85,
+      "test_ece": 0.26674908101558686,
+      "val_ece": 0.20727574825286865,
+      "n_attributors": 5,
+      "node_auroc_mean": 0.81453586,
+      "node_auroc_max": 0.8979078,
+      "edge_auroc_mean": 0.46610535738479103,
+      "edge_auroc_max": 0.5389710066386668
+    }
+  },
+  "correlations": {
+    "test_acc~node_auroc_mean": {
+      "rho": 0.6668859288553503,
+      "n": 5,
+      "distinct_quality_values": 4,
+      "p_value": null,
+      "p_note": "withheld: n=5 is below 6, and a non-significant p here would invite reading failure to reject as evidence of no effect"
+    },
+    "test_acc~edge_auroc_mean": {
+      "rho": 0.7181848464596079,
+      "n": 5,
+      "distinct_quality_values": 4,
+      "p_value": null,
+      "p_note": "withheld: n=5 is below 6, and a non-significant p here would invite reading failure to reject as evidence of no effect"
+    },
+    "test_ece~node_auroc_mean": {
+      "rho": 0.4999999999999999,
+      "n": 5,
+      "distinct_quality_values": 5,
+      "p_value": null,
+      "p_note": "withheld: n=5 is below 6, and a non-significant p here would invite reading failure to reject as evidence of no effect"
+    },
+    "test_ece~edge_auroc_mean": {
+      "rho": -0.29999999999999993,
+      "n": 5,
+      "distinct_quality_values": 5,
+      "p_value": null,
+      "p_note": "withheld: n=5 is below 6, and a non-significant p here would invite reading failure to reject as evidence of no effect"
+    }
+  },
+  "p_values_withheld_below_n": 6
+}

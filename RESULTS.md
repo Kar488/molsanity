@@ -545,6 +545,56 @@ differently again. The conservative reading is that the leakage advantage is
 measure-dependent, which is enough to retire the general claim without
 establishing its opposite.
 
+### Predictive quality is a confounder, and accuracy is the part that bites (R1.6) 2026-12-26
+
+`scripts/calibration_confound.py`, `results/calibration_confound.json`. The
+SynthMotifs checkpoints record held-out accuracy and expected calibration error;
+`results/edge_attribution.json` records localisation per (backbone, attributor)
+over the same molecules. Joining them gives each backbone a predictive-quality
+pair and a localisation score, with nothing retrained.
+
+| backbone | test accuracy | test ECE | node AUROC (mean) | edge AUROC (mean) |
+| --- | ---: | ---: | ---: | ---: |
+| AttentiveFP | 0.60 | 0.091 | 0.780 | 0.466 |
+| GAT | 0.90 | 0.241 | 0.858 | 0.749 |
+| GCN | 0.90 | 0.271 | 0.922 | 0.668 |
+| GINE | 1.00 | 0.000 | 0.856 | 0.711 |
+| MPNN | 0.85 | 0.267 | 0.815 | 0.466 |
+
+| relationship | Spearman rho | n |
+| --- | ---: | ---: |
+| accuracy ~ node localisation | +0.667 | 5 |
+| accuracy ~ edge localisation | +0.718 | 5 |
+| calibration (ECE) ~ node localisation | +0.500 | 5 |
+| calibration (ECE) ~ edge localisation | -0.300 | 5 |
+
+**Accuracy tracks localisation; calibration does not consistently.** The two
+accuracy correlations are positive and of similar size, while the two ECE
+correlations disagree in sign. On this arm the backbone that localises better is
+the backbone that predicts better, which is the confounder review raised, now
+measured rather than conceded.
+
+This bears directly on the manuscript's backbone claim. "Holding molecules and
+attributors fixed and changing only the backbone moves localisation" is true as
+stated, but *changing the backbone also changes its accuracy*, and accuracy moves
+with localisation. The claim should be that localisation varies across backbones
+**and that their predictive quality varies with it**, not that architecture is
+the cause.
+
+**No p-values, deliberately.** Five backbones is five points, and held-out
+accuracy here takes only 4
+distinct values, so ties dominate the ranking. A non-significant p at this n
+would invite precisely the "failure to reject means no effect" reading review
+objected to, so the script withholds p below n = 6
+and says why.
+
+**What this measures and what it does not.** It measures the confound. It does
+not *match* on accuracy or calibration, which needs several checkpoints per
+backbone trained into a common performance band; these were trained once each.
+GINE's ECE of exactly 0.000 at accuracy 1.00 is a warning about the test split's
+size rather than a calibration triumph, and is a further reason to treat the ECE
+column as indicative.
+
 ## Benchmark validity: does the model use the answer key?
 
 Computed by `scripts/validity_gate.py` from the committed per-molecule records;

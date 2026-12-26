@@ -296,7 +296,74 @@ Artifact: `results/gps_posthoc.json`. Interpretive note: an interim reading of
 this arm at two complete targets is corrected in LIMITATIONS.md; the five-target
 result above is the one that stands.
 
-### Native edge attributions, scored against planted edge labels (R1.3) 2026-12-26
+### Native edge attributions on held-out molecules (R1.3) 2026-12-26
+
+`scripts/edge_attribution.py`, `results/edge_attribution.json`. **Replaces the
+superseded table below**, which scored graph indices 0-199 with no split applied
+--- 159 of those 200 graphs were training molecules. This run scores the
+**100 graphs of the random split's test partition** (800
+train), with the scaffold rule refused because it is degenerate on this dataset.
+25 cells, 0 failed. Edge labels recovered by deterministic regeneration,
+alignment verified over all 1000 graphs.
+
+| backbone | attributor | acc | edge | edge signed | node native | node projected |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| AttentiveFP | Saliency | 0.6 | 0.475 | n/a | 0.761 | 0.224 |
+| AttentiveFP | InputXGradient | 0.6 | 0.475 | 0.490 | 0.776 | 0.224 |
+| AttentiveFP | IntegratedGradients | 0.6 | 0.512 | 0.487 | 0.816 | 0.143 |
+| AttentiveFP | GuidedBackprop | 0.6 | 0.475 | 0.490 | 0.761 | 0.224 |
+| AttentiveFP | GNNExplainer | 0.6 | 0.333 | n/a | 0.737 | 0.421 |
+| GAT | Saliency | 0.9 | 0.862 | n/a | 0.931 | 0.897 |
+| GAT | InputXGradient | 0.9 | 0.862 | 0.558 | 0.941 | 0.897 |
+| GAT | IntegratedGradients | 0.9 | 0.732 | 0.642 | 0.679 | 0.769 |
+| GAT | GuidedBackprop | 0.9 | 0.867 | 0.558 | 0.942 | 0.901 |
+| GAT | GNNExplainer | 0.9 | 0.343 | n/a | 0.730 | 0.444 |
+| GCN | Saliency | 0.9 | 0.722 | n/a | 0.992 | 0.917 |
+| GCN | InputXGradient | 0.9 | 0.722 | 0.544 | 0.968 | 0.917 |
+| GCN | IntegratedGradients | 0.9 | 0.795 | 0.814 | 0.916 | 0.853 |
+| GCN | GuidedBackprop | 0.9 | 0.715 | 0.547 | 0.985 | 0.889 |
+| GCN | GNNExplainer | 0.9 | 0.328 | n/a | 0.739 | 0.395 |
+| GINE | Saliency | 1.0 | 0.740 | n/a | 0.912 | 0.778 |
+| GINE | InputXGradient | 1.0 | 0.740 | 0.804 | 0.907 | 0.778 |
+| GINE | IntegratedGradients | 1.0 | 0.851 | 0.834 | 0.748 | 0.873 |
+| GINE | GuidedBackprop | 1.0 | 0.817 | 0.819 | 0.885 | 0.797 |
+| GINE | GNNExplainer | 1.0 | 0.317 | n/a | 0.736 | 0.397 |
+| MPNN | Saliency | 0.85 | 0.511 | n/a | 0.852 | 0.575 |
+| MPNN | InputXGradient | 0.85 | 0.511 | 0.557 | 0.875 | 0.575 |
+| MPNN | IntegratedGradients | 0.85 | 0.364 | 0.520 | 0.798 | 0.220 |
+| MPNN | GuidedBackprop | 0.85 | 0.512 | 0.640 | 0.776 | 0.532 |
+| MPNN | GNNExplainer | 0.85 | 0.405 | n/a | 0.695 | 0.462 |
+
+**The conclusions survive the correction**, which is worth saying plainly because
+they could have failed to: every headline figure moves by at most about 0.03.
+
+- **Projecting edge scores onto atoms can invert a localisation score, not merely
+  blur it.** Worst case AttentiveFP/IntegratedGradients, **0.816 native against
+  0.143 projected** (a cost of 0.672). Projection pushes a result from above
+  chance to below it in **10 of 25 cells**, and *improves* the score in only
+  **2 of 25** (best: GINE/IntegratedGradients, 0.748 to 0.873).
+- **GNNExplainer is below chance on edges on all five backbones** (0.317-0.405)
+  while reaching 0.695-0.739 at the atom level on the same molecules. Its edge
+  mask is not a weaker version of its node mask; on this substrate it is
+  anti-informative.
+- **Signed and unsigned localisation come apart**, and signed scores exist for
+  only 15 of 25 cells because the mask-based methods return no signed channel.
+- **Saliency and InputXGradient are identical on edges for all five backbones**,
+  to machine precision. That is a property of the substrate, not a finding about
+  the methods: SynthMotifs sets every `edge_attr` to a constant 1.0, so
+  input-times-gradient is gradient-times-one. Edge gradients remain informative
+  --- GAT reaches 0.862 --- but they measure sensitivity to a feature that never
+  varied in training.
+
+**The provenance caveat stands and is not closed by this run.** The checkpoint
+payloads record no split and no seed, and the same config hash appears under two
+datasets, so these 100 graphs are held out from *this split* --- which
+is not the same as proof that the checkpoint was trained on its complement.
+Verifying that needs the training partition tied to the specific `.pt` file, which
+`scripts/checkpoint_provenance.py` recovers for the seeded records but for none of
+the 72 checkpoint files.
+
+### [SUPERSEDED] Native edge attributions, scored against planted edge labels (R1.3) 2026-12-26
 
 > **Superseded 2026-12-26.** The table in this section was computed on graph
 > indices 0–199 with **no split applied**. On SynthMotifs that is **159 training
@@ -815,6 +882,63 @@ as a result about backbones in general.
 is attached. Every dataset here carries a planted or proxy key, so this says
 nothing about matched behaviour on a real experimental key. Calibration is
 recorded per seed as `calibration_linkage` but is not matched on here.
+
+### Calibration matched too, and the exemplar that carries the point (R1.6) 2026-12-26
+
+Added to `scripts/backbone_matched_v2.py`. `aggregate.json`'s
+`calibration_linkage` is **not** a calibration metric --- it correlates confidence
+against reliability metrics --- so matching on it would not have been matching on
+calibration. Expected calibration error is instead computed per checkpoint from
+that checkpoint's own per-molecule `confidence` and `correct` rows.
+
+| comparison | pairs | median absolute localisation gap | gap > 0.10 |
+| --- | ---: | ---: | ---: |
+| any two backbones | 1800 | 0.092 | 48% |
+| matched on per-checkpoint accuracy | 432 | 0.072 | 44% |
+| matched on accuracy **and** ECE | 396 | 0.068 | 43% |
+
+Adding calibration to the match changes almost nothing
+(0.072 to 0.068 on
+396 pairs), so calibration is not the hidden variable behind the
+backbone gap either.
+
+**A correction to how the previous section put it.** It said accuracy "explains a
+fifth" of the backbone difference. Matching is not an identification strategy and
+that phrasing claims a causal decomposition this design cannot support. What is
+true is narrower and purely descriptive: *conditioning* on comparable accuracy
+reduces the median gap from 0.092 to
+0.072. Backbones differ in many ways besides accuracy and
+calibration --- receptive field, aggregation, parameter count, optimisation path
+--- and nothing here isolates which of them drives the residual.
+
+**The exemplar, which is the strongest single piece of evidence in this work.**
+MolMotif, scaffold split, seed 2, PGExplainer, AttentiveFP against GAT:
+
+| | AttentiveFP | GAT |
+| --- | ---: | ---: |
+| accuracy | 0.990 | 1.000 |
+| expected calibration error | 0.014 | 0.007 |
+| mean per-molecule GT AUROC | **0.958** | **0.087** |
+
+Both models predict essentially perfectly, are matched on accuracy and on
+calibration, and agree on the predicted class for 198 of 200 shared molecules. On
+the 89 molecules where the key is scorable for both, the same explainer locates
+the planted motif almost perfectly on one and lands **far below chance** on the
+other. It replicates: the random split gives 0.999 against 0.162 at seed 2 and
+1.000 against 0.244 at seed 0.
+
+This is the paper's thesis in one row. A model can be accurate, confident and
+well-calibrated, and the explanation of its correct predictions can still point at
+the wrong atoms --- so predictive performance cannot be used as a proxy for
+explanation quality, and an explainer's score cannot be reported without the
+backbone it was computed on.
+
+**Status: partially resolved, not resolved.** Accuracy and calibration are now
+matched at checkpoint level with the predicted class held fixed, which is what was
+asked. What remains open: the residual gap is not attributed to anything, no
+p-value is appropriate because pairs share datasets and seeds, implementation
+differences between backbones are not separated from architecture, and every key
+in the panel is planted or proxy.
 
 ## Benchmark validity: does the model use the answer key?
 

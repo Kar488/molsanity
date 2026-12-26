@@ -1,7 +1,15 @@
 {
   "version": 1,
   "dataset": "SynthMotifs",
-  "n_graphs_scored": 200,
+  "n_graphs_scored": 100,
+  "split_provenance": {
+    "split": "random",
+    "split_seed": 0,
+    "n_train": 800,
+    "n_test": 100,
+    "degenerate": false
+  },
+  "checkpoint_split_provenance": "not recorded in the payloads",
   "edge_features_constant": true,
   "edge_feature_values": [
     1.0
@@ -15,11 +23,11 @@
       "checkpoint_acc": 0.6,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.4936868794394875,
+      "n_graphs": 100,
+      "edge_auroc": 0.4748694194749511,
       "edge_auroc_signed": null,
-      "node_auroc_native": 0.7702519999999999,
-      "node_auroc_projected": 0.22516080000000002
+      "node_auroc_native": 0.7614736,
+      "node_auroc_projected": 0.22408400000000003
     },
     {
       "backbone": "AttentiveFP",
@@ -28,11 +36,11 @@
       "checkpoint_acc": 0.6,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.4936868794394875,
-      "edge_auroc_signed": 0.5108682524628874,
-      "node_auroc_native": 0.7917109999999999,
-      "node_auroc_projected": 0.22516080000000002
+      "n_graphs": 100,
+      "edge_auroc": 0.4748694194749511,
+      "edge_auroc_signed": 0.49040450579208666,
+      "node_auroc_native": 0.776372,
+      "node_auroc_projected": 0.22408400000000003
     },
     {
       "backbone": "AttentiveFP",
@@ -41,11 +49,11 @@
       "checkpoint_acc": 0.6,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.5169792614241199,
-      "edge_auroc_signed": 0.5036115896026477,
-      "node_auroc_native": 0.8246863999999999,
-      "node_auroc_projected": 0.14169099999999998
+      "n_graphs": 100,
+      "edge_auroc": 0.5119465705079985,
+      "edge_auroc_signed": 0.4873055200341006,
+      "node_auroc_native": 0.8158744,
+      "node_auroc_projected": 0.14343120000000004
     },
     {
       "backbone": "AttentiveFP",
@@ -54,11 +62,11 @@
       "checkpoint_acc": 0.6,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.4936868794394875,
-      "edge_auroc_signed": 0.5108682524628874,
-      "node_auroc_native": 0.7702519999999999,
-      "node_auroc_projected": 0.22516080000000002
+      "n_graphs": 100,
+      "edge_auroc": 0.4748694194749511,
+      "edge_auroc_signed": 0.49040450579208666,
+      "node_auroc_native": 0.7614736,
+      "node_auroc_projected": 0.22408400000000003
     },
     {
       "backbone": "AttentiveFP",
@@ -67,11 +75,11 @@
       "checkpoint_acc": 0.6,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.33412492500048385,
+      "n_graphs": 100,
+      "edge_auroc": 0.33319072513916054,
       "edge_auroc_signed": null,
-      "node_auroc_native": 0.7429362,
-      "node_auroc_projected": 0.43244499999999997
+      "node_auroc_native": 0.7367016,
+      "node_auroc_projected": 0.4206884
     },
     {
       "backbone": "GAT",
@@ -80,11 +88,11 @@
       "checkpoint_acc": 0.9,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.880698705169644,
+      "n_graphs": 100,
+      "edge_auroc": 0.8624332405596509,
       "edge_auroc_signed": null,
-      "node_auroc_native": 0.942596,
-      "node_auroc_projected": 0.9100216999999999
+      "node_auroc_native": 0.9311352,
+      "node_auroc_projected": 0.897216
     },
     {
       "backbone": "GAT",
@@ -93,11 +101,11 @@
       "checkpoint_acc": 0.9,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.880698705169644,
-      "edge_auroc_signed": 0.5892397952271275,
-      "node_auroc_native": 0.9483704,
-      "node_auroc_projected": 0.9100216999999999
+      "n_graphs": 100,
+      "edge_auroc": 0.8624332405596509,
+      "edge_auroc_signed": 0.5579878610651422,
+      "node_auroc_native": 0.9414136,
+      "node_auroc_projected": 0.897216
     },
     {
       "backbone": "GAT",
@@ -106,11 +114,11 @@
       "checkpoint_acc": 0.9,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.7520368900845801,
-      "edge_auroc_signed": 0.6867960206708343,
-      "node_auroc_native": 0.7239046,
-      "node_auroc_projected": 0.789362
+      "n_graphs": 100,
+      "edge_auroc": 0.7317063853994283,
+      "edge_auroc_signed": 0.6419492189458904,
+      "node_auroc_native": 0.679348,
+      "node_auroc_projected": 0.7688564
     },
     {
       "backbone": "GAT",
@@ -119,11 +127,11 @@
       "checkpoint_acc": 0.9,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.8879038361042833,
-      "edge_auroc_signed": 0.5897318404397391,
-      "node_auroc_native": 0.9492882,
-      "node_auroc_projected": 0.911725
+      "n_graphs": 100,
+      "edge_auroc": 0.8667769137706234,
+      "edge_auroc_signed": 0.5579406514843789,
+      "node_auroc_native": 0.9417224,
+      "node_auroc_projected": 0.9008164000000001
     },
     {
       "backbone": "GAT",
@@ -132,11 +140,11 @@
       "checkpoint_acc": 0.9,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.3432697127760466,
+      "n_graphs": 100,
+      "edge_auroc": 0.34262412006042825,
       "edge_auroc_signed": null,
-      "node_auroc_native": 0.7275799000000001,
-      "node_auroc_projected": 0.44655550000000005
+      "node_auroc_native": 0.7303795999999999,
+      "node_auroc_projected": 0.44352800000000003
     },
     {
       "backbone": "GCN",
@@ -145,11 +153,11 @@
       "checkpoint_acc": 0.9,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.7423580331739795,
+      "n_graphs": 100,
+      "edge_auroc": 0.7215285091018504,
       "edge_auroc_signed": null,
-      "node_auroc_native": 0.9918304,
-      "node_auroc_projected": 0.9283670999999999
+      "node_auroc_native": 0.9917904,
+      "node_auroc_projected": 0.9173444
     },
     {
       "backbone": "GCN",
@@ -158,11 +166,11 @@
       "checkpoint_acc": 0.9,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.7423580331739795,
-      "edge_auroc_signed": 0.5508128495945188,
-      "node_auroc_native": 0.9719557999999999,
-      "node_auroc_projected": 0.9283670999999999
+      "n_graphs": 100,
+      "edge_auroc": 0.7215285091018504,
+      "edge_auroc_signed": 0.5443070730530064,
+      "node_auroc_native": 0.9684607999999999,
+      "node_auroc_projected": 0.9173444
     },
     {
       "backbone": "GCN",
@@ -171,11 +179,11 @@
       "checkpoint_acc": 0.9,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.7943091334894613,
-      "edge_auroc_signed": 0.7892434726227573,
-      "node_auroc_native": 0.9242794,
-      "node_auroc_projected": 0.853775
+      "n_graphs": 100,
+      "edge_auroc": 0.7949448921192518,
+      "edge_auroc_signed": 0.8135548696780502,
+      "node_auroc_native": 0.9159544,
+      "node_auroc_projected": 0.8529844000000001
     },
     {
       "backbone": "GCN",
@@ -184,11 +192,11 @@
       "checkpoint_acc": 0.9,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.7322637273307915,
-      "edge_auroc_signed": 0.5538239108134786,
-      "node_auroc_native": 0.9846645999999999,
-      "node_auroc_projected": 0.9003190000000001
+      "n_graphs": 100,
+      "edge_auroc": 0.7153706951130836,
+      "edge_auroc_signed": 0.5471284821473347,
+      "node_auroc_native": 0.9847368000000001,
+      "node_auroc_projected": 0.8887579999999999
     },
     {
       "backbone": "GCN",
@@ -197,11 +205,11 @@
       "checkpoint_acc": 0.9,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.32998529041748115,
+      "n_graphs": 100,
+      "edge_auroc": 0.327845758268141,
       "edge_auroc_signed": null,
-      "node_auroc_native": 0.7386477,
-      "node_auroc_projected": 0.409643
+      "node_auroc_native": 0.7390336000000001,
+      "node_auroc_projected": 0.3949756
     },
     {
       "backbone": "GINE",
@@ -210,11 +218,11 @@
       "checkpoint_acc": 1.0,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.7605159482842047,
+      "n_graphs": 100,
+      "edge_auroc": 0.7401145880347024,
       "edge_auroc_signed": null,
-      "node_auroc_native": 0.9323695999999999,
-      "node_auroc_projected": 0.8092243000000001
+      "node_auroc_native": 0.9124616000000001,
+      "node_auroc_projected": 0.7776296
     },
     {
       "backbone": "GINE",
@@ -223,11 +231,11 @@
       "checkpoint_acc": 1.0,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.7605159482842047,
-      "edge_auroc_signed": 0.813644686163315,
-      "node_auroc_native": 0.9261265999999999,
-      "node_auroc_projected": 0.8092243000000001
+      "n_graphs": 100,
+      "edge_auroc": 0.7401145880347024,
+      "edge_auroc_signed": 0.803973479577253,
+      "node_auroc_native": 0.9068328,
+      "node_auroc_projected": 0.7776296
     },
     {
       "backbone": "GINE",
@@ -236,11 +244,11 @@
       "checkpoint_acc": 1.0,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.864295681963342,
-      "edge_auroc_signed": 0.8283395590996188,
-      "node_auroc_native": 0.7952281999999999,
-      "node_auroc_projected": 0.8957433000000001
+      "n_graphs": 100,
+      "edge_auroc": 0.8513736616769471,
+      "edge_auroc_signed": 0.8339915249987463,
+      "node_auroc_native": 0.748424,
+      "node_auroc_projected": 0.873178
     },
     {
       "backbone": "GINE",
@@ -249,11 +257,11 @@
       "checkpoint_acc": 1.0,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.841789391681344,
-      "edge_auroc_signed": 0.8439508293494881,
-      "node_auroc_native": 0.8958512,
-      "node_auroc_projected": 0.8262113
+      "n_graphs": 100,
+      "edge_auroc": 0.8169996019507548,
+      "edge_auroc_signed": 0.8194889768567273,
+      "node_auroc_native": 0.884568,
+      "node_auroc_projected": 0.797434
     },
     {
       "backbone": "GINE",
@@ -262,11 +270,11 @@
       "checkpoint_acc": 1.0,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.3274842017148276,
+      "n_graphs": 100,
+      "edge_auroc": 0.31714279781605736,
       "edge_auroc_signed": null,
-      "node_auroc_native": 0.7291221999999999,
-      "node_auroc_projected": 0.4044219
+      "node_auroc_native": 0.7358952000000001,
+      "node_auroc_projected": 0.39676520000000004
     },
     {
       "backbone": "MPNN",
@@ -275,11 +283,11 @@
       "checkpoint_acc": 0.85,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.5389710066386668,
+      "n_graphs": 100,
+      "edge_auroc": 0.5114958267514167,
       "edge_auroc_signed": null,
-      "node_auroc_native": 0.8937434,
-      "node_auroc_projected": 0.6340357
+      "node_auroc_native": 0.8522368,
+      "node_auroc_projected": 0.5753752000000001
     },
     {
       "backbone": "MPNN",
@@ -288,11 +296,11 @@
       "checkpoint_acc": 0.85,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.5389710066386668,
-      "edge_auroc_signed": 0.5686396539377165,
-      "node_auroc_native": 0.8979078,
-      "node_auroc_projected": 0.6340357
+      "n_graphs": 100,
+      "edge_auroc": 0.5114958267514167,
+      "edge_auroc_signed": 0.5574662049922271,
+      "node_auroc_native": 0.8748264,
+      "node_auroc_projected": 0.5753752000000001
     },
     {
       "backbone": "MPNN",
@@ -301,11 +309,11 @@
       "checkpoint_acc": 0.85,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.3365829736582344,
-      "edge_auroc_signed": 0.5163239108134786,
-      "node_auroc_native": 0.8018816,
-      "node_auroc_projected": 0.21019419999999997
+      "n_graphs": 100,
+      "edge_auroc": 0.3635694047439948,
+      "edge_auroc_signed": 0.5200223471741637,
+      "node_auroc_native": 0.7983648000000001,
+      "node_auroc_projected": 0.2202096
     },
     {
       "backbone": "MPNN",
@@ -314,11 +322,11 @@
       "checkpoint_acc": 0.85,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.5290311514119264,
-      "edge_auroc_signed": 0.6722573886620087,
-      "node_auroc_native": 0.7780926,
-      "node_auroc_projected": 0.5521498
+      "n_graphs": 100,
+      "edge_auroc": 0.5123264019482474,
+      "edge_auroc_signed": 0.6402430137656085,
+      "node_auroc_native": 0.7757392,
+      "node_auroc_projected": 0.5317923999999999
     },
     {
       "backbone": "MPNN",
@@ -327,11 +335,11 @@
       "checkpoint_acc": 0.85,
       "hidden_channels": 32,
       "edge_scores": true,
-      "n_graphs": 200,
-      "edge_auroc": 0.38697064857646074,
+      "n_graphs": 100,
+      "edge_auroc": 0.40498484200265783,
       "edge_auroc_signed": null,
-      "node_auroc_native": 0.7010539,
-      "node_auroc_projected": 0.4607864
+      "node_auroc_native": 0.6945748,
+      "node_auroc_projected": 0.46191839999999995
     }
   ]
 }

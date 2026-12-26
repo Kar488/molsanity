@@ -56,6 +56,35 @@ ACC_TOL = 0.02
 LOOSE_TOL = 0.05
 
 
+def _ece(records: list[dict], n_bins: int = 10) -> float | None:
+    """Expected calibration error for one checkpoint, from its own molecules.
+
+    ``aggregate.json``'s ``calibration_linkage`` is not a calibration metric --- it
+    correlates confidence against reliability metrics --- so matching on it would
+    not be matching on calibration. The per-molecule rows do carry ``confidence``
+    and ``correct``, which is what ECE is defined on, so it is computed here
+    rather than borrowed from a field that sounds like it.
+    """
+    pts = [(r["confidence"], bool(r["correct"])) for r in records
+           if r.get("confidence") is not None and r.get("correct") is not None
+           and math.isfinite(r["confidence"])]
+    if not pts:
+        return None
+    total = len(pts)
+    ece = 0.0
+    for b in range(n_bins):
+        lo, hi = b / n_bins, (b + 1) / n_bins
+        # Upper-inclusive on the last bin so confidence 1.0 is not discarded.
+        chunk = [(c, ok) for c, ok in pts
+                 if (lo < c <= hi) or (b == 0 and c <= hi)]
+        if not chunk:
+            continue
+        conf = sum(c for c, _ in chunk) / len(chunk)
+        acc = sum(1 for _, ok in chunk if ok) / len(chunk)
+        ece += (len(chunk) / total) * abs(conf - acc)
+    return ece
+
+
 def load_cells() -> dict[tuple, dict]:
     """(dataset, backbone, attributor, split, seed) -> accuracy + per-molecule rows."""
     out: dict[tuple, dict] = {}
@@ -89,6 +118,7 @@ def load_cells() -> dict[tuple, dict]:
                             if r.get("graph_id") is not None}
                 out[(dataset, backbone, attributor, split, seed)] = {
                     "accuracy": agg["accuracy"],
+                    "ece": _ece(recs),
                     "calibration_linkage": agg.get("calibration_linkage"),
                     "gt_auroc": agg.get("gt_auroc"),
                     "molecules": by_graph,
@@ -101,6 +131,8 @@ def main(argv=None) -> int:
     ap.add_argument("--json", type=Path, default=None)
     ap.add_argument("--tol", type=float, default=ACC_TOL)
     ap.add_argument("--loose-tol", type=float, default=LOOSE_TOL)
+    ap.add_argument("--ece-tol", type=float, default=0.05,
+                    help="also require per-checkpoint ECE to agree within this")
     args = ap.parse_args(argv)
 
     cells = load_cells()
@@ -118,7 +150,7 @@ def main(argv=None) -> int:
     for (ds, bb, attr, sp, sd) in cells:
         groups[(ds, sp, sd, attr)].append(bb)
 
-    def build(tol: float, same_pred_only: bool):
+    def build(tol: float, same_pred_only: bool, ece_tol: float | None = None):
         pairs = []
         for (ds, sp, sd, attr), bbs in groups.items():
             for a, b in combinations(sorted(bbs), 2):
@@ -127,6 +159,12 @@ def main(argv=None) -> int:
                 dacc = abs(ca["accuracy"] - cb["accuracy"])
                 if dacc > tol:
                     continue
+                dece = None
+                if ca.get("ece") is not None and cb.get("ece") is not None:
+                    dece = abs(ca["ece"] - cb["ece"])
+                if ece_tol is not None:
+                    if dece is None or dece > ece_tol:
+                        continue
                 shared = set(ca["molecules"]) & set(cb["molecules"])
                 if not shared:
                     continue
@@ -153,6 +191,8 @@ def main(argv=None) -> int:
                     "backbone_a": a, "backbone_b": b,
                     "acc_a": ca["accuracy"], "acc_b": cb["accuracy"],
                     "abs_acc_gap": dacc,
+                    "ece_a": ca.get("ece"), "ece_b": cb.get("ece"),
+                    "abs_ece_gap": dece,
                     "n_shared": len(shared), "n_same_pred": len(same_pred),
                     "n_scored": len(keep),
                     "frac_dropped_for_differing_prediction":
@@ -178,11 +218,16 @@ def main(argv=None) -> int:
             "max_abs_gt_gap": max(gaps),
             "frac_gap_over_0_10": sum(1 for g in gaps if g > 0.10) / len(gaps),
             "median_abs_acc_gap": st.median(p["abs_acc_gap"] for p in pairs),
+            "median_abs_ece_gap": (
+                st.median([p["abs_ece_gap"] for p in pairs
+                           if p.get("abs_ece_gap") is not None])
+                if any(p.get("abs_ece_gap") is not None for p in pairs) else None),
             "median_frac_dropped_for_differing_prediction":
                 st.median(drops) if drops else None,
         }
 
     matched = build(args.tol, same_pred_only=True)
+    matched_cal = build(args.tol, same_pred_only=True, ece_tol=args.ece_tol)
     matched_all_mols = build(args.tol, same_pred_only=False)
     loose = build(args.loose_tol, same_pred_only=True)
     unmatched = build(1.0, same_pred_only=True)
@@ -194,6 +239,8 @@ def main(argv=None) -> int:
         "acc_tol": args.tol, "loose_acc_tol": args.loose_tol,
         "accuracy_inconsistent_across_attributors": inconsistent,
         "matched_same_prediction": summarise(matched),
+        "matched_on_accuracy_and_calibration": summarise(matched_cal),
+        "ece_tol": args.ece_tol,
         "matched_all_shared_molecules": summarise(matched_all_mols),
         "matched_loose": summarise(loose),
         "unmatched": summarise(unmatched),
@@ -202,6 +249,8 @@ def main(argv=None) -> int:
 
     for label, blk in (("unmatched", report["unmatched"]),
                        ("matched (same pred)", report["matched_same_prediction"]),
+                       ("matched acc+ECE",
+                        report["matched_on_accuracy_and_calibration"]),
                        ("matched (all shared)",
                         report["matched_all_shared_molecules"]),
                        ("matched loose", report["matched_loose"])):

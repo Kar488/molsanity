@@ -379,7 +379,7 @@ claim without establishing its inverse.
 
 ## R1.6b — Matched comparison on comparable-performing models
 
-**Status: resolved by a third attempt, after two were withdrawn.**
+**Status: partially resolved by a third attempt, after two were withdrawn.**
 `scripts/backbone_matched_v2.py`, `results/backbone_matched_v2.json`, built on the
 930 records recovered by `scripts/checkpoint_provenance.py`. It matches on
 **per-checkpoint** accuracy, pairs backbones within a fixed (dataset, split, seed,
@@ -388,10 +388,20 @@ attributor) so the seed is identical on both sides, joins **per molecule on
 Balanced panel: **432 pairs, 72 per attributor across all six**, five datasets,
 median within-pair accuracy gap **0.005**.
 
-- Matching cuts the median localisation gap from **0.092 to 0.072** — about a
-  fifth — and **44% of matched pairs still differ by more than 0.10 AUROC**. So
-  the backbone moves localisation beyond what accuracy accounts for, *and*
-  accuracy is not irrelevant. Earlier drafts claimed each of those in turn.
+- *Conditioning* on comparable accuracy reduces the median localisation gap from
+  **0.092 to 0.072**, and **44% of matched pairs still differ by more than 0.10
+  AUROC**. Matching on per-checkpoint **ECE** as well (computed from each
+  checkpoint's own confidence and correctness rows, since `calibration_linkage` is
+  not a calibration metric) leaves it at **0.068** over 396 pairs. An earlier draft
+  said accuracy "explains a fifth" of the difference; matching is not an
+  identification strategy and that wording claimed a causal decomposition this
+  design cannot support.
+- **The exemplar:** MolMotif, scaffold, seed 2, PGExplainer, AttentiveFP against
+  GAT — accuracy 0.990 vs 1.000, ECE 0.014 vs 0.007, agreeing on 198 of 200
+  predicted classes, and mean per-molecule GT AUROC **0.958 vs 0.087** on the 89
+  scorable molecules. Replicates on the random split (0.999 vs 0.162; 1.000 vs
+  0.244). A model can be accurate, confident and well-calibrated while the
+  explanation of its correct predictions points at the wrong atoms.
 - Holding the predicted class fixed earns its place: matched pairs drop a median
   **1.7%** of shared molecules for disagreeing predictions, unmatched pairs
   **14.5%**.
@@ -401,9 +411,12 @@ median within-pair accuracy gap **0.005**.
   PGExplainer 0.381. Gradient methods are near backbone-invariant; learned-mask
   methods are strongly backbone-dependent.
 
-**Still unresolved:** pairs share datasets and seeds so no p-value is attached;
-every key here is planted or proxy, so nothing is shown about a real experimental
-key; and calibration is recorded per seed but not matched on.
+**Still unresolved:** the residual gap is not attributed to anything — backbones
+differ in receptive field, aggregation, parameter count and optimisation path, and
+none of those is isolated here. Pairs share datasets and seeds so no p-value is
+appropriate. Implementation differences are not separated from architecture. Every
+key in the panel is planted or proxy, so nothing is shown about a real
+experimental key.
 
 ### The two withdrawn attempts, kept on the record
 

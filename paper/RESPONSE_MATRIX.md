@@ -274,7 +274,17 @@ carries `edge_mask` beside the `node_mask` the loader used.
 - **GNNExplainer below chance on edges on all five backbones** (0.327–0.387)
   while reaching 0.70–0.74 at the atom level on the same molecules.
 
-**Corrected 2026-12-26.** The first run of this arm scored graph indices 0–199
+**Resolved 2026-12-26, after two corrections.** The arm now scores 100 held-out
+graphs against five checkpoints trained on that exact partition, each verified by
+recomputing the hash from the partition digest (5 of 5). GNNExplainer remains
+below chance on edges on all five backbones (0.295–0.487) on models that are
+98–99% accurate, and projection improves localisation in only 2 of 25 cells. Two
+figures are **weaker** than earlier drafts and are corrected rather than replaced:
+projection flips a cell from above to below chance in **6 of 25**, not 10, and the
+worst projection cost is 0.371, not 0.672 — the earlier numbers were computed on
+checkpoints whose training partition was unknown.
+
+The first run of this arm scored graph indices 0–199
 with **no split applied**. On SynthMotifs that is **159 training graphs and 17
 test graphs** under the random split, and 200 training graphs under the
 degenerate scaffold split — so the original table was overwhelmingly a
@@ -284,10 +294,11 @@ and records the partition in the artifact.
 
 **Unresolved:** no real molecular edge key of comparable validity was found, so
 this rests on planted labels. Backbone and accuracy are confounded in this arm.
-And the checkpoint payloads record **no split and no seed** — the same config hash
-appears under two datasets — so scoring a test partition shows those graphs are
-held out from *that split*, not that the checkpoint was trained on its
-complement. See LIMITATIONS.md.
+The checkpoint provenance gap is **closed for this arm**: the committed
+checkpoints were orphans of a pre-2026-08-03 cache key (which is why one hash
+spanned two datasets of different sizes), and the arm now runs against
+checkpoints keyed to the partition being scored. It remains open for the 72 other
+committed checkpoint files, which no run would serve. See LIMITATIONS.md.
 
 ## R1.2 — Modern explainers and baselines
 

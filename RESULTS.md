@@ -296,7 +296,73 @@ Artifact: `results/gps_posthoc.json`. Interpretive note: an interim reading of
 this arm at two complete targets is corrected in LIMITATIONS.md; the five-target
 result above is the one that stands.
 
-### Native edge attributions on held-out molecules (R1.3) 2026-12-26
+### Native edge attributions on provenanced checkpoints (R1.3) 2026-12-26
+
+`scripts/edge_attribution.py`, `results/edge_attribution.json`,
+`results/edge_checkpoints.json`. **This is the third and first trustworthy version
+of this table.** The first scored indices 0-199 with no split (159 training
+graphs). The second scored the held-out partition but used checkpoints committed
+2026-07-31, before commit `cb76ffc` put the partition digest into the checkpoint
+hash --- orphans the pipeline's own cache key refuses. This one scores the
+100 held-out graphs of the random split against five checkpoints trained
+on that exact partition, each verified by recomputing the hash from the partition
+digest (5 of 5, `scripts/retrain_for_edge.py`). The script now selects by that
+hash and reported ignoring 7 files as not keyed to this partition.
+
+| backbone | attributor | acc | edge | edge signed | node native | node projected |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| AttentiveFP | Saliency | 0.99 | 0.721 | n/a | 0.883 | 0.780 |
+| AttentiveFP | InputXGradient | 0.99 | 0.721 | 0.694 | 0.918 | 0.780 |
+| AttentiveFP | IntegratedGradients | 0.99 | 0.656 | 0.621 | 0.833 | 0.618 |
+| AttentiveFP | GuidedBackprop | 0.99 | 0.721 | 0.694 | 0.883 | 0.780 |
+| AttentiveFP | GNNExplainer | 0.99 | 0.366 | n/a | 0.580 | 0.412 |
+| GAT | Saliency | 0.98 | 0.894 | n/a | 0.937 | 0.914 |
+| GAT | InputXGradient | 0.98 | 0.894 | 0.516 | 0.941 | 0.914 |
+| GAT | IntegratedGradients | 0.98 | 0.609 | 0.690 | 0.686 | 0.567 |
+| GAT | GuidedBackprop | 0.98 | 0.899 | 0.523 | 0.946 | 0.926 |
+| GAT | GNNExplainer | 0.98 | 0.295 | n/a | 0.685 | 0.417 |
+| GCN | Saliency | 0.99 | 0.829 | n/a | 0.957 | 0.892 |
+| GCN | InputXGradient | 0.99 | 0.829 | 0.529 | 0.971 | 0.892 |
+| GCN | IntegratedGradients | 0.99 | 0.864 | 0.764 | 0.977 | 0.975 |
+| GCN | GuidedBackprop | 0.99 | 0.783 | 0.576 | 0.959 | 0.878 |
+| GCN | GNNExplainer | 0.99 | 0.310 | n/a | 0.760 | 0.415 |
+| GINE | Saliency | 0.98 | 0.931 | n/a | 0.950 | 0.972 |
+| GINE | InputXGradient | 0.98 | 0.931 | 0.790 | 0.957 | 0.972 |
+| GINE | IntegratedGradients | 0.98 | 0.937 | 0.715 | 0.997 | 0.965 |
+| GINE | GuidedBackprop | 0.98 | 0.983 | 0.983 | 0.983 | 0.982 |
+| GINE | GNNExplainer | 0.98 | 0.316 | n/a | 0.761 | 0.420 |
+| MPNN | Saliency | 0.99 | 0.826 | n/a | 0.961 | 0.940 |
+| MPNN | InputXGradient | 0.99 | 0.826 | 0.560 | 0.972 | 0.940 |
+| MPNN | IntegratedGradients | 0.99 | 0.623 | 0.529 | 0.849 | 0.478 |
+| MPNN | GuidedBackprop | 0.99 | 0.850 | 0.570 | 0.977 | 0.949 |
+| MPNN | GNNExplainer | 0.99 | 0.487 | n/a | 0.758 | 0.496 |
+
+**The findings hold, and two of them are weaker than previously reported.** The
+provenanced models are far more accurate than the orphans (every one 0.98-0.99
+against 0.60-1.00), because `configs/full.yaml` uses 64 hidden channels where the
+old files used 32.
+
+- **Projection still damages localisation and still essentially never helps**:
+  it improves the score in **2 of 25**
+  cells, unchanged.
+- **But it inverts fewer results.** Projection pushes a cell from above chance to
+  below it in **6 of 25** cells, where the previous table reported 10 of
+  25, and the worst single cost falls from 0.672 to **+0.371**
+  (MPNN/IntegratedGradients). Anyone who checked the earlier "10 of 25" against
+  the committed artifact was checking a number computed on unprovenanced
+  checkpoints; the honest figure on provenanced ones is 6 of 25.
+- **GNNExplainer is still below chance on edges on all five backbones**
+  (0.295-0.487), on models that are now 98-99% accurate. This is
+  the most robust result in the arm: it has survived a split fix, a checkpoint
+  provenance fix and a near-doubling of model accuracy.
+
+**What is now settled that was not before.** These 100 molecules are held out from
+the partition the scored checkpoints were trained on, and that is verifiable by
+construction rather than asserted: the hash in each filename is a function of the
+partition digest, so a file that loads under the recomputed hash is the model
+trained on that partition.
+
+### [SUPERSEDED, unprovenanced checkpoints] Native edge attributions on held-out molecules (R1.3) 2026-12-26
 
 `scripts/edge_attribution.py`, `results/edge_attribution.json`. **Replaces the
 superseded table below**, which scored graph indices 0-199 with no split applied

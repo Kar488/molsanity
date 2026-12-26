@@ -2903,3 +2903,23 @@ variation) and R1.6b (matched comparison) so no title is ambiguous, and
 loses its section, if the section count drops, or if two sections share a
 heading. The deeper fix -- edit structured documents by parsing them into blocks
 rather than by slicing between string offsets -- is a practice, not a test.
+
+### Two edge-attribution figures were computed on orphaned checkpoints 2026-12-26
+
+The edge arm's second write-up reported that projecting bond scores onto atoms
+flips a cell from above chance to below it in 10 of 25 cells, with a worst cost of
+0.672 AUROC. Both figures were computed against checkpoints committed 2026-07-31,
+which predate the partition entering the checkpoint hash and which no current run
+would serve.
+
+Re-run against five checkpoints trained on the scored partition and verified by
+hash, the figures are **6 of 25** and **0.371**. The direction of the finding is
+unchanged -- projection damages localisation and improves it in only 2 of 25 cells
+either way -- but the magnitude was overstated, and anyone who independently
+verified "10 of 25" against the committed artifact was verifying a number computed
+on models whose training partition was unknown.
+
+The provenance gap is closed for this arm only. The other 72 committed checkpoint
+files remain unkeyed to any partition; no run would serve them, so nothing
+currently rests on them, but they should not be scored by a future experiment
+without the same hash check that `scripts/edge_attribution.py` now performs.

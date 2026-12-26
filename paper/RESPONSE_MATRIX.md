@@ -156,6 +156,50 @@ artefact of uneven model quality, though MUTAG shows the two can compound.
 **Still owed:** matching on calibration as well as accuracy, and separating
 implementation differences, neither of which this root can answer.
 
+## R2.9d — Numbers with no reproducible provenance
+
+**Status: resolved for every case found; the detection method is now systematic.**
+
+The four errors the reviewers named were all of one kind: a number no code
+produced. Rather than fix only those, every numeric literal in `paper/body.tex`
+was extracted and classified, separating thresholds, resample counts and
+bibliography page ranges from claims. Seventy-eight literals; eight were claims.
+
+**What re-derivation found.** `scripts/congeneric_search.py` was written to
+replace a manual ChEMBL search that left no script and no committed source. It
+scans every binding activity record for the three sampled targets (56,021,
+27,093 and 21,419) with no request cap reached, so it reports counts rather than
+lower bounds.
+
+| claim | manuscript | re-derived |
+| --- | ---: | ---: |
+| EGFR binding assays | 551 | **5,654** |
+| VEGFR2 binding assays | 481 | **2,458** |
+| PI3K$\alpha$ binding assays | 413 | **1,745** |
+| EGFR largest assay | 225 cmpd | **916** |
+| VEGFR2 largest assay | 209 cmpd | **647** |
+| PI3K$\alpha$ largest assay | 574 cmpd | **574** |
+| CHEMBL3706088 compounds | 574 | **574** |
+| CHEMBL3706088 pairs/compound | 34.0 | **34.0** |
+
+The two load-bearing numbers held exactly. The three that failed all failed in
+the same direction, understating the paper's own argument that congeneric
+corpora are abundant: they are four to ten times more abundant than published.
+The manuscript now says "thousands" rather than "hundreds" and names
+CHEMBL3706088 as the densest rather than the largest, which it is not.
+
+`scripts/fetch_chembl_az.py --manifest` closes the same gap for the three
+AstraZeneca assay sizes, which reproduce exactly (4,195 / 1,763 / 744).
+
+**All eleven numbers are now generated as macros** from committed artifacts, so
+the manuscript cannot drift from them. The `\cite`d MolFaith figure of roughly
+14,000 molecules was checked and is correctly attributed to that work, not
+recomputed here, and needs no change.
+
+**Honest limitation.** The original manual filter was never recorded, so it is
+not possible to say *why* the published counts were low — only that they are.
+The re-derived query is now the definition.
+
 ## R2.9c — An accurate AI-use declaration
 
 **Status: unresolved, and it needs the author, not me.**

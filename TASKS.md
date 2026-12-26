@@ -1955,3 +1955,10 @@ Open, in priority order:
 - [ ] Triage MAGE against the correct paper (Bui et al., ICML 2024, Myerson-Taylor
       Structure-Aware Graph Explainer). The earlier exclusion was based on an
       unrelated repository and has been withdrawn.
+- [ ] Registering the three model-blind baselines in `ATTRIBUTORS` silently widened
+      every script whose default is "every known attributor" from 5 to 13,
+      SubgraphX included. The edge re-run was relaunched with an explicit
+      five-attributor list after 78 minutes had gone into a 13-attributor sweep
+      that would also not have been comparable with the table it replaces. Scripts
+      that sweep attributors should name them, or opt in to the registry
+      explicitly rather than inheriting it.

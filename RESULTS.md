@@ -423,6 +423,61 @@ systematic result. With a per-molecule key the baseline lands at 0.498 here and
 within 0.007 of chance on all four datasets, which is the behaviour that
 validates it.
 
+### A taxonomy of the answer keys, and what each one actually labels (R1.1) 2026-12-26
+
+`scripts/key_taxonomy.py`, `results/key_taxonomy.json`. Provenance and what each
+label asserts are declared judgements with a cited file per row (enforced by
+`tests/test_key_taxonomy.py`, which exists because the first version cited two
+filenames that had never existed). Every number is read from a committed
+artifact.
+
+| key | provenance | label asserts | model predicts | same quantity | best baseline |
+| --- | --- | --- | --- | :-: | ---: |
+| SynthMotifs | planted | atoms of an injected house or cycle motif | which motif was injected | yes | 1.000 |
+| MolMotif | planted | atoms of an RDKit substructure match | presence of that substructure | yes | 0.526 |
+| MolMotifHard | planted | atoms of a substructure under a harder decoy regime | presence of that substructure | yes | 0.493 |
+| Benzene | planted | atoms of a benzene ring | presence of a benzene ring | yes | not measured |
+| FluorideCarbonyl | planted | atoms of a fluoride or carbonyl group | presence of that group | yes | not measured |
+| CrippenLogP | chemically motivated proxy | atoms with the largest Crippen per-atom logP contribution | the molecule's Crippen logP | yes | 0.505 |
+| AZ-SoM | experimentally derived | experimentally annotated sites of metabolism | human liver microsomal intrinsic clearance | related | not measured |
+| ActivityCliff | experimentally derived | the substituted position in a matched pair with at least a tenfold potency gap | potency on that target | yes | not measured |
+| MMP-ADME | experimentally derived | the substituted position in a matched pair whose measured endpoint shifts | that endpoint | yes | not measured |
+
+**The column that matters is "same quantity".** Of
+3 experimentally derived keys,
+2 label atoms that determine the property the
+model is trained on. The exception is AZ-SoM, and it is the most-cited kind of
+real key there is: a site of metabolism says where an enzyme acts, while the
+model predicts how fast the whole molecule clears. Those are related quantities,
+not the same one.
+
+This is the distinction review asked for, and it changes how one null should be
+read. A method that fails to localise annotated metabolism sites in a clearance
+model has not been shown to be unfaithful; it may be faithfully reporting that
+the model does not decide clearance from those atoms. Reporting that null as a
+failure of the attributor is the inference we were asked to stop making, and
+RESULTS.md now marks it as uninformative about the attributor rather than as
+evidence against it.
+
+**Planted does not mean sound.** All five planted keys label the generative cause
+of their target, so each is correct by construction --- and SynthMotifs is still
+answered at AUROC 1.000 by a model-blind ring detector. Correctness of the label
+and suitability for testing an attributor are separate properties, and only the
+first is guaranteed by planting.
+
+**One proxy, and it is circular in a way worth naming.** CrippenLogP's label is
+the per-atom contribution and its target is the sum of those contributions, so
+label and target are the same quantity exactly. That makes it a strong test of
+the audit machinery and a weak test of chemistry: agreement shows a model learned
+an additive descriptor, not that it learned lipophilicity. The manuscript should
+not, and after this does not, lean on it as evidence about direction learned from
+chemistry.
+
+Two keys are unmeasured here rather than measured and passed: Benzene and
+FluorideCarbonyl need GraphXAI, which is not importable in this environment. A
+ring detector would plausibly answer Benzene as it answers SynthMotifs; that is a
+prediction and is labelled as one, not a result.
+
 ## Benchmark validity: does the model use the answer key?
 
 Computed by `scripts/validity_gate.py` from the committed per-molecule records;

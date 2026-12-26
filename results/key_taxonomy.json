@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "answered_by_baseline_threshold": 0.7,
+  "n_keys": 9,
+  "by_provenance": {
+    "planted": 5,
+    "chemically motivated proxy": 1,
+    "experimentally derived": 3
+  },
+  "n_same_quantity_yes": 8,
+  "n_same_quantity_related": 1,
+  "n_experimental": 3,
+  "n_experimental_same_quantity": 2,
+  "n_answered_by_baseline": 1,
+  "keys": [
+    {
+      "key": "SynthMotifs",
+      "provenance": "planted",
+      "label_asserts": "atoms of an injected house or cycle motif",
+      "model_predicts": "which motif was injected",
+      "same_quantity": "yes",
+      "note": "The label is the generative cause of the target, so the key is correct by construction. Its weakness is elsewhere: a ring detector answers it, see baseline_answered.",
+      "evidence": "molsanity/data/synthetic.py; results/baseline_floor.json",
+      "baseline_best_auroc": 1.0,
+      "baseline_answered": true,
+      "baseline_status": "measured",
+      "graphs_with_a_usable_key": 1000,
+      "labelled_fraction": 0.16666666666666666
+    },
+    {
+      "key": "MolMotif",
+      "provenance": "planted",
+      "label_asserts": "atoms of an RDKit substructure match",
+      "model_predicts": "presence of that substructure",
+      "same_quantity": "yes",
+      "note": "Planted like SynthMotifs but on molecules, and not answered by any model-blind baseline tried.",
+      "evidence": "molsanity/data/molmotif.py; results/baseline_floor.json",
+      "baseline_best_auroc": 0.5258424089013843,
+      "baseline_answered": false,
+      "baseline_status": "measured",
+      "graphs_with_a_usable_key": 453,
+      "labelled_fraction": 0.10318719680826949
+    },
+    {
+      "key": "MolMotifHard",
+      "provenance": "planted",
+      "label_asserts": "atoms of a substructure under a harder decoy regime",
+      "model_predicts": "presence of that substructure",
+      "same_quantity": "yes",
+      "note": "Built so that a decoy shares part of the motif, which is why its baseline scores sit below chance rather than above.",
+      "evidence": "molsanity/data/molmotif.py; results/baseline_floor.json",
+      "baseline_best_auroc": 0.49299189095656826,
+      "baseline_answered": false,
+      "baseline_status": "measured",
+      "graphs_with_a_usable_key": 500,
+      "labelled_fraction": 0.1198709997519226
+    },
+    {
+      "key": "Benzene",
+      "provenance": "planted",
+      "label_asserts": "atoms of a benzene ring",
+      "model_predicts": "presence of a benzene ring",
+      "same_quantity": "yes",
+      "note": "GraphXAI. Not loadable in this environment, so its baseline answerability is untested here; a ring detector would plausibly answer it as it answers SynthMotifs, and that is a prediction, not a result.",
+      "evidence": "molsanity/data/datasets.py (DatasetBlocked path)",
+      "baseline_best_auroc": null,
+      "baseline_answered": null,
+      "baseline_status": "not measured in this environment"
+    },
+    {
+      "key": "FluorideCarbonyl",
+      "provenance": "planted",
+      "label_asserts": "atoms of a fluoride or carbonyl group",
+      "model_predicts": "presence of that group",
+      "same_quantity": "yes",
+      "note": "GraphXAI, same blocked status as Benzene.",
+      "evidence": "molsanity/data/datasets.py (DatasetBlocked path)",
+      "baseline_best_auroc": null,
+      "baseline_answered": null,
+      "baseline_status": "not measured in this environment"
+    },
+    {
+      "key": "CrippenLogP",
+      "provenance": "chemically motivated proxy",
+      "label_asserts": "atoms with the largest Crippen per-atom logP contribution",
+      "model_predicts": "the molecule's Crippen logP",
+      "same_quantity": "yes",
+      "note": "The one proxy where label and target are the same quantity by construction, because the target IS the sum of the labelled contributions. This makes it a strong test of the audit and a weak test of chemistry: agreement shows the model learned an additive descriptor, not that it learned lipophilicity.",
+      "evidence": "molsanity/data/crippen.py; RESULTS.md (pre-registration 4)",
+      "baseline_best_auroc": 0.5046899898776955,
+      "baseline_answered": false,
+      "baseline_status": "measured",
+      "graphs_with_a_usable_key": 600,
+      "labelled_fraction": 0.321002817715483
+    },
+    {
+      "key": "AZ-SoM",
+      "provenance": "experimentally derived",
+      "label_asserts": "experimentally annotated sites of metabolism",
+      "model_predicts": "human liver microsomal intrinsic clearance",
+      "same_quantity": "related",
+      "note": "The strongest real key available and still not the same quantity: a site of metabolism is where an enzyme acts, while the target is how fast the whole molecule clears. A null here is uninformative about the attributor, which is exactly the inference review warned against.",
+      "evidence": "scripts/som_validation.py; results/SOM_TEST.md; results/SOM_LOCALISATION.md",
+      "baseline_best_auroc": null,
+      "baseline_answered": null,
+      "baseline_status": "not measured in this environment"
+    },
+    {
+      "key": "ActivityCliff",
+      "provenance": "experimentally derived",
+      "label_asserts": "the substituted position in a matched pair with at least a tenfold potency gap",
+      "model_predicts": "potency on that target",
+      "same_quantity": "yes",
+      "note": "The only real key whose labelled atoms are causal for the trained quantity: the pair differs at that position and the potency differs with it. Its limit is statistical, not conceptual --- few eligible pairs per target.",
+      "evidence": "molsanity/data/cliff.py; results/CLIFF_TEST.md; results/CLIFF_ROUTE.md",
+      "baseline_best_auroc": null,
+      "baseline_answered": null,
+      "baseline_status": "not measured in this environment"
+    },
+    {
+      "key": "MMP-ADME",
+      "provenance": "experimentally derived",
+      "label_asserts": "the substituted position in a matched pair whose measured endpoint shifts",
+      "model_predicts": "that endpoint",
+      "same_quantity": "yes",
+      "note": "Same construction as ActivityCliff on ADME endpoints. Recovered on KSOL and LogD, inverted on MLM CLint, and void on the corporate release whose atoms appear in too few pairs.",
+      "evidence": "results/MMP_KEY.md; results/CHEMBL_AZ_PROBE.md",
+      "baseline_best_auroc": null,
+      "baseline_answered": null,
+      "baseline_status": "not measured in this environment"
+    }
+  ]
+}

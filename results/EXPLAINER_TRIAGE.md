@@ -15,7 +15,7 @@ script cannot settle, each tied to the evidence it rests on.
 | RCExplainer | no | yes | no | **yes** |
 | GSAT | **wrong package** | yes | no | no |
 | GFlowExplainer | no | yes | **yes** | yes |
-| MAGE | no | not present | — | — |
+| MAGE | no (official repo `ngocbh/MAGE`) | n/a (not in GraphFramEx) | not probed | not probed |
 | GraphCFE *(not asked for)* | — | yes | **yes** | yes |
 
 ## Two findings that change the shape of the answer
@@ -115,12 +115,46 @@ influencing the model prediction, both positively and negatively", and calls the
 output "subgraph explanations" — i.e. explanations attached to a prediction, not
 a single global summary. The ground on which I excluded it does not hold.
 
-**Current status: not triaged.** The proceedings page lists no official code
-repository, and the abstract alone does not settle whether the method explains an
-existing checkpoint post hoc or needs its own training, which is the question that
-decided GSAT. Settling that requires reading the paper and locating an
-implementation. Until then MAGE is an open item, not an exclusion, and it is the
-one method of the five with no verdict.
+**Triaged properly from the paper, 2026-12-26. The verdict reverses: MAGE is one
+of the *more* compatible methods of the five, not the clearest exclusion.**
+Evidence is from the published PDF, quoted.
+
+*Post hoc, and black-box.* The paper divides the field explicitly: "White-box
+explainers ... typically necessitate access to a model's internal structures or
+gradients. In contrast, black-box explainers ... only require querying the
+model's output; hence they are more versatile and applicable to a broader range
+of architectures." MAGE is in the second camp — the abstract opens on "the
+Shapley value ... for interpreting black-box machine learning models". It needs
+forward passes and nothing else: no gradients, no embeddings, no instrumented
+backbone, no retraining. That makes it **more** compatible with auditing an
+existing checkpoint than GSAT, which was excluded precisely because it retrains.
+
+*Per-instance.* Section 5 presents "a permutation-based sampling algorithm to
+compute the Myerson-Taylor index **for a given graph input**". The explanation is
+attached to one graph, not to the model as a whole. My earlier claim was the
+opposite of what the paper says.
+
+*It produces the quantity this audit needs.* The index attributes "the node
+values and the interaction values among nodes", so per-node scores exist before
+any motif is selected, and per-atom scores are what the localisation metrics
+consume.
+
+*Official implementation:* `https://github.com/ngocbh/MAGE/`, stated in the paper.
+The proceedings landing page lists none, which is how I came to search the
+acronym and land on an unrelated repository.
+
+*Evaluated on datasets this audit already runs*, including MUTAG, Mutagenicity,
+Benzene and BA-2Motifs, so a matched comparison would not need a new benchmark.
+
+*The real constraint is cost, and it is the only honest reservation.* The method
+evaluates the model over connected subgraphs; the paper's own complexity section
+concedes "the number of connected subgraphs is still exponential in |V|", reduced
+for sparse graphs and approximated by Monte Carlo sampling. The paper reports
+MAGE is "much more query-efficient than other game-based methods", which is a
+comparison within that family, not an escape from it. On this project's CPU-only
+box the comparable game-theoretic method, SubgraphX, runs at roughly 46–56 s per
+molecule. So MAGE belongs in the integration queue with a measured per-molecule
+cost attached, not in the exclusions.
 
 ## What is not done
 

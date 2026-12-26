@@ -2882,3 +2882,24 @@ This was found while fixing a worse defect in the same arm: the first edge
 attribution run scored graph indices 0-199 with no split applied at all, which on
 SynthMotifs is 159 training graphs and 17 test graphs under the random split, and
 200 training graphs under the degenerate scaffold split.
+
+### Five response-matrix sections were deleted by an edit, and restored 2026-12-26
+
+A commit that described itself as correcting three results also destroyed 179
+lines of `paper/RESPONSE_MATRIX.md`, taking it from 408 lines and ten sections to
+229 and five. The sections for R2.9d, R2.9c, R1.3, R1.2 and R1.4 were lost.
+
+The mechanism is worth recording because it is a general hazard, not a typo. The
+edit located a section with `text.index("## R1.6 ...")` and replaced everything
+from there to the next known heading. Two sections carried that exact title, so
+the lookup matched the first, and the slice swallowed every section in between.
+The corrections that same script had just applied to R1.3 and R1.2 were written
+and then deleted in one run, so they never reached the committed file either.
+Nothing failed and nothing warned.
+
+All eleven sections are restored, the two R1.6 sections are retitled R1.6a (seed
+variation) and R1.6b (matched comparison) so no title is ambiguous, and
+`tests/test_response_matrix_integrity.py` now fails if a worked reviewer item
+loses its section, if the section count drops, or if two sections share a
+heading. The deeper fix -- edit structured documents by parsing them into blocks
+rather than by slicing between string offsets -- is a practice, not a test.

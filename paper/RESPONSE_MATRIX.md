@@ -136,7 +136,248 @@ a smaller defensible figure instead. That passage stands.
 **Still owed:** the manuscript's impossibility claim must be replaced with this
 result, and the new numbers wired through macros rather than quoted by hand.
 
-## R1.6 — Predictive performance as a confounder
+## R1.6a — Seed variation and held-out accuracy spread
+
+**Status: partially resolved.** The same seeded root carries per-seed held-out
+accuracy, so the confounder can be measured rather than argued about.
+
+Within-family test-AUC spread is **0.293 at worst, 0.008 at the median**. The
+worst case is MUTAG under scaffold shift, where three seeds give 0.929, 0.886 and
+**0.636** — the last is a checkpoint that barely fits, and a selection made on it
+is not evidence about attributors.
+
+The separation the reviewer asks for comes out cleanly, and it does not go the
+way a confounding story would predict: **Benzene scores 1.000 test AUC at every
+seed and its ground-truth-best attributor still changes** (InputXGradient,
+GuidedBackprop, InputXGradient on the random split). Where accuracy is identical
+and saturated, the key's verdict still moves. Instability is therefore not an
+artefact of uneven model quality, though MUTAG shows the two can compound.
+
+**Still owed:** matching on calibration as well as accuracy, and separating
+implementation differences, neither of which this root can answer.
+
+## R2.9d — Numbers with no reproducible provenance
+
+**Status: resolved for every case found; the detection method is now systematic.**
+
+The four errors the reviewers named were all of one kind: a number no code
+produced. Rather than fix only those, every numeric literal in `paper/body.tex`
+was extracted and classified, separating thresholds, resample counts and
+bibliography page ranges from claims. Seventy-eight literals; eight were claims.
+
+**What re-derivation found.** `scripts/congeneric_search.py` was written to
+replace a manual ChEMBL search that left no script and no committed source. It
+scans every binding activity record for the three sampled targets (56,021,
+27,093 and 21,419) with no request cap reached, so it reports counts rather than
+lower bounds.
+
+| claim | manuscript | re-derived |
+| --- | ---: | ---: |
+| EGFR binding assays | 551 | **5,654** |
+| VEGFR2 binding assays | 481 | **2,458** |
+| PI3K$\alpha$ binding assays | 413 | **1,745** |
+| EGFR largest assay | 225 cmpd | **916** |
+| VEGFR2 largest assay | 209 cmpd | **647** |
+| PI3K$\alpha$ largest assay | 574 cmpd | **574** |
+| CHEMBL3706088 compounds | 574 | **574** |
+| CHEMBL3706088 pairs/compound | 34.0 | **34.0** |
+
+The two load-bearing numbers held exactly. The three that failed all failed in
+the same direction, understating the paper's own argument that congeneric
+corpora are abundant: they are four to ten times more abundant than published.
+The manuscript now says "thousands" rather than "hundreds" and names
+CHEMBL3706088 as the densest rather than the largest, which it is not.
+
+`scripts/fetch_chembl_az.py --manifest` closes the same gap for the three
+AstraZeneca assay sizes, which reproduce exactly (4,195 / 1,763 / 744).
+
+**All eleven numbers are now generated as macros** from committed artifacts, so
+the manuscript cannot drift from them. The `\cite`d MolFaith figure of roughly
+14,000 molecules was checked and is correctly attributed to that work, not
+recomputed here, and needs no change.
+
+**Honest limitation.** The original manual filter was never recorded, so it is
+not possible to say *why* the published counts were low — only that they are.
+The re-derived query is now the definition.
+
+## R2.9c — An accurate AI-use declaration
+
+**Status: unresolved, and it needs the author, not me.**
+
+The manuscript currently says:
+
+> An AI coding assistant was used during software development and manuscript
+> preparation. It was not used to generate, select or interpret results: every
+> number, figure and table is computed by the released code from the committed
+> artifacts. The authors designed the study, verified the analyses and take full
+> responsibility for the content.
+
+Two things are wrong with it.
+
+**1. "Not used to ... interpret results" does not match what happened.** The
+claim about *generating* results is true and verifiable: every number comes from
+the released code over committed artifacts, and that is what the reproduction
+section demonstrates. But the interpretive prose in this manuscript — including
+the passages arguing what the negative results mean, the "localisation is a
+property of the triple" framing, and the sentence explaining why a below-chance
+interval is not a sign-convention bug — was drafted by the assistant and then
+reviewed and corrected by the author. Saying it was not used to interpret
+results is not accurate.
+
+It is also demonstrably a place where review mattered rather than rubber-stamped:
+within this project the assistant's interpretations were overturned more than
+once by the author pressing on them, and at least three interim readings were
+withdrawn after further data. That is a reason to describe the arrangement
+accurately, not to hide it.
+
+**2. "Compute for the reported sweep was provided by Google Colab" is going
+stale.** Earlier arms ran on Colab; later arms ran on a CPU cloud container; the
+fingerprint sweep (R1.4) is running on a local RTX 5090. Once R1.4 is reported
+this sentence is simply false and must list all three.
+
+Proposed replacement, **for the author to accept, amend or reject** — this is a
+statement the authors sign, so it is not mine to commit:
+
+> **Generative AI disclosure.** An AI coding assistant (Claude Code) was used
+> extensively to write the software, to run the reported analyses, and to draft
+> the manuscript, including interpretive text. It was not used to generate or
+> alter any reported number: every number, figure and table is computed by the
+> released code from the committed artifacts (\S\ref{sec:repro}), and the
+> pre-registered analyses were fixed before their data existed. The authors set
+> the research questions, directed the work, reviewed and corrected the
+> interpretations, and take full responsibility for the content.
+
+The compute sentence should become a factual list of the three environments once
+the fingerprint arm lands.
+
+## R1.3 — Native edge attributions
+
+**Status: resolved for the planted substrate; no real edge key exists to extend it to.**
+
+`scripts/edge_attribution.py`, `results/edge_attribution.json`, RESULTS.md
+("Native edge attributions"), LIMITATIONS.md ("Edge attributions are evaluated on
+one planted substrate only").
+
+The audit discarded edge scores entirely: the adapters already carried
+`edge_attr` and `edge_attr_signed`, nothing consumed them, and no edge ground
+truth was loaded anywhere. The labels existed unread — PyG's `Explanation`
+carries `edge_mask` beside the `node_mask` the loader used.
+
+- **Scores preserved, not projected.** 25 cells, 200 graphs, five backbones from
+  saved checkpoints.
+- **Projection quantified, which is what was asked.** It costs up to 0.683 AUROC
+  (AttentiveFP/IntegratedGradients, 0.825 native against 0.142 projected — below
+  chance, so inverted rather than blurred) and *improves* the score in 2 of 25
+  cells.
+- **Signed separated from localisation.** GAT/InputXGradient: 0.881 unsigned,
+  0.589 signed.
+- **GNNExplainer below chance on edges on all five backbones** (0.327–0.387)
+  while reaching 0.70–0.74 at the atom level on the same molecules.
+
+**Corrected 2026-12-26.** The first run of this arm scored graph indices 0–199
+with **no split applied**. On SynthMotifs that is **159 training graphs and 17
+test graphs** under the random split, and 200 training graphs under the
+degenerate scaffold split — so the original table was overwhelmingly a
+measurement on molecules the models were fitted to, and was not test evidence.
+`scripts/edge_attribution.py` now takes `--split`, refuses a degenerate rule,
+and records the partition in the artifact.
+
+**Unresolved:** no real molecular edge key of comparable validity was found, so
+this rests on planted labels. Backbone and accuracy are confounded in this arm.
+And the checkpoint payloads record **no split and no seed** — the same config hash
+appears under two datasets — so scoring a test partition shows those graphs are
+held out from *that split*, not that the checkpoint was trained on its
+complement. See LIMITATIONS.md.
+
+## R1.2 — Modern explainers and baselines
+
+**Status: baselines resolved; explainer triage complete; integration not done.**
+
+*Baselines (resolved).* `molsanity/attributors/baselines.py`,
+`scripts/baseline_floor.py`, `results/baseline_floor.json`. Three model-blind
+baselines registered as ordinary attributors. The result is a finding, not a
+formality: **RingMembership answers SynthMotifs' key at AUROC 1.000** and degree
+alone reaches 0.786, because the injected motifs are rings. The molecule-native
+keys pass — best baseline 0.526 (MolMotif), 0.493 (MolMotifHard), 0.505
+(CrippenLogP). This is the paper's own fourth suitability test applied to its own
+benchmark, and recorded in LIMITATIONS.md rather than by dropping the arm.
+
+*Explainers (triaged, not integrated).* `scripts/explainer_triage.py`,
+`results/explainer_triage.json`, `results/EXPLAINER_TRIAGE.md`.
+
+- **GFlowExplainer, GraphCFE** — import unmodified.
+- **RCExplainer** — imports with `molsanity/compat/scatter_max.py`, a validated
+  two-symbol shim over PyG's native scatter, added because `torch_scatter` cannot
+  be built here.
+- **GSAT** — excluded. Not post hoc: trains classifier and extractor jointly and
+  requires `edge_atten` in the backbone forward, so it would explain a different
+  model than the checkpoint under audit.
+- **CF-GNNExplainer** — excluded. GraphFramEx's port collides with the stdlib
+  `code` module; the authors' own repo is dense-adjacency node classification.
+- **MAGE** — **my exclusion was wrong and is withdrawn; the verdict reverses.** I
+  triaged `ZhaoningYu1996/MAGE`, a repository whose README names no paper, and
+  called it model-level — "the clearest exclusion of the five". Read from the
+  published paper (Bui, Nguyen, Nguyen, Ying, ICML 2024, PMLR 235:4854–4883),
+  MAGE is **post hoc and black-box** — the paper puts black-box explainers as
+  those that "only require querying the model's output", needing no gradients,
+  embeddings or instrumented backbone — and **per-instance**, computing its index
+  "for a given graph input". It attributes "the node values and the interaction
+  values among nodes", so it yields the per-atom scores this audit consumes, and
+  it ships an official implementation at `github.com/ngocbh/MAGE/` evaluated on
+  MUTAG, Mutagenicity, Benzene and BA-2Motifs — datasets already in this panel.
+  It is therefore **more** compatible with auditing a fixed checkpoint than GSAT,
+  which was excluded for retraining. The one real reservation is cost: the index
+  ranges over connected subgraphs, "still exponential in |V|", Monte-Carlo
+  sampled, and the comparable game-theoretic method here (SubgraphX) runs at
+  roughly 46–56 s per molecule on this CPU box.
+
+**Unresolved:** none of the three importable methods is wrapped in the uniform
+adapter yet. The enabling step is scoped — GraphFramEx needs `get_emb`,
+`get_graph_rep`, `get_pred` and `edge_emb` on the backbones. Also recorded: the
+PyPI package named `gsat` is unrelated software, and installing it on the
+strength of its name would have failed silently.
+
+## R1.4 — Independent similarity measure for leakage
+
+**Status: resolved, and it went against us.**
+
+`scripts/leakage_independence.py`, `results/leakage_independence.json`,
+RESULTS.md, LIMITATIONS.md ("The fingerprint split rule does not demonstrably
+reduce leakage").
+
+`split_rule_comparison.py` already recorded leakage under both ECFP4 and MACCS
+keys; nobody had asked the two columns the question they were collected for. Over
+the 15 datasets where both rules are non-degenerate:
+
+- Under **ECFP4**, the kernel the fingerprint rule clusters on, it leaks less in
+  **15 of 15** datasets, median advantage **+0.109**, exact sign test
+  **p = 6.1e-05**.
+- Under **MACCS**, independent, it leaks less in **7** and more in **6**, median
+  advantage **+0.010**, **p = 1.0**.
+- The advantage **shrinks in all 15** and **reverses sign in 6**.
+
+So the general claim — that this split rule reduces similarity leakage — is not
+supported, and the fingerprint rule was added to this paper in response to earlier
+review. What survives is narrower: it partitions by a stated reproducible
+criterion, and the ECFP4 figures are correct for what they measure.
+
+**Split ratios (resolved).** `scripts/split_ratio_sweep.py`,
+`results/split_ratio_sweep.json`. Every leakage number in the manuscript comes
+from 80/10/10. Four representative benchmarks were re-split at 80/10/10, 70/15/15,
+60/20/20 and 50/25/25 under all three rules: 48 cells, none failed, none
+degenerate. The circularity result replicates at every ratio — fingerprint leaks
+less in **16 of 16** ECFP4 comparisons and **7 of 16** MACCS comparisons. Leakage
+*levels* are strongly ratio-dependent (ESOL scaffold MACCS: 0.386 → 0.093 as
+training drops 0.8 → 0.5), so absolute leakage figures are statements about
+80/10/10 and need labelling as such. On ESOL under MACCS the scaffold rule leaks
+less at all four ratios, so the ECFP4 column has that dataset's ordering backwards
+throughout.
+
+**Unresolved:** the matched attribution comparison across split rules is still
+running. Neither similarity measure is ground truth, so this retires the general
+claim without establishing its inverse.
+
+## R1.6b — Matched comparison on comparable-performing models
 
 **Status: unresolved. Two attempts, both flawed, in opposite directions.**
 

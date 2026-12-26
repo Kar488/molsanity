@@ -4312,6 +4312,37 @@ def macros():
     except Exception as _exc:  # pragma: no cover - absent artifact
         print(f"  (AZ manifest macros unavailable: {_exc})")
 
+    # The headline selection table resolved by seed (R1.5). The manuscript said
+    # this could not be done, which was true of the original records -- they
+    # carry no seed -- but read as a statement about the question rather than
+    # about one artifact's layout. scripts/selection_table_by_seed.py answers it
+    # from the seeded root, which covers the same ten cells, and trains nothing.
+    try:
+        import json as _jsbs
+
+        _SBS = _jsbs.loads(
+            (Path(__file__).resolve().parents[2] / "results"
+             / "selection_by_seed.json").read_text(encoding="utf-8"))
+        add("nSbsFamilies", str(_SBS["n_families"]))
+        add("nSbsModels", str(_SBS["n_trained_models"]))
+        add("nSbsGtStable", str(_SBS["families_with_stable_gt_best"]))
+        add("sbsAucSpreadMax", f"{_SBS['test_auc_spread_max']:.3f}")
+        add("sbsAucSpreadMedian", f"{_SBS['test_auc_spread_median']:.3f}")
+        # The worst metric, named rather than asserted, so a change in the data
+        # moves the sentence instead of contradicting it.
+        _pm = _SBS["per_metric"]
+        _worst = min(_pm, key=lambda k: _pm[k]["families_stable"])
+        add("sbsWorstMetric", _worst.replace("_", r"\_"))
+        add("nSbsWorstStable", str(_pm[_worst]["families_stable"]))
+        add("nSbsMetrics", str(len(_pm)))
+        # Whether any metric is stable everywhere: if one were, the instability
+        # would be a property of particular metrics, not of the procedure.
+        add_flag("sbsAnyMetricFullyStable",
+                 any(v["families_stable"] == v["families"] for v in _pm.values()))
+    except Exception as _exc:  # pragma: no cover - absent artifact
+        print(f"  (selection-by-seed macros unavailable: {_exc})")
+        add_flag("sbsAnyMetricFullyStable", False)
+
     # headline result is not reported as one. The ECFP4 column is circular --
     # the rule clusters on that kernel at that threshold -- so the verdict is
     # decided by the MACCS column and an exact sign test over the datasets.

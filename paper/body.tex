@@ -976,9 +976,27 @@ against the same frozen predictor, verified arm by arm (\S\ref{sec:cell}).
 This is the headline selection test of \S\ref{sec:selection} asked per
 checkpoint: the same \nSeedFamilies{} cells, the same \mutShiftNAttr{}
 attributors and the same three ranking metrics, on a records root that carries
-the seed in its path. Table~\ref{tab:selection} cannot be recomputed this way,
-because the records behind it predate that layout and record no seed at all
-(\S\ref{sec:limits}); this arm was re-run so that the question could be put.
+the seed in its path. The records behind Table~\ref{tab:selection} cannot
+themselves be re-split this way, because they predate that layout and record no
+seed at all (\S\ref{sec:limits}). That is a fact about one artifact's layout and
+not about the question: the seeded root covers the same
+\nSbsFamilies{} cells, so the table can be \emph{recomputed} from seed-labelled
+records even though it cannot be re-read, and
+\texttt{scripts/selection\_table\_by\_seed.py} does so over
+\nSbsModels{} trained models without training anything new.
+
+Resolved that way, the table's own verdict is unstable. The attributor the
+ground truth ranks best is the same at all three seeds in only
+\nSbsGtStable{} of \nSbsFamilies{} cells, and no individual ranking metric is
+stable everywhere either --- the weakest, \sbsWorstMetric{}, agrees across seeds
+in \nSbsWorstStable{} of \nSbsFamilies{}\ifsbsAnyMetricFullyStable{}, though at
+least one metric is stable throughout\fi{}. This is not an accuracy artefact:
+the median across-seed spread in held-out AUC is \sbsAucSpreadMedian{}, and the
+cells whose best attributor changes include ones where every seed scores
+identically to three decimal places. A table reporting one selection per cell
+therefore reports a draw from a distribution, not a result --- and the
+\sbsAucSpreadMax{} worst-case spread shows that where accuracy \emph{does} move
+between seeds, it moves far enough to confound any comparison that ignores it.
 
 The answer is negative, and it is negative about our own instrument as much as
 anyone's. Of the \nSeedFamilies{} cells with more than one testable seed,

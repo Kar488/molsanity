@@ -27,7 +27,11 @@ submission.
 
 ``edge_auroc``
     AUROC of the attributor's own edge scores against the planted edge mask. No
-    projection, no pooling: the scores as the method emitted them.
+    projection, no pooling: the scores as the method emitted them. Note that
+    this dataset's ``edge_attr`` is a constant 1.0, which forces
+    InputXGradient to equal Saliency exactly (x*grad with x=1 is grad); it
+    does not make edge gradients uninformative, since the gradient measures
+    how the output would move were that edge's feature to change.
 ``edge_auroc_signed``
     The same against the signed scores, so a method that gets localisation right
     and direction wrong is separable from one that gets both right. Reported
@@ -236,12 +240,20 @@ def main(argv=None) -> int:
               "edge_features_constant": edge_features_constant,
               "edge_feature_values": (None if _ea is None
                                       else _ea.unique().tolist()[:8]),
-              "gradient_methods_void_here": edge_features_constant,
+              # NOT "void": a gradient with respect to a constant feature is
+              # still informative -- it measures how the output would move if
+              # that edge's feature changed, and GAT reaches 0.881 here, which
+              # chance does not. What the constancy does force is the exact
+              # identity of Saliency and InputXGradient (x*grad with x=1 is
+              # grad), confirmed to three decimals on all five backbones. The
+              # weaker claim is the true one.
+              "gradient_identity_forced": edge_features_constant,
               "cells": []}
     if edge_features_constant:
-        print("SUITABILITY: edge features are constant on this dataset; "
-              "gradient-based edge scores are void here, mask-based are not",
-              file=sys.stderr)
+        print("SUITABILITY: edge features are constant on this dataset, so "
+              "InputXGradient is identically Saliency here; edge gradients "
+              "are still informative but measure sensitivity to a feature "
+              "the model never saw vary", file=sys.stderr)
 
     for bb, ckpt in sorted(ckpts.items()):
         try:

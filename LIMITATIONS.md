@@ -2773,3 +2773,33 @@ Worth recording for its own sake: the failure was silent from the outside. The
 process started, logged a clean preflight, completed a cell, and exited non-zero
 into a file nobody was reading. A launch that succeeds is not a run that runs,
 and three times in one session this was reported as though it were.
+
+### Edge attributions are evaluated on one planted substrate only 2026-12-26
+
+`scripts/edge_attribution.py` answers R1.3 on SynthMotifs, which is the only
+dataset in this work carrying per-edge ground truth. Three limits follow, and
+none of them is fixed by the result.
+
+**The substrate's edge features are constant.** `edge_attr` is 1.0 on every
+edge, which forces Saliency and InputXGradient to identical edge scores. Their
+agreement is a property of the dataset. Edge gradients remain informative there
+-- GAT reaches 0.881 -- but a substrate with real bond features would test
+something stronger, and MUTAG and MolMotif have such features without having
+edge labels.
+
+**Backbone and accuracy are confounded.** AttentiveFP's checkpoint scores 0.60
+and sits at chance on edges; GINE's scores 1.00 and reaches 0.86. Nothing in this
+arm separates the architecture from the accuracy, which is precisely the
+confounder R1.6 raises. Matching on accuracy would need checkpoints trained to a
+common performance band, which these were not.
+
+**No real molecular edge key was found.** The matched-pair, site-of-metabolism
+and activity-cliff routes all produce per-atom labels. None yields per-bond
+labels of comparable validity, so the projection result -- that pushing edge
+scores onto atoms can move a localisation score by 0.683 and can invert it --
+is demonstrated on planted labels and asserted nowhere else.
+
+A fourth point belongs here as a process note rather than a limitation: an
+interim reading in this session described gradient-based edge scores on this
+substrate as "void". That was too strong, and the correction is recorded in
+RESULTS.md beside the result rather than silently applied.

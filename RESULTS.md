@@ -296,6 +296,84 @@ Artifact: `results/gps_posthoc.json`. Interpretive note: an interim reading of
 this arm at two complete targets is corrected in LIMITATIONS.md; the five-target
 result above is the one that stands.
 
+### Native edge attributions, scored against planted edge labels (R1.3) 2026-12-26
+
+`scripts/edge_attribution.py`, 200 graphs of SynthMotifs, five backbones from saved checkpoints, five attributors. Edge scores are the attributor's own, never projected.
+
+| backbone | attributor | ckpt acc | edge AUROC | edge signed | node native | node projected |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| AttentiveFP | Saliency | 0.60 | 0.494 | --- | 0.770 | 0.225 |
+| AttentiveFP | InputXGradient | 0.60 | 0.494 | 0.511 | 0.792 | 0.225 |
+| AttentiveFP | IntegratedGradients | 0.60 | 0.517 | 0.504 | 0.825 | 0.142 |
+| AttentiveFP | GuidedBackprop | 0.60 | 0.494 | 0.511 | 0.770 | 0.225 |
+| AttentiveFP | GNNExplainer | 0.60 | 0.334 | --- | 0.743 | 0.432 |
+| GAT | Saliency | 0.90 | 0.881 | --- | 0.943 | 0.910 |
+| GAT | InputXGradient | 0.90 | 0.881 | 0.589 | 0.948 | 0.910 |
+| GAT | IntegratedGradients | 0.90 | 0.752 | 0.687 | 0.724 | 0.789 |
+| GAT | GuidedBackprop | 0.90 | 0.888 | 0.590 | 0.949 | 0.912 |
+| GAT | GNNExplainer | 0.90 | 0.343 | --- | 0.728 | 0.447 |
+| GCN | Saliency | 0.90 | 0.742 | --- | 0.992 | 0.928 |
+| GCN | InputXGradient | 0.90 | 0.742 | 0.551 | 0.972 | 0.928 |
+| GCN | IntegratedGradients | 0.90 | 0.794 | 0.789 | 0.924 | 0.854 |
+| GCN | GuidedBackprop | 0.90 | 0.732 | 0.554 | 0.985 | 0.900 |
+| GCN | GNNExplainer | 0.90 | 0.330 | --- | 0.739 | 0.410 |
+| GINE | Saliency | 1.00 | 0.761 | --- | 0.932 | 0.809 |
+| GINE | InputXGradient | 1.00 | 0.761 | 0.814 | 0.926 | 0.809 |
+| GINE | IntegratedGradients | 1.00 | 0.864 | 0.828 | 0.795 | 0.896 |
+| GINE | GuidedBackprop | 1.00 | 0.842 | 0.844 | 0.896 | 0.826 |
+| GINE | GNNExplainer | 1.00 | 0.327 | --- | 0.729 | 0.404 |
+| MPNN | Saliency | 0.85 | 0.539 | --- | 0.894 | 0.634 |
+| MPNN | InputXGradient | 0.85 | 0.539 | 0.569 | 0.898 | 0.634 |
+| MPNN | IntegratedGradients | 0.85 | 0.337 | 0.516 | 0.802 | 0.210 |
+| MPNN | GuidedBackprop | 0.85 | 0.529 | 0.672 | 0.778 | 0.552 |
+| MPNN | GNNExplainer | 0.85 | 0.387 | --- | 0.701 | 0.461 |
+
+GNNExplainer edge AUROC: max 0.387, min 0.327, 5/5 below chance.
+Projection cost (native minus projected): worst +0.683 (AttentiveFP/IntegratedGradients), best -0.101 (GINE/IntegratedGradients); 2/25 cells where projecting IMPROVES the score.
+Saliency == InputXGradient on edges for 5/5 backbones (exactly).
+
+**What this settles, and what it does not.**
+
+*Projection is not a conservative simplification.* Pushing edge scores onto atoms
+costs up to 0.683 AUROC (AttentiveFP with IntegratedGradients, 0.825 native
+against 0.142 projected -- the projected score is far below chance, so the
+operation does not merely blur the signal, it inverts it). In 2 of 25 cells
+projection *improves* the score. A transformation that can move a localisation
+score by two thirds of its range in either direction is not a reporting
+convenience, and the published tables, which report only atom-level scores for
+methods that natively score edges, cannot be read as if it were.
+
+*GNNExplainer is below chance on edges on every backbone* -- 0.327 to 0.387,
+5 of 5 -- while reaching 0.70 to 0.74 on the same molecules at the atom level.
+This is the method's own native output, the edge mask it optimises, scored
+against the labels the generator planted. It is consistent with this paper's
+other GNNExplainer results rather than a new anomaly.
+
+*Localisation and direction come apart.* GAT with InputXGradient scores 0.881
+unsigned and 0.589 signed: it finds the motif's bonds and is close to chance on
+which way they push. Reporting one number for both would hide that, which is
+what review asked us to stop doing.
+
+**Caveats, stated rather than buried.**
+
+SynthMotifs sets ``edge_attr`` to a constant 1.0 on every edge. This forces
+Saliency and InputXGradient to produce identical edge scores -- x*grad with x=1
+is grad -- confirmed to machine precision on all 5 of 5 backbones, so their
+agreement here is an artefact of the substrate and not a finding about the
+methods. It does **not** make edge gradients uninformative: GAT reaches 0.881,
+which chance does not, because the gradient measures how the output would move
+were that edge's feature to change. An earlier note in this session called these
+scores "void", which was too strong and is corrected here.
+
+Edge performance tracks checkpoint quality: AttentiveFP, at 0.60 accuracy, sits
+at chance on edges (0.494) while GINE at 1.00 reaches 0.761 to 0.864. Backbone
+and accuracy are confounded in this arm exactly as R1.6 warns, and nothing here
+separates them.
+
+This is one dataset with planted labels. It does not establish anything about
+edge attributions on real molecules, where no edge reference labels of comparable
+validity were found, and it is reported as the suitability-bounded result it is.
+
 ## Benchmark validity: does the model use the answer key?
 
 Computed by `scripts/validity_gate.py` from the committed per-molecule records;

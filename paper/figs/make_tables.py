@@ -4295,6 +4295,23 @@ def macros():
         print(f"  (congeneric search macros unavailable: {_exc})")
         add_flag("congenericScanComplete", False)
 
+    # The AstraZeneca assay sizes, from scripts/fetch_chembl_az.py --manifest.
+    # The CSVs themselves are not committed, so these were typed by hand until
+    # the manifest existed; they reproduce exactly, but a number that happens to
+    # be right is not the same as a number that is checked.
+    try:
+        import json as _jaz
+
+        _AZ = _jaz.loads(
+            (Path(__file__).resolve().parents[2] / "results"
+             / "chembl_az_manifest.json").read_text(encoding="utf-8"))["assays"]
+        for _aid, _mac in (("CHEMBL3301363", "AzLogd"),
+                           ("CHEMBL3301364", "AzSolubility"),
+                           ("CHEMBL3301370", "AzClint")):
+            add(f"n{_mac}Compounds", f"{_AZ[_aid]['usable_compounds']:,}")
+    except Exception as _exc:  # pragma: no cover - absent artifact
+        print(f"  (AZ manifest macros unavailable: {_exc})")
+
     # headline result is not reported as one. The ECFP4 column is circular --
     # the rule clusters on that kernel at that threshold -- so the verdict is
     # decided by the MACCS column and an exact sign test over the datasets.

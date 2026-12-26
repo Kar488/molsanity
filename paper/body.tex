@@ -3472,8 +3472,9 @@ needed for any of this: the matched-pair key is built from measurements that
 already exist, and no step above required an experiment. What it needs is
 more compounds measured on a single protocol, and public repositories hold
 such sets. We fetched three from ChEMBL --- the AstraZeneca ADME release's
-logD, solubility and human liver microsomal clearance assays, of 4195, 1763
-and 744 usable compounds --- fixed their scale before building anything, and
+logD, solubility and human liver microsomal clearance assays, of
+\nAzLogdCompounds{}, \nAzSolubilityCompounds{} and \nAzClintCompounds{} usable
+compounds --- fixed their scale before building anything, and
 put them through the same pairing rules every endpoint above faced. Two of
 the three label no atoms at all, and the third labels two molecules, against
 the twenty-four that this paper's logD endpoint labels.

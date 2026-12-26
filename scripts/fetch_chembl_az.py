@@ -69,8 +69,17 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, required=True,
                     help="directory to write the CSVs into")
+    # The CSVs are too large and too licence-encumbered to commit, so the
+    # compound counts the manuscript quotes from them had no artifact behind
+    # them and were typed by hand -- the same gap that let three numbers in the
+    # congeneric-search paragraph go four to ten times wrong. This writes the
+    # counts alone, which are facts about the query rather than the data, so
+    # paper/figs/make_tables.py can generate them instead.
+    ap.add_argument("--manifest", type=Path, default=None,
+                    help="write per-assay usable-compound counts as JSON")
     args = ap.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
+    manifest: dict[str, dict] = {"version": 1, "assays": {}}
 
     for assay, (column, what) in ASSAYS.items():
         print(f"{assay}  {column}  ({what})")
@@ -108,6 +117,17 @@ def main(argv=None) -> int:
             w.writerows(rows)
         print(f"    {len(acts)} activities -> {len(rows)} usable rows "
               f"({dropped} dropped), wrote {path}")
+        manifest["assays"][assay] = {
+            "label": column, "endpoint": what,
+            "activities": len(acts), "usable_compounds": len(rows),
+            "dropped": dropped,
+        }
+
+    if args.manifest:
+        args.manifest.parent.mkdir(parents=True, exist_ok=True)
+        args.manifest.write_text(
+            json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        print(f"wrote {args.manifest}")
     return 0
 
 

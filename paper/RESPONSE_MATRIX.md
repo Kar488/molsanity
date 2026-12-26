@@ -312,6 +312,65 @@ adapter yet. The enabling step is scoped — GraphFramEx needs `get_emb`,
 PyPI package named `gsat` is unrelated software, and installing it on the
 strength of its name would have failed silently.
 
+## R1.4 — Independent similarity measure for leakage
+
+**Status: resolved, and it went against us.**
+
+`scripts/leakage_independence.py`, `results/leakage_independence.json`,
+RESULTS.md, LIMITATIONS.md ("The fingerprint split rule does not demonstrably
+reduce leakage").
+
+`split_rule_comparison.py` already recorded leakage under both ECFP4 and MACCS
+keys; nobody had asked the two columns the question they were collected for. Over
+the 15 datasets where both rules are non-degenerate:
+
+- Under **ECFP4**, the kernel the fingerprint rule clusters on, it leaks less in
+  **15 of 15** datasets, median advantage **+0.109**, exact sign test
+  **p = 6.1e-05**.
+- Under **MACCS**, independent, it leaks less in **7** and more in **6**, median
+  advantage **+0.010**, **p = 1.0**.
+- The advantage **shrinks in all 15** and **reverses sign in 6**.
+
+So the general claim — that this split rule reduces similarity leakage — is not
+supported, and the fingerprint rule was added to this paper in response to earlier
+review. What survives is narrower: it partitions by a stated reproducible
+criterion, and the ECFP4 figures are correct for what they measure.
+
+**Unresolved:** the matched attribution comparison across split rules is still
+running, and the split-ratio sweep is not started. Neither similarity measure is
+ground truth, so this retires the general claim without establishing its inverse.
+
+## R1.6 — Predictive performance as a confounder
+
+**Status: measured, not matched.**
+
+`scripts/calibration_confound.py`, `results/calibration_confound.json`,
+RESULTS.md.
+
+The cliff artifacts cannot answer this: they record localisation per target and
+backbone but **not the accuracy or calibration of the checkpoint that produced
+it**, which is itself why the confounder went unaddressed. The SynthMotifs
+checkpoints do record both on their held-out split, so the analysis runs there
+without retraining.
+
+- Accuracy ~ node localisation **rho = +0.667**; accuracy ~ edge localisation
+  **+0.718**.
+- Calibration (ECE) ~ node **+0.500**; ~ edge **−0.300** — inconsistent in sign.
+
+The backbone that localises better is the backbone that predicts better. The
+manuscript's backbone claim therefore needs qualifying: changing the backbone
+also changes its accuracy, and accuracy moves with localisation, so architecture
+is not shown to be the cause.
+
+No p-values are reported, deliberately: n = 5 backbones and four distinct accuracy
+values, where a non-significant p would invite the failure-to-reject reading
+review objected to.
+
+**Unresolved:** this measures the confound rather than matching on it. Matching
+needs several checkpoints per backbone trained into a common performance band;
+these were trained once each. Seed variation is handled separately by
+`selection_table_by_seed.py`; implementation differences are not addressed.
+
 ## Items not yet started
 
 R1.1 (benchmark coverage taxonomy: planted rationales vs chemically motivated
@@ -320,7 +379,7 @@ relates to the exact property predicted), R2.7 and R2.8 (rewrite from a blank
 outline, and rebuild figures and tables around the three questions).
 
 R1.4's remainder: the matched fingerprint-split comparison is running; the
-independent similarity measure and the split-ratio sweep are not started.
+split-ratio sweep is not started.
 
-R1.6's remainder: matching on calibration as well as accuracy, and separating
+R1.6's remainder: matching on a common performance band, and separating
 implementation differences from architecture.

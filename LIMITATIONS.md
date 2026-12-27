@@ -2998,3 +2998,28 @@ The statistical consequence is reported rather than absorbed: the registered
 transfer p-value assumed independence the design does not have, and with
 4 datasets no dataset-level test on this data could reach it.
 The relationship itself survives the re-analysis; its stated precision does not.
+
+### Neither wrapped explainer carries an upstream licence 2026-12-27
+
+Checked, not assumed: at the commits used, **neither** `ngocbh/MAGE`
+(`e7c4ba6d714a4f240e03ff5e42b1588e39fa57c9 2024-09-28`) nor `GraphFramEx/graphframex` (`546f8d6f90c82b9e0c086994ec9a2fb96a757a42 2024-04-08`)
+tracks any licence file -- 0 of 165 and 0 of 85 tracked files respectively. Code
+published without a licence is all-rights-reserved by default, so no redistribution
+or derivative-work right is granted by either.
+
+What this does and does not affect:
+
+- MolSanity **does not redistribute** either codebase. What is committed here is
+  adapters that import from a checkout the user supplies; `_graphframex_api.py` is
+  this project's own adapter, named for the API it targets, not vendored code.
+- The paths to those checkouts were hard-coded to this machine, which would have
+  made the archive unreproducible for anyone else. They are now read from
+  `MOLSANITY_MAGE_REPO` and `MOLSANITY_GRAPHFRAMEX`, defaulting to the old paths.
+- Anyone reproducing the MAGE comparison must clone MAGE themselves, and is subject
+  to whatever terms its authors set. The same applies to the RCExplainer and
+  GFlowExplainer adapters via GraphFramEx.
+
+**For the authors before submission:** this is worth raising with the upstream
+authors, since a reader cannot legally reuse those components as things stand. It
+does not affect any result in this paper, only the ability of a third party to
+re-run two of its comparisons.

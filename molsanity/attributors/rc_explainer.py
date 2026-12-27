@@ -29,6 +29,7 @@ no table can silently compare it with a method that scores atoms directly.
 from __future__ import annotations
 
 import sys
+import os
 from pathlib import Path
 
 import numpy as np
@@ -38,7 +39,12 @@ from ._graphframex_api import GraphFramExModelAdapter
 from .base import Attribution
 
 GRAPHFRAMEX_REPO_ENV = "MOLSANITY_GRAPHFRAMEX_REPO"
-DEFAULT_GRAPHFRAMEX_REPO = Path("/home/user/explainers/graphframex")
+# Overridable so the archive is reproducible off this machine: set
+# MOLSANITY_GRAPHFRAMEX to the root of a GraphFramEx checkout. GraphFramEx is
+# NOT redistributed with MolSanity and carries no licence upstream (see
+# LIMITATIONS.md), so the user supplies their own clone.
+DEFAULT_GRAPHFRAMEX_REPO = Path(os.environ.get(
+    "MOLSANITY_GRAPHFRAMEX", "/home/user/explainers/graphframex"))
 
 #: Bumped when training or the edge-to-node projection changes.
 RCEXPLAINER_VERSION = 2  # 2: inference relabelled with the prediction too

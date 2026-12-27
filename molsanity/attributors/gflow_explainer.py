@@ -41,6 +41,7 @@ import contextlib
 import hashlib
 import pdb
 import sys
+import os
 from pathlib import Path
 
 import numpy as np
@@ -53,7 +54,12 @@ from .base import Attribution
 #: Bumped when the wrapper's behaviour changes.
 GFLOWEXPLAINER_VERSION = 1
 
-_GRAPHFRAMEX = Path("/home/user/explainers/graphframex/code")
+# Overridable so the archive is reproducible off this machine: set
+# MOLSANITY_GRAPHFRAMEX to the root of a GraphFramEx checkout. GraphFramEx is
+# NOT redistributed with MolSanity and carries no licence upstream (see
+# LIMITATIONS.md), so the user supplies their own clone.
+_GRAPHFRAMEX = Path(os.environ.get(
+    "MOLSANITY_GRAPHFRAMEX", "/home/user/explainers/graphframex")) / "code"
 
 
 def _import_gflow():

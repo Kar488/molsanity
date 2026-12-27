@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import contextlib
 import sys
+import os
 from pathlib import Path
 
 import numpy as np
@@ -56,7 +57,12 @@ from .base import Attribution
 #: dependency is explicit and absent installs fail loudly rather than silently
 #: falling back to something that is not MAGE.
 MAGE_REPO_ENV = "MOLSANITY_MAGE_REPO"
-DEFAULT_MAGE_REPO = Path("/home/user/explainers/MAGE")
+# Overridable so the archive is reproducible off this machine: set
+# MOLSANITY_MAGE_REPO to the root of a MAGE checkout. MAGE is NOT redistributed
+# with MolSanity and carries no licence upstream (see LIMITATIONS.md), so the
+# user supplies their own clone.
+DEFAULT_MAGE_REPO = Path(os.environ.get(
+    "MOLSANITY_MAGE_REPO", "/home/user/explainers/MAGE"))
 
 #: Bumped when the conversion from interaction matrix to per-node score
 #: changes, so results computed under different allocations are not pooled.

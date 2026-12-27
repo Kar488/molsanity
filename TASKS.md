@@ -1981,3 +1981,8 @@ Open, in priority order:
   wrapper is written and its upstream defects are handled; what is missing is a
   benchmark no trivial baseline solves, and a machine where training does not take
   days. Both are prerequisites, not one.
+
+- [ ] **Ask the MAGE and GraphFramEx authors to add a licence.** Neither repository
+  carries one, so neither can be legally reused by a reader reproducing those
+  comparisons. MolSanity redistributes no upstream code, so this blocks third-party
+  reproduction rather than this paper.

@@ -318,7 +318,13 @@ metric on the faithfulness side signals it.
 \includegraphics[width=\textwidth]{figs/fig_overview.pdf}
 \caption{\textbf{What MolSanity does, and the asymmetry it is built around.}
 The sweep produces one \emph{cell} --- a (dataset, backbone, attributor, split)
-combination --- as the unit of every claim in this paper. Each cell is scored
+combination --- as the unit of every claim in this paper. Two further words are
+used throughout and are fixed here, since the paper otherwise leans on them
+without saying what they are: an \emph{arm} is one dataset's sweep, so
+``per-arm'' means per dataset and leave-one-arm-out drops a dataset entirely;
+a \emph{cell-run} is one execution of one cell, which differs from a cell
+because a cell may be re-run across seeds or resumed from cache, and cell-runs
+are counted only in the compute budget of \S\ref{sec:repro}. Each cell is scored
 on axes that ask whether the attribution describes the \emph{model}, which are
 computable wherever an attribution is, and on one axis that asks whether it
 describes the \emph{chemistry}, which needs per-atom labels and is therefore

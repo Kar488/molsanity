@@ -29,7 +29,7 @@ one dataset entirely leaves the pooled coefficient between \clusterLooMin{} and
 only between clusters and inside none of them would show the opposite pattern.
 
 \emph{But it is heterogeneous, and one dataset shows nothing.} On
-\withinDatasetFlattest{} the coefficient is \withinDatasetFlattestRho{} --- flat.
+\withinDatasetFlattest{} the coefficient is \withinDatasetFlattestRho{}: flat.
 The pooled number is an average over datasets that do not agree, and the same is
 true across attributors, where it is positive in only
 \withinAttributorNPos{} of \withinAttributorNGroups{}.
@@ -43,8 +43,8 @@ individually as the registered test implies. All three exclude zero; the
 clustered ones are wider, which is the cost of the dependence.
 
 \emph{The registered $p$-value is the claim that does not survive.} Permuting
-whole datasets against each other --- the null that keeps each dataset's internal
-structure intact --- gives $p=\clusterDatasetPermP{}$ over the
+whole datasets against each other, the null that keeps each dataset's internal
+structure intact, gives $p=\clusterDatasetPermP{}$ over the
 \clusterDatasetPermN{} available orderings. That is not a small number, and it
 cannot be: with \transferParents{} datasets the smallest attainable $p$ is
 \clusterDatasetPermFloor{}, so no arrangement of these data could have produced
@@ -69,7 +69,7 @@ information rather than \transferArms{}.
 If the instability comes from the answer key rather than from the metric, then
 restricting the comparison to molecules whose key the model demonstrably reads
 should stabilise it. That is a prediction the same records can test, with the
-gate of the main text, \emph{Does the model actually read the rationale?} and its published threshold --- no new parameter,
+gate of the main text, \emph{Does the model actually read the rationale?} and its published threshold: no new parameter,
 and deliberately not a tuned one.
 
 Three protections against the obvious objection, that one can always filter
@@ -106,9 +106,9 @@ estimate that says so than by silence.
 \ifHasGateBackboneExtension
 The obvious test of a direction found on one backbone is whether it appears on
 any other, and here it does not. The identical comparison re-run on
-\nGateBBBackbones{} backbones GINE is not among --- \gateBBBackboneList{},
+\nGateBBBackbones{} backbones GINE is not among (\gateBBBackboneList{},
 \nGateBBCellRuns{} cell-runs over \nGateBBFamilies{} families, computed and
-stored as a separate records root --- moves the number of cells with a
+stored as a separate records root) moves the number of cells with a
 seed-stable ground-truth ranking from \nGateBBStableBefore{} to
 \nGateBBStableAfter{} of \nGateBBPaired{}: \nGateBBImproved{} improved and
 \nGateBBWorsened{} worsened, exact McNemar $p=\pGateBBStability{}$. Not one
@@ -141,9 +141,9 @@ outstanding.
 
 A fourth objection is that the effect might be an artefact of which attributors
 happened to be in the pool. Re-asking the comparison with the pool reduced from
-\nGateArmsMax{} arms to \nGateArmsMin{} --- dropping first the most expensive
+\nGateArmsMax{} arms to \nGateArmsMin{}, dropping first the most expensive
 attributor and then one that cannot be instantiated on every backbone
-(the main text, \emph{Limitations and threats to validity}) --- gives
+(the main text, \emph{Limitations and threats to validity}), gives
 \ifGatePoolInvariant
 the same paired counts and the same $p$ in all \nGateSubsets{} cases, so on
 GINE the direction is a property of the gate and not of the attributor set.
@@ -156,8 +156,8 @@ property of which attributors were affordable and is reported as such.
 \else
 That invariance is itself specific to GINE: on the backbone extension the same
 subsets give different counts, so there the result does depend on the pool.
-This does not rescue or damage either number --- both comparisons are
-non-significant --- but a reader should not carry the GINE invariance across.
+This does not rescue or damage either number, both comparisons are
+non-significant, but a reader should not carry the GINE invariance across.
 \fi
 \fi
 
@@ -173,7 +173,7 @@ it does so on GINE and on no other backbone tried.
 the one design that tests it is underpowered.
 \fi
 And what the gate does not deliver even where it helps is agreement between the
-faithfulness metrics and the ground truth --- that disagreement survives
+faithfulness metrics and the ground truth: that disagreement survives
 gating, and it is the disconnect of \S\ref{sec:fnotc}.
 
 \input{generated/tab_tier1_1}
@@ -181,7 +181,7 @@ gating, and it is the disconnect of \S\ref{sec:fnotc}.
 \input{generated/tab_tier1_3}
 \input{generated/tab_tier1_4}
 
-\section{Faithfulness is not correctness --- under this paper's occlusion
+\section{Faithfulness is not correctness, under this paper's occlusion
 operator}
 \label{sec:fnotc}
 
@@ -191,8 +191,8 @@ operator}
 \caption{\textbf{The two axes come apart, and for most cells only one of them
 exists.} \textbf{(a)} Every cell carrying a node-level ground truth
 ($n=\nGtCells{}$), plotted as occlusion faithfulness against ground-truth
-localisation; colour separates the three kinds of ground truth --- exact on
-real molecules, exact on synthetic graphs, and the MUTAG motif proxy --- and
+localisation; colour separates the three kinds of ground truth (exact
+on real molecules, exact on synthetic graphs, and the MUTAG motif proxy) and
 marker distinguishes attributor. The shaded band is GT AUROC $<0.5$:
 attributions there are
 anti-aligned with the true motif. \nFaithfulButWrong{} cells sit in the
@@ -228,7 +228,7 @@ leader ahead of its runner-up by less than the larger of their two across-seed
 standard deviations; those values carry a \textsuperscript{\dag}. We mark them
 because the alternative is a table that reads as a ranking of attributors
 while the main text, \emph{Separating the attributor from the backbone} argues at length that no such ranking is stable.
-The counts above --- anti-alignment, and faithful-but-wrong --- are statements
+The counts above (anti-alignment, and faithful-but-wrong) are statements
 about which side of chance a cell falls on, not about which attributor wins,
 and are unaffected.
 \fi
@@ -240,9 +240,9 @@ three \emph{most} faithful attributors on that cell
 ($\rho=\mutShiftGBPOcc{}$, $\mutShiftSalOcc{}$, $\mutShiftIxGOcc{}$) and the
 three \emph{worst} at recovering the nitro motif (GT AUROC
 $\mutShiftGBPGt{}$, $\mutShiftSalGt{}$, $\mutShiftIxGGt{}$). GNNExplainer,
-which the ground truth ranks top at $\mutShiftGNNEGt{}$ --- though by less
+which the ground truth ranks top at $\mutShiftGNNEGt{}$ (though by less
 than the across-seed spread, so its lead over the runner-up is inside the
-noise and carries a \textsuperscript{\dag} in Table~\ref{tab:tier1} --- is
+noise and carries a \textsuperscript{\dag} in Table~\ref{tab:tier1}) is
 less faithful ($\mutShiftGNNEOcc{}$) than all three. The inversion does not
 rest on that one ordering: it is the gap between the \emph{group} of three
 most faithful attributors and the same three at the bottom of the ground-truth
@@ -264,7 +264,7 @@ So we built the sharper instrument and measured. A \emph{deleting} operator,
 which removes the node from the graph entirely, was implemented alongside the
 zeroing one, and every cell of the selection sweep was re-run with both
 computed on the same molecules, against the same checkpoint, in the same
-forward pass --- $\occOpCellRuns{}$ cell runs in which the only difference
+forward pass: $\occOpCellRuns{}$ cell runs in which the only difference
 between the two series is the operator.
 
 Per molecule the operator matters a great deal. Across
@@ -299,9 +299,8 @@ why we report the first with the operator named in the section title.
 
 \ifHasOccOpCleanSubset
 \paragraph{A control that failed, and what it leaves unresolved}
-Two quantities in that re-run cannot depend on the new operator ---
-ground-truth AUROC, which never touches occlusion, and the zeroing series
-itself, which is recomputed unchanged --- so both must reproduce the earlier
+Two quantities in that re-run cannot depend on the new operator (ground-truth AUROC, which never touches occlusion, and the zeroing series
+itself, which is recomputed unchanged) so both must reproduce the earlier
 zeroing-only run exactly. On $\occOpConfoundedCount{}$ of the five datasets
 ($\occOpConfoundedList{}$) they do not, and the difference appears on every
 attributor of those datasets together, which is the signature of a different
@@ -312,8 +311,8 @@ ability to place those two arms' numbers beside the earlier ones, and it is
 why the control is reported rather than assumed.
 
 Tracing it changed which run we consider at fault. Training is
-bit-reproducible in our setup --- the same cell trained twice in one process
-gives byte-identical weights --- and the checkpoint identity the current code
+bit-reproducible in our setup, the same cell trained twice in one process
+gives byte-identical weights, and the checkpoint identity the current code
 computes for the affected cells is the one the new run holds, not the one the
 earlier run left behind. Every arm in this sweep retrained; three of the five
 datasets retrain to numbers identical to the earlier ones, and these two do
@@ -327,9 +326,9 @@ Re-asking the lead question on the $\occOpCleanArms{}$ arms that do reproduce
 five: $\rho=\occOpCleanRhoZero{}$ ($p=\occOpCleanPZero{}$) under zeroing and
 $\occOpCleanRhoDelete{}$ ($p=\occOpCleanPDelete{}$) under deleting, positive
 and marginally significant where the full set is null. We do not treat this
-as the better estimate --- it is three arms rather than five, selected by a
+as the better estimate (it is three arms rather than five, selected by a
 reproducibility property unrelated to the science, with $n$ falling from
-$\occOpN{}$ to $\occOpCleanN{}$ --- and we do not claim to have explained it.
+$\occOpN{}$ to $\occOpCleanN{}$) and we do not claim to have explained it.
 What can be said is that it is not an operator effect: on this subset the two
 operators agree to within $\occOpCleanMaxGap{}$ in $\rho$ on every split, so
 the subsets disagree with each other under \emph{both} instruments. The
@@ -366,18 +365,16 @@ regimes}
 
 \ifHasSelPooled
 \paragraph{The result at its widest} Asked over every (dataset, backbone,
-split, seed) family for which this project holds seeded records ---
-$\nSelPooledDatasets{}$ ground-truth datasets on $\nSelPooledBackbones{}$
+split, seed) family for which this project holds seeded records, $\nSelPooledDatasets{}$ ground-truth datasets on $\nSelPooledBackbones{}$
 backbones (\selPooledBackboneList{}), both splits, $\nSelPooledSeeds{}$ seeds,
 $\nSelPooledFamilies{}$ families and $\nSelPooledSelections{}$ selections in
-all --- a faithfulness-only ranking selects an attributor other than the
+all, a faithfulness-only ranking selects an attributor other than the
 ground-truth-best one $\nSelPooledMismatch{}$ times, $\pctSelPooledMismatch{}\%$.
 $\nSelPooledSignificant{}$ survive Benjamini--Hochberg at $0.05$ on the paired
 per-molecule gap, and $\nSelPooledCostly{}$ are both significant and cost at
 least $\gateGapFloor{}$ AUROC on the median shared molecule. The remaining
 $\nSelPooledZeroGap{}$ significant ones have a median paired gap of exactly
-zero --- the rank test rejects while the median molecule shows no difference
---- and we do not count them as costs.
+zero, the rank test rejects while the median molecule shows no difference, and we do not count them as costs.
 
 Two things make this the form of the result to read first. It is asked once per
 \emph{checkpoint}, which is the object a practitioner actually holds, rather
@@ -439,7 +436,7 @@ split (the selection table in the main text, Figure~\ref{fig:dissociation}).
 \paragraph{MUTAG, under shift} The ground truth ranks \mutShiftGtBest{} best
 ($\mutShiftGtBestVal{}$). None of the $\mutShiftNMetrics{}$ metrics finds it.
 Occlusion $\rho$ ranks \mutShiftPickOccspearman{} first, at
-$\mutShiftPickGtOccspearman{}$ --- \mutShiftRankOccspearman{} of the
+$\mutShiftPickGtOccspearman{}$: \mutShiftRankOccspearman{} of the
 $\mutShiftNAttr{}$, and anti-aligned with the motif. Fidelity+ and the
 characterisation score both rank \mutShiftPickFidelityplus{} first, at
 $\mutShiftPickGtFidelityplus{}$, \mutShiftRankFidelityplus{}. On paired
@@ -452,8 +449,7 @@ performed, so this contrast is not an artefact of testing many of them. The
 faithfulness--truth rank correlations on this cell are
 $\mutShiftRhoOccspearman{}$ for occlusion $\rho$,
 $\mutShiftRhoFidelityplus{}$ for Fidelity+ and
-$\mutShiftRhoCharacterization{}$ for characterisation\ifHasmutShiftAllRhoNeg{}
---- negative for every metric\fi{}. A framework ranking on faithfulness here
+$\mutShiftRhoCharacterization{}$ for characterisation\ifHasmutShiftAllRhoNeg{}: negative for every metric\fi{}. A framework ranking on faithfulness here
 does not find the best attributor, and the metric that ranks the field most
 nearly in reverse puts an anti-aligned attributor at the top of it.
 
@@ -472,7 +468,7 @@ $\mutShiftRhoOccspearman{}$ under shift: in distribution the metric orders the
 attributors roughly correctly and still tops the list with the wrong one.
 
 \paragraph{Across all \nArms{} arms} $\nSelMismatch{}$ of the
-$\nSelectionTests{}$ selection tests are mismatches ---
+$\nSelectionTests{}$ selection tests are mismatches:
 $\nSelMismatchInd{}$ of $\nSelTestsInd{}$ in distribution and
 $\nSelMismatchShift{}$ of $\nSelTestsShift{}$ under scaffold shift. A
 fidelity-only ranking is wrong far more often than it is right, and it is
@@ -513,7 +509,7 @@ data, whichever regime it is measured in.
 
 The per-arm coefficients show why no pooled estimate should be trusted here.
 Under shift they run from $\armShiftRhoMin{}$ on \armShiftRhoMinDataset{} to
-$+\armShiftRhoMax{}$ on \armShiftRhoMaxDataset{} --- opposite signs, near the
+$+\armShiftRhoMax{}$ on \armShiftRhoMaxDataset{}: opposite signs, near the
 extremes of the coefficient's range, under an identical protocol differing only
 in the dataset. $\nArmsAgree{}$ of $\nArmsTotal{}$ arms fall between the two
 regimes and $\nArmsShiftNeg{}$ of $\nArmsTotal{}$ are negative under shift, but
@@ -524,7 +520,7 @@ that describes none of the five arms.
 Leave-one-dataset-out makes the same point quantitatively, and it is the first
 check a sceptical reader runs, so we run it. Removing each arm in turn from the
 shift pool: without MUTAG the correlation is $+\looMutRho{}$
-($p=\looMutP{}$, $n=\nLooMut{}$) --- the sign reverses; without \molDataset{},
+($p=\looMutP{}$, $n=\nLooMut{}$): the sign reverses; without \molDataset{},
 $\looMolRho{}$ ($p=\looMolP{}$, $n=\nLooMol{}$); without \hardDataset{},
 $\looHardRho{}$ ($p=\looHardP{}$, $n=\nLooHard{}$); without Benzene,
 $\looBenzeneRho{}$ ($p=\looBenzeneP{}$, $n=\nLooBenzene{}$); without
@@ -538,7 +534,7 @@ cell-specific effects that do not share a direction.
 \ifHasPriorPool
 Restricted to the $\nPooledPriorArms{}$ arms that predate the two externally
 authored benchmarks, the same computation gives $\pooledPriorShiftRho{}$ at
-$p=\pooledPriorShiftP{}$ over $\nPooledPriorCells{}$ cells --- a significant
+$p=\pooledPriorShiftP{}$ over $\nPooledPriorCells{}$ cells: a significant
 collapse. Adding those two arms removes it (\S\ref{sec:negative}). The
 $\nPooledArms{}$-arm result is the reported one.
 \fi
@@ -582,8 +578,8 @@ score do, so we make no claim that MolSanity's occlusion measure is a better
 selector. On the \emph{selection} task no faithfulness metric in this
 experiment carries reliable information about which attributor is correct,
 which argues for measuring correctness rather than for building a better proxy.
-Selection is the demanding reading of the metric, though --- it asks for the
-single best attributor --- and \S\ref{sec:sensitivity} shows that the weaker
+Selection is the demanding reading of the metric, though, it asks for the
+single best attributor, and \S\ref{sec:sensitivity} shows that the weaker
 reading, whether the metric is monotone in correctness at all, separates the
 metrics rather than condemning them together.
 \ifHasDegenerateCells
@@ -618,8 +614,7 @@ every faithfulness metric the audit records, on the same $\sensFidShiftN{}$
 cells of the same $\nArms{}$ ground-truth arms. Filled markers are
 significant at $p<0.05$ \emph{and} survive every leave-one-dataset-out refit;
 open markers are not, and the annotation gives the surviving refits out of
-$\nArms{}$. Metric names in blue are this paper's own occlusion operators ---
-both show nothing, and in distribution they disagree in sign --- while the two
+$\nArms{}$. Metric names in blue are this paper's own occlusion operators (both show nothing, and in distribution they disagree in sign) while the two
 externally defined metrics are both robustly positive under shift. A verdict on
 whether faithfulness is informative is therefore a verdict about a metric
 choice. \textbf{(b)} The crossed design of the main text, \emph{Separating the attributor from the backbone}, on
@@ -672,9 +667,9 @@ $+\sensOccImpShiftRho{}$ ($p=\sensOccImpShiftP{}$, $\sensOccImpShiftLoo{}$).
 In distribution the two operators do not merely differ in size: they differ in
 \emph{sign}, $+\sensOccIndRho{}$ against $\sensOccImpIndRho{}$
 ($p=\sensOccIndP{}$ and $p=\sensOccImpIndP{}$). Since the choice between them is
-a choice of what ``removing an atom'' means --- setting its features to zero,
+a choice of what ``removing an atom'' means (setting its features to zero,
 which takes the graph off the data manifold, or to the training mean, which
-keeps it on --- and since neither is standard practice, the in-distribution
+keeps it on) and since neither is standard practice, the in-distribution
 occlusion result is not identified by the data at all. We report both and claim
 neither.
 
@@ -682,7 +677,7 @@ Two externally defined metrics behave differently. Under scaffold shift
 Fidelity$+$ reaches $+\sensFidShiftRho{}$ ($p=\sensFidShiftP{}$) and
 GraphFramEx's characterisation score $+\sensCharShiftRho{}$
 ($p=\sensCharShiftP{}$), and both survive all $\sensFidShiftLoo{}$
-leave-one-dataset-out refits --- the robustness bar this paper set for itself and
+leave-one-dataset-out refits: the robustness bar this paper set for itself and
 reported that nothing cleared. Both are positive: on these arms, under shift, a
 more faithful attributor by either of those measures does tend to localise the
 chemistry better. In distribution neither holds ($+\sensFidIndRho{}$,
@@ -702,8 +697,8 @@ metric and neither generalises. This is a reliability result about the
 an audit framework should report a grid rather than a figure.
 
 A caution on reading the two robust rows as a positive finding. They are pooled
-over cells that are not independent --- $\sensFidShiftN{}$ cells come from
-$\nArms{}$ arms, so arms contribute 9 to 10 cells each --- and the
+over cells that are not independent ($\sensFidShiftN{}$ cells come from
+$\nArms{}$ arms, so arms contribute 9 to 10 cells each) and the
 leave-one-dataset-out test addresses which dataset drives the estimate, not the
 dependence within an arm. The paired bootstrap over arms of
 the main text, \emph{Reliability is a property of the cell} applies to these rows as much as to the occlusion ones.
@@ -722,10 +717,10 @@ a chemist would act on. The audit therefore records both reductions of the same
 raw attribution and we report the comparison rather than assert that magnitude
 is the right choice.
 
-It makes no systematic difference. Over $\nSignedCells{}$ cells --- the
+It makes no systematic difference. Over $\nSignedCells{}$ cells (the
 $\nSignedTableMethods{}$ attributors of the crossed arm that report a
 direction, on $\nSignedTableBackbones{}$ backbones, at all
-$\nSignedTableSeeds{}$ seeds --- the median shift from ranking by $\tilde a$
+$\nSignedTableSeeds{}$ seeds) the median shift from ranking by $\tilde a$
 instead of $a$ is
 $\signedMedianDelta{}$, the signed channel is ahead in $\nSignedBetter{}$ of
 $\nSignedCells{}$, mean localisation is $\signedMeanMag{}$ against
@@ -741,7 +736,7 @@ therefore not permission to ignore the choice: for any individual explanation
 it can move localisation by more than the gap between the best and worst
 attributor in the design, and which reduction is reported is a free parameter
 that papers do not usually state. That is the same finding as
-\S\ref{sec:sensitivity}, one level further down --- an evaluation choice with
+\S\ref{sec:sensitivity}, one level further down: an evaluation choice with
 no systematic effect and a large particular one.
 
 One thing this comparison does \emph{not} establish. It is not a test of
@@ -770,7 +765,7 @@ is not done here.
 \includegraphics[width=\textwidth]{figs/fig_direction.pdf}
 \caption{\textbf{Direction is not recovered; whether localisation predicts
 it is unsettled.} \textbf{(a)} Weighted sign agreement for every scored cell, joined by a
-line to that cell's own chance baseline (tick) --- the score an attribution
+line to that cell's own chance baseline (tick): the score an attribution
 earns by giving every atom the molecule's majority sign. A marker to the
 \emph{left} of its tick is a cell below chance, which is
 \dirNBelowChance{} of \dirNEdges{}. Colour separates the in-distribution and
@@ -790,15 +785,15 @@ rather than pooled into these panels for that reason\fi.}
 
 Everything above, and every benchmark we know of, scores \emph{location}: is
 this atom part of the rationale. That is all a binary annotation can support.
-It leaves the question a chemist actually asks --- does this group push the
-property up or down --- outside the reach of the evaluation, and
+It leaves the question a chemist actually asks, does this group push the
+property up or down, outside the reach of the evaluation, and
 \S\ref{sec:signed} could only compare two \emph{orderings} for that reason.
 
 A signed target exists if one is willing to change the label. Crippen's
 atomic-contribution scheme~\cite{wildman1999} assigns every atom a logP
 increment from its type and environment; the molecule's logP is their sum, and
 RDKit computes both. Fold each hydrogen's increment onto its heavy neighbour
-and the per-atom values sum exactly to the graph-level label --- the arm
+and the per-atom values sum exactly to the graph-level label: the arm
 refuses to build if the worst residual over the molecules exceeds
 $10^{-6}$, so this is checked rather than assumed. The worst residual actually
 measured over the arm is $\dirArmResidual{}$, which is floating-point noise and
@@ -818,8 +813,8 @@ $R^2 = \dirRsqMin{}$--$\dirRsqMax{}$ the fitted function is demonstrably not
 the sum of the per-atom targets, and the backbone's mean pooling and MLP
 readout give it no architectural obligation to carry that decomposition
 internally. What the arm establishes is therefore that the attributions do not
-recover the \emph{label's} decomposition --- which is what a chemist reading
-the map takes them to report --- and not the stronger claim that they are
+recover the \emph{label's} decomposition, which is what a chemist reading
+the map takes them to report, and not the stronger claim that they are
 unfaithful to whatever the model actually computes. But an exactly additive function is the easiest attribution
 problem there is. A good score here is necessary for trusting an attributor
 and nowhere near sufficient; a poor one is decisive, because a method that
@@ -836,8 +831,8 @@ nothing, and the first cell we audited did exactly that: its weighted
 agreement and its chance baseline were equal to four decimal places, because
 the attribution gave every atom in the molecule the same sign. Every figure is
 therefore
-reported against its own chance baseline, and the difference --- the
-\emph{edge} --- is the quantity to read.
+reported against its own chance baseline, and the difference, the
+\emph{edge}, is the quantity to read.
 
 That baseline is deliberately demanding, and we state what it is. It is the
 score of the \emph{better} of the two constant-sign strategies, $\max(w_+,
@@ -860,8 +855,7 @@ or wrong about and is recorded as unscorable rather than entered as zero.
 Across the \dirNEdges{} scored cells the edge is positive in
 \dirNAboveChance{} and negative in \dirNBelowChance{}, with a median of
 \dirMedianEdge{} (Table~\ref{tab:direction},
-Figure~\ref{fig:direction}). The single positive result ---
-\dirBestAttr{} on the \dirBestSplit{} split, edge \dirBestEdge{} --- is
+Figure~\ref{fig:direction}). The single positive result (\dirBestAttr{} on the \dirBestSplit{} split, edge \dirBestEdge{}) is
 smaller than the gap between its own two seeds, so we read it as noise around
 zero rather than as a method that works. At the other end, the two
 gradient$\times$input methods on the in-distribution split fall to
@@ -877,7 +871,7 @@ uninformative about sign but points the wrong way. Integrated gradients is
 \emph{positively} correlated with it on the same cells
 ($\dirRhoIntegratedGradientsRandomSzero{}$,
 $\dirRhoIntegratedGradientsRandomSone{}$) while still scoring far below
-chance --- it orders the atoms by signed contribution tolerably well and puts
+chance: it orders the atoms by signed contribution tolerably well and puts
 the zero-crossing in the wrong place, so the ranking is informative and the
 signs read off it are not. A reader shown only the map cannot tell these
 apart, and neither can a location-only benchmark.
@@ -887,9 +881,8 @@ checkpoints reach $R^2$ \dirRsqMin{}--\dirRsqMax{} on held-out test
 molecules (RMSE \dirRmseMin{}--\dirRmseMax{} logP units), and the
 occlusion--attribution correlation of \S\ref{sec:fnotc} is positive in all
 \dirOccN{} cells, from \dirOccMin{} to \dirOccMax{}. On this arm the
-attributions are therefore faithful to the model in \emph{magnitude} ---
-the motifs they rank highest are the motifs whose masking moves the prediction
-most --- while carrying no recoverable information about \emph{sign}. The two
+attributions are therefore faithful to the model in \emph{magnitude}, the motifs they rank highest are the motifs whose masking moves the prediction
+most, while carrying no recoverable information about \emph{sign}. The two
 properties come apart cleanly, and only one of them is what a reader of an
 attribution map believes they are being shown.
 
@@ -899,9 +892,9 @@ Part of the failure is that the attributions frequently have no sign
 atom the same sign on every \emph{scored} atom cannot express a per-atom
 direction. Counting the positive and the negative attributions on each of the
 $\dirCountNMol{}$ audited maps per attributor%
-\ifHasSignRecountMolecules{} --- $\dirCountNMolecules{}$ distinct molecules,
+\ifHasSignRecountMolecules{} ($\dirCountNMolecules{}$ distinct molecules,
 $\dirCountNRepeated{}$ of them audited under both seeds because the scaffold
-split here carries no label and so does not depend on the seed\fi{} --- that
+split here carries no label and so does not depend on the seed\fi{}) that
 is the case for between $\dirCountOneSignMinPct{}$ of them
 (\dirCountOneSignMinAttr{}) and $\dirCountOneSignMaxPct{}$
 (\dirCountOneSignMaxAttr{}).
@@ -926,7 +919,7 @@ Those shares were originally \emph{detected from the score} rather than
 counted, and whether detection inflates them is an empirical question rather
 than a matter of argument. A single-signed map lands exactly on its
 constant-sign baseline or on the complement, so landing there is evidence of
-single-signedness --- but it is sufficient, not exclusive: a mixed-sign map
+single-signedness, but it is sufficient, not exclusive: a mixed-sign map
 whose agreeing atoms happen to carry exactly the majority contribution mass
 ties the same baseline and would be detected as single-signed when it is not.
 Recounting the same molecules from the arm's own configuration, splits,
@@ -951,13 +944,13 @@ arm it was not built on: on \dirCountAltBackbone{} the detected and counted
 figures agree for \dirCountAltNAgree{} of \dirCountAltNCompared{} attributors
 over matched populations, with a largest excess of
 \dirCountAltOverCountMax{} and a largest shortfall of
-\dirCountAltUnderCountMax{} --- so the agreement above is not an artefact of
+\dirCountAltUnderCountMax{}, so the agreement above is not an artefact of
 the arm the check was designed on.\fi
 
 The recount does expose one case the detector misses on this arm, and it
 runs the other way. A map whose every scored atom is exactly zero carries no
-sign either. Its weighted agreement is $0$ --- not undefined; the detector
-scores it and keeps it in the denominator --- while its baseline is the larger
+sign either. Its weighted agreement is $0$, not undefined; the detector
+scores it and keeps it in the denominator, while its baseline is the larger
 of the two contribution-mass shares and the complement of that baseline is
 strictly positive unless one molecule's mass is entirely of one sign. So such
 a map ties neither quantity and is not flagged. That is a contingent fact
@@ -988,8 +981,7 @@ That raises the obvious objection: if the negative edge were produced only by
 these degenerate molecules, it would be an artefact of the scoring and not a
 statement about direction. It is not. Restricted to molecules whose
 attribution genuinely does vary its sign across atoms, the median edge over
-the $\dirVaryNCells{}$ cells that retain any is $\dirVaryMedianEdge{}$ ---
-\emph{worse} than the $\dirMedianEdge{}$ obtained over all molecules --- and
+the $\dirVaryNCells{}$ cells that retain any is $\dirVaryMedianEdge{}$, \emph{worse} than the $\dirMedianEdge{}$ obtained over all molecules, and
 $\dirVaryNNegative{}$ of those $\dirVaryNCells{}$ cells remain below chance.
 Removing every molecule where the score is mechanical strengthens the result
 rather than dissolving it.
@@ -1011,7 +1003,7 @@ not recovering it.
 Whether localisation forecasts direction is, on this evidence, unsettled, and
 the two backbones answer it differently. On \dirPrimaryBackbone{}, pooled over
 the \dirLocPooledN{} scored cells, the rank correlation between ground-truth
-AUROC and the edge is \dirLocPooledRho{} ($p = \dirLocPooledP{}$) --- no
+AUROC and the edge is \dirLocPooledRho{} ($p = \dirLocPooledP{}$): no
 detectable relationship.
 \ifHasDirectionSecondBackbone
 On \dirGpsBackbone{}, the same statistic on the same molecules under the same
@@ -1027,9 +1019,9 @@ The honest reading is the one the main text, \emph{Reliability is a property of 
 relationship, like the others, is a property of the cell, and two backbones
 are not enough to characterise it.
 \fi
-Both coefficients come from a small and dependent sample --- the
+Both coefficients come from a small and dependent sample, the
 \dirLocPooledN{} cells per backbone are \dirNAttr{} attributors re-measured
-over the same molecules and checkpoints at two splits and two seeds --- and
+over the same molecules and checkpoints at two splits and two seeds, and
 the per-block correlations in Table~\ref{tab:direction} are over
 \dirNAttr{} points each and are correspondingly uninformative. By the standard
 this paper applies elsewhere (the main text, \emph{Limitations and threats to validity}) neither is established.
@@ -1041,22 +1033,21 @@ and cannot be scored on direction \emph{at all}, so on that method the two
 questions are not merely weakly related but non-commensurable. And integrated
 gradients, above, localises competently while placing the zero-crossing
 wrongly: a single cell suffices to show that a good localisation score is
-compatible with systematically wrong signs. A benchmark that scores location
---- which is every benchmark in this paper bar this one, and every benchmark
-we are aware of --- therefore cannot be read as reporting on whether the sign
+compatible with systematically wrong signs. A benchmark that scores location (which is every benchmark in this paper bar this one, and every benchmark
+we are aware of) therefore cannot be read as reporting on whether the sign
 is right.
 
 \ifHasDirectionSecondBackbone
 \paragraph{The sign failure is not an artefact of one backbone} The obvious
 objection to everything above is that it was measured on a single architecture.
-We therefore ran the identical arm --- same molecules, same splits, same seeds,
-same \dirGpsNAttr{} directional attributors, same audit code --- on a
+We therefore ran the identical arm (same molecules, same splits, same seeds,
+same \dirGpsNAttr{} directional attributors, same audit code) on a
 \dirGpsBackbone{} graph transformer. The failure does not soften; in aggregate
 it deepens. The edge over each molecule's own constant-sign baseline is
 positive in $\dirGpsNAboveChance{}$ of $\dirGpsNEdges{}$ scored cells, against
 $\dirNAboveChance{}$ of $\dirNEdges{}$ on \dirPrimaryBackbone{}, with a median
 of $\dirGpsMedianEdge{}$ against $\dirMedianEdge{}$ and a best cell of
-$\dirGpsBestEdge{}$ --- that is, \emph{no} cell on this backbone beats the
+$\dirGpsBestEdge{}$: that is, \emph{no} cell on this backbone beats the
 baseline that ignores the attribution and assigns every atom the molecule's
 majority sign. ``In aggregate'' is meant literally: paired cell by cell,
 $\dirGpsNPairedWorse{}$ of the $\dirGpsNPaired{}$ pairs are worse on the
@@ -1075,11 +1066,10 @@ best-fitting configuration contains its \emph{worst} cell, and across cells
 better fit goes with a \emph{more} negative edge on both backbones. We state
 that as the absence of the coincidence a fitting-failure account needs rather
 than as a clean test of it, because $R^2$ is confounded with the split within
-each arm --- both scaffold fits sit below both random fits --- so fit quality
+each arm, both scaffold fits sit below both random fits, so fit quality
 and split cannot be separated here. We do not pool the two sets of cells: they share the
 molecules and the splits, so a pooled count would count the same molecules
-twice. What the second backbone buys is the elimination of one explanation ---
-that the sign failure is a \dirPrimaryBackbone{} artefact --- and not a second
+twice. What the second backbone buys is the elimination of one explanation, that the sign failure is a \dirPrimaryBackbone{} artefact, and not a second
 independent measurement of its size.
 
 Two things about the no-direction control are worth stating here rather than
@@ -1114,8 +1104,8 @@ the signal was meant to predict had no measurable variation to predict. The
 remedy is not a re-analysis of those arms but a dataset where recovery is
 demonstrable. We therefore pre-registered a second test on generated graphs
 with planted motifs, where the load-bearing substructure is known by
-construction, and fixed its design --- the same signal, the same candidate,
-the same target, the same direction, the same threshold --- before generating
+construction, and fixed its design (the same signal, the same candidate,
+the same target, the same direction, the same threshold) before generating
 the data.
 
 Two things distinguish it from the first. It is \emph{powered}:
@@ -1124,7 +1114,7 @@ $\transferArmsFormed{}$ arms were fixed in advance
 $\times$ backbones $\times$ attributors), giving power $\transferPower{}$
 against the predicted effect $\rho = \transferPredictedRho{}$ where the
 molecular test had $\preregPower{}$. And its validity gate asks whether the
-target is measurable at all --- a condition the first pre-registration lacked,
+target is measurable at all: a condition the first pre-registration lacked,
 which is exactly how that test came to run on a dead target. We added that
 condition to the second document while its run was still in flight and before
 any coefficient from it had been computed, reusing a floor committed earlier
@@ -1140,8 +1130,7 @@ unreadable, and draw no conclusion from its coefficient.
 \ifTransferTargetMeasurable
 The gate passed. Ground-truth AUROC reaches $\transferGtMax{}$ at best and
 $\transferGtMedian{}$ at the median arm-half, with $\transferMeasurable{}$ of
-$\transferArms{}$ arms clearing $\transferFloor{}$ on the unshifted control
---- against $\preregGtAboveFloor{}$ of $\preregArms{}$ on the molecular test.
+$\transferArms{}$ arms clearing $\transferFloor{}$ on the unshifted control, against $\preregGtAboveFloor{}$ of $\preregArms{}$ on the molecular test.
 The registered target is the \emph{drop} in that quantity, and here it is a
 drop in something that was being recovered.
 \fi
@@ -1150,7 +1139,7 @@ drop in something that was being recovered.
 The registered test confirmed: $\rho = \transferRho{}$ at a one-tailed $p$ of
 $\transferP{}$ over $\transferArms{}$ arms.\ifHasTransferClustering{} That
 $p$ is computed as though the \transferArms{} arms were independent, and they
-are not --- \S\ref{sec:clustering} re-estimates the uncertainty with the
+are not: \S\ref{sec:clustering} re-estimates the uncertainty with the
 clustering respected, and finds the coefficient supported while that $p$ is not
 attainable at the dataset level. Read the two together; the $p$ quoted here is
 the registered one, not the defensible one.\fi{} The coefficient sits close to the
@@ -1171,8 +1160,8 @@ the association not surviving that centring, so what the registered
 coefficient measures is largely how backbones differ from one another.
 \fi
 \ifHasTransferSecondary
-Restricted to target-measurable arms alone --- a secondary declared in the
-amendment, never a replacement for the coefficient above --- the test gives
+Restricted to target-measurable arms alone (a secondary declared in the
+amendment, never a replacement for the coefficient above) the test gives
 $\rho = \transferSecRho{}$ at $p = \transferSecP{}$ over $\transferSecN{}$
 arms\ifTransferSecUnderpowered, underpowered at that count\fi.
 \fi
@@ -1212,8 +1201,8 @@ synthetic structure is not chemistry.
 \label{sec:mmpkey}
 
 The confirmation in Section~\ref{sec:transfer} is on generated graphs. Planted
-motifs are not chemistry, and the only real-molecule key we had --- a computed
-physicochemical decomposition --- turned out not to be recoverable by any
+motifs are not chemistry, and the only real-molecule key we had, a computed
+physicochemical decomposition, turned out not to be recoverable by any
 attributor we tested, which is why the test built on it was void rather than
 null. A real-molecule key has to come from somewhere else.
 
@@ -1229,8 +1218,8 @@ endpoint difference falls in the upper quartile, yields
 \mmpKeyPairs{} matched pairs and \mmpKeyMolecules{} distinct molecules.
 
 The unit is the \emph{pair}, not the molecule, and that is forced rather than
-chosen. Aggregating a molecule's pairs into a single per-atom mask --- the form
-every other key in this paper takes --- collapses the dataset, because a
+chosen. Aggregating a molecule's pairs into a single per-atom mask, the form
+every other key in this paper takes, collapses the dataset, because a
 molecule that participates in many pairs has most of its atoms implicated by
 some pair and the mask degenerates. Two labelling rules were tried and
 discarded before the pair was kept as the unit; both are recorded with the key.
@@ -1260,7 +1249,7 @@ lift of \mmpLiftMlm{}, only \mmpPosMlm{} of \mmpArmsPerMlm{} arms positive.
 The key is the same construction on all three endpoints, so this is a statement
 about those models and attributors and not about the laboratory measurements.
 MLM CLint is therefore excluded from any test on this key, and excluded in
-advance rather than after seeing a coefficient --- including it would repeat
+advance rather than after seeing a coefficient, including it would repeat
 the void test with the sign reversed.
 
 GNNExplainer is excluded on the same measured ground. It does not fail to rank;
@@ -1277,8 +1266,8 @@ scoring low in general.
 \ifMmpConfirmed
 The registered test confirmed on this key: $\rho = \mmpRho{}$ at a one-tailed
 $p$ of $\mmpP{}$ over $\mmpN{}$ arms, \mmpRankVar{}\% of rank variance. The
-prediction fixed before the run --- that a drop in occlusion fidelity under
-scaffold shift tracks the loss of ground-truth localisation --- therefore holds
+prediction fixed before the run, that a drop in occlusion fidelity under
+scaffold shift tracks the loss of ground-truth localisation, therefore holds
 against an answer key made of laboratory measurements on real molecules, on the
 \mmpEndpointCount{} endpoints where that key is recoverable. We claim it for
 those endpoints and no further.
@@ -1348,7 +1337,7 @@ the instrument and not the chemistry.
 \emph{Then a real-molecule key from measured data.} Matched molecular pairs
 need no new experiment: two compounds differing by one substituent, measured
 on the same assay, make the substitution a controlled comparison. We built
-that key, pre-registered the test, and it came back \emph{void} --- its
+that key, pre-registered the test, and it came back \emph{void}: its
 validity gate failed on \mmpGateFailedEndpoints{}
 (\S\ref{sec:mmpkey}).
 
@@ -1363,7 +1352,7 @@ its models are weak we cannot separate a failed attributor from a target the
 model never learned.
 
 \emph{Then more attributors, to buy arms rather than endpoints.} The
-admission rule --- clears the floor with positive median lift --- was fixed
+admission rule, clears the floor with positive median lift, was fixed
 before either number existed, because a short arm count is a motivated reason
 to go looking. GraphMask inverts the key on both clean endpoints
 (\candGmHlmAuroc{}, \candGmPappAuroc{}) with no undefined arms, so it produced
@@ -1383,10 +1372,10 @@ re-running an equally uncertain test with cleaner provenance.
 needed for any of this: the matched-pair key is built from measurements that
 already exist, and no step above required an experiment. What it needs is
 more compounds measured on a single protocol, and public repositories hold
-such sets. We fetched three from ChEMBL --- the AstraZeneca ADME release's
+such sets. We fetched three from ChEMBL (the AstraZeneca ADME release's
 logD, solubility and human liver microsomal clearance assays, of
 \nAzLogdCompounds{}, \nAzSolubilityCompounds{} and \nAzClintCompounds{} usable
-compounds --- fixed their scale before building anything, and
+compounds) fixed their scale before building anything, and
 put them through the same pairing rules every endpoint above faced. Two of
 the three label no atoms at all, and the third labels two molecules, against
 the twenty-four that this paper's logD endpoint labels.
@@ -1397,8 +1386,8 @@ Its atoms simply appear in too few matched pairs, because a corporate
 collection release spans chemistry rather than walking around one scaffold.
 That reading suggested the test needed a corpus at once single-protocol,
 congeneric and large, and that such corpora were scarce. We went looking, with
-a cheap screen --- matched pairs per compound, calibrated against the two
-corpora whose outcome we already knew --- and the premise was wrong twice
+a cheap screen (matched pairs per compound, calibrated against the two
+corpora whose outcome we already knew) and the premise was wrong twice
 over.
 
 \emph{Congeneric corpora are abundant.} Medicinal-chemistry series are
@@ -1414,7 +1403,7 @@ per compound (\congenericNamedPairs{} pairs), nearly five times the density of
 the corpus every matched-pair result in this paper rests on, and three times the
 compound count of the smallest dataset we train on.
 
-\emph{It labels nothing at all.} Not one molecule --- and the diagnosis
+\emph{It labels nothing at all.} Not one molecule, and the diagnosis
 inverts the earlier one. The corporate release failed because its atoms had
 too few pairs, which density would cure. A dense potency series fails because
 its atoms have ample pairs that \emph{disagree in sign}, and density makes
@@ -1425,7 +1414,7 @@ lower it.
 \emph{So the binding constraint is the endpoint, not the corpus.} A
 matched-pair key can label an atom only where that atom's effect on the
 measured property carries a consistent sign across the molecules it appears
-in --- that is, only where the property is close to fragment-additive. Our
+in: that is, only where the property is close to fragment-additive. Our
 endpoints fall in exactly that order: lipophilicity labels the most, then
 solubility and passive permeability which largely track it, then efflux and
 microsomal clearance which depend on transporter and enzyme context, and
@@ -1437,9 +1426,9 @@ hypothesis; but it accounts for every endpoint we measured, and it implies
 that hunting for a better corpus is the wrong move. The matched-pair
 construction has a restricted domain of validity, and that domain is roughly
 the additive physicochemical properties. What would move this test is
-therefore more single-protocol assays of \emph{those} endpoints --- which are
+therefore more single-protocol assays of \emph{those} endpoints (which are
 routine internal measurements rather than publishable findings, and so are
-scarcer in public data than potency assays --- or a key construction that does
+scarcer in public data than potency assays) or a key construction that does
 not presume a portable per-atom sign, which is a different method than the one
 audited here.
 \fi
@@ -1460,7 +1449,7 @@ that an \emph{experiment} supplies.
 Such a key exists. Incubating a compound with human hepatocytes and
 identifying the metabolites says which atoms were transformed, directly, with
 no comparison between molecules and therefore no requirement that an atom's
-effect carry a portable sign --- the requirement that makes a matched-pair key
+effect carry a portable sign: the requirement that makes a matched-pair key
 work on lipophilicity and fail on potency. We use
 \somMolecules{} compounds annotated this way, carrying \somLabelledAtoms{}
 labelled atoms, and pre-register the test before computing anything from it.
@@ -1468,7 +1457,7 @@ labelled atoms, and pre-register the test before computing anything from it.
 Reading these annotations is itself an exercise in auditing an answer key, and
 it needed one. The labelled atoms' element distribution almost exactly mirrors
 the background composition of the molecules, and a majority of the multi-atom
-annotation groups are not connected subgraphs --- both of which, taken at face
+annotation groups are not connected subgraphs: both of which, taken at face
 value, suggest atom indices that do not line up with the structures. They do
 line up. A group is not a moiety but the set of \emph{alternative} atoms at
 which one observed transformation can occur, and most such groups consist of
@@ -1481,7 +1470,7 @@ Each arm trains one backbone on one hepatic-clearance dataset twice, under a
 random and a scaffold split, and both models are scored on the same annotated
 molecules; the candidate is the drop in the reliability signal between them
 and the target is the drop in ground-truth localisation. Across
-\somArms{} arms --- \somCellRuns{} cell-runs --- the pre-registered one-tailed
+\somArms{} arms, \somCellRuns{} cell-runs, the pre-registered one-tailed
 test returns $\rho=\somRho{}$ at $p=\somP{}$, with power \somPower{} against
 the effect size fixed in advance. The outcome is \textbf{\somOutcome{}}.
 
@@ -1499,15 +1488,15 @@ The pre-registered test asks whether a \emph{drop} in the reliability signal
 tracks a \emph{drop} in localisation. That question presumes there was
 localisation to lose. Over \somLocN{} cell-runs the attributions score
 \somLocMean{} against the annotated sites, with a 95\% interval of
-[\somLocCILo{}, \somLocCIHi{}] --- \ifSomLocExcludesChance clear of chance
-\else indistinguishable from chance \fi{}--- and exceed chance in only
+[\somLocCILo{}, \somLocCIHi{}], \ifSomLocExcludesChance clear of chance
+\else indistinguishable from chance \fi{}, and exceed chance in only
 \somLocAboveChance{} of them. The models predict hepatic clearance without
 their attributions resting on the atoms that experiment says are transformed.
 So the correlation had little to correlate: this is a null about the pairing
 of model and key, not a measurement of the signal's reliability.
 
-That is the second failure mode declared before the data existed --- where
-metabolism occurs is not how fast it occurs --- and it is now measured rather
+That is the second failure mode declared before the data existed, where
+metabolism occurs is not how fast it occurs, and it is now measured rather
 than speculated. It also sharpens what a usable real-molecule key must be: an
 experiment that names the atoms the model's own target depends on, not merely
 atoms the molecule is known to lose.
@@ -1526,7 +1515,7 @@ separates the two.
 \ifHasKeyGeom
 \ifHasKeyGeomSom
 A post hoc probe gives that inversion a partial mechanism. Ranking atoms by
-ring membership alone --- no model, no attribution --- scores
+ring membership alone (no model, no attribution) scores
 \keyGeomSomInRing{} against this key, because only \keyGeomSomRingShare{}\% of
 its annotated atoms lie in a ring and a scaffold-first ranking therefore puts
 them last. GNNExplainer's measured \keyGeomGnnSom{} agrees with that baseline
@@ -1552,9 +1541,9 @@ and partly measured but not established.
 \ifKeyGeomSyntheticCounterexample
 Second, and against the hypothesis itself, key geometry is \emph{not}
 sufficient to depress a localisation score. MUTAG's planted key is more
-peripheral than either experimental key --- an in-ring baseline of
+peripheral than either experimental key (an in-ring baseline of
 \keyGeomMutagInRing{}, with \keyGeomMutagRingShare{}\% of its labelled atoms in
-any ring --- and attributions localise it far above chance. A peripheral answer
+any ring) and attributions localise it far above chance. A peripheral answer
 key need not defeat an attributor, so a low score on a real key cannot be
 written off by pointing at where the key puts its atoms.
 \fi{}
@@ -1708,7 +1697,7 @@ on both architectures, both splits and every seed, within a few thousandths.
 
 The obvious objection is that these datasets are simply hard, and the data
 refuses it. Restricted to the same datasets, the same two backbones, the same
-splits and the same seeds --- so, like for like --- attention places
+splits and the same seeds (so, like for like) attention places
 \attnRank{} of \attnOfN{} attributors, behind \attnBestRival{} at
 \attnBestRivalAuroc{}. The answer key here is recoverable, comfortably, by the
 gradient attributors on the very same checkpoints; attention is specifically
@@ -1767,8 +1756,8 @@ a report carrying the first two says nothing about the third.
 \ifHasWeakFaithful
 \paragraph{A weak model can be faithfully explained} The converse also appears.
 \weakFaithfulDataset{}·\weakFaithfulBackbone{} on the \weakFaithfulSplit{}
-split reaches $\rho=\weakFaithfulOcc{}$ --- among the most faithful cells in
-the matrix --- on a model at ROC-AUC $\weakFaithfulAuc{}$ and accuracy
+split reaches $\rho=\weakFaithfulOcc{}$, among the most faithful cells in
+the matrix, on a model at ROC-AUC $\weakFaithfulAuc{}$ and accuracy
 $\weakFaithfulAcc{}$. Faithfulness certifies that the explanation describes the
 model; it says nothing about whether the model is worth describing. Any
 reliability report that omits the predictive metrics can be satisfied by this
@@ -1791,7 +1780,7 @@ at accuracy $\worstAucAcc{}$) is where accuracy alone would mislead most.
 \textbf{Benzene} and \textbf{FluorideCarbonyl}, the Sanchez-Lengeling
 et al.~\cite{sanchez2020} attribution tasks as repackaged by
 GraphXAI~\cite{graphxai}, precisely because they are molecular, exactly
-labelled, and \emph{not constructed by us} --- corroboration the three
+labelled, and \emph{not constructed by us}: corroboration the three
 self-built or proxy arms could not provide. They removed the effect they were
 added to corroborate.
 
@@ -1799,7 +1788,7 @@ added to corroborate.
 Restricted to the $\nPooledPriorArms{}$ arms that predate them, the pooled
 faithfulness--correctness correlation over $\nPooledPriorCells{}$ cells runs
 from $+\pooledPriorIndRho{}$ in distribution ($p=\pooledPriorIndP{}$) to
-$\pooledPriorShiftRho{}$ under scaffold shift ($p=\pooledPriorShiftP{}$) --- a
+$\pooledPriorShiftRho{}$ under scaffold shift ($p=\pooledPriorShiftP{}$): a
 significant collapse. Over all $\nPooledArms{}$ arms and $\nPooledCells{}$
 cells the same computation gives $\pooledShiftRho{}$ at $p=\pooledShiftP{}$.
 The effect does not shrink; it stops having a direction, because Benzene and
@@ -1850,7 +1839,7 @@ attributor here. Its first readings were uniform: every atom tied, on both
 backbones, both seeds, and at every training length tried, which rules out
 under-training. A uniform attribution ranks nothing and scores tie-corrected
 chance on every molecule, so it reads as
-``the faithfulness-trained explainer localises nothing'' --- a sharper version
+``the faithfulness-trained explainer localises nothing'': a sharper version
 of this paper's own claim, arriving unprompted. It was an upstream defect. The
 library's inference-time readout passes each gate logit through a shifted
 sigmoid, stretches and clamps it to $[0,1]$, then binarises it with a
@@ -1875,7 +1864,7 @@ checking something the audit records but never compared: the predicted class.
 Within a cell every attributor sees the same frozen checkpoint, so every
 attributor should record the same prediction for the same molecule. The
 \crossFiveAN{} gradient- and perturbation-family methods do, exactly, in every
-cell of the crossed design. GraphMask does not --- and on the replication
+cell of the crossed design. GraphMask does not, and on the replication
 arm's GINE cells it records a test accuracy near chance where the other
 \crossFiveAN{} record \crossRepGineAcc{} on the same weights.
 
@@ -1903,7 +1892,7 @@ every coefficient in the main text, \emph{Separating the attributor from the bac
 $\crossFiveAN{}$ unaffected attributors instead.
 \ifGmRevalDone
 All \gmRevalNCells{} of them on the \gmRevalArms{} arms have since been
-recomputed under the guard, and the main text, \emph{Separating the attributor from the backbone} reports what that did ---
+recomputed under the guard, and the main text, \emph{Separating the attributor from the backbone} reports what that did,
 including that it withdrew the strongest claim those cells had supported. They
 are not reinstated: the exclusion exists so that every arm's coefficient is
 computed over the same \crossFiveAN{} attributors, which the recomputation
@@ -1930,11 +1919,10 @@ $\rho = \crossFiveSigRhoList{}$
 \emph{none} of the
 \ifHasCrossedReplication$\crossAllFiveNComparisons{}$\else two\fi{} comparisons
 reaches $p<0.05$ under an exact permutation test
-\fi
---- at this $n$ only a perfect
+\fi, at this $n$ only a perfect
 $|\rho| = \crossFiveCritRho{}$ can. Nor does the design isolate architecture:
 the arms differ in label, molecules, attributor separability and how closely
-each backbone fits, so what it shows is that the benchmarks disagree --- and, on
+each backbone fits, so what it shows is that the benchmarks disagree, and, on
 $\crossNArmsSignSplit{}$ of $\crossNArms{}$ arms, that the seeds within an arm
 do too. The design establishes that an attributor
 ranking \emph{can} invert between backbones on a real molecular
@@ -1952,16 +1940,16 @@ the exactly-labelled arms mark motif membership. Direction is therefore
 testable here on the relabelled Crippen arm alone (\S\ref{sec:direction}), and
 three limits on that arm bound what it can settle. Its label is a sum of
 atom-type increments rather than a measured property, so a method could fail
-on it for reasons peculiar to an analytic descriptor --- though the direction
+on it for reasons peculiar to an analytic descriptor, though the direction
 of the inference survives that objection, since the negative result is the
 informative one and an exactly additive target is the easiest case, not a
 representative one.
 \ifHasDirectionSecondBackbone
 It is two backbones, which separates an attributor failing on it from a
-backbone whose gradients do not carry sign --- the \dirGpsBackbone{} graph
+backbone whose gradients do not carry sign (the \dirGpsBackbone{} graph
 transformer fails at least as badly, $\dirGpsNAboveChance{}$ of
 $\dirGpsNEdges{}$ cells above baseline against $\dirNAboveChance{}$ of
-$\dirNEdges{}$ --- but the two share molecules and splits, so they are two
+$\dirNEdges{}$) but the two share molecules and splits, so they are two
 measurements of one dataset and not two datasets.
 \else
 It is one backbone, so an attributor failing on it and a
@@ -1980,10 +1968,10 @@ own validity check}
 The Bemis--Murcko rule is the only grouped shift regime in
 the main sweep, and it has a disclosed failure mode: on a dataset where almost
 every molecule carries its own scaffold, grouping by scaffold is deterministic
-but separates no chemistry. We added an alternative --- Taylor--Butina
+but separates no chemistry. We added an alternative (Taylor--Butina
 clustering of ECFP4 fingerprints, whole clusters assigned to folds by the same
 rule the scaffold split uses, so a difference between the two is a difference
-in grouping and nothing else --- and compared the three rules on the
+in grouping and nothing else) and compared the three rules on the
 \splitRuleDatasets{} real-molecule datasets in this study by the share of test
 molecules whose nearest training neighbour is a close analogue.
 
@@ -1992,8 +1980,8 @@ fewer such molecules on \splitRuleEcfpWinsFp{} of \splitRuleDatasets{} datasets
 against \splitRuleEcfpWinsScaffold{} for the scaffold rule. That comparison is
 circular and we do not report it as a result: the rule clusters at exactly that
 kernel and that threshold, so it is scored on the quantity it optimises.
-Repeating the count on MACCS keys --- 166 hand-written substructure
-questions, with no circular atom environments in them --- at similarity
+Repeating the count on MACCS keys (166 hand-written substructure
+questions, with no circular atom environments in them) at similarity
 \splitRuleMaccsThreshold{} gives \splitRuleMaccsWinsFp{} against
 \splitRuleMaccsWinsScaffold{}, an exact two-sided sign test at
 $p=\splitRuleSignP{}$.
@@ -2018,8 +2006,7 @@ OpenADMET-MLM, against \splitLeakRandomKsol{}, \splitLeakRandomLogd{} and
 shared ring system by construction; it does not follow that the test set is
 unseen chemistry, and on these endpoints a clear majority of test molecules have
 a close analogue in training. The shift contrast against the random arm is
-real --- it is measured on the same molecules and is substantially leakier ---
-but ``scaffold shift'' overstates what the regime is, and the honest
+real, it is measured on the same molecules and is substantially leakier, but ``scaffold shift'' overstates what the regime is, and the honest
 description is a partition with no shared ring systems and considerable
 residual similarity whose degree varies by dataset.
 \fi

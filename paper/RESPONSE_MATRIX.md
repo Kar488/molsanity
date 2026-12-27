@@ -456,6 +456,36 @@ the predicted class fixed per molecule, and more than one attributor — i.e.
 re-deriving from per-seed records rather than the pooled table. Recorded in
 TASKS.md.
 
+## R2.7 / R2.8 — manuscript structure: partially resolved 2026-12-27
+
+**Done.** Written from a blank outline (`paper/OUTLINE_V2.md`), which maps every one
+of the 21 Results subsections to a question or to the supplement with a reason.
+
+- The Results section now has **three subsections, one per question** -- benchmark
+  suitability, model-dependent explanation quality, detecting reliability loss
+  without reference labels -- with nine subsubsections under them. Each question
+  opens by stating why it is asked.
+- The other **twelve analyses moved intact** to a Supporting analyses section that
+  says why they are there: none answers one of the three questions. The negative and
+  degenerate results are among them and are kept in full, not summarised away.
+- The Introduction now **states both propositions as claims**. The second -- a
+  reference label need not describe what the model learned -- previously appeared
+  only as an objection from the literature to be rebutted. The medicinal chemist
+  example is kept and still leads.
+- Reconciliations landed with the rewrite: the occlusion operator is described as
+  feature masking in all four places that said "removal"; the faithful-but-wrong
+  denominator now uses the responsive-cell count the generator already computed
+  (13 of 31, not of 33); one figure caption no longer calls a 3-tuple a "cell"; the
+  four real-molecule answer keys are named once where they are first counted.
+
+**Not done, and not claimed.** The figures have not been rebuilt around the three
+questions -- `fig_heatmaps` had already had its in-plot paragraph moved to its
+caption in an earlier pass, but no figure has been redesigned to answer one question
+each. `fig_dissociation`'s per-panel annotations remain an author judgement call. The
+abstract is **deliberately untouched**: it summarises a body that is still changing,
+and it will be the last thing rewritten, after which
+`paper/make_submission_abstract.py --check` must pass the 250-word JCIM limit.
+
 ## R1.2 — Comparison with modern explainers: integration outcomes
 
 **Partially resolved, 2026-12-27.** Two of the five named explainers are now

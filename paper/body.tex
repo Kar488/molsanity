@@ -4078,7 +4078,12 @@ drop in something that was being recovered.
 
 \ifTransferConfirmed
 The registered test confirmed: $\rho = \transferRho{}$ at a one-tailed $p$ of
-$\transferP{}$ over $\transferArms{}$ arms. The coefficient sits close to the
+$\transferP{}$ over $\transferArms{}$ arms.\ifHasTransferClustering{} That
+$p$ is computed as though the \transferArms{} arms were independent, and they
+are not --- \S\ref{sec:clustering} re-estimates the uncertainty with the
+clustering respected, and finds the coefficient supported while that $p$ is not
+attainable at the dataset level. Read the two together; the $p$ quoted here is
+the registered one, not the defensible one.\fi{} The coefficient sits close to the
 $\rho = \preregInSampleRho{}$ our original search reported, which is the
 comparison that matters: the effect the search found is the effect that
 appeared on data the search never saw.

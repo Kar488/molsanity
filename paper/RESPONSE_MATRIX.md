@@ -25,7 +25,7 @@ things.
 | R1.2 modern explainers and baselines | **partially resolved** | GraphCFE unwired; GraphGPS panel untouched; no comparison yet on a key a trivial rule does not solve |
 | R1.3 native edge attributions | resolved for the planted substrate | no real edge key exists; the per-molecule statistic is still pooled |
 | R1.4 split sensitivity and leakage | resolved | — |
-| R1.5 selection tables, seeds and uncertainty | **partially resolved** | the clustered re-analysis is done and the registered transfer p is withdrawn from the abstract; the body still quotes it where the section explains it |
+| R1.5 selection tables, seeds and uncertainty | **partially resolved** | the clustered re-analysis is done, the registered transfer p is out of the abstract, and the body's confirmation sentence now points at the re-estimate; the 450-comparison uncertainty is quantified but the selection tables are not themselves re-fitted with clustering |
 | R1.6 predictive performance as a confounder | **partially resolved** | the residual gap is not attributed to a cause |
 | R2.7 / R2.8 structure and figures | **partially resolved** | figures not rebuilt around the three questions |
 | R2.9 reconciliation with committed results | **partially resolved** | the AI-use declaration needs the author |

@@ -66,7 +66,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-EDGE_ATTRIBUTION_VERSION = 1
+EDGE_ATTRIBUTION_VERSION = 2
 
 REPO = Path(__file__).resolve().parent.parent
 DATASET = "SynthMotifs"
@@ -162,6 +162,54 @@ def _auroc(scores: np.ndarray, labels: np.ndarray) -> float | None:
         return None
     from sklearn.metrics import roc_auc_score
     return float(roc_auc_score(y, s))
+
+def _per_molecule(scores_by_graph, labels_by_graph, seed=0, n_boot=2000):
+    """AUROC computed inside each molecule, then summarised over molecules.
+
+    The pooled statistic concatenates every molecule's edges and ranks them
+    together. That asks a question nobody wants answered: whether an edge in
+    one molecule outranks an edge in a different molecule, which depends on how
+    the attributor scales scores between graphs as much as on whether it found
+    the right bonds. It also makes the edge, not the molecule, look like the
+    sampling unit, so an interval built on it understates the dependence
+    between edges of the same graph.
+
+    This ranks within each molecule, which is the comparison the audit cares
+    about, and resamples molecules for the interval. Molecules whose edges are
+    all labelled or all unlabelled carry no ranking information and are
+    excluded; their count is reported rather than hidden.
+    """
+    import numpy as _np
+
+    per = []
+    skipped = 0
+    for s, y in zip(scores_by_graph, labels_by_graph):
+        y = _np.asarray(y).astype(int).reshape(-1)
+        if y.min() == y.max():
+            skipped += 1
+            continue
+        a = _auroc(_np.asarray(s, dtype=float).reshape(-1), y)
+        if a is not None and _np.isfinite(a):
+            per.append(float(a))
+        else:
+            skipped += 1
+    if not per:
+        return {"n_molecules": 0, "n_skipped": skipped, "median": None,
+                "ci_lo": None, "ci_hi": None, "frac_above_half": None}
+    arr = _np.asarray(per)
+    rng = _np.random.default_rng(seed)
+    boots = _np.sort([float(_np.median(rng.choice(arr, arr.size, replace=True)))
+                      for _ in range(n_boot)])
+    return {
+        "n_molecules": int(arr.size),
+        "n_skipped": int(skipped),
+        "median": float(_np.median(arr)),
+        "ci_lo": float(boots[int(0.025 * n_boot)]),
+        "ci_hi": float(boots[int(0.975 * n_boot)]),
+        "frac_above_half": float((arr > 0.5).mean()),
+        "boot_n": int(n_boot),
+    }
+
 
 
 def project_to_nodes(edge_scores: np.ndarray, edge_index: torch.Tensor,
@@ -390,6 +438,10 @@ def main(argv=None) -> int:
                     cell["n_graphs"] = len(e_s)
                     cell["edge_auroc"] = _auroc(np.concatenate(e_s),
                                                 np.concatenate(e_y))
+                    # The statistic the paper should quote: ranked inside each
+                    # molecule, summarised over molecules, with the interval
+                    # resampling molecules rather than edges.
+                    cell["edge_per_molecule"] = _per_molecule(e_s, e_y)
                     if all(v is not None for v in e_signed):
                         cell["edge_auroc_signed"] = _auroc(
                             np.concatenate(e_signed), np.concatenate(e_y))
@@ -400,6 +452,10 @@ def main(argv=None) -> int:
                             np.concatenate(n_native), np.concatenate(n_y))
                         cell["node_auroc_projected"] = _auroc(
                             np.concatenate(n_proj), np.concatenate(n_y))
+                        cell["node_per_molecule_native"] = _per_molecule(
+                            n_native, n_y)
+                        cell["node_per_molecule_projected"] = _per_molecule(
+                            n_proj, n_y)
                 print(f"{bb:<12} {name:<22} "
                       f"edge={cell.get('edge_auroc')} "
                       f"node_native={cell.get('node_auroc_native')} "

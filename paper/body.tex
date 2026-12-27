@@ -41,8 +41,8 @@ which the Results answer in order.
 \begin{description}\itemsep2pt
 \item[RQ1] Can existing molecular benchmarks reliably distinguish a good
   explanation from a bad one?
-\item[RQ2] How much does explanation quality depend on the trained model rather
-  than on the attribution method?
+\item[RQ2] How much can explanation scores change across similarly accurate and
+  calibrated models under the same attribution method?
 \item[RQ3] Can we detect unreliable explanations when atom-level reference
   labels are unavailable?
 \end{description}
@@ -57,8 +57,8 @@ have to be evaluated together rather than separately. RQ3 asks what remains
 measurable once the labels are gone, which is the situation any deployed model is
 in.
 
-They come apart in a way that is measurable, and that gets worse in exactly the
-setting drug discovery operates in. An attribution can be \emph{faithful}, in
+Faithfulness and chemical correctness come apart in a way that is measurable,
+and the gap widens in exactly the setting drug discovery operates in. An attribution can be \emph{faithful}, in
 that the atoms it ranks highest really are the atoms whose feature vectors,
 when masked, move the
 model's output most, and simultaneously \emph{wrong}, in that those atoms are
@@ -2222,14 +2222,16 @@ best in distribution mostly is the one that does so under shift. The attributor
 ordering is comparably robust ($\rho=\armAttrRankRho{}$ over
 $\armAttrRankN{}$ attributors).
 
-The choice of arm decides this result, which is worth stating because the
-arms are not interchangeable. Computed on SynthMotifs (exactly labelled, but
-not molecular, so its ``scaffold'' partition is the arbitrary deterministic one
-of \S\ref{sec:limits}) the same correlation is $\rho=0.100$, and would
-support the opposite conclusion. A rank correlation taken across a partition
-that is not a chemical regime is not evidence about shift, whatever it
-evaluates to, and we restrict this comparison to molecular arms for that
-reason.
+This comparison is restricted to molecular arms, and the restriction is a
+methodological requirement rather than a choice among numbers that came out
+differently. On a non-molecular benchmark the partition called ``scaffold'' is a
+deterministic split of graphs that have no scaffolds (\S\ref{sec:limits}), so a
+rank correlation across it measures agreement between two arbitrary halves of
+the same distribution and is not evidence about chemical shift whatever it
+evaluates to.\ifHasSynthAttrRank{} On SynthMotifs that correlation is
+$\rho=\synthAttrRankRho{}$ over $\synthAttrRankN{}$ attributors, close to the
+molecular value, which is what agreement between two arbitrary halves should
+look like and is not corroboration of the molecular result.\fi{}
 \else
 \paragraph{Backbones} The backbone sweep is read at Integrated Gradients, and
 no Integrated Gradients cell completed in the run these numbers come from, so
@@ -3144,11 +3146,24 @@ partition rather than on the split's name, so a checkpoint cannot silently
 outlive the partition it was trained for.
 
 \paragraph{Device policy} Training uses the GPU and the attribution loop runs on
-CPU workers, which has one reproducibility consequence worth stating: Integrated
-Gradients, Saliency, Guided Backpropagation and Input×Gradient are bit-identical
-on GPU and CPU, whereas GNNExplainer moves by $0.003$--$0.012$ because it fits a
-mask with Adam over $\sim$100 steps. A reader reproducing on a GPU should expect
-to match GNNExplainer to two decimals, not more. The parallel audit loop
+CPU workers, which has one reproducibility consequence worth stating. The
+gradient attributors evaluate a fixed function of the weights and the input, so
+repeating one returns the same array; GNNExplainer fits a mask with Adam over
+$\sim$100 steps, so repeating it returns a different fit.
+\ifHasDeterminismProbe
+Measured on \detDataset{} over \detNGraphs{} molecules and \detNCells{} cells,
+the gradient attributors repeat bit-identically and GNNExplainer does not: its
+localisation AUROC moves by \detMinDelta{} to \detMaxDelta{} between two runs of
+the same cell on the same machine. A reader reproducing a GNNExplainer number
+should expect agreement to about two decimals, and the gradient numbers to
+agree exactly. That spread is between repeated runs on one machine. We did not
+measure GPU-against-CPU agreement for this revision and make no claim about it,
+so read the figure as a lower bound on what a reader on different hardware
+should expect.
+\else
+How far GNNExplainer moves between runs is not measured here, and neither is
+GPU-against-CPU agreement; we make no claim about either.
+\fi{} The parallel audit loop
 reproduces the serial one field-by-field over complete per-molecule records, so
 cores may be traded for wall time freely.
 

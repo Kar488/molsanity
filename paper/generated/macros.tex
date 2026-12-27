@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{15}
 \newcommand{\archiveArmsNotInTag}{\texttt{attention}, \texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{mmp\_shift}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{346}
+\newcommand{\archiveNCommitsSinceTag}{347}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -32,7 +32,7 @@
 \newcommand{\revisionArmsNotInTag}{}
 \newif\ifHasRevisionCommitsSinceTag
 \HasRevisionCommitsSinceTagtrue
-\newcommand{\revisionNCommitsSinceTag}{1}
+\newcommand{\revisionNCommitsSinceTag}{2}
 \newif\ifHasRevisionTagGap
 \HasRevisionTagGapfalse
 \newif\ifHasRevisionTag
@@ -257,6 +257,8 @@
 \BbmMatchingNarrowsGaptrue
 \newcommand{\bbmGapNarrowing}{0.025}
 \newcommand{\bbmGapNarrowingPct}{27}
+\newif\ifHasDeterminismProbe
+\HasDeterminismProbefalse
 \newif\ifHasTransferClustering
 \HasTransferClusteringtrue
 \newcommand{\clusterPooledRho}{+0.286}
@@ -1017,6 +1019,10 @@
 \newcommand{\degenN}{0}
 \newcommand{\armAttrRankRho}{0.857}
 \newcommand{\armAttrRankN}{7}
+\newcommand{\synthAttrRankRho}{0.964}
+\newcommand{\synthAttrRankN}{7}
+\newif\ifHasSynthAttrRank
+\HasSynthAttrRanktrue
 \newcommand{\mutagSalGt}{0.051}
 \newcommand{\mutagSalOcc}{0.216}
 \newcommand{\mutagIxGGt}{0.116}

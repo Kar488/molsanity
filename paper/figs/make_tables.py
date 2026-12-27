@@ -976,6 +976,28 @@ def macros():
         add("bbmGapNarrowing", f"{_u - _m:.3f}")
         add("bbmGapNarrowingPct", f"{100 * (_u - _m) / _u:.0f}")
 
+    # Run-to-run spread, which replaced a hand-typed GPU/CPU range that no
+    # artifact produced. The flag is false until the probe has been run, so the
+    # paragraph says the spread is unmeasured rather than asserting one.
+    _det_path = HERE.parents[1] / "results" / "determinism_probe.json"
+    if _det_path.exists():
+        import json as _json
+        _DET = _json.loads(_det_path.read_text())
+        _ds = _DET.get("summary", {})
+        _lo, _hi = (_ds.get("min_abs_auroc_delta_nondet"),
+                    _ds.get("max_abs_auroc_delta_nondet"))
+        _have = _lo is not None and _hi is not None and _ds.get("n_cells")
+        add_flag("HasDeterminismProbe", bool(_have))
+        if _have:
+            add("detDataset", tex(str(_DET.get("dataset", ""))))
+            add("detNGraphs", str(_DET.get("n_graphs_scored", 0)))
+            add("detNCells", str(_ds.get("n_cells", 0)))
+            add("detNIdentical", str(_ds.get("n_identical", 0)))
+            add("detMinDelta", f"{_lo:.3f}")
+            add("detMaxDelta", f"{_hi:.3f}")
+    else:
+        add_flag("HasDeterminismProbe", False)
+
     _cl_path = HERE.parents[1] / "results" / "transfer_clustering.json"
     add_flag("HasTransferClustering", _cl_path.exists())
     if _cl_path.exists():
@@ -1404,6 +1426,31 @@ def macros():
     rho, _ = D.spearman([A[k] for k in shared], [B[k] for k in shared])
     add("armAttrRankRho", num(rho))
     add("armAttrRankN", len(shared))
+
+    # The same correlation computed on the non-molecular arm, which the prose
+    # quotes to show that the choice of arm decides the result. It was typed by
+    # hand, which is exactly the thing this file exists to prevent: if the
+    # SynthMotifs cells ever move, a hand-typed 0.100 keeps saying 0.100.
+    def _gt_by_attr_on(dataset, backbone, sp):
+        out = {}
+        for a in ATTR_ORDER:
+            recs = RECS.get((dataset, backbone, a, sp))
+            if recs:
+                v = D.cell_mean(recs, "gt_auroc")
+                if not math.isnan(v):
+                    out[a] = v
+        return out
+
+    _sa, _sb = (_gt_by_attr_on("SynthMotifs", bb, "random"),
+                _gt_by_attr_on("SynthMotifs", bb, "scaffold"))
+    _ssh = sorted(set(_sa) & set(_sb))
+    if len(_ssh) > 2:
+        _srho, _ = D.spearman([_sa[k] for k in _ssh], [_sb[k] for k in _ssh])
+        add("synthAttrRankRho", num(_srho))
+        add("synthAttrRankN", len(_ssh))
+        add_flag("HasSynthAttrRank", True)
+    else:
+        add_flag("HasSynthAttrRank", False)
 
     # --- MUTAG (carried from the earlier reduced-budget run) ---------------
     for at, tag in [("Saliency", "Sal"), ("InputXGradient", "IxG"),

@@ -8,6 +8,7 @@ every other figure in the same run is fine.
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -975,13 +976,32 @@ def test_the_live_abstract_states_the_significance_claim_once():
     # The needle tracks the claim, not a particular wording: it was updated when
     # the sentence was fixed from "its attention locates their own planted key",
     # which pinned a number disagreement into the abstract.
-    for flag, needle in (("HasAttention", "locates the model's own planted key"),
+    # Retargeted again 2026-12-27. The abstract was rewritten around the three
+    # questions and the attention sentence moved to the body, so the flag this
+    # test followed is no longer live in it. The failure mode is unchanged -- a
+    # claim that ships while its flag is false -- so the test follows the
+    # abstract to the conditionals that are live now.
+    for flag, needle in (("HasModelBlindFloor", "consults no model at all"),
                          ("MmpVoid", "is void")):
         on = f"\\{flag}true" in macros
         assert flat.count(needle) == (1 if on else 0), (flag, on, text)
 
-    # Whichever branches ran, a p-value is always stated.
-    assert "p=" in text.replace(" ", ""), text
+    # The rule that a p-value is always stated was RETIRED on 2026-12-27, and
+    # inverted. The abstract used to quote the transfer test's one-tailed p,
+    # which is computed over 120 arms as though they were independent. They are
+    # 4 datasets x 5 backbones x 6 attributors; permuting whole datasets gives
+    # p = 0.375, and with 4 datasets the smallest attainable p is 0.042, so that
+    # number cannot be reached at the dataset level by any arrangement of the
+    # data (results/transfer_clustering.json). Quoting it in the abstract
+    # asserted a precision the design does not have, so the abstract now states
+    # the effect without it. This guards the replacement: the registered p must
+    # not come back to the abstract without the clustered caveat beside it.
+    _m = re.search(r"\\newcommand\{\\transferP\}\{([^}]*)\}", macros)
+    registered_p = _m.group(1) if _m else None
+    if registered_p:
+        assert registered_p not in flat, (
+            "the abstract quotes the registered transfer p-value, which assumes "
+            "the 120 arms are independent; see results/transfer_clustering.json")
 
 
 def test_the_readmes_checkpoint_counts_match_the_committed_tree():

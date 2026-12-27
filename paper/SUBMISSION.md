@@ -333,26 +333,26 @@ is a separate instrument from the JCIM agreement and the two need not match.
 
 ## Abstract (plain text)
 
-Feature attributions for molecular GNNs are judged against benchmark answer
-keys: per-atom labels asserting which substructure ought to matter. We show
-the fault lies in the key, not in the faithfulness metrics usually blamed.
-Whether a key is right is empirical: does masking its atoms' features move the
-prediction more than masking the rest? Across 6 benchmarks the key describes
-the model for only 53.7% of 5,031 molecule-model pairs. Validity belongs to
-the benchmark-model pair, not the benchmark. We therefore audit without
-presuming the key, validating it where ground truth is planted (120 arms,
-rho=+0.286, p=0.0008). On real per-atom keys the signal does not transfer.
-Three pre-registered tests return no confirmation at adequate power, and one
-is void at its validity gate. The same runs show why such scores resist
-interpretation: holding molecules and attributors fixed and changing only the
-backbone moves pooled localisation from 0.388 to 0.641 AUROC, a gap surviving
-permutation of the labelled atoms but breaking on one of 5 targets. A
-localisation score is a property of the (model, attributor, key) triple;
-reported against one axis, it describes the other two. Consistent with this,
-one widely used attributor never exceeds chance over 50 runs on each of two
-real keys while scoring 0.774 on planted ground truth, and attention ranks
-last of 7: it locates the model's own planted key at 0.496 AUROC. We ship a
-suitability check for answer keys, three of whose four tests need no model.
+Feature attributions for molecular graph neural networks are scored against
+benchmark answer keys: per-atom labels asserting which substructure ought to
+matter. A high score is read as a good explanation. Two things break that
+reading, and this paper separates and measures them. A faithful explanation
+need not be chemically correct; and an answer key need not describe what the
+model learned. Whether a key describes a model is empirical: does masking its
+atoms' features move the prediction more than masking the rest? Across 6
+benchmarks the key describes the model for only 53.7% of 5,031 molecule-model
+pairs, so validity belongs to the benchmark-model pair rather than to the
+benchmark. On the most-used planted key, a rule that consults no model at all
+- whether an atom lies in a ring - scores 1.000 AUROC on each of 5 backbones,
+which no model-reading attributor exceeds (best 0.998 over 30 cells). A
+benchmark a trivial rule already solves cannot rank explainers. Explanation
+quality is also a property of the model, not only of the method: holding
+molecules and attributors fixed and changing only the backbone moves pooled
+localisation from 0.388 to 0.641 AUROC. On real per-atom keys the signal does
+not transfer. Three pre-registered tests return no confirmation at adequate
+power, and one is void at its validity gate. We therefore ship a suitability
+check for answer keys - four tests, three of which need no model - to be
+applied before any attributor is scored on them.
 
 ## The abstract length is an open decision
 

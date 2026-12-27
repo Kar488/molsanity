@@ -667,6 +667,35 @@ def macros():
         if trains:
             trains.sort()
             add("trainMedian", f"{trains[len(trains) // 2]:.0f}")
+    # --- the model-blind floor on the planted key (R1.2) -------------------
+    # A rule that reads no model at all, scored on the same molecules as the
+    # explainers. The abstract quotes it, so it has to come from the artifact.
+    _mb_path = HERE.parents[1] / "results" / "mage_benchmark.json"
+    add_flag("HasModelBlindFloor", _mb_path.exists())
+    if _mb_path.exists():
+        import json as _json
+        _MB = _json.loads(_mb_path.read_text(encoding="utf-8"))
+        _blind = {}
+        for _c in _MB.get("cells", []):
+            if _c.get("gt_auroc_mean") is None:
+                continue
+            _blind.setdefault(_c["attributor"], []).append(_c["gt_auroc_mean"])
+        # A model-blind rule returns the same score on every backbone.
+        _const = {k: v for k, v in _blind.items()
+                  if len(set(round(x, 6) for x in v)) == 1 and len(v) > 1}
+        if _const:
+            _best = max(_const.items(), key=lambda kv: kv[1][0])
+            add("blindBestRule", tex(_best[0]))
+            add("blindBestAuroc", f"{_best[1][0]:.3f}")
+            add("blindBestBackbones", str(len(_best[1])))
+            add("blindNRules", str(len(_const)))
+        _learned = [c["gt_auroc_mean"] for c in _MB.get("cells", [])
+                    if c.get("gt_auroc_mean") is not None
+                    and c["attributor"] not in _const]
+        if _learned:
+            add("blindBeatenMax", f"{max(_learned):.3f}")
+            add("blindNLearnedCells", str(len(_learned)))
+
     # --- the clustered re-analysis of the transfer test (R1.5) -------------
     # The registered test treats 120 arms as independent. They are 4 datasets x
     # 5 backbones x 6 attributors, so the prose has to be able to quote what

@@ -3049,8 +3049,10 @@ Table~\ref{tab:tier1} lists every cell in which attribution
 \emph{correctness} can be measured at all, and Figure~\ref{fig:faithcorrect}
 plots the joint distribution. Of the \nGtCells{} cells with both metrics
 defined, \nAntiAligned{} are anti-aligned with the ground truth (GT AUROC
-$<0.5$) and \nFaithfulButWrong{} of those are simultaneously positively
-faithful to the model. That combination is the failure mode a faithfulness-only
+$<0.5$). Of those, \nAntiAlignedResponsive{} sit on datasets whose occlusion
+operator moves the prediction at all, which are the only cells where
+faithfulness can be read; \nFaithfulButWrong{} of \emph{those} are
+simultaneously positively faithful to the model. That combination is the failure mode a faithfulness-only
 audit cannot see, because from the model's point of view nothing is wrong.
 The faithful-but-wrong count is taken over the \nGtCellsResponsive{} cells
 whose occlusion operator moves the prediction: on \inertDatasets{} it does not,

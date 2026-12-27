@@ -41,7 +41,7 @@ GRAPHFRAMEX_REPO_ENV = "MOLSANITY_GRAPHFRAMEX_REPO"
 DEFAULT_GRAPHFRAMEX_REPO = Path("/home/user/explainers/graphframex")
 
 #: Bumped when training or the edge-to-node projection changes.
-RCEXPLAINER_VERSION = 1
+RCEXPLAINER_VERSION = 2  # 2: inference relabelled with the prediction too
 
 
 class RCExplainerUnavailable(RuntimeError):
@@ -300,6 +300,18 @@ class RCExplainerAttributor:
         d = data.clone()
         if getattr(d, "batch", None) is None:
             d.batch = torch.zeros(d.num_nodes, dtype=torch.long)
+        # Relabel at INFERENCE as well as during training. `_run_batch` reads
+        # `graph.y[ava_action_batch]` to choose which per-class head scores an
+        # edge, so a policy handed the ground-truth label explains the label and
+        # not the prediction -- on exactly the molecules where the model is
+        # wrong, which are the molecules this audit most needs to be right
+        # about. Fixing only the training path, as the first version did, left
+        # the leak in place for every explanation.
+        with torch.no_grad():
+            logits = self.model(d.x, d.edge_index,
+                                getattr(d, "edge_attr", None), d.batch)
+        predicted = int(logits.argmax(dim=-1).item())
+        d.y = torch.tensor([predicted], dtype=torch.long)
         ranking = self._test_policy(self.policy, self.adapter, d, self.device)
         ranking = np.asarray(ranking.detach().cpu(), dtype=float).ravel()
         # The policy returns the step at which each edge was added; earlier is
@@ -322,13 +334,15 @@ class RCExplainerAttributor:
             node_attr=node_score,
             edge_attr=edge_score,
             method=self.name,
-            target=target,
+            target=predicted if target is None else target,
             meta={"rcexplainer_version": RCEXPLAINER_VERSION,
                   "hidden_size": self.hidden_size,
                   "n_train_graphs": self.max_train_graphs,
                   # Stated so no table compares this with a native atom score.
                   "node_scores_are_projected": True,
                   "projection": "mean of incident edge scores",
+                  "explained_class": predicted,
+                  "inference_labels": "model prediction, not ground truth",
                   "scatter_impl": self._scatter_impl,
                   **getattr(self, "provenance", {})},
         )

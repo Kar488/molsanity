@@ -60,7 +60,7 @@ DEFAULT_MAGE_REPO = Path("/home/user/explainers/MAGE")
 
 #: Bumped when the conversion from interaction matrix to per-node score
 #: changes, so results computed under different allocations are not pooled.
-MAGE_VERSION = 1
+MAGE_VERSION = 2  # 2: the symmetric-interaction double-count fixed
 
 
 def _import_mage(repo: Path | None = None):
@@ -252,11 +252,28 @@ class MageAttributor:
         # Allocate the interaction matrix onto atoms: own value plus half of
         # each interaction. Under this split the per-atom scores sum to the
         # total payoff. See the module docstring for what it costs.
+        allocation = None
         if indices.ndim == 2 and indices.shape[0] >= n:
             m = indices[:n, :n]
             own = np.diag(m).copy()
             off = m - np.diag(np.diag(m))
-            signed = own + 0.5 * (off.sum(axis=1) + off.sum(axis=0))
+            # MAGE returns a SYMMETRIC interaction matrix: each pair's value is
+            # stored at both (i, j) and (j, i). So ``off.sum(axis=1)[i]``
+            # already counts every partner of i exactly once, and half of that
+            # is i's share under the efficiency split. Adding the column sum as
+            # well -- as the first version of this wrapper did -- counts the
+            # same interaction twice and hands each atom the WHOLE interaction
+            # mass instead of half, breaking the property the split was chosen
+            # for. Symmetry is checked rather than assumed, because an
+            # implementation that stored only the upper triangle would need the
+            # row and column sums added.
+            symmetric = np.allclose(off, off.T, atol=1e-10)
+            if symmetric:
+                signed = own + 0.5 * off.sum(axis=1)
+                allocation = "own + half of each symmetric interaction"
+            else:
+                signed = own + 0.5 * (off.sum(axis=1) + off.sum(axis=0))
+                allocation = "own + half of row and column sums (asymmetric)"
         else:  # a 1-D index vector (ord=1) needs no allocation
             signed = np.asarray(indices, dtype=float).ravel()[:n]
         if signed.shape[0] < n:  # masker dropped isolated atoms
@@ -276,6 +293,7 @@ class MageAttributor:
             meta={"mage_version": MAGE_VERSION,
                   "num_samples": self.num_samples,
                   "ord": self.ord,
+                  "allocation": allocation,
                   "interaction_method": self.method,
                   # The authors use MOSEK; see _free_milp_solver.
                   "milp_solver": solver,

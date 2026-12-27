@@ -189,7 +189,10 @@ a property of the program rather than the solver, and HiGHS is substituted; this
 changes time-to-solution and tolerance, not what is optimised.
 
 Result: 45 cells, 0 failed, on 40 held-out molecules across 5 backbones. See
-RESULTS.md. Cost is 12--25 s per molecule at 150 samples against ~0.014 s for a
+RESULTS.md. The interaction allocation was corrected after the first run (a
+symmetric matrix was double-counted) and all five MAGE cells were recomputed; the
+values are unchanged because the matrix diagonal is exactly zero, which makes the
+two formulas proportional and leaves a rank statistic invariant. Cost is 12--25 s per molecule at 150 samples against ~0.014 s for a
 gradient method.
 
 ### RCExplainer -- INTEGRATED, with three upstream defects fixed
@@ -210,6 +213,12 @@ not simply "it imports".
    submodule, so dropout goes live. This was found by the verification rather than
    by reading: the first checked run had bit-identical weights and buffers and
    still moved its predictions.
+
+A fourth was fixed on 2026-12-27: the label substitution had been applied during
+training but not at INFERENCE, so `attribute()` still handed `graph.y` to the
+policy, which reads it to choose the per-class head. Every explanation was steered
+by the label, and most consequentially on the molecules the model gets wrong.
+`RCEXPLAINER_VERSION` 2.
 
 All three are fixed, and the fix is *verified*: the state_dict is hashed and a
 probe graph's logits compared before and after training, and a mismatch raises.

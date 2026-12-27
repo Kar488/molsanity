@@ -318,6 +318,23 @@ partition digest, so held-out is verified by construction. Interval shown is a
 | Random | 0.504 ± 0.038 | 0.504 ± 0.038 | 0.504 ± 0.038 | 0.504 ± 0.038 | 0.504 ± 0.038 |
 | RingMembership | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
 
+**The MAGE cells were recomputed, and the numbers are unchanged for a provable
+reason.** The first version of this wrapper allocated interactions with
+`off.sum(axis=1) + off.sum(axis=0)`, which double-counts a symmetric matrix and
+handed each atom the whole interaction mass rather than half, breaking the
+efficiency property the split was chosen for. That was a real defect and it is
+fixed (`MAGE_VERSION` 2). All five MAGE cells were then recomputed on the same
+molecules and checkpoints: every value is identical to **zero** difference.
+
+That is the expected outcome, not a sign the fix failed to apply. MAGE's
+interaction matrix has an exactly zero diagonal (verified: `max |diag| = 0`), so
+with `own = 0` the two formulas are *proportional* -- the old is four times the new
+-- and the Spearman rank correlation between them is exactly 1.000000. AUROC is a
+rank statistic, so a positive rescaling cannot move it. The fix matters for the
+magnitudes and for the efficiency property, and would matter numerically for any
+configuration with a non-zero diagonal, but it cannot change this table. Both the
+defect and its null effect are stated rather than either being hidden.
+
 **Read the baseline row first.** `RingMembership` -- "is this atom in a ring",
 which never consults the model -- scores **1.000 on every backbone**. No
 attributor beats it anywhere in the table. Whatever else this table shows, it

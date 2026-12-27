@@ -67,6 +67,7 @@ def main(argv=None) -> int:
     import yaml
 
     from molsanity.attributors import build_attributor
+    from molsanity.attributors.mage import MAGE_VERSION as _MAGE_VERSION
     from molsanity.data.datasets import load_dataset
     from molsanity.data.splits import make_split, split_digest
     from molsanity.models.backbones import build_backbone
@@ -81,6 +82,9 @@ def main(argv=None) -> int:
     ap.add_argument("--attributors", default=",".join(DEFAULT_POOL))
     ap.add_argument("--json", type=Path,
                     default=REPO / "results" / "mage_benchmark.json")
+    ap.add_argument("--resume", action="store_true",
+                    help="keep cells already present in the output file and "
+                         "compute only the missing ones")
     args = ap.parse_args(argv)
 
     pool = [a for a in args.attributors.split(",") if a]
@@ -132,7 +136,42 @@ def main(argv=None) -> int:
            "partition_digest": digest, "n_test": len(split.test),
            "n_considered": len(test_idx), "n_eligible": len(eligible),
            "mage_samples": args.mage_samples, "pool": pool,
-           "backbones": sorted(backbones), "cells": []}
+           "backbones": sorted(backbones), "cells": [],
+           # Resuming across a change in the attributor itself would pool cells
+           # computed under different formulas in one table. The MAGE
+           # interaction allocation was corrected once already (a symmetric
+           # matrix was double-counted), and the first resumed run silently
+           # carried a stale cell over, so the version is part of the key.
+           "attributor_versions": {"MAGE": _MAGE_VERSION}}
+
+    # Resume. This session's container has been restarted repeatedly mid-run,
+    # and MAGE costs 5-25 s a molecule, so a run that always restarts from the
+    # first cell never finishes. With --resume, completed cells are carried over
+    # and only the missing (backbone, attributor) pairs are computed; a restart
+    # then costs one cell rather than all of them.
+    done: set[tuple[str, str]] = set()
+    if args.resume and args.json.exists():
+        try:
+            prev = json.loads(args.json.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            prev = None
+        if prev and prev.get("mage_samples") == args.mage_samples \
+                and prev.get("partition_digest") == digest \
+                and prev.get("n_eligible") is not None \
+                and prev.get("attributor_versions", {}).get("MAGE") \
+                == _MAGE_VERSION:
+            for c in prev.get("cells", []):
+                if "error" not in c:
+                    out["cells"].append(c)
+                    done.add((c["backbone"], c["attributor"]))
+            print(f"resuming: {len(done)} cells carried over", file=sys.stderr)
+        else:
+            # Refuse to mix settings. Carrying cells across a different sample
+            # count or partition would pool numbers computed under different
+            # conditions in one table.
+            print("not resuming: the existing file was written under "
+                  "different settings or a different attributor version",
+                  file=sys.stderr)
 
     for bb, path in sorted(backbones.items()):
         ck = torch.load(path, map_location="cpu", weights_only=False)
@@ -150,6 +189,8 @@ def main(argv=None) -> int:
             model = build_backbone(bb, dataset[0], model_cfg)
             model.load_state_dict(ck["state_dict"])
             model.eval()
+            if (bb, name) in done:
+                continue
             cell = {"backbone": bb, "attributor": name,
                     "checkpoint": path.name,
                     "checkpoint_acc": ck.get("test_acc")}

@@ -660,8 +660,15 @@ Listed as a sceptical reviewer would, worst first.
    authors to confirm it describes their own process, since only they can
    attest to the direction and the checking it credits them with.
    `tests/test_paper_checks.py` fails if the understated wording returns.
-2. **No archive tag exists for this revision.** `v1.0.0-jcheminf` is hundreds of
-   commits behind and must not be moved.
+2. **An archive tag now exists for this revision: resolved 2026-12-27.**
+   `v2.0.0-jcim-revision` is cut at the state the revised manuscript and
+   Supporting Information were built from, and holds all 16 artifact arms on
+   disk. `v1.0.0-jcheminf` is left where it is, because the Zenodo deposit of
+   the Journal of Cheminformatics submission is keyed to it, and the paper
+   continues to report which arms that older tag is missing. The availability
+   section no longer tells a reader to take the head of a branch, which moves.
+   What remains for the author is the Zenodo deposit of the new tag, which
+   needs their account.
 3. **The model-blind floor is measured on six of nine keys.** AlkaneCarbonyl and
    AZ-SoM are named in the sweep's candidate list but are not registered
    datasets, and MUTAG carries no mask that resolves to single atoms. The

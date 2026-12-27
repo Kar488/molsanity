@@ -104,13 +104,51 @@
     },
     {
       "dataset": "Benzene",
-      "error": "DatasetBlocked: Benzene requires GraphXAI's Benzene, which is not importable (No module named 'graphxai'). GraphXAI's published wheel omits its subpackages; install from a source checkout. Skipping and logging.",
-      "traceback": "Traceback (most recent call last):\n  File \"/home/user/molsanity/molsanity/data/datasets.py\", line 477, in _graphxai_load_graphs\n    from graphxai.datasets.real_world.extract_google_datasets import (\n        load_graphs)\nModuleNotFoundError: No module named 'graphxai'\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 146, in main\n    row = score_dataset(name, args.limit, args.seed)\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 73, in score_dataset\n    ld = load_dataset(name)\n  File \"/home/user/molsanity/molsanity/data/datasets.py\", line 922, in load_dataset\n    return loader(spec)\nmolsanity.data.datasets.DatasetBlocked: Benzene requires GraphXAI's Benzene, which is not importable (No module named 'graphxai'). GraphXAI's published wheel omits its subpackages; install from a source checkout. Skipping and logging.\n"
+      "n_graphs_seen": 1000,
+      "baselines": {
+        "Degree": {
+          "auroc": 0.621548779210268,
+          "n_graphs": 500
+        },
+        "Random": {
+          "auroc": 0.4965268410146317,
+          "n_graphs": 500
+        },
+        "RingMembership": {
+          "auroc": 0.8025289017341041,
+          "n_graphs": 500
+        }
+      },
+      "graphs_with_a_usable_key": 500,
+      "labelled_atoms": 4028,
+      "total_atoms": 20574,
+      "labelled_fraction": 0.19578108292019053,
+      "best_baseline_auroc": 0.8025289017341041,
+      "key_answered_by_baseline": true
     },
     {
       "dataset": "FluorideCarbonyl",
-      "error": "DatasetBlocked: FluorideCarbonyl requires GraphXAI's FluorideCarbonyl, which is not importable (No module named 'graphxai'). GraphXAI's published wheel omits its subpackages; install from a source checkout. Skipping and logging.",
-      "traceback": "Traceback (most recent call last):\n  File \"/home/user/molsanity/molsanity/data/datasets.py\", line 477, in _graphxai_load_graphs\n    from graphxai.datasets.real_world.extract_google_datasets import (\n        load_graphs)\nModuleNotFoundError: No module named 'graphxai'\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 146, in main\n    row = score_dataset(name, args.limit, args.seed)\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 73, in score_dataset\n    ld = load_dataset(name)\n  File \"/home/user/molsanity/molsanity/data/datasets.py\", line 922, in load_dataset\n    return loader(spec)\nmolsanity.data.datasets.DatasetBlocked: FluorideCarbonyl requires GraphXAI's FluorideCarbonyl, which is not importable (No module named 'graphxai'). GraphXAI's published wheel omits its subpackages; install from a source checkout. Skipping and logging.\n"
+      "n_graphs_seen": 1000,
+      "baselines": {
+        "Degree": {
+          "auroc": 0.4097698333277995,
+          "n_graphs": 500
+        },
+        "Random": {
+          "auroc": 0.4971401531913231,
+          "n_graphs": 500
+        },
+        "RingMembership": {
+          "auroc": 0.1964662117269336,
+          "n_graphs": 500
+        }
+      },
+      "graphs_with_a_usable_key": 500,
+      "labelled_atoms": 3279,
+      "total_atoms": 21598,
+      "labelled_fraction": 0.15181961292712287,
+      "best_baseline_auroc": 0.4971401531913231,
+      "key_answered_by_baseline": false
     },
     {
       "dataset": "AlkaneCarbonyl",
@@ -147,6 +185,6 @@
       "key_answered_by_baseline": false
     }
   ],
-  "n_datasets_scored": 5,
-  "n_keys_answered_by_baseline": 1
+  "n_datasets_scored": 7,
+  "n_keys_answered_by_baseline": 2
 }

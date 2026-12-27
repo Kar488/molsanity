@@ -11,7 +11,7 @@
   "n_same_quantity_related": 1,
   "n_experimental": 3,
   "n_experimental_same_quantity": 2,
-  "n_answered_by_baseline": 1,
+  "n_answered_by_baseline": 2,
   "keys": [
     {
       "key": "SynthMotifs",
@@ -63,9 +63,11 @@
       "same_quantity": "yes",
       "note": "GraphXAI. Not loadable in this environment, so its baseline answerability is untested here; a ring detector would plausibly answer it as it answers SynthMotifs, and that is a prediction, not a result.",
       "evidence": "molsanity/data/datasets.py (DatasetBlocked path)",
-      "baseline_best_auroc": null,
-      "baseline_answered": null,
-      "baseline_status": "not measured in this environment"
+      "baseline_best_auroc": 0.8025289017341041,
+      "baseline_answered": true,
+      "baseline_status": "measured",
+      "graphs_with_a_usable_key": 500,
+      "labelled_fraction": 0.19578108292019053
     },
     {
       "key": "FluorideCarbonyl",
@@ -75,9 +77,11 @@
       "same_quantity": "yes",
       "note": "GraphXAI, same blocked status as Benzene.",
       "evidence": "molsanity/data/datasets.py (DatasetBlocked path)",
-      "baseline_best_auroc": null,
-      "baseline_answered": null,
-      "baseline_status": "not measured in this environment"
+      "baseline_best_auroc": 0.4971401531913231,
+      "baseline_answered": false,
+      "baseline_status": "measured",
+      "graphs_with_a_usable_key": 500,
+      "labelled_fraction": 0.15181961292712287
     },
     {
       "key": "CrippenLogP",

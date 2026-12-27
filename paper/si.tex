@@ -1,0 +1,68 @@
+% MolSanity — Supporting Information.
+% Built with the same preamble as main.tex so the two documents set the same
+% type and read the same generated macros. Sections, figures, tables and
+% equations carry an S prefix.
+%
+%   xelatex si.tex   (twice, for refs)
+%
+% main.tex reads si.aux through xr-hyper, so the main text can cross-reference
+% a section here by label and print its S number. The dependency is one-way on
+% purpose: this document refers to the main text by section name rather than by
+% number, so the two can be built in either order and neither needs the other
+% to resolve its own references.
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[letterpaper,margin=0.72in,columnsep=0.28in]{geometry}
+
+\input{preamble}
+
+% ------------------------------------------------------- S-numbering ------
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thesubsection}{S\arabic{section}.\arabic{subsection}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\renewcommand{\shorttitle}{MolSanity: Supporting Information}
+
+% The same pointer command the main text defines, so a generated caption can
+% use \siref regardless of which document ends up including it. Inside the
+% Supporting Information the pointer is to this document, so it does not
+% repeat the words "Supporting Information".
+\newcommand{\siref}[1]{Section~\ref{#1}}
+
+\begin{document}
+
+\twocolumn[
+  \vspace*{6pt}
+  \begin{center}
+    {\LARGE\bfseries\color{headtint} Supporting Information\par}
+    \vspace{8pt}
+    {\large MolSanity: A Reliability Audit for Feature\\[2pt]
+     Attributions on Molecular Graph Neural Networks\par}
+    \vspace{10pt}
+    {\large Karthik Iyer\textsuperscript{1,2,*} \quad Nasser Sabar\textsuperscript{1}\par}
+    \vspace{5pt}
+    {\small\textsuperscript{1}Department of Computer Science and Information
+     Technology, La Trobe University, Melbourne, Victoria 3086, Australia\par}
+    \vspace{2pt}
+    {\small\textsuperscript{2}Present address: University of Technology Sydney,
+     Ultimo, New South Wales 2007, Australia\par}
+    \vspace{16pt}
+    \begin{minipage}{0.86\textwidth}
+      \small
+      This document holds the analyses that support the main text without
+      answering one of its three research questions: the sensitivity analyses,
+      the derivations, the extended per-cell tables, the implementation
+      detail, and the negative and degenerate results. Every number here is
+      generated from the same committed artifacts as the main text, by the
+      same scripts, so the two cannot describe different runs. Sections are
+      referenced from the main text by their S numbers.
+    \end{minipage}
+    \vspace{16pt}
+  \end{center}
+]
+\thispagestyle{plain}
+
+\input{si_body}
+
+\end{document}

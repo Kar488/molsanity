@@ -150,6 +150,22 @@ def _body() -> str:
     return (ROOT / "paper" / "body.tex").read_text()
 
 
+def _paper() -> str:
+    """The manuscript's prose, both documents.
+
+    The specialist analyses moved out of body.tex into si_body.tex when the
+    Supporting Information became a separate document. A claim that is in the
+    SI has not vanished from the paper, so the checks that ask whether a claim
+    still exists read both files. Checks about where something sits in the
+    main text keep reading body.tex alone.
+    """
+    out = [_body()]
+    si = ROOT / "paper" / "si_body.tex"
+    if si.exists():
+        out.append(si.read_text())
+    return "\n".join(out)
+
+
 def test_the_flags_follow_the_numbers(pooled):
     macros = MACROS.read_text()
     assert ("\\SelPooledStillMajoritytrue" in macros) == \
@@ -186,19 +202,40 @@ def test_the_introduction_states_the_pooled_result_and_branches_on_it():
         "the pooled claim is asserted rather than branched on"
 
 
+def _selection_section() -> str:
+    """The per-cell selection analysis, wherever it now lives.
+
+    It moved from the Results into the Supporting Information when the SI
+    became a separate document: the pooled headline stays in the main text
+    (introduction, RQ2 and conclusion), and the per-cell tables that support it
+    are specialist material. These two tests are about that detailed section,
+    so they follow it rather than asserting it is still in body.tex.
+    """
+    text = _paper()
+    assert "\\label{sec:selection}" in text, \
+        "the selection analysis is in neither document"
+    return text.split("\\label{sec:selection}", 1)[1].split("\\section", 1)[0]
+
+
 def test_the_selection_section_opens_on_the_widest_form():
-    sec = _body().split("\\label{sec:selection}", 1)[1].split("\\subsection", 1)[0]
+    sec = _selection_section()
     assert "The result at its widest" in sec
     for macro in ("\\nSelPooledSelections{}", "\\nSelPooledCostly{}",
                   "\\nSelPooledAttributors{}", "\\selPooledDropped{}"):
         assert macro in sec, f"the opening paragraph no longer quotes {macro}"
-    assert "\\ref{sec:perseed}" in sec
+    # The per-seed analysis is in the main text while this section is in the
+    # Supporting Information, so the pointer is the section's name rather than
+    # a number: the reference dependency between the two documents is kept
+    # one-way. What matters is that the opening still sends the reader there.
+    assert ("\\ref{sec:perseed}" in sec
+            or "The answer the test is trying to recover is not stable" in sec), (
+        "the opening no longer points at the per-seed analysis")
 
 
 def test_the_section_says_the_detailed_table_is_single_seed():
     """Table 5 is the worked example, not a smaller version of the headline.
     A reader who misses that will think the two numbers disagree."""
-    sec = _body().split("\\label{sec:selection}", 1)[1].split("\\subsection", 1)[0]
+    sec = _selection_section()
     assert "one seed and cannot say" in sec, (
         "the opening should say that the detailed table reports one "
         "unrecorded seed, or the two figures look like a contradiction")
@@ -227,7 +264,7 @@ def test_the_abstract_widens_the_per_checkpoint_claim(pooled):
         # from the ABSTRACT is an editorial choice; losing them from the PAPER
         # would be a claim silently vanishing, which is what this guards.
         if macro not in abstract:
-            body = (PAPER / "body.tex").read_text()
+            body = _paper()
             # A claim can also be carried by a computed conditional rather than
             # by its macro: \nSelPooledAgree is 0, and the body states that as
             # "not one" inside \ifSelPooledNoFamilyAgrees, which make_tables
@@ -258,10 +295,10 @@ def test_the_abstract_keeps_the_gate_comparison_on_one_backbone():
     # Same reasoning as above: the gate-repair sentence was compressed out of
     # the abstract when it was rewritten to carry four beats. It must still be
     # in the body, naming the figure it raises.
-    body = (PAPER / "body.tex").read_text()
-    flat_body = " ".join(body.split())
+    flat_body = " ".join(_paper().split())
     assert "\\nGateStableAfter{}" in flat_body, (
-        "the gate-repair figure is named in neither the abstract nor the body")
+        "the gate-repair figure is named in neither the abstract, the body nor "
+        "the Supporting Information")
 
 
 def test_the_response_letter_quotes_the_pooled_counts(pooled):

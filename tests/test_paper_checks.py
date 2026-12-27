@@ -122,9 +122,12 @@ def test_every_cross_reference_has_a_label():
     import re
 
     paper = Path(__file__).resolve().parents[1] / "paper"
+    # The manuscript is two documents since the Supporting Information was
+    # split out: a table included from si_body.tex is used, not orphaned.
     sources = [paper / "body.tex"]
+    sources += [p for p in [paper / "si_body.tex"] if p.exists()]
     sources += sorted((paper / "generated").glob("tab_*.tex"))
-    sources += [p for p in [paper / "main.tex"] if p.exists()]
+    sources += [p for p in [paper / "main.tex", paper / "si.tex"] if p.exists()]
 
     labels: set[str] = set()
     refs: dict[str, str] = {}
@@ -140,7 +143,19 @@ def test_every_cross_reference_has_a_label():
         # pull section titles, and a dangling one is just as silent.
         for target in re.findall(r"\\(?:auto|c|eq|name|page)?ref\{([^}]+)\}",
                                  text):
+            # A '#' can only be a macro parameter: \siref is defined as
+            # \newcommand{\siref}[1]{... \ref{SI-#1}}, and the target of that
+            # \ref is whatever the caller passes, not a label named "SI-#1".
+            if "#" in target:
+                continue
             refs.setdefault(target, src.name)
+
+    # Labels the main text reaches through xr-hyper live in the other
+    # document's .aux under a prefix, so they are not \label definitions in
+    # either source. Resolve them against the unprefixed labels instead; a
+    # pointer to an SI section that does not exist still fails.
+    SI_PREFIX = "SI-"
+    labels |= {SI_PREFIX + name for name in labels}
 
     dangling = sorted((t, where) for t, where in refs.items()
                       if t not in labels)
@@ -343,8 +358,13 @@ def test_split_tables_lose_no_rows():
     D = pytest.importorskip("msdata")
     cls, reg = D.load_results()
     rows = list(cls) + list(reg)
-    included = set(re.findall(r"\\input\{generated/([a-z0-9_]+)\}",
-                              (root / "body.tex").read_text()))
+    # Either document counts as inclusion. The Supporting Information became a
+    # separate document, and a float typeset there is part of the manuscript,
+    # not an orphan.
+    _docs = (root / "body.tex").read_text()
+    if (root / "si_body.tex").exists():
+        _docs += (root / "si_body.tex").read_text()
+    included = set(re.findall(r"\\input\{generated/([a-z0-9_]+)\}", _docs))
 
     def emitted(prefix):
         n = 0
@@ -391,8 +411,13 @@ def test_every_generated_table_is_used_or_declared_unused():
         # still generated but no longer typeset.
         "tab_ledger",
     }
-    included = set(re.findall(r"\\input\{generated/([a-z0-9_]+)\}",
-                              (root / "body.tex").read_text()))
+    # Either document counts as inclusion. The Supporting Information became a
+    # separate document, and a float typeset there is part of the manuscript,
+    # not an orphan.
+    _docs = (root / "body.tex").read_text()
+    if (root / "si_body.tex").exists():
+        _docs += (root / "si_body.tex").read_text()
+    included = set(re.findall(r"\\input\{generated/([a-z0-9_]+)\}", _docs))
     built = {f.stem for f in gen.glob("tab_*.tex")}
     orphaned = built - included - UNUSED
     assert not orphaned, (
@@ -849,19 +874,26 @@ def test_the_split_rule_verdict_in_the_pdf_follows_its_flag():
 
     root = Path(__file__).resolve().parents[1] / "paper"
     mac = root / "generated" / "macros.tex"
-    pdf = root / "main.pdf"
-    if not mac.exists() or not pdf.exists():
+    # The split-rule passage moved into the Supporting Information, so the
+    # verdict is rendered in si.pdf rather than main.pdf. Both are searched:
+    # the claim has to appear in the built paper, and which of the two PDFs
+    # carries it is an editorial matter, not a correctness one.
+    pdfs = [q for q in (root / "main.pdf", root / "si.pdf") if q.exists()]
+    if not mac.exists() or not pdfs:
         pytest.skip("paper has not been built")
     text = mac.read_text()
     if r"\newif\ifSplitRuleSurvives" not in text:
         pytest.skip("split-rule macros not generated")
     survives = r"\SplitRuleSurvivestrue" in text
 
-    try:
-        out = subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True,
-                             text=True, timeout=180).stdout
-    except (FileNotFoundError, subprocess.TimeoutExpired):  # pragma: no cover
-        pytest.skip("pdftotext unavailable")
+    out = ""
+    for q in pdfs:
+        try:
+            out += subprocess.run(["pdftotext", str(q), "-"],
+                                  capture_output=True, text=True,
+                                  timeout=180).stdout
+        except (FileNotFoundError, subprocess.TimeoutExpired):  # pragma: no cover
+            pytest.skip("pdftotext unavailable")
     flat = re.sub(r"\s+", " ", out)
 
     harder = "is the harder regime of the two on these datasets"
@@ -1411,7 +1443,12 @@ def test_the_per_seed_section_says_it_is_the_headline_test():
     assert "headline selection test" in sec, (
         "the per-seed section no longer identifies itself as the headline "
         "test asked per checkpoint")
-    assert "\\ref{sec:selection}" in sec, \
+    # The detailed selection analysis moved to the Supporting Information, so
+    # this pointer is \siref rather than a same-document \ref. Either form
+    # satisfies the requirement, which is that the section send the reader to
+    # the test it re-asks.
+    assert ("\\ref{sec:selection}" in sec
+            or "\\siref{sec:selection}" in sec), \
         "the per-seed section should point at the test it re-asks"
     assert "\\ifSeedRateMatchesPooled" in sec, \
         "the rate comparison is asserted rather than branched on"
@@ -1465,3 +1502,39 @@ def test_reviews_does_not_call_the_per_seed_rerun_unrun():
     assert "**PARTLY**" in row, "R1.5's verdict changed without this test"
     assert "results/artifacts/selection/" in row, \
         "the R1.5 row should name the root that holds the per-seed records"
+
+
+def test_neither_document_has_an_undefined_cross_reference():
+    """Both built PDFs must resolve every reference they make.
+
+    This exists because of a mistake made while splitting the Supporting
+    Information out of the manuscript. The split left 64 dangling references in
+    the manuscript and 31 in the SI, and they were reported as zero for several
+    builds, because the pattern used to count them was ``Reference X
+    undefined`` while LaTeX actually writes ``Reference `X' on page N
+    undefined``. The words are not adjacent, so the count was always zero and
+    the build looked clean while the PDF typeset '??'.
+
+    The pattern below is the one the Makefile's own archive check uses. Both
+    logs are read: a reference that dangles only in the SI is still a reference
+    that dangles.
+    """
+    import re
+
+    root = Path(__file__).resolve().parents[1] / "paper"
+    logs = [p for p in (root / "main.log", root / "si.log") if p.exists()]
+    if not logs:
+        pytest.skip("paper has not been built")
+    bad = {}
+    for log in logs:
+        text = log.read_text(errors="replace")
+        names = re.findall(r"Reference `([^']+)' on page [0-9]+ undefined",
+                           text)
+        # The generic form too, in case a future LaTeX drops the page clause.
+        names += re.findall(r"LaTeX Warning: Reference `([^']+)' undefined",
+                            text)
+        if names:
+            bad[log.name] = sorted(set(names))
+    assert not bad, (
+        f"undefined cross-references in the built documents: {bad}. "
+        "LaTeX typesets these as '??'.")

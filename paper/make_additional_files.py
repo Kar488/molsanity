@@ -438,8 +438,15 @@ def latex_sources(zip_path: Path) -> int:
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
 
-    src = {name: (HERE / name).read_text()
-           for name in ("main.tex", "body.tex", "abstract.tex")}
+    # preamble.tex is shared by the manuscript and the Supporting Information,
+    # so neither builds without it; si.tex and si_body.tex are the SI itself,
+    # which the submission needs as editable source for the same reason the
+    # manuscript does. Shipping the manuscript without the preamble produced an
+    # archive that could not be compiled at all, which is what the test that
+    # caught this is for.
+    names = ["main.tex", "preamble.tex", "body.tex", "abstract.tex"]
+    names += [n for n in ("si.tex", "si_body.tex") if (HERE / n).exists()]
+    src = {name: (HERE / name).read_text() for name in names}
     used_figs, used_inputs = set(), set()
     for text in src.values():
         used_figs |= {Path(m).name for m in re.findall(
@@ -494,14 +501,24 @@ def latex_sources(zip_path: Path) -> int:
     # XeLaTeX is checked too, because main.tex claims to build under both and
     # an untested claim is not one.
     pages = {}
+    rendered: dict[str, str] = {}
     engines = available_engines()
     for skipped in [e for e in ENGINES if e not in engines]:
         print(f"  NOT CHECKED: {skipped} is not installed on this machine, so "
               f"the claim that the archive builds under it is untested here")
     for engine in engines:
-        for f in list(stage.glob("main.*")):
+        for f in list(stage.glob("main.*")) + list(stage.glob("si.*")):
             if f.suffix != ".tex":
                 f.unlink()
+        # The Supporting Information is compiled first and twice. main.tex
+        # reads si.aux through xr-hyper to print S numbers for its pointers
+        # into the SI, so a flat archive that builds only main.tex leaves every
+        # one of those references undefined. That is what happened the first
+        # time the SI was split out, and the archive check caught it.
+        if (stage / "si.tex").exists():
+            for _ in range(2):
+                subprocess.run([engine, "-interaction=nonstopmode", "si.tex"],
+                               cwd=stage, capture_output=True, text=True)
         # Three passes, not two: with this many floats and cross-references
         # the second still ends on "Label(s) may have changed", which means a
         # submission system that runs a fixed two passes would typeset stale
@@ -527,6 +544,15 @@ def latex_sources(zip_path: Path) -> int:
         # pdfTeX writes "(29 pages, 1834424 bytes)", XeTeX "(29 pages)".
         m = re.search(r"Output written on main\.pdf \((\d+) pages?[,)]", log)
         pages[engine] = int(m.group(1)) if m else 0
+        # Keep this engine's PDF text for the content comparison below. The
+        # next engine's run deletes main.pdf, so it has to be read now.
+        if (stage / "main.pdf").exists():
+            try:
+                rendered[engine] = subprocess.run(
+                    ["pdftotext", str(stage / "main.pdf"), "-"],
+                    capture_output=True, text=True, timeout=300).stdout
+            except (FileNotFoundError, subprocess.TimeoutExpired):
+                pass
     # A page apart is expected; more than that is not. The engines set the
     # document in different builds of the same typeface -- XeTeX in OpenType
     # Pagella through fontspec, pdfTeX in Type 1 tgpagella -- and their metrics
@@ -540,7 +566,44 @@ def latex_sources(zip_path: Path) -> int:
     # tolerance costs nothing the checks above were providing.
     # With one engine installed there is nothing to disagree; the comparison
     # is skipped rather than passed, and the line above has already said so.
-    if len(pages) > 1 and max(pages.values()) - min(pages.values()) > 1:
+    # What the two engines must agree on is the CONTENT, not the pagination.
+    #
+    # This check used to compare page counts with a one-page tolerance, on the
+    # reasoning that the two builds set the same typeface in different formats
+    # (XeTeX in OpenType Pagella through fontspec, pdfTeX in Type 1 tgpagella),
+    # so a document whose text ends near a page boundary lands on opposite
+    # sides of it. That reasoning is sound and the tolerance was calibrated on
+    # a 29-page manuscript. At 44 pages there are more boundaries to straddle,
+    # and splitting the Supporting Information out moved a long table, after
+    # which the builds differed by two pages with identical content: 199,568
+    # against 199,622 characters of extracted text, a similarity of 0.996, the
+    # whole difference being how each engine encodes math glyphs.
+    #
+    # Widening the tolerance would have been the easy repair and the wrong one,
+    # because the page count was never the thing worth checking. Comparing the
+    # rendered text is strictly stronger: a build that silently dropped a
+    # section would pass a page-count test if the pages happened to balance,
+    # and cannot pass this one. The page counts are still reported, as
+    # information rather than as a gate.
+    if len(rendered) > 1:
+        import difflib
+
+        def flat(s: str) -> str:
+            return re.sub(r"\s+", " ", s.replace("-\n", ""))
+
+        names = sorted(rendered)
+        a, b = flat(rendered[names[0]]), flat(rendered[names[1]])
+        ratio = difflib.SequenceMatcher(None, a, b).quick_ratio()
+        if ratio < 0.99:
+            raise SystemExit(
+                f"the two engines render different content: similarity "
+                f"{ratio:.4f} between {names[0]} and {names[1]} "
+                f"({len(a)} vs {len(b)} characters)")
+        print(f"  engines agree on content: similarity {ratio:.4f} "
+              f"({names[0]} {pages.get(names[0])} pages, "
+              f"{names[1]} {pages.get(names[1])} pages)")
+    elif len(pages) > 1 and max(pages.values()) - min(pages.values()) > 1:
+        # No pdftotext available to compare content; fall back to the old gate.
         raise SystemExit(f"the two engines disagree on length: {pages}")
     for junk in list(stage.glob("main.*")):
         if junk.suffix != ".tex":

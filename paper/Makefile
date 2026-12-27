@@ -20,7 +20,7 @@ XELATEX ?= xelatex
 # rather than inlined per-recipe so every figs/ target gets it.
 export PYTHONPATH := $(CURDIR)/figs:$(CURDIR)/..:$(PYTHONPATH)
 
-.PHONY: all figures toc tables supplementary submission submission-files zip pdf fontcheck macrocheck clean
+.PHONY: all figures toc tables supplementary submission submission-files zip pdf si fontcheck macrocheck clean
 
 all: pdf
 
@@ -69,7 +69,15 @@ print('  molsanity_supplementary.zip: %d files, flat' % len(n))"
 # stale cross-references. Two passes were enough until the document grew past
 # a page boundary, which is exactly the kind of silent drift this build is
 # supposed to prevent.
-pdf: figures toc tables supplementary submission
+# The Supporting Information, built before the manuscript because main.tex
+# reads si.aux through xr-hyper to print S numbers for its SI pointers. Two
+# passes: the first writes si.aux, the second resolves the SI's own internal
+# references.
+si: tables
+	$(XELATEX) -interaction=nonstopmode si.tex
+	$(XELATEX) -interaction=nonstopmode si.tex
+
+pdf: figures toc tables supplementary submission si
 	$(XELATEX) -interaction=nonstopmode main.tex
 	$(XELATEX) -interaction=nonstopmode main.tex
 	$(XELATEX) -interaction=nonstopmode main.tex
@@ -87,3 +95,4 @@ fontcheck:
 
 clean:
 	rm -f main.aux main.log main.out main.toc main.pdf
+	rm -f si.aux si.log si.out si.pdf

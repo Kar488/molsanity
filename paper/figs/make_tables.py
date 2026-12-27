@@ -700,6 +700,96 @@ def macros():
     # The registered test treats 120 arms as independent. They are 4 datasets x
     # 5 backbones x 6 attributors, so the prose has to be able to quote what
     # respecting that design does to the uncertainty.
+    # ------------------------------------------------------------------ #
+    # RQ2: how far do explanation scores move between models that predict
+    # equally well and are equally well calibrated?
+    #
+    # results/backbone_matched_v2.json holds every ordered backbone pair on a
+    # shared molecule set with the same attributor, seed and split, together
+    # with each model's held-out accuracy and expected calibration error. The
+    # strata differ only in how tightly the two models are required to match,
+    # which is what makes the comparison a control rather than an observation:
+    # if the explanation gap were an accuracy artefact it would shrink as the
+    # matching tightens.
+    #
+    # The sampling unit is the model pair, not the row. Six attributors run on
+    # the same two checkpoints, so the 396 rows are 66 model pairs seen six
+    # times each, and an interval computed over the rows would be too narrow by
+    # construction. The interval below resamples whole model pairs.
+    _bm_path = HERE.parents[1] / "results" / "backbone_matched_v2.json"
+    add_flag("HasBackboneMatched", _bm_path.exists())
+    if _bm_path.exists():
+        import json as _jbm
+        import random as _rbm
+        import statistics as _sbm
+
+        _BM = _jbm.loads(_bm_path.read_text(encoding="utf-8"))
+        _bm_pairs = _BM["pairs"]
+        _acc_tol, _ece_tol = _BM["acc_tol"], _BM["ece_tol"]
+        _matched = [_q for _q in _bm_pairs
+                    if _q["abs_acc_gap"] <= _acc_tol
+                    and _q["abs_ece_gap"] <= _ece_tol]
+        _gaps = [_q["abs_gt_gap"] for _q in _matched]
+        _units = {}
+        for _q in _matched:
+            _units.setdefault((_q["dataset"], _q["split"], _q["seed"],
+                               _q["backbone_a"], _q["backbone_b"]), []).append(
+                _q["abs_gt_gap"])
+
+        add("bbmAccTol", f"{_acc_tol:.2f}")
+        add("bbmEceTol", f"{_ece_tol:.2f}")
+        add("bbmNPairs", f"{len(_matched):,}")
+        add("bbmNModelPairs", str(len(_units)))
+        add("bbmNAttributors",
+            str(_BM["matched_on_accuracy_and_calibration"]["n_attributors"]))
+        add("bbmNDatasets",
+            str(len(_BM["matched_on_accuracy_and_calibration"]["datasets"])))
+        add("bbmMedianGap", f"{_sbm.median(_gaps):.3f}")
+        add("bbmMaxGap", f"{max(_gaps):.3f}")
+        # The threshold is emitted beside the count it produces, so the prose
+        # cannot quote one and compute the other.
+        _bbm_thr = 0.10
+        add("bbmGapThreshold", f"{_bbm_thr:.2f}")
+        add("bbmPctOverTenth",
+            f"{100 * sum(1 for _g in _gaps if _g > _bbm_thr) / len(_gaps):.0f}")
+        add("bbmMedianAccGap",
+            f"{_sbm.median([_q['abs_acc_gap'] for _q in _matched]):.3f}")
+        add("bbmMedianEceGap",
+            f"{_sbm.median([_q['abs_ece_gap'] for _q in _matched]):.3f}")
+
+        # Cluster bootstrap over model pairs. Seeded, so the interval is the
+        # same on every build.
+        _keys = list(_units)
+        _rng = _rbm.Random(20261227)
+        _boot = []
+        for _ in range(2000):
+            _draw = [_units[_keys[_rng.randrange(len(_keys))]]
+                     for _ in range(len(_keys))]
+            _flat = [_g for _grp in _draw for _g in _grp]
+            _boot.append(_sbm.median(_flat))
+        _boot.sort()
+        add("bbmMedianCiLo", f"{_boot[int(0.025 * len(_boot))]:.3f}")
+        add("bbmMedianCiHi", f"{_boot[int(0.975 * len(_boot))]:.3f}")
+        add("bbmBootN", str(len(_boot)))
+
+        # The gradient across strata: does matching the models more tightly
+        # close the explanation gap?
+        for _tag, _key in (("Unmatched", "unmatched"),
+                           ("Loose", "matched_loose"),
+                           ("Strict", "matched_on_accuracy_and_calibration")):
+            _s = _BM.get(_key)
+            if _s:
+                add(f"bbm{_tag}MedianGap", f"{_s['median_abs_gt_gap']:.3f}")
+                add(f"bbm{_tag}NPairs", f"{_s['n_pairs']:,}")
+                add(f"bbm{_tag}MedianAccGap", f"{_s['median_abs_acc_gap']:.3f}")
+        # Does tightening the match reduce the gap at all? Stated as a flag so
+        # the prose cannot assert the direction the data does not show.
+        _u = _BM["unmatched"]["median_abs_gt_gap"]
+        _m = _BM["matched_on_accuracy_and_calibration"]["median_abs_gt_gap"]
+        add_flag("BbmMatchingNarrowsGap", _m < _u)
+        add("bbmGapNarrowing", f"{_u - _m:.3f}")
+        add("bbmGapNarrowingPct", f"{100 * (_u - _m) / _u:.0f}")
+
     _cl_path = HERE.parents[1] / "results" / "transfer_clustering.json"
     add_flag("HasTransferClustering", _cl_path.exists())
     if _cl_path.exists():
@@ -4546,6 +4636,32 @@ def macros():
         add("nGateDistinctMolecules", f"{len(_distinct):,}")
         add("nGateValid", f"{_val:,}")
         add("pctGateValid", f"{100 * _val / _tot:.1f}")
+        # The strict rule asks the labelled atoms to move the prediction more
+        # than the rest of the molecule does. The weaker rule asks only that
+        # they move it in the right direction. Both are reported, because
+        # failing the strict rule does not establish that a model ignores the
+        # labelled atoms -- it establishes that they are not the dominant
+        # influence on that prediction.
+        _weakv = sum(r.get("weak", 0) for r in _pdv.values())
+        add("nGateWeakValid", f"{_weakv:,}")
+        add("pctGateWeakValid", f"{100 * _weakv / _tot:.1f}" if _tot else "n/a")
+        _weak_rates = {d: (r.get("weak", 0) / (r["valid"] + r["invalid"]))
+                       for d, r in _pdv.items() if (r["valid"] + r["invalid"])}
+        if _weak_rates:
+            add("pctGateWeakWorstDataset",
+                f"{100 * min(_weak_rates.values()):.1f}")
+            add("gateWeakWorstDataset", min(_weak_rates, key=_weak_rates.get))
+            add("pctGateWeakOnWorstStrict",
+                f"{100 * _weak_rates[_worst_for_weak]:.1f}"
+                if (_worst_for_weak := min(_ds_rates, key=_ds_rates.get))
+                in _weak_rates else "n/a")
+        # How differently the two rules order the benchmarks. Quoted so the
+        # paper does not imply they are interchangeable.
+        _sr = [_ds_rates[d] for d in sorted(_ds_rates)]
+        _wr = [_weak_rates[d] for d in sorted(_ds_rates) if d in _weak_rates]
+        if len(_sr) == len(_wr) and len(_sr) > 2:
+            add("gateRuleRho", f"{_vg._spearman(_sr, _wr):+.3f}")
+            add("nGateRuleRhoDatasets", str(len(_sr)))
         _worst = min(_ds_rates, key=_ds_rates.get)
         add("gateWorstDataset", _worst)
         add("pctGateWorstDataset", f"{100 * _ds_rates[_worst]:.1f}")
@@ -4805,7 +4921,8 @@ def tab_tier1():
             "holds for $\\tierOneNTiedGt{}$ of $\\tierOneNBlocksGt{}$ blocks "
             "on GT AUROC and $\\tierOneNTiedOcc{}$ of "
             "$\\tierOneNBlocksOcc{}$ on occlusion $\\rho$, which is the same "
-            "instability Section~\\ref{sec:crossed} measures directly."
+            "instability the main text measures directly when it separates the "
+            "attributor from the backbone."
             + inert_note + odd_note)
 
     for pi, part in enumerate(parts):
@@ -5380,12 +5497,12 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
                 out += (", for comparability with the arms whose column is "
                         "affected rather than because this one is: these "
                         "cells were computed under the frozen-predictor guard "
-                        "of \\S\\ref{sec:negative} and their recorded "
+                        "of \\siref{sec:negative} and their recorded "
                         "predictions agree with the other attributors' in "
                         "every cell.")
             else:
                 out += (": the cells printed here predate the "
-                        "frozen-predictor guard of \\S\\ref{sec:negative} and "
+                        "frozen-predictor guard of \\siref{sec:negative} and "
                         "were computed against a perturbed predictor.")
             if _dis and not _done:
                 out += " They are provisional pending recomputation."
@@ -5735,7 +5852,7 @@ def tab_sensitivity():
          "significant at $p<0.05$ out of " + str(len(ARMS)) + ". The occlusion "
          "family --- this paper's own operator, under either baseline --- shows "
          "no relationship that survives, which is the result reported in "
-         "\\S\\ref{sec:fnotc}. Two externally defined metrics do: under "
+         "\\siref{sec:fnotc}. Two externally defined metrics do: under "
          "scaffold shift Fidelity$+$ and Characterisation are both "
          "significantly positive and survive every refit. A reader who "
          "concluded from the occlusion rows that faithfulness carries no "

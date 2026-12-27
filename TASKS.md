@@ -1962,3 +1962,17 @@ Open, in priority order:
       that would also not have been comparable with the table it replaces. Scripts
       that sweep attributors should name them, or opt in to the registry
       explicitly rather than inheriting it.
+
+- [ ] **Recompute the edge-attribution statistic per molecule.** Every edge AUROC
+  in `results/edge_attribution.json` pools all edges of all molecules into one
+  ranking, which compares scores between molecules and assumes a comparable scale.
+  Report the per-molecule distribution (median, IQR, fraction below chance) so the
+  projection finding rests on molecules rather than on 25 pooled cell statistics.
+- [ ] **Repeat the new-explainer comparison on a key no trivial baseline solves.**
+  The MAGE benchmark runs on SynthMotifs, where ring membership scores 1.000
+  without consulting the model, so it cannot rank attributors by faithfulness.
+- [ ] **Run a paired equivalence test for MAGE against the structural baselines**,
+  or state plainly that none was run. The current table reports a difference of two
+  means on shared molecules, which does not license an equivalence claim.
+- [ ] Wire GFlowExplainer and GraphCFE, now that `_graphframex_api.py` unblocks
+  them; both carry the same training cost problem as RCExplainer on 4 CPU cores.

@@ -2923,3 +2923,33 @@ The provenance gap is closed for this arm only. The other 72 committed checkpoin
 files remain unkeyed to any partition; no run would serve them, so nothing
 currently rests on them, but they should not be scored by a future experiment
 without the same hash check that `scripts/edge_attribution.py` now performs.
+
+### A reported compatibility failure was this project's own harness 2026-12-27
+
+An interim run of `scripts/mage_benchmark.py` reported that Saliency,
+InputXGradient and GuidedBackprop all failed with "One of the differentiated
+Tensors appears to not have been used in the graph", and that was written up as a
+compatibility limit of the backbones under Captum. It was not.
+
+The script shared a single model instance across the whole attributor pool. PyG's
+GNNExplainer installs edge masks on the message-passing modules, so every gradient
+method that ran *after* it tripped over them. With a fresh model per attributor --
+which is what the audit's own `run_one_cell` has always done -- all three run on
+all five backbones, and on GAT they are the strongest methods in the pool (0.906,
+0.916, 0.911) rather than absent.
+
+The audit's committed results are not affected, because `run_one_cell` builds one
+model per (dataset, backbone, attributor). The defect was confined to the new
+benchmark script. It is recorded here because the false claim was stated before it
+was checked, and because it is a reminder that an explainer which mutates the model
+is a hazard this project already documents in `attributors/base.py` for
+GraphMaskExplainer and did not generalise.
+
+### The new-explainer comparison rests on an unsuitable key 2026-12-27
+
+The MAGE comparison in RESULTS.md is run on SynthMotifs, whose planted key is
+answered perfectly (AUROC 1.000, every backbone) by a ring-membership rule that
+never consults the model. The comparison is therefore evidence about
+model-dependence and cost, and is *not* evidence about which attributor reads a
+model better. Repeating it on a key no trivial baseline solves is outstanding, and
+is the honest limit of what R1.2 currently establishes.

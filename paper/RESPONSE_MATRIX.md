@@ -456,6 +456,38 @@ the predicted class fixed per molecule, and more than one attributor — i.e.
 re-deriving from per-seed records rather than the pooled table. Recorded in
 TASKS.md.
 
+## R1.2 — Comparison with modern explainers: integration outcomes
+
+**Partially resolved, 2026-12-27.** Two of the five named explainers are now
+integrated and one is benchmarked; the position on each is evidence-based rather
+than asserted, and one earlier exclusion has already had to be withdrawn.
+
+| explainer | status | basis |
+| --- | --- | --- |
+| MAGE | integrated, benchmarked | 45 cells, 0 failed, 40 held-out molecules, 5 backbones |
+| RCExplainer | integrated, three upstream defects fixed and verified | weights and predictions provably unchanged by explainer training |
+| GFlowExplainer | unblocked, not wired | model-API adapter verified on all five backbones |
+| GraphCFE | unblocked, not wired | same adapter; 4000-epoch generative fit per dataset upstream |
+| GSAT | excluded | not post hoc: trains classifier and extractor jointly |
+| CF-GNNExplainer | excluded | GraphFramEx port imports a package named `code`, colliding with the stdlib; authors' repo is dense-adjacency node classification |
+
+**The benchmark's headline is about the benchmark.** On the planted key, a
+ring-membership rule that never consults the model scores **1.000 on every
+backbone**, and no attributor beats it anywhere. The comparison therefore
+establishes model-dependence and cost, and cannot establish which attributor reads
+a model better. Stated as a limitation rather than buried.
+
+**What was fixed in RCExplainer before any number was taken from it**: the audited
+predictor was inside the explainer's optimizer (it is registered as a submodule and
+`get_optimizer` defaults to `scope='all'`); the ground-truth label was used both to
+select the per-class head and in the reward; and `rc_explainer.train()` flipped the
+predictor into training mode. All three are fixed and *verified* by hashing the
+state_dict and comparing probe logits before and after, with a mismatch raising.
+
+**Unresolved**: GFlowExplainer and GraphCFE are not wired; no explainer comparison
+has been run on a key a trivial baseline does not solve; and GraphGPS on a matched
+panel is untouched.
+
 ## R2.9 — Audit punch list for the rewrite
 
 **Status: audited; nothing applied to the body, by the authors' instruction to

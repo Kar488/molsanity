@@ -168,3 +168,66 @@ per-explainer argument plumbing follows it.
 Until that is done, this file is a triage and not a comparison, and the
 manuscript should say so rather than implying a head-to-head that has not been
 run.
+
+## Integration outcomes, 2026-12-27
+
+Triage is no longer the whole story for three of these: two are integrated and
+running, and one is integrated with defects fixed.
+
+### MAGE -- INTEGRATED, benchmarked
+
+Wrapped in `molsanity/attributors/mage.py` from the authors' repository. Four
+compatibility problems were handled in the wrapper rather than by forking their
+code (PyG's renamed `subgraph` module; an image masker pulling torchvision; the
+`more-itertools`, `shap`, `scikit-image` and `cvxpy` dependencies; and MOSEK).
+
+The MOSEK substitution is the one scientific deviation and is recorded in every
+attribution's `meta`. The motif search calls `prob.solve(solver=cp.MOSEK)` with
+GUROBI and CPLEX as commented alternatives -- three commercial solvers, none
+licensed here. The program is a mixed-integer *linear* program, so its optimum is
+a property of the program rather than the solver, and HiGHS is substituted; this
+changes time-to-solution and tolerance, not what is optimised.
+
+Result: 45 cells, 0 failed, on 40 held-out molecules across 5 backbones. See
+RESULTS.md. Cost is 12--25 s per molecule at 150 samples against ~0.014 s for a
+gradient method.
+
+### RCExplainer -- INTEGRATED, with three upstream defects fixed
+
+Wrapped in `molsanity/attributors/rc_explainer.py`. Three problems had to be fixed
+before any number from it could be trusted, and they are the reason this entry is
+not simply "it imports".
+
+1. **The audited predictor was in the optimizer.** `RCExplainer_Batch` assigns
+   `self.model = model`, registering the predictor as a submodule, and
+   `get_optimizer` defaults to `scope='all'` -> `self.parameters()`.
+   `train_rcexplainer` calls it with no scope. Training the explainer would update
+   the model being audited, and nothing downstream would report it.
+2. **It was given the ground-truth label**, both to select the per-class head
+   (`graph.y[ava_action_batch]`) and inside the reward. An explainer told the right
+   answer explains the dataset, not the model.
+3. **`rc_explainer.train()` flips the predictor into training mode**, again via the
+   submodule, so dropout goes live. This was found by the verification rather than
+   by reading: the first checked run had bit-identical weights and buffers and
+   still moved its predictions.
+
+All three are fixed, and the fix is *verified*: the state_dict is hashed and a
+probe graph's logits compared before and after training, and a mismatch raises.
+Measured on GINE/SynthMotifs -- weights `065b3d95f471c8db` unchanged, predictions
+unchanged, mode restored, 123,842 parameters optimised (all the explainer's own).
+
+Not benchmarked. `num_episodes` is hardcoded at 30 upstream and GraphFramEx drives
+it at `topk_ratio=1.0`, so each episode performs a full edge-by-edge rollout per
+graph: a fit on 54 graphs exceeded 45 CPU-minutes without completing on 4 cores. A
+fit on 12 graphs completes in about 20 minutes. Scoring a matrix is therefore out of
+reach on this hardware, which is a measured cost rather than a judgement.
+
+### GFlowExplainer and GraphCFE -- UNBLOCKED, not yet wired
+
+Both are distributed through GraphFramEx and were blocked on the same thing
+RCExplainer was: the model API (`get_graph_rep`, `get_emb`, `edge_emb`) that
+GraphFramEx's reference model implements and MolSanity's backbones do not.
+`molsanity/attributors/_graphframex_api.py` now supplies it, verified on all five
+backbones. GraphCFE additionally trains a generative model for 4000 epochs per
+dataset in GraphFramEx's own driver, which on this hardware is the same cost
+problem as RCExplainer.

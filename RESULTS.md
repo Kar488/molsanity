@@ -296,6 +296,67 @@ Artifact: `results/gps_posthoc.json`. Interpretive note: an interim reading of
 this arm at two complete targets is corrected in LIMITATIONS.md; the five-target
 result above is the one that stands.
 
+### MAGE against the pool and the model-blind floor (R1.2) 2026-12-27
+
+`scripts/mage_benchmark.py`, `results/mage_benchmark.json`. MAGE (Bui et al., ICML
+2024) wrapped from the authors' repository in `molsanity/attributors/mage.py`,
+scored on the **same 40 held-out molecules**, the same five checkpoints and the
+same planted key as the incumbent pool, with the model-blind baselines in the same
+table. 45 cells, 0 failed. Checkpoints selected by recomputing the hash from the
+partition digest, so held-out is verified by construction. Interval shown is a
+95% normal interval on the per-molecule mean (n = 40).
+
+| attributor | AttentiveFP | GAT | GCN | GINE | MPNN |
+| --- | --- | --- | --- | --- | --- |
+| MAGE | 0.782 ± 0.044 | 0.389 ± 0.063 | 0.583 ± 0.086 | 0.980 ± 0.014 | 0.782 ± 0.048 |
+| IntegratedGradients | 0.833 ± 0.054 | 0.657 ± 0.098 | 0.981 ± 0.007 | 0.998 ± 0.002 | 0.837 ± 0.029 |
+| GNNExplainer | 0.639 ± 0.045 | 0.701 ± 0.014 | 0.772 ± 0.019 | 0.757 ± 0.009 | 0.743 ± 0.041 |
+| Saliency | 0.890 ± 0.055 | 0.906 ± 0.063 | 0.968 ± 0.016 | 0.955 ± 0.022 | 0.982 ± 0.009 |
+| InputXGradient | 0.900 ± 0.061 | 0.916 ± 0.059 | 0.982 ± 0.009 | 0.962 ± 0.018 | 0.992 ± 0.005 |
+| GuidedBackprop | 0.890 ± 0.055 | 0.911 ± 0.060 | 0.965 ± 0.017 | 0.996 ± 0.004 | 0.982 ± 0.010 |
+| Degree | 0.781 ± 0.014 | 0.781 ± 0.014 | 0.781 ± 0.014 | 0.781 ± 0.014 | 0.781 ± 0.014 |
+| Random | 0.504 ± 0.038 | 0.504 ± 0.038 | 0.504 ± 0.038 | 0.504 ± 0.038 | 0.504 ± 0.038 |
+| RingMembership | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+
+**Read the baseline row first.** `RingMembership` -- "is this atom in a ring",
+which never consults the model -- scores **1.000 on every backbone**. No
+attributor beats it anywhere in the table. Whatever else this table shows, it
+cannot be used to rank attributors by how well they read a model, because a rule
+that reads nothing answers the key perfectly. This is suitability test 4 firing on
+a key this project itself constructed, and it corroborates the earlier
+baseline-floor result from an independent direction.
+
+**An internal check that the floor is a floor.** `Degree`, `Random` and
+`RingMembership` each return exactly **one distinct value across all five
+backbones** (0.781, 0.504, 1.000). That is what it looks like for a method not to
+consult the model, and it confirms the baselines are wired as intended rather than
+accidentally reading something.
+
+**What the table does support: explanation quality is model-dependent.** MAGE's
+score moves from 0.389 on GAT -- below chance -- to
+0.980 on GINE, a spread of
+0.591 on identical molecules against an
+identical key. Integrated Gradients spans
+0.657--0.998. The
+gradient family is both strongest and most stable here
+(0.890--0.996), and GNNExplainer
+is the weakest non-random method on four of five backbones.
+
+**What the table does NOT support.** MAGE sits at 0.782 and atom degree at 0.781 on
+AttentiveFP, and MAGE exceeds degree on only two of five backbones. **No
+equivalence test was run**, and none of these numbers licenses a claim that MAGE
+and a structural baseline are statistically equivalent; the per-cell standard
+deviations are large (MAGE ~0.164 across molecules) and the comparison is a
+difference of two means on 40 shared molecules, not a paired equivalence
+procedure. What is defensible is narrower and sufficient: on this key, MAGE does
+not clear the model-blind floor on three of five backbones, and clears the ring
+baseline on none.
+
+**Cost.** MAGE runs at 25.0 s per molecule at 150 Monte-Carlo samples
+(the authors' default is 1000), against ~0.014 s for a gradient method -- roughly
+three orders of magnitude, and the reason it is registered but kept out of every
+default pool.
+
 ### Native edge attributions on provenanced checkpoints (R1.3) 2026-12-26
 
 `scripts/edge_attribution.py`, `results/edge_attribution.json`,
@@ -355,6 +416,17 @@ old files used 32.
   (0.295-0.487), on models that are now 98-99% accurate. This is
   the most robust result in the arm: it has survived a split fix, a checkpoint
   provenance fix and a near-doubling of model accuracy.
+
+**What these AUROCs are, and are not.** Each cell's edge AUROC is computed by
+*pooling* every edge of every scored molecule into one ranking
+(`np.concatenate(e_s)` in `scripts/edge_attribution.py`). That compares edge scores
+*between* molecules as well as within them, so it assumes score scales are
+comparable across molecules, which no attributor guarantees. The consequence for
+reading the result: "6 of 25 cells cross from above chance to below it under
+projection" is a statement about 25 pooled, cell-level statistics. It is **not**
+evidence that individual molecular explanations are below chance, and the
+per-molecule distribution behind each cell is not reported. A per-molecule version
+of this statistic is outstanding; see TASKS.md.
 
 **What is now settled that was not before.** These 100 molecules are held out from
 the partition the scored checkpoints were trained on, and that is verifiable by

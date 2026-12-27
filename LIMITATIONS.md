@@ -2968,3 +2968,17 @@ Two further limits: the 51 pairs span two datasets, five backbones and three see
 so they are not independent experiments and the sign-test p values are optimistic;
 and the direction-agreement metric was not recorded in these payloads, so the signed
 comparison across split rules was not run at all.
+
+### GFlowExplainer is integrated but was never successfully run 2026-12-27
+
+The wrapper exists, imports, and has its safety machinery under test, but no training
+run ever completed: two training graphs did not finish within 28 minutes on the
+4-core container, after ruling out the MDP construction and the model adapter as the
+cost. No GFlowExplainer result is reported, and the integration should not be read as
+evidence the method works or does not work on these models -- it was not run far
+enough to find out.
+
+The decision not to spend the compute is a judgement, and it rests on the key rather
+than the method: the only panel available is one a model-blind ring-membership rule
+answers at AUROC 1.000, so a further method scored on it could not be distinguished
+from that baseline whatever it returned.

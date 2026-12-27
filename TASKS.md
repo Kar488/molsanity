@@ -1976,3 +1976,8 @@ Open, in priority order:
   means on shared molecules, which does not license an equivalence claim.
 - [ ] Wire GFlowExplainer and GraphCFE, now that `_graphframex_api.py` unblocks
   them; both carry the same training cost problem as RCExplainer on 4 CPU cores.
+
+- [ ] **Run GFlowExplainer on a suitable key, on hardware that can afford it.** The
+  wrapper is written and its upstream defects are handled; what is missing is a
+  benchmark no trivial baseline solves, and a machine where training does not take
+  days. Both are prerequisites, not one.

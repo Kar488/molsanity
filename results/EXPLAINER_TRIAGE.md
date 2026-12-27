@@ -240,3 +240,47 @@ GraphFramEx's reference model implements and MolSanity's backbones do not.
 backbones. GraphCFE additionally trains a generative model for 4000 epochs per
 dataset in GraphFramEx's own driver, which on this hardware is the same cost
 problem as RCExplainer.
+
+## GFlowExplainer: integrated, not run, 2026-12-27
+
+`molsanity/attributors/gflow_explainer.py`, `tests/test_gflow_adapter.py`.
+
+**Status: INTEGRATED but NOT BENCHMARKED, on measured cost.** No GFlowExplainer
+score is reported anywhere, and none should be quoted from this work.
+
+Four concrete problems in the upstream implementation were found and handled. Each
+would have produced a wrong or hung run rather than an error:
+
+1. `gflow_parse_args` ends in `parser.parse_args()` with no argv, so it parses the
+   *calling process's* command line. Run from any script with a flag of its own it
+   exits with "unrecognized arguments" instead of returning defaults.
+2. `create_agent` reads `args.n_input`, which `gflow_parse_args` never defines --
+   upstream's own caller patches it in from the dataset afterwards, so the parser's
+   defaults are incomplete on their own.
+3. `train_agent` calls `torch.autograd.set_detect_anomaly(True)` and never restores
+   it. That flag is process-wide: left on, every later backward pass in the process
+   runs the anomaly detector.
+4. On a sampler-thread failure it calls `pdb.post_mortem`, an **interactive
+   debugger**. Unattended, that blocks forever on a closed stdin instead of failing.
+
+Items 3 and 4 are handled by a context manager that restores both on the way out,
+including on an exception, and replaces `post_mortem` with a function that raises.
+Sampler threads are forced to one, because thread scheduling makes the trajectory
+order irreproducible even with the seed pinned.
+
+**Why it is not benchmarked.** Measured on this 4-core CPU container: training did
+not complete for **two** graphs within 28 minutes, after the MDP construction was
+confirmed instant (<0.1 s for four graphs) and the model adapter's hooks were
+confirmed absent from the forward path. The cost is the GFlowNet trajectory sampling
+itself. Upstream's own caller trains on up to 500 graphs; at the observed rate that
+is days per backbone, and the panel has five.
+
+Against that cost: the only answer key this panel has is the SynthMotifs planted
+motif, which a model-blind ring-membership rule already scores at AUROC 1.000. A
+benchmark a trivial baseline solves perfectly cannot separate methods, so days of
+compute would buy one more number that cannot discriminate. The deferral is on cost
+against value, not on the method failing -- it was never run far enough to fail.
+
+What is verified: the wrapper imports, builds its agent, and its safety machinery is
+tested (5 tests). What is **not** verified: that a completed training run produces
+sensible scores. No fit ever completed.

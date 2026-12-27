@@ -524,7 +524,18 @@ different molecules by construction, the cells are not independent so the
 sign-test p values are optimistic, and the medians are small against per-cell
 spreads of 0.19--0.24. See RESULTS.md.
 
-**Unresolved**: GFlowExplainer and GraphCFE are not wired; no explainer comparison
+**GFlowExplainer is now wired but deliberately not benchmarked** (2026-12-27). Four
+upstream defects were found and handled, two of which would have hung or corrupted an
+unattended run: a parser that reads the calling process's command line, a required
+argument the parser never defines, a process-wide autograd flag that is set and never
+restored, and an interactive debugger opened on a worker-thread failure. Training was
+then measured and does not complete for two graphs in 28 minutes on the available
+CPU, with the MDP construction and the model adapter ruled out as the cost. No score
+is reported. The judgement not to spend days of compute rests on the key, not the
+method: the only panel available is one a model-blind rule already answers at AUROC
+1.000, so another number on it could not be told apart from that baseline.
+
+**Unresolved**: GraphCFE is not wired; no explainer comparison
 has been run on a key a trivial baseline does not solve; and GraphGPS on a matched
 panel is untouched.
 

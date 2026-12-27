@@ -981,7 +981,7 @@ def test_the_live_abstract_states_the_significance_claim_once():
     # test followed is no longer live in it. The failure mode is unchanged -- a
     # claim that ships while its flag is false -- so the test follows the
     # abstract to the conditionals that are live now.
-    for flag, needle in (("HasModelBlindFloor", "consults no model at all"),
+    for flag, needle in (("HasModelBlindFloor", "consulting no model"),
                          ("MmpVoid", "is void")):
         on = f"\\{flag}true" in macros
         assert flat.count(needle) == (1 if on else 0), (flag, on, text)

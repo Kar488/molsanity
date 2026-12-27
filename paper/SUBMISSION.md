@@ -342,17 +342,17 @@ model learned. Whether a key describes a model is empirical: does masking its
 atoms' features move the prediction more than masking the rest? Across 6
 benchmarks the key describes the model for only 53.7% of 5,031 molecule-model
 pairs, so validity belongs to the benchmark-model pair rather than to the
-benchmark. On the most-used planted key, a rule that consults no model at all
-- whether an atom lies in a ring - scores 1.000 AUROC on each of 5 backbones,
-which no model-reading attributor exceeds (best 0.998 over 30 cells). A
-benchmark a trivial rule already solves cannot rank explainers. Explanation
-quality is also a property of the model, not only of the method: holding
-molecules and attributors fixed and changing only the backbone moves pooled
-localisation from 0.388 to 0.641 AUROC. On real per-atom keys the signal does
-not transfer. Three pre-registered tests return no confirmation at adequate
-power, and one is void at its validity gate. We therefore ship a suitability
-check for answer keys - four tests, three of which need no model - to be
-applied before any attributor is scored on them.
+benchmark. On a planted-motif key of the kind used to validate attributors, a
+rule consulting no model - whether an atom lies in a ring - scores 1.000 AUROC
+on all 5 backbones, which no model-reading attributor exceeds (best 0.998 over
+30 cells). A benchmark a trivial rule already solves cannot rank explainers.
+Explanation quality is also a property of the model, not only of the method:
+holding molecules and attributors fixed and changing only the backbone moves
+pooled localisation from 0.388 to 0.641 AUROC. On real per-atom keys the
+signal does not transfer. Three pre-registered tests return no confirmation at
+adequate power, and one is void at its validity gate. We therefore ship a
+suitability check for answer keys - four tests, three of which need no model -
+to be applied before any attributor is scored on them.
 
 ## The abstract length is an open decision
 

@@ -12,10 +12,11 @@ move the prediction more than masking the rest? Across \nGateDatasets{}
 benchmarks the key describes the model for only $\pctGateValid{}\%$ of
 \nGateMolecules{} molecule--model pairs, so validity belongs to the
 benchmark--model pair rather than to the benchmark.
-\ifHasModelBlindFloor{}On the most-used planted key, a rule that consults no
-model at all --- whether an atom lies in a ring --- scores \blindBestAuroc{}
-AUROC on each of \blindBestBackbones{} backbones, which no model-reading
-attributor exceeds (best \blindBeatenMax{} over \blindNLearnedCells{} cells). A benchmark a trivial
+\ifHasModelBlindFloor{}On a planted-motif key of the kind used to validate
+attributors, a rule consulting no model --- whether an atom lies in a ring ---
+scores \blindBestAuroc{} AUROC on all \blindBestBackbones{} backbones, which no
+model-reading attributor exceeds (best \blindBeatenMax{} over
+\blindNLearnedCells{} cells). A benchmark a trivial
 rule already solves cannot rank explainers.\fi{}
 
 Explanation quality is also a property of the model, not only of the method:

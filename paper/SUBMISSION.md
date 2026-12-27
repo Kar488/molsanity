@@ -351,10 +351,11 @@ cliff benchmarks, pooled localisation AUROC varied from 0.388 to 0.641 across
 architectures using the same molecules and attribution methods. A label-free
 reliability indicator showed a modest association with localisation loss on
 synthetic data (Spearman rho=+0.286), but this relationship varied across
-datasets and methods and was not confirmed on real molecular benchmarks. These
-findings motivate four benchmark suitability tests, three of which require no
-trained model, to establish whether reference labels can support meaningful
-evaluations of molecular explanations.
+datasets and methods and was not confirmed on real molecular benchmarks.
+MolSanity provides a four-part suitability protocol that assesses label
+validity, atom-level specificity, model reliance through feature masking, and
+whether simple structural rules can reproduce reference labels without
+consulting the model.
 
 ## The abstract length is an open decision
 

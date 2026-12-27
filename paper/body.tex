@@ -35,6 +35,28 @@ answer key --- and that the field's practice of reading it as a statement about
 the first is what makes the number untrustworthy. The chemist above cannot tell
 which of the three they are looking at, and neither can a leaderboard.
 
+That diagnosis sets three questions, which organise the rest of this paper and
+which the Results answer in order.
+
+\begin{description}\itemsep2pt
+\item[RQ1] Can existing molecular benchmarks reliably distinguish a good
+  explanation from a bad one?
+\item[RQ2] How much does explanation quality depend on the trained model rather
+  than on the attribution method?
+\item[RQ3] Can we detect unreliable explanations when atom-level reference
+  labels are unavailable?
+\end{description}
+
+The order is the argument. RQ1 asks whether the measurement can be trusted at
+all, and the four-part suitability protocol of \S\ref{sec:suitability} is this
+paper's methodological answer to it: label validity, atom-level specificity,
+model reliance under feature masking, and whether a simple structural rule
+reproduces the reference labels without consulting the model. RQ2 asks what the
+score is actually a property of, and establishes that the benchmark and the model
+have to be evaluated together rather than separately. RQ3 asks what remains
+measurable once the labels are gone, which is the situation any deployed model is
+in.
+
 They come apart in a way that is measurable, and that gets worse in exactly the
 setting drug discovery operates in. An attribution can be \emph{faithful}, in
 that the atoms it ranks highest really are the atoms whose feature vectors,
@@ -882,7 +904,8 @@ figure and quoted statistic is computed from is
 \input{generated/tab_molecular_1}
 \input{generated/tab_molecular_2}
 
-\subsection{Question 1: is the benchmark suitable to be scored against?}
+\subsection{RQ1: can existing benchmarks distinguish a good explanation
+  from a bad one?}
 \label{sec:q1}
 
 Before any attributor is ranked on an answer key, the key itself has to be
@@ -1162,7 +1185,8 @@ attributors. Distinguishing the two is the whole reason the checks are worth
 naming.
 
 \ifHasAttention
-\subsection{Question 2: is explanation quality a property of the model?}
+\subsection{RQ2: how much does explanation quality depend on the trained
+  model rather than the attribution method?}
 \label{sec:q2}
 
 If two models that predict the same property equally well, and are equally
@@ -2019,7 +2043,8 @@ reveals is that they were never coupled to begin with
 (\S\ref{sec:selection}), which is why a faithfulness metric gives no warning
 that anything is wrong in either regime.
 
-\subsection{Question 3: can reliability loss be detected without reference labels?}
+\subsection{RQ3: can unreliable explanations be detected when atom-level
+  reference labels are unavailable?}
 \label{sec:q3}
 
 The first two questions need an answer key. Deployment does not have one.

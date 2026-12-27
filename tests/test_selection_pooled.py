@@ -161,10 +161,27 @@ def test_the_flags_follow_the_numbers(pooled):
     assert ("\\SelPooledIndNoSafertrue" in macros) == ind_no_safer
 
 
-def test_the_introduction_leads_with_the_pooled_result():
-    intro = _body().split("\\section{Introduction}", 1)[1][:6000]
+def test_the_introduction_states_the_pooled_result_and_branches_on_it():
+    """The introduction must carry the pooled selection claim, under its flag.
+
+    This test used to require the claim within the first 6000 characters of the
+    introduction, as a proxy for "leads with". That requirement was SUPERSEDED
+    on 2026-12-27, not relaxed to fit: at the authors' instruction the
+    introduction now leads with the problem and then states three research
+    questions before any result, so a result cannot be the first thing in it by
+    design. The claim sits at roughly char 6.7k of a 13k introduction, after the
+    questions and before every other result.
+
+    What is still worth guarding, and is guarded here: the claim is present in
+    the introduction at all, and it is branched on its flag rather than
+    asserted unconditionally. A positional window was reinstated once and
+    removed again because every value for it was chosen by looking at where the
+    text happened to land, which tests nothing.
+    """
+    whole = _body().split("\\section{Introduction}", 1)[1]
+    intro = whole[:whole.index("\\section{")]
     assert "\\nSelPooledMismatch{}" in intro, (
-        "the introduction no longer leads with the pooled selection result")
+        "the introduction no longer states the pooled selection result")
     assert "\\ifHasSelPooled" in intro, \
         "the pooled claim is asserted rather than branched on"
 

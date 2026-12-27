@@ -981,8 +981,12 @@ def test_the_live_abstract_states_the_significance_claim_once():
     # test followed is no longer live in it. The failure mode is unchanged -- a
     # claim that ships while its flag is false -- so the test follows the
     # abstract to the conditionals that are live now.
-    for flag, needle in (("HasModelBlindFloor", "consulting no model"),
-                         ("MmpVoid", "is void")):
+    # Retargeted 2026-12-27 again: the abstract was rewritten to lead with the
+    # problem rather than with the paper's own vocabulary, and the void verdict
+    # it used to state conditionally is no longer one of its claims. Only the
+    # model-blind sentence remains conditional, so that is what is guarded.
+    for flag, needle in (("HasModelBlindFloor",
+                          "without consulting the trained models"),):
         on = f"\\{flag}true" in macros
         assert flat.count(needle) == (1 if on else 0), (flag, on, text)
 

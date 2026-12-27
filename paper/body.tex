@@ -3107,10 +3107,15 @@ The state behind the numbers in these pages is tagged \revisionTag{}. The same
 measurement runs against it: of the \archiveNArms{} artifact arms on disk,
 \revisionNArmsInTag{} are in its tree\ifHasRevisionTagGap{} and
 \revisionNArmsNotInTag{} are not, \revisionArmsNotInTag{}\fi.
-\ifHasRevisionCommitsSinceTag{} The \revisionNCommitsSinceTag{} commits after it
-regenerate this manuscript against the tag and change no result.\fi{} A reader
-reproducing this paper should check out that tag rather than the head of the
-branch, which moves.
+\ifHasRevisionTagStale{} It is, as these pages are built, \emph{not} current:
+\revisionNStalePaths{} paths that feed results differ between the tag and the
+working tree (\revisionStalePaths{}), so the tag is not yet the state behind
+these numbers and this copy of the manuscript is a draft rather than the frozen
+revision.\else{} Nothing under \texttt{results/}, \texttt{configs/},
+\texttt{molsanity/} or \texttt{scripts/} differs between that tag and the tree
+these pages were built from, so the tag is the state behind every number
+here.\fi{} A reader reproducing this paper should check out that tag rather than
+the head of the branch, which moves.
 \else
 No tag has yet been cut for this revision, so there is no immutable revision to
 check out for the numbers in these pages.

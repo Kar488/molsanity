@@ -667,8 +667,21 @@ Listed as a sceptical reviewer would, worst first.
    the Journal of Cheminformatics submission is keyed to it, and the paper
    continues to report which arms that older tag is missing. The availability
    section no longer tells a reader to take the head of a branch, which moves.
-   What remains for the author is the Zenodo deposit of the new tag, which
-   needs their account.
+
+   The tag as first cut was already stale, and the check built alongside it did
+   not notice. It counted artifact arm directories present in the tag's tree
+   and reported 16 of 16, but the AlkaneCarbonyl measurement changed
+   `results/baseline_floor.json` and `results/key_taxonomy.json` in place
+   without creating an arm directory, so the count could not move while the
+   manuscript went on asserting the tag held the state behind its numbers. The
+   check now diffs every path under `results/`, `configs/`, `molsanity/` and
+   `scripts/` between the tag and the working tree, and the availability
+   section says in words when they differ. `tests/test_paper_checks.py` pins
+   that it is the content check and not the arm count that drives the claim.
+
+   Two things remain: re-cutting the tag at the final revision once the content
+   is frozen, so the check reports no difference, and the Zenodo deposit, which
+   needs the author's account.
 3. **The model-blind floor is measured on seven of ten keys; one candidate
    remains unregistered.** AlkaneCarbonyl was named in the sweep's candidate
    list and failed with "Unknown dataset" because the loader knew it but the

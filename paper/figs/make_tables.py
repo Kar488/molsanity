@@ -298,6 +298,26 @@ def macros():
         add_flag("HasRevisionCommitsSinceTag", _n is not None and _n > 0)
         if _n:
             add("revisionNCommitsSinceTag", _n)
+        # Counting artifact ARM DIRECTORIES is not enough, and claiming it was
+        # is how this check first passed while the tag was already stale. The
+        # AlkaneCarbonyl measurement changed results/baseline_floor.json and
+        # results/key_taxonomy.json without creating a new arm directory, so
+        # the arm count stayed at 16 of 16 and the manuscript went on saying
+        # the tag held the state behind its numbers. Diff the paths that
+        # actually feed results instead: anything under results/, configs/,
+        # molsanity/ or scripts/ that differs between the tag and the working
+        # tree means the tag is not what these pages were computed from.
+        # Changes under paper/ are typesetting and are excluded deliberately.
+        _sub = _sp2.run(
+            ["git", "diff", "--name-only", _rtag, "--",
+             "results/", "configs/", "molsanity/", "scripts/"],
+            cwd=D.REPO, capture_output=True, text=True, timeout=120)
+        _stale = sorted(q for q in _sub.stdout.split() if q.strip()) \
+            if _sub.returncode == 0 else ["<git diff failed>"]
+        add_flag("HasRevisionTagStale", bool(_stale))
+        add("revisionNStalePaths", str(len(_stale)))
+        add("revisionStalePaths",
+            _andlist([r"\texttt{" + tex(q) + "}" for q in _stale[:6]]))
         add_flag("HasRevisionTagGap", bool(_rmiss))
         add_flag("HasRevisionTag", True)
     except Exception as exc:  # noqa: BLE001

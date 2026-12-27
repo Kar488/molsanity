@@ -1578,3 +1578,44 @@ def test_the_ai_disclosure_describes_what_was_actually_done():
     assert "sec:repro" in para, (
         "the disclosure claims every value is computed from committed "
         "artifacts; it must point at the section that documents that")
+
+
+def test_the_revision_tag_check_detects_a_tag_that_predates_the_results():
+    """A stale reproducibility tag must be visible in the built manuscript.
+
+    The first version of this check counted artifact *arm directories* present
+    in the tag's tree. That passed at 16 of 16 while the tag was already stale:
+    the AlkaneCarbonyl measurement changed results/baseline_floor.json and
+    results/key_taxonomy.json without creating a new arm directory, so the
+    count could not move and the manuscript kept asserting that the tag held
+    the state behind its numbers. The check now diffs the paths that feed
+    results, and this test pins that it is the content check and not the arm
+    count that drives the claim.
+    """
+    macros = (Path(__file__).resolve().parents[1] / "paper" / "generated"
+              / "macros.tex")
+    if not macros.exists():
+        pytest.skip("macros have not been generated")
+    text = macros.read_text(encoding="utf-8")
+    if r"\HasRevisionTagtrue" not in text:
+        pytest.skip("no revision tag in this clone")
+
+    assert (r"\HasRevisionTagStaletrue" in text
+            or r"\HasRevisionTagStalefalse" in text), (
+        "the revision-tag block must emit a content-staleness flag; an "
+        "arm-directory count cannot see a result file that changed in place")
+
+    body = (Path(__file__).resolve().parents[1] / "paper" / "body.tex").read_text(
+        encoding="utf-8")
+    assert r"\ifHasRevisionTagStale" in body, (
+        "the manuscript must branch on the staleness flag rather than assert "
+        "that the tag is current")
+
+    # When the flag is true the manuscript has to say so in words a reader
+    # would notice, not merely stop making the positive claim.
+    if r"\HasRevisionTagStaletrue" in text:
+        i = body.find(r"\ifHasRevisionTagStale")
+        branch = body[i:body.find(r"\else", i)]
+        assert "not" in branch and "draft" in branch, (
+            "with the tag stale, the availability section must say the tag is "
+            "not the state behind the numbers and that this copy is a draft")

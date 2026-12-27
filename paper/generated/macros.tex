@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{15}
 \newcommand{\archiveArmsNotInTag}{\texttt{attention}, \texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{mmp\_shift}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{347}
+\newcommand{\archiveNCommitsSinceTag}{348}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -32,7 +32,11 @@
 \newcommand{\revisionArmsNotInTag}{}
 \newif\ifHasRevisionCommitsSinceTag
 \HasRevisionCommitsSinceTagtrue
-\newcommand{\revisionNCommitsSinceTag}{2}
+\newcommand{\revisionNCommitsSinceTag}{3}
+\newif\ifHasRevisionTagStale
+\HasRevisionTagStaletrue
+\newcommand{\revisionNStalePaths}{6}
+\newcommand{\revisionStalePaths}{\texttt{molsanity/data/manifest.py}, \texttt{results/baseline\_floor.json}, \texttt{results/key\_taxonomy.json}, \texttt{scripts/determinism\_probe.py}, \texttt{scripts/edge\_attribution.py} and \texttt{scripts/key\_taxonomy.py}}
 \newif\ifHasRevisionTagGap
 \HasRevisionTagGapfalse
 \newif\ifHasRevisionTag

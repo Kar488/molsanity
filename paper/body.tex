@@ -945,8 +945,8 @@ the partition cannot be evaluated and we make no claim about it.
 pair}
 \label{sec:validitypair}
 
-The previous subsection measures, for one trained model, how much of a benchmark
-carries a key that model reads. Pooled over the \nGateDatasets{} benchmarks on
+Section~\ref{sec:rationale} measures, for one trained model, how much of a
+benchmark carries a key that model reads. Pooled over the \nGateDatasets{} benchmarks on
 which the occlusion operator moves the prediction at all --- the
 \nGateInertExcluded{} inert ones are excluded, because a near-zero numerator
 over a near-zero denominator is not evidence either way --- \nGateValid{} of
@@ -1821,9 +1821,9 @@ is not done here (\S\ref{sec:limits}).
 \subsubsection{Reliability is a property of the cell}
 \label{sec:cell}
 
-The preceding subsection reaches a null: over $\nPooledCells{}$ molecular
-ground-truth cells there is no pooled faithfulness--correctness relationship in
-either regime. Under an identical protocol --- same backbone, same
+The pooled analysis of \S\ref{sec:fnotc} reaches a null: over
+$\nPooledCells{}$ molecular ground-truth cells there is no pooled
+faithfulness--correctness relationship in either regime. Under an identical protocol --- same backbone, same
 $\mutShiftNAttr{}$ attributors, same audit code, same seeds --- the per-arm
 coefficient under shift runs from $\armShiftRhoMin{}$ on
 \armShiftRhoMinDataset{} to $+\armShiftRhoMax{}$ on \armShiftRhoMaxDataset{},
@@ -2362,8 +2362,9 @@ rests on $\nRegCEGt{}$ molecules and is reported with that $n$ throughout; it
 is suggestive rather than precise.
 
 \paragraph{The same pooling caution applies to this result} These figures are
-means over every audited molecule, pooled across cells, and the next subsection
-warns at length against exactly that for the calibration linkage. Applying the
+means over every audited molecule, pooled across cells, and the
+\emph{Calibration linkage} paragraph below warns at length against exactly that
+for the calibration linkage. Applying the
 test to our own headline: cells differ enormously in how many confident errors
 they produce at all, so a cell contributing many confident-correct molecules
 and a handful of confident errors moves the first mean and barely the second.

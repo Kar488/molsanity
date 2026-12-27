@@ -28,7 +28,7 @@ things.
 | R1.5 selection tables, seeds and uncertainty | **partially resolved** | the clustered re-analysis is done, the registered transfer p is out of the abstract, and the body's confirmation sentence now points at the re-estimate; the 450-comparison uncertainty is quantified but the selection tables are not themselves re-fitted with clustering |
 | R1.6 predictive performance as a confounder | **partially resolved** | the matched comparison is now reported in the manuscript, which it was not: median 0.068 AUROC over 66 model pairs matched on accuracy and calibration. The residual gap is still not attributed to a cause |
 | R2.7 / R2.8 structure and figures | **partially resolved** | four figures are now built from the questions and the Supporting Information is a separate document; the older figures have not been retired and the page budget is not yet settled |
-| R2.9 reconciliation with committed results | **partially resolved** | the AI-use declaration needs the author |
+| R2.9 reconciliation with committed results | **partially resolved** | declaration rewritten 2026-12-27; needs the author's sign-off |
 
 Two things in this file are **not** claims of resolution and should not be read as
 such: text marked *Superseded* records what an earlier pass asserted and why it was
@@ -113,7 +113,8 @@ labels, so calling it removal obscured the paper's own mechanism.
   passed an audit sweep (task #10) and a 0.774-macro test suite. The base rate
   implied by that is not reassuring and the sweep should be treated as owed, not
   as likely-clean.
-- The AI-use declaration is **not** written.
+- The AI-use declaration is written (rewritten 2026-12-27 to stop
+  understating the assistant's role) and awaits the author's sign-off.
 - "Fix contradictions about real molecular reference labels" is not yet
   addressed; the four real-key routes and their fates are stated across
   `RESULTS.md` and `LIMITATIONS.md` but have not been reconciled into one
@@ -646,8 +647,19 @@ it said, and what replaced it:
 
 Listed as a sceptical reviewer would, worst first.
 
-1. **The AI-use declaration is still wrong and needs the author.** It is the one
-   item here that no amount of computation closes.
+1. **The AI-use declaration is rewritten and now needs only the author's
+   sign-off.** The previous wording said the assistant "was not used to
+   generate, select or interpret results" and mentioned manuscript preparation
+   in passing, which reads as though the prose were written by hand. It was not.
+   The declaration now states that the assistant wrote most of the analysis
+   code, drafted and revised manuscript and Supporting Information text, built
+   the figures and tables, and proposed analyses and candidate readings of
+   results, and it keeps the one narrower claim that is true and checkable: no
+   reported quantity was supplied by the assistant, because every quantity is
+   computed by released code from committed artifacts. What remains is for the
+   authors to confirm it describes their own process, since only they can
+   attest to the direction and the checking it credits them with.
+   `tests/test_paper_checks.py` fails if the understated wording returns.
 2. **No archive tag exists for this revision.** `v1.0.0-jcheminf` is hundreds of
    commits behind and must not be moved.
 3. **The model-blind floor is measured on six of nine keys.** AlkaneCarbonyl and

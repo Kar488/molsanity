@@ -1538,3 +1538,43 @@ def test_neither_document_has_an_undefined_cross_reference():
     assert not bad, (
         f"undefined cross-references in the built documents: {bad}. "
         "LaTeX typesets these as '??'.")
+
+
+def test_the_ai_disclosure_describes_what_was_actually_done():
+    """The disclosure must not understate the assistant's role.
+
+    An earlier version said the assistant "was not used to generate, select or
+    interpret results" and mentioned manuscript preparation only in passing.
+    That reads as though the text were written by hand with the assistant
+    confined to tooling, which is not what happened: it drafted manuscript and
+    Supporting Information prose, wrote most of the analysis code, built the
+    figures, and proposed analyses. The claim worth making, and the one that is
+    true, is narrower: no reported quantity was supplied by the assistant,
+    because every quantity is computed by released code from committed
+    artifacts.
+    """
+    body = (Path(__file__).resolve().parents[1] / "paper" / "body.tex").read_text(
+        encoding="utf-8")
+    i = body.find(r"\paragraph{Generative AI disclosure}")
+    assert i != -1, "the manuscript has no generative AI disclosure"
+    para = body[i:i + 1800]
+    para = para[:para.find("\n\n")] if "\n\n" in para else para
+
+    assert "not used to generate, select or interpret results" not in para, (
+        "the disclosure has reverted to the wording that understates the "
+        "assistant's role in drafting the manuscript and proposing analyses")
+
+    lowered = " ".join(para.split()).lower()
+    for phrase, why in (
+            ("claude code", "ACS asks which tool was used, by name"),
+            ("drafted and revised text", "the assistant drafted manuscript prose"),
+            ("proposed analyses", "the assistant proposed analyses"),
+            ("take full responsibility", "the authors must accept responsibility"),
+    ):
+        assert phrase in lowered, f"disclosure is missing {phrase!r}: {why}"
+
+    # The one exculpatory claim the paper does make has to stay tied to the
+    # reproducibility section that backs it.
+    assert "sec:repro" in para, (
+        "the disclosure claims every value is computed from committed "
+        "artifacts; it must point at the section that documents that")

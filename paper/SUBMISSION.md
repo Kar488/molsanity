@@ -596,11 +596,18 @@ authorship" **[verified]** — no AI tool is listed as an author.
 > be possible without the authors of those packages releasing them openly.
 > Compute for the reported sweep was provided by Google Colab.
 >
-> **Generative AI disclosure.** An AI coding assistant was used during software
-> development and manuscript preparation. It was not used to generate, select
-> or interpret results: every number, figure and table is computed by the
-> released code from the committed artifacts. The authors designed the study,
-> verified the analyses and take full responsibility for the content.
+> **Generative AI disclosure.** An AI coding assistant (Claude Code, Anthropic)
+> was used extensively in this work. It wrote and revised most of the analysis
+> and experiment code in the released repository, drafted and revised text in
+> this manuscript and in the Supporting Information, generated the figures and
+> tables from the computed artifacts, and proposed analyses and candidate
+> readings of results. It was not used as a source of facts or quantities.
+> Every value reported here is computed by the released code from the committed
+> artifacts; no number in the text, the figures or the tables was written by
+> hand or supplied by the assistant. The authors set the research questions,
+> directed the work, checked the reported values against the artifacts and code
+> that produce them, accepted or rejected each proposed analysis, and take full
+> responsibility for the content of the paper.
 
 ACS also says that "for more substantial use cases or descriptions of AI tool
 use, authors should provide full details within the Methods or other

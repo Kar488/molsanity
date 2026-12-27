@@ -2953,3 +2953,18 @@ never consults the model. The comparison is therefore evidence about
 model-dependence and cost, and is *not* evidence about which attributor reads a
 model better. Repeating it on a key no trivial baseline solves is outstanding, and
 is the honest limit of what R1.2 currently establishes.
+
+### The split-rule attribution comparison cannot isolate partition difficulty 2026-12-27
+
+The matched comparison in RESULTS.md varies the split rule with dataset, backbone,
+attributor and seed held fixed, but the two rules necessarily select different test
+molecules. A difference between the arms therefore confounds how hard the partition
+is with which molecules were scored, and pairing cannot separate them because the
+same molecule is generally not in both test sets. The finding is that the rule
+changes measured attribution quality -- and changes localisation and faithfulness in
+opposite directions -- not that it makes attribution harder.
+
+Two further limits: the 51 pairs span two datasets, five backbones and three seeds,
+so they are not independent experiments and the sign-test p values are optimistic;
+and the direction-agreement metric was not recorded in these payloads, so the signed
+comparison across split rules was not run at all.

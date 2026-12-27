@@ -484,6 +484,16 @@ select the per-class head and in the reward; and `rc_explainer.train()` flipped 
 predictor into training mode. All three are fixed and *verified* by hashing the
 state_dict and comparing probe logits before and after, with a mismatch raising.
 
+**R1.4's matched attribution comparison is now done** (2026-12-27): 51 pairs holding
+dataset, backbone, attributor and seed fixed and varying only the split rule, found
+on the GPU machine where the sweep had completed. Localisation metrics rise under
+the fingerprint rule (GT AUROC median +0.030, lower in 12 of 51) while occlusion
+faithfulness falls (Fidelity+ median −0.114, lower in 38 of 51) -- the two families
+move in opposite directions. Reported with three limits stated: the arms score
+different molecules by construction, the cells are not independent so the
+sign-test p values are optimistic, and the medians are small against per-cell
+spreads of 0.19--0.24. See RESULTS.md.
+
 **Unresolved**: GFlowExplainer and GraphCFE are not wired; no explainer comparison
 has been run on a key a trivial baseline does not solve; and GraphGPS on a matched
 panel is untouched.

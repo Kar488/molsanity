@@ -296,6 +296,70 @@ Artifact: `results/gps_posthoc.json`. Interpretive note: an interim reading of
 this arm at two complete targets is corrected in LIMITATIONS.md; the five-target
 result above is the one that stands.
 
+### The fingerprint split changes attribution quality in two directions (R1.4) 2026-12-27
+
+`scripts/fingerprint_attribution.py`, `results/fingerprint_attribution.json`.
+Review asked for a *matched attribution comparison* across split rules, not merely
+an implemented alternative. This is it: 51 pairs in which
+dataset, backbone, attributor and seed are held fixed and only the split rule
+varies, over cells produced by the audit's own pipeline
+(52 fingerprint, 51 random). The per-cell
+payloads live on the GPU machine at `C:\Users\kiyer\Downloads\molsanity-gpu\repo\artifacts`; the committed artifact is
+the paired summary, reproduced there by the committed script.
+
+| metric | median Δ (fp − random) | sd | fp lower | sign-test p | MUTAG | MolMotif |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| GT AUROC | +0.030 | 0.241 | 12/51 | 2.0e-04 | +0.065 | +0.001 |
+| GT AUPRC | +0.037 | 0.192 | 13/51 | 6.2e-04 | +0.072 | +0.001 |
+| GT top-k | +0.042 | 0.234 | 13/51 | 9.4e-04 | +0.073 | +0.006 |
+| Fidelity+ | -0.114 | 0.222 | 38/51 | 6.2e-04 | -0.233 | +0.041 |
+| Fidelity− | -0.130 | 0.244 | 36/51 | 4.6e-03 | -0.238 | +0.019 |
+
+**The two families move in opposite directions.** Under the fingerprint split,
+every ground-truth *localisation* metric rises -- GT AUROC by a median
++0.030, lower in only
+12 of 51 pairs -- while both
+*occlusion faithfulness* metrics fall, Fidelity+ by a median
+-0.114 and lower in
+38 of 51. Attributions on the
+harder partition agree *better* with the reference motif and *worse* with what
+removing those atoms does to the model. That dissociation is this paper's subject
+appearing in the split-rule experiment itself: matching an answer key and being
+faithful to a model are not the same measurement, and a split rule can push them
+apart.
+
+**Three limits, each of which bounds the claim.**
+
+*The arms score different molecules.* That is what a split rule is: the fingerprint
+and random partitions do not share a test set, so a difference confounds how hard
+the partition is with which molecules were scored. No pairing removes this, and it
+is why the result is stated as "changes measured attribution quality" and not as
+"makes attribution harder".
+
+*The cells are not independent.* 51 pairs span 2 datasets, 5 backbones and a
+handful of attributors across 3 seeds, so they are not 51 independent experiments
+and every sign-test p above is optimistic. The same objection this project
+accepted for the selection tables applies here.
+
+*The effect is small against the spread.* Median shifts are 0.03--0.13 while
+per-cell standard deviations are 0.19--0.24, and individual cells swing from
+-0.486
+(MolMotif/GINE/PGExplainer) to
++0.889
+(MUTAG/GAT/IntegratedGradients). The
+direction is consistent; the magnitude for any one cell is not predictable from it.
+
+**Driven by MUTAG.** The localisation gain is
++0.065 on MUTAG against
++0.001 on MolMotif, and the
+fidelity loss is -0.233 on
+MUTAG against +0.041 --
+*reversed* on MolMotif. On two datasets that is a description of these two
+datasets, not a general property of the split rule.
+
+**Not measured.** `dir_agree` is absent from these payloads (n = 0), so the signed
+direction-agreement comparison across split rules was not run.
+
 ### MAGE against the pool and the model-blind floor (R1.2) 2026-12-27
 
 `scripts/mage_benchmark.py`, `results/mage_benchmark.json`. MAGE (Bui et al., ICML

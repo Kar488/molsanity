@@ -1,0 +1,417 @@
+{
+  "version": 1,
+  "artifacts": "C:\\Users\\kiyer\\Downloads\\molsanity-gpu\\repo\\artifacts",
+  "arm": "fingerprint",
+  "reference": "random",
+  "n_arm_cells": 52,
+  "n_reference_cells": 51,
+  "n_matched_pairs": 51,
+  "pairing": "dataset, backbone, attributor and seed held fixed; split rule varied",
+  "confound": "the two rules select DIFFERENT test molecules, so a difference confounds partition difficulty with which molecules were scored; pairing cannot separate them",
+  "independence": "cells share datasets, backbones and attributors across seeds, so they are not independent experiments and the sign-test p is optimistic",
+  "metrics": {
+    "gt_auroc": {
+      "n": 51,
+      "median_delta": 0.029899715811249204,
+      "mean_delta": 0.0850733991683197,
+      "sd_delta": 0.24114417586134515,
+      "n_arm_lower": 12,
+      "sign_test": {
+        "n": 51,
+        "n_lower": 12,
+        "p_value": 0.0001980394513374506
+      },
+      "largest_drops": [
+        {
+          "delta": -0.4856632264188959,
+          "cell": [
+            "MolMotif",
+            "GINE",
+            "PGExplainer",
+            0
+          ]
+        },
+        {
+          "delta": -0.25773959129978496,
+          "cell": [
+            "MUTAG",
+            "GINE",
+            "GNNExplainer",
+            2
+          ]
+        },
+        {
+          "delta": -0.25085427833606283,
+          "cell": [
+            "MUTAG",
+            "GINE",
+            "SubgraphX",
+            0
+          ]
+        }
+      ],
+      "largest_gains": [
+        {
+          "delta": 0.7518692168183267,
+          "cell": [
+            "MolMotif",
+            "GINE",
+            "PGExplainer",
+            1
+          ]
+        },
+        {
+          "delta": 0.7533855992480686,
+          "cell": [
+            "MUTAG",
+            "GCN",
+            "IntegratedGradients",
+            1
+          ]
+        },
+        {
+          "delta": 0.8890225531519436,
+          "cell": [
+            "MUTAG",
+            "GAT",
+            "IntegratedGradients",
+            0
+          ]
+        }
+      ],
+      "by_dataset": {
+        "MUTAG": {
+          "n": 33,
+          "median_delta": 0.06465673407497095
+        },
+        "MolMotif": {
+          "n": 18,
+          "median_delta": 0.0009199929971989151
+        }
+      }
+    },
+    "gt_auprc": {
+      "n": 51,
+      "median_delta": 0.037127491366088256,
+      "mean_delta": 0.06404944981248742,
+      "sd_delta": 0.1921854415045115,
+      "n_arm_lower": 13,
+      "sign_test": {
+        "n": 51,
+        "n_lower": 13,
+        "p_value": 0.0006210434562277101
+      },
+      "largest_drops": [
+        {
+          "delta": -0.37255607402208035,
+          "cell": [
+            "MolMotif",
+            "GINE",
+            "PGExplainer",
+            0
+          ]
+        },
+        {
+          "delta": -0.36477649803359957,
+          "cell": [
+            "MolMotif",
+            "GINE",
+            "IntegratedGradients",
+            1
+          ]
+        },
+        {
+          "delta": -0.28793562842911047,
+          "cell": [
+            "MUTAG",
+            "GINE",
+            "GNNExplainer",
+            2
+          ]
+        }
+      ],
+      "largest_gains": [
+        {
+          "delta": 0.4290206906883874,
+          "cell": [
+            "MUTAG",
+            "GCN",
+            "IntegratedGradients",
+            1
+          ]
+        },
+        {
+          "delta": 0.6261771515331027,
+          "cell": [
+            "MUTAG",
+            "GAT",
+            "IntegratedGradients",
+            0
+          ]
+        },
+        {
+          "delta": 0.6488915675924467,
+          "cell": [
+            "MolMotif",
+            "GINE",
+            "PGExplainer",
+            1
+          ]
+        }
+      ],
+      "by_dataset": {
+        "MUTAG": {
+          "n": 33,
+          "median_delta": 0.071758542399908
+        },
+        "MolMotif": {
+          "n": 18,
+          "median_delta": 0.0008282253249184135
+        }
+      }
+    },
+    "gt_topk": {
+      "n": 51,
+      "median_delta": 0.04219600725952816,
+      "mean_delta": 0.0699140223210826,
+      "sd_delta": 0.2340828507744001,
+      "n_arm_lower": 13,
+      "sign_test": {
+        "n": 50,
+        "n_lower": 13,
+        "p_value": 0.000936222910851825
+      },
+      "largest_drops": [
+        {
+          "delta": -0.5183513044929856,
+          "cell": [
+            "MolMotif",
+            "GINE",
+            "PGExplainer",
+            0
+          ]
+        },
+        {
+          "delta": -0.4259010916619612,
+          "cell": [
+            "MolMotif",
+            "GINE",
+            "IntegratedGradients",
+            1
+          ]
+        },
+        {
+          "delta": -0.3619345298111177,
+          "cell": [
+            "MUTAG",
+            "GINE",
+            "GNNExplainer",
+            2
+          ]
+        }
+      ],
+      "largest_gains": [
+        {
+          "delta": 0.5160818713450293,
+          "cell": [
+            "MUTAG",
+            "GCN",
+            "IntegratedGradients",
+            1
+          ]
+        },
+        {
+          "delta": 0.74868016894816,
+          "cell": [
+            "MolMotif",
+            "GINE",
+            "PGExplainer",
+            1
+          ]
+        },
+        {
+          "delta": 0.7631578947368421,
+          "cell": [
+            "MUTAG",
+            "GAT",
+            "IntegratedGradients",
+            0
+          ]
+        }
+      ],
+      "by_dataset": {
+        "MUTAG": {
+          "n": 33,
+          "median_delta": 0.07314982859447469
+        },
+        "MolMotif": {
+          "n": 18,
+          "median_delta": 0.006322395710514128
+        }
+      }
+    },
+    "dir_agree": {
+      "n": 0
+    },
+    "fid_plus": {
+      "n": 51,
+      "median_delta": -0.11420100998747917,
+      "mean_delta": -0.13884384472548253,
+      "sd_delta": 0.2223918335772535,
+      "n_arm_lower": 38,
+      "sign_test": {
+        "n": 51,
+        "n_lower": 38,
+        "p_value": 0.0006210434562277101
+      },
+      "largest_drops": [
+        {
+          "delta": -0.8183338581462088,
+          "cell": [
+            "MUTAG",
+            "MPNN",
+            "IntegratedGradients",
+            1
+          ]
+        },
+        {
+          "delta": -0.5077731628002378,
+          "cell": [
+            "MUTAG",
+            "GINE",
+            "IntegratedGradients",
+            2
+          ]
+        },
+        {
+          "delta": -0.4475750972002239,
+          "cell": [
+            "MUTAG",
+            "GINE",
+            "InputXGradient",
+            2
+          ]
+        }
+      ],
+      "largest_gains": [
+        {
+          "delta": 0.22174392428050219,
+          "cell": [
+            "MolMotif",
+            "GINE",
+            "GNNExplainer",
+            0
+          ]
+        },
+        {
+          "delta": 0.2863959802498188,
+          "cell": [
+            "MolMotif",
+            "GINE",
+            "GNNExplainer",
+            2
+          ]
+        },
+        {
+          "delta": 0.3112410200146474,
+          "cell": [
+            "MolMotif",
+            "GINE",
+            "GuidedBackprop",
+            1
+          ]
+        }
+      ],
+      "by_dataset": {
+        "MUTAG": {
+          "n": 33,
+          "median_delta": -0.23343946896360257
+        },
+        "MolMotif": {
+          "n": 18,
+          "median_delta": 0.04078164357106392
+        }
+      }
+    },
+    "fid_minus": {
+      "n": 51,
+      "median_delta": -0.13042158128369225,
+      "mean_delta": -0.13863136301845094,
+      "sd_delta": 0.2444069267428175,
+      "n_arm_lower": 36,
+      "sign_test": {
+        "n": 51,
+        "n_lower": 36,
+        "p_value": 0.0046013097117665325
+      },
+      "largest_drops": [
+        {
+          "delta": -0.8747956435252979,
+          "cell": [
+            "MUTAG",
+            "MPNN",
+            "IntegratedGradients",
+            1
+          ]
+        },
+        {
+          "delta": -0.5366775423309181,
+          "cell": [
+            "MUTAG",
+            "GINE",
+            "GuidedBackprop",
+            2
+          ]
+        },
+        {
+          "delta": -0.5227075479318166,
+          "cell": [
+            "MUTAG",
+            "GINE",
+            "InputXGradient",
+            2
+          ]
+        }
+      ],
+      "largest_gains": [
+        {
+          "delta": 0.2483064627477639,
+          "cell": [
+            "MolMotif",
+            "GINE",
+            "IntegratedGradients",
+            0
+          ]
+        },
+        {
+          "delta": 0.265187757206452,
+          "cell": [
+            "MUTAG",
+            "GAT",
+            "IntegratedGradients",
+            1
+          ]
+        },
+        {
+          "delta": 0.34678976139174517,
+          "cell": [
+            "MolMotif",
+            "GINE",
+            "PGExplainer",
+            0
+          ]
+        }
+      ],
+      "by_dataset": {
+        "MUTAG": {
+          "n": 33,
+          "median_delta": -0.23775336472615244
+        },
+        "MolMotif": {
+          "n": 18,
+          "median_delta": 0.019138354135391472
+        }
+      }
+    }
+  }
+}

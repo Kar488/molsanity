@@ -12,6 +12,29 @@ experiment that does not change what the manuscript claims resolves nothing.
 
 ---
 
+## Status at a glance
+
+One row per reviewer item, one status each. Where a section below disagrees with
+this table, this table is the one that was checked last; conflicting statuses were
+consolidated on 2026-12-27, when two items each had two sections asserting different
+things.
+
+| item | status | what is still open |
+| --- | --- | --- |
+| R1.1 benchmark coverage and key provenance | resolved | — |
+| R1.2 modern explainers and baselines | **partially resolved** | GraphCFE unwired; GraphGPS panel untouched; no comparison yet on a key a trivial rule does not solve |
+| R1.3 native edge attributions | resolved for the planted substrate | no real edge key exists; the per-molecule statistic is still pooled |
+| R1.4 split sensitivity and leakage | resolved | — |
+| R1.5 selection tables, seeds and uncertainty | **partially resolved** | the clustered re-analysis is done and the registered transfer p is withdrawn from the abstract; the body still quotes it where the section explains it |
+| R1.6 predictive performance as a confounder | **partially resolved** | the residual gap is not attributed to a cause |
+| R2.7 / R2.8 structure and figures | **partially resolved** | figures not rebuilt around the three questions |
+| R2.9 reconciliation with committed results | **partially resolved** | the AI-use declaration needs the author |
+
+Two things in this file are **not** claims of resolution and should not be read as
+such: text marked *Superseded* records what an earlier pass asserted and why it was
+wrong, and the "withdrawn attempts" kept on the record are there because they were
+reported before being retracted.
+
 ## R2.9 — Reconcile every statement with the committed results
 
 **Status: partially resolved.** Three errors the reviewer named by example are
@@ -97,6 +120,60 @@ labels, so calling it removal obscured the paper's own mechanism.
   consistent account in the manuscript.
 
 ---
+
+### Audit punch list for the rewrite
+
+**Status: audited; nothing applied to the body, by the authors' instruction to
+leave it untouched until the rewrite.** Each item below names the location, the
+defect and the evidence, so the rewrite can consume it directly.
+
+**Already fixed, verified this pass.** The three defects review named by number
+are gone from the body and are now macro-driven, with no stray literals: the
+faithful-but-wrong figure is stated as a count over a named denominator rather
+than a bare percentage; `0.388`, `0.797` and `0.641` appear nowhere as literals;
+and "atom removal" has zero occurrences against one for feature masking, so the
+operator is described as what it is.
+
+**1. "Cell" is defined two incompatible ways.** `paper/body.tex:22`, `:95` and
+`:299` define a cell as **(dataset, backbone, attributor, split)**, a 4-tuple, and
+that is what the counts follow — `\nGtCells{}` = 142 is built from result rows
+that each carry an `attributor` field. But the formal definition at `:491` is
+`c = (D, f_theta, pi)`: dataset, backbone and split, with the attributor set
+ranging *within* the cell. The selection analysis needs the 3-tuple, because one
+selects among attributors inside a cell. So one word denotes two different units,
+and the section that does the statistics silently redefines it. This is the noun
+family review asked to be made consistent, and it is not cosmetic: the two
+readings differ by roughly the number of attributors.
+
+**2. The faithful-but-wrong rate invites the wrong denominator.**
+`paper/body.tex:1172–1178` reads: of the 142 cells, **33** are anti-aligned, and
+**13 of those** are also positively faithful — then states two lines later that the
+13 is taken over the **116** responsive cells. The 13 is genuinely a subset of the
+33, so no sentence is false, but a reader computing 13/33 = 39.4% is using a
+denominator the numerator was not computed over. Anti-aligned **and** responsive is
+**31**, giving **41.9%**. A macro `\nAntiAlignedResponsive{}` = 31 is now generated
+for the rewrite to use. As with the congeneric counts, the error understates the
+paper's own finding.
+
+**3. The four real-key routes still need one consistent account.** The two figure
+captions were reconciled earlier. The body still describes the MMP-ADME, SoM,
+activity-cliff and congeneric routes in separate places without a single statement
+of what each yielded, which is what makes the "no real dataset carries per-atom
+labels" phrasing keep resurfacing. `results/key_taxonomy.json` now provides the
+table that account should be built from.
+
+**4. Two claims the new results weaken, left standing at the authors'
+instruction.** The fingerprint split rule's leakage advantage (R1.4) and any
+absolute leakage figure, which is a statement about 80/10/10 only. Both are
+recorded in LIMITATIONS.md and must be reconciled in the rewrite.
+
+**Resolved 2026-12-27.** All three are now defined in the Notation section, and
+"arm" was found to have been defined WRONGLY earlier in this revision -- as a
+dataset, when the transfer experiment's 120 arms are 4 datasets x 5 backbones x
+6 attributors. See the clustering section. Superseded text: the counts (16 "cell-run", 6
+"cell run", 159 "cells", 165 "arms") have not been individually adjudicated —
+only the definitional contradiction above has. That adjudication belongs to the
+rewrite, where the nouns will be rewritten anyway.
 
 ## R1.5 — Recompute the selection table from seed-labelled results
 
@@ -302,7 +379,10 @@ committed checkpoint files, which no run would serve. See LIMITATIONS.md.
 
 ## R1.2 — Modern explainers and baselines
 
-**Status: baselines resolved; explainer triage complete; integration not done.**
+**Status: partially resolved.** Baselines resolved; triage complete; two of the
+five named explainers integrated, one benchmarked; the comparison itself still
+rests on a key a trivial baseline solves. The sections below are in the order
+the work happened: the triage first, then what each verdict became.
 
 *Baselines (resolved).* `molsanity/attributors/baselines.py`,
 `scripts/baseline_floor.py`, `results/baseline_floor.json`. Three model-blind
@@ -313,7 +393,9 @@ keys pass — best baseline 0.526 (MolMotif), 0.493 (MolMotifHard), 0.505
 (CrippenLogP). This is the paper's own fourth suitability test applied to its own
 benchmark, and recorded in LIMITATIONS.md rather than by dropping the arm.
 
-*Explainers (triaged, not integrated).* `scripts/explainer_triage.py`,
+### The triage, and what each verdict became
+
+*Triage inputs.* `scripts/explainer_triage.py`,
 `results/explainer_triage.json`, `results/EXPLAINER_TRIAGE.md`.
 
 - **GFlowExplainer, GraphCFE** — import unmodified.
@@ -342,11 +424,55 @@ benchmark, and recorded in LIMITATIONS.md rather than by dropping the arm.
   sampled, and the comparable game-theoretic method here (SubgraphX) runs at
   roughly 46–56 s per molecule on this CPU box.
 
-**Unresolved:** none of the three importable methods is wrapped in the uniform
-adapter yet. The enabling step is scoped — GraphFramEx needs `get_emb`,
-`get_graph_rep`, `get_pred` and `edge_emb` on the backbones. Also recorded: the
-PyPI package named `gsat` is unrelated software, and installing it on the
+*Superseded 2026-12-27.* This section previously closed with "none of the three
+importable methods is wrapped in the uniform adapter yet". Two now are; the
+current position is the table below, and the one live Unresolved list is at the
+end of this section. PyPI package named `gsat` is unrelated software, and installing it on the
 strength of its name would have failed silently.
+
+### Integration outcomes, 2026-12-27
+
+Two of the five named explainers are now
+integrated and one is benchmarked; the position on each is evidence-based rather
+than asserted, and one earlier exclusion has already had to be withdrawn.
+
+| explainer | status | basis |
+| --- | --- | --- |
+| MAGE | integrated, benchmarked | 45 cells, 0 failed, 40 held-out molecules, 5 backbones |
+| RCExplainer | integrated, three upstream defects fixed and verified | weights and predictions provably unchanged by explainer training |
+| GFlowExplainer | unblocked, not wired | model-API adapter verified on all five backbones |
+| GraphCFE | unblocked, not wired | same adapter; 4000-epoch generative fit per dataset upstream |
+| GSAT | excluded | not post hoc: trains classifier and extractor jointly |
+| CF-GNNExplainer | excluded | GraphFramEx port imports a package named `code`, colliding with the stdlib; authors' repo is dense-adjacency node classification |
+
+**The benchmark's headline is about the benchmark.** On the planted key, a
+ring-membership rule that never consults the model scores **1.000 on every
+backbone**, and no attributor beats it anywhere. The comparison therefore
+establishes model-dependence and cost, and cannot establish which attributor reads
+a model better. Stated as a limitation rather than buried.
+
+**What was fixed in RCExplainer before any number was taken from it**: the audited
+predictor was inside the explainer's optimizer (it is registered as a submodule and
+`get_optimizer` defaults to `scope='all'`); the ground-truth label was used both to
+select the per-class head and in the reward; and `rc_explainer.train()` flipped the
+predictor into training mode. All three are fixed and *verified* by hashing the
+state_dict and comparing probe logits before and after, with a mismatch raising.
+
+
+**GFlowExplainer is now wired but deliberately not benchmarked** (2026-12-27). Four
+upstream defects were found and handled, two of which would have hung or corrupted an
+unattended run: a parser that reads the calling process's command line, a required
+argument the parser never defines, a process-wide autograd flag that is set and never
+restored, and an interactive debugger opened on a worker-thread failure. Training was
+then measured and does not complete for two graphs in 28 minutes on the available
+CPU, with the MDP construction and the model adapter ruled out as the cost. No score
+is reported. The judgement not to spend days of compute rests on the key, not the
+method: the only panel available is one a model-blind rule already answers at AUROC
+1.000, so another number on it could not be told apart from that baseline.
+
+**Unresolved**: GraphCFE is not wired; no explainer comparison
+has been run on a key a trivial baseline does not solve; and GraphGPS on a matched
+panel is untouched.
 
 ## R1.4 — Independent similarity measure for leakage
 
@@ -384,9 +510,20 @@ training drops 0.8 → 0.5), so absolute leakage figures are statements about
 less at all four ratios, so the ECFP4 column has that dataset's ordering backwards
 throughout.
 
-**Unresolved:** the matched attribution comparison across split rules is still
-running. Neither similarity measure is ground truth, so this retires the general
-claim without establishing its inverse.
+**R1.4's matched attribution comparison is now done** (2026-12-27): 51 pairs holding
+dataset, backbone, attributor and seed fixed and varying only the split rule, found
+on the GPU machine where the sweep had completed. Localisation metrics rise under
+the fingerprint rule (GT AUROC median +0.030, lower in 12 of 51) while occlusion
+faithfulness falls (Fidelity+ median −0.114, lower in 38 of 51) -- the two families
+move in opposite directions. Reported with three limits stated: the arms score
+different molecules by construction, the cells are not independent so the
+sign-test p values are optimistic, and the medians are small against per-cell
+spreads of 0.19--0.24. See RESULTS.md.
+
+**Unresolved:** nothing of R1.4 remains outstanding. The matched attribution
+comparison, which this section used to carry as "still running", is the result
+immediately above. Neither similarity measure is ground truth, so the leakage
+finding retires the general claim without establishing its inverse.
 
 ## R1.6b — Matched comparison on comparable-performing models
 
@@ -485,110 +622,6 @@ each. `fig_dissociation`'s per-panel annotations remain an author judgement call
 abstract is **deliberately untouched**: it summarises a body that is still changing,
 and it will be the last thing rewritten, after which
 `paper/make_submission_abstract.py --check` must pass the 250-word JCIM limit.
-
-## R1.2 — Comparison with modern explainers: integration outcomes
-
-**Partially resolved, 2026-12-27.** Two of the five named explainers are now
-integrated and one is benchmarked; the position on each is evidence-based rather
-than asserted, and one earlier exclusion has already had to be withdrawn.
-
-| explainer | status | basis |
-| --- | --- | --- |
-| MAGE | integrated, benchmarked | 45 cells, 0 failed, 40 held-out molecules, 5 backbones |
-| RCExplainer | integrated, three upstream defects fixed and verified | weights and predictions provably unchanged by explainer training |
-| GFlowExplainer | unblocked, not wired | model-API adapter verified on all five backbones |
-| GraphCFE | unblocked, not wired | same adapter; 4000-epoch generative fit per dataset upstream |
-| GSAT | excluded | not post hoc: trains classifier and extractor jointly |
-| CF-GNNExplainer | excluded | GraphFramEx port imports a package named `code`, colliding with the stdlib; authors' repo is dense-adjacency node classification |
-
-**The benchmark's headline is about the benchmark.** On the planted key, a
-ring-membership rule that never consults the model scores **1.000 on every
-backbone**, and no attributor beats it anywhere. The comparison therefore
-establishes model-dependence and cost, and cannot establish which attributor reads
-a model better. Stated as a limitation rather than buried.
-
-**What was fixed in RCExplainer before any number was taken from it**: the audited
-predictor was inside the explainer's optimizer (it is registered as a submodule and
-`get_optimizer` defaults to `scope='all'`); the ground-truth label was used both to
-select the per-class head and in the reward; and `rc_explainer.train()` flipped the
-predictor into training mode. All three are fixed and *verified* by hashing the
-state_dict and comparing probe logits before and after, with a mismatch raising.
-
-**R1.4's matched attribution comparison is now done** (2026-12-27): 51 pairs holding
-dataset, backbone, attributor and seed fixed and varying only the split rule, found
-on the GPU machine where the sweep had completed. Localisation metrics rise under
-the fingerprint rule (GT AUROC median +0.030, lower in 12 of 51) while occlusion
-faithfulness falls (Fidelity+ median −0.114, lower in 38 of 51) -- the two families
-move in opposite directions. Reported with three limits stated: the arms score
-different molecules by construction, the cells are not independent so the
-sign-test p values are optimistic, and the medians are small against per-cell
-spreads of 0.19--0.24. See RESULTS.md.
-
-**GFlowExplainer is now wired but deliberately not benchmarked** (2026-12-27). Four
-upstream defects were found and handled, two of which would have hung or corrupted an
-unattended run: a parser that reads the calling process's command line, a required
-argument the parser never defines, a process-wide autograd flag that is set and never
-restored, and an interactive debugger opened on a worker-thread failure. Training was
-then measured and does not complete for two graphs in 28 minutes on the available
-CPU, with the MDP construction and the model adapter ruled out as the cost. No score
-is reported. The judgement not to spend days of compute rests on the key, not the
-method: the only panel available is one a model-blind rule already answers at AUROC
-1.000, so another number on it could not be told apart from that baseline.
-
-**Unresolved**: GraphCFE is not wired; no explainer comparison
-has been run on a key a trivial baseline does not solve; and GraphGPS on a matched
-panel is untouched.
-
-## R2.9 — Audit punch list for the rewrite
-
-**Status: audited; nothing applied to the body, by the authors' instruction to
-leave it untouched until the rewrite.** Each item below names the location, the
-defect and the evidence, so the rewrite can consume it directly.
-
-**Already fixed, verified this pass.** The three defects review named by number
-are gone from the body and are now macro-driven, with no stray literals: the
-faithful-but-wrong figure is stated as a count over a named denominator rather
-than a bare percentage; `0.388`, `0.797` and `0.641` appear nowhere as literals;
-and "atom removal" has zero occurrences against one for feature masking, so the
-operator is described as what it is.
-
-**1. "Cell" is defined two incompatible ways.** `paper/body.tex:22`, `:95` and
-`:299` define a cell as **(dataset, backbone, attributor, split)**, a 4-tuple, and
-that is what the counts follow — `\nGtCells{}` = 142 is built from result rows
-that each carry an `attributor` field. But the formal definition at `:491` is
-`c = (D, f_theta, pi)`: dataset, backbone and split, with the attributor set
-ranging *within* the cell. The selection analysis needs the 3-tuple, because one
-selects among attributors inside a cell. So one word denotes two different units,
-and the section that does the statistics silently redefines it. This is the noun
-family review asked to be made consistent, and it is not cosmetic: the two
-readings differ by roughly the number of attributors.
-
-**2. The faithful-but-wrong rate invites the wrong denominator.**
-`paper/body.tex:1172–1178` reads: of the 142 cells, **33** are anti-aligned, and
-**13 of those** are also positively faithful — then states two lines later that the
-13 is taken over the **116** responsive cells. The 13 is genuinely a subset of the
-33, so no sentence is false, but a reader computing 13/33 = 39.4% is using a
-denominator the numerator was not computed over. Anti-aligned **and** responsive is
-**31**, giving **41.9%**. A macro `\nAntiAlignedResponsive{}` = 31 is now generated
-for the rewrite to use. As with the congeneric counts, the error understates the
-paper's own finding.
-
-**3. The four real-key routes still need one consistent account.** The two figure
-captions were reconciled earlier. The body still describes the MMP-ADME, SoM,
-activity-cliff and congeneric routes in separate places without a single statement
-of what each yielded, which is what makes the "no real dataset carries per-atom
-labels" phrasing keep resurfacing. `results/key_taxonomy.json` now provides the
-table that account should be built from.
-
-**4. Two claims the new results weaken, left standing at the authors'
-instruction.** The fingerprint split rule's leakage advantage (R1.4) and any
-absolute leakage figure, which is a statement about 80/10/10 only. Both are
-recorded in LIMITATIONS.md and must be reconciled in the rewrite.
-
-**Unresolved:** the "cells vs cell-runs vs arms" usage counts (16 "cell-run", 6
-"cell run", 159 "cells", 165 "arms") have not been individually adjudicated —
-only the definitional contradiction above has. That adjudication belongs to the
-rewrite, where the nouns will be rewritten anyway.
 
 ## Items not yet started
 

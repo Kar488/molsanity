@@ -701,9 +701,24 @@ Listed as a sceptical reviewer would, worst first.
 5. **The label-free signal has no confirmed transfer to real molecules.** Four
    pre-registered attempts, none confirmed, one void because its key failed the
    suitability protocol. Reported as an untested lead.
-6. **The edge statistic is still pooled rather than per molecule.**
+6. **The edge statistic is now reported per molecule: resolved 2026-12-27.**
+   Ranking inside each molecule and resampling molecules for the interval, 7 of
+   25 cells go from above chance on bonds to at or below chance on atoms,
+   against 6 under the pooled form, so the finding does not rest on the choice
+   of unit. All 25 pooled values reproduce bit-identically in the re-run. One
+   cell changes sign between the two readings, GAT with Integrated Gradients at
+   0.609 pooled and 0.400 per molecule with an interval of [0.306, 0.953],
+   which is a cell that supports no claim either way and whose pooled form
+   concealed that. Reported in a new Supporting Information section, with a
+   pointer from the contributions paragraph.
 7. **No paired equivalence test was run for MAGE against the structural
-   baselines.** The manuscript does not claim one.
+   baselines, and it cannot be run from what is stored.** The manuscript does
+   not claim one. `results/mage_benchmark_benzene.json` keeps per-cell
+   summaries (mean, median, standard deviation, fraction above chance) and not
+   the per-molecule scores a paired test needs, so closing this would require
+   re-running the MAGE benchmark rather than re-analysing it. The author has
+   ruled out further sweeps for this revision, so it stays open and is stated
+   as open.
 8. **GraphCFE is unwired and GFlowExplainer never completed a training run.**
    No score is claimed for either.
 9. **Verbatim reviewer text is not available.** `paper/REVIEWS.md` is a

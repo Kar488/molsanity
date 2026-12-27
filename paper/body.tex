@@ -1162,9 +1162,9 @@ real-molecule benchmark whose labels a ring detector recovers at
 \blindRealAuroc{} AUROC over \blindRealKeyed{} molecules.\fi{}
 (c) The four-part protocol applied. A filled circle marks a benchmark that
 passes the check at the threshold the analysis already uses, an open circle one
-that fails, and a cross a check that could not be run: \blindSurveyNBlocked{}
-benchmarks are named in the baseline sweep but are not loadable as datasets, and
-MUTAG carries no mask that resolves to single atoms. No benchmark passes all
+that fails, and a cross a check that could not be run:
+\blindSurveyBlockedPhrase{}, and MUTAG carries no mask that resolves to single
+atoms. No benchmark passes all
 four.}
 \label{fig:rq1}
 \end{figure*}
@@ -1255,6 +1255,18 @@ attributors fall below it on at least one backbone\fi{}. The same attributor
 that reaches \bzBestAuroc{} on one backbone reaches \bzBestAttrMin{} on
 another, and the lowest cell in the comparison is \bzWorstAttr{} at
 \bzWorstAuroc{}.
+
+The result on this benchmark should not be read as a statement about real
+molecular benchmarks in general, and the other two keys from the same source
+show why. FluorideCarbonyl and AlkaneCarbonyl label conjunctions, a fluoride
+with a carbonyl and an alkane chain with a carbonyl, and on both the best
+model-blind rule sits at chance: $\blindBestFluorideCarbonyl{}$ over
+$\blindKeyedFluorideCarbonyl{}$ molecules and
+$\blindBestAlkaneCarbonyl{}$ over $\blindKeyedAlkaneCarbonyl{}$. What a blind
+rule answers is a key shaped like the rule, and a ring detector is shaped like a
+ring. The point of measuring the floor is that which keys are in that position
+is not predictable from the fact that a benchmark uses real molecules, so it has
+to be checked per benchmark rather than argued.
 
 This is the point at which the first two questions meet. A model-blind rule
 gives a floor that any attributor comparison on a benchmark has to clear before

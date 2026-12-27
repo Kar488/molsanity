@@ -245,6 +245,30 @@ MANIFEST: dict[str, DatasetSpec] = {
                "the arm that could replicate the central claim on data we did "
                "not construct."),
     ),
+    "AlkaneCarbonyl": DatasetSpec(
+        name="AlkaneCarbonyl",
+        tier=1,
+        task="graph-classification",
+        source=("GraphXAI real_world (Sanchez-Lengeling et al., NeurIPS 2020; "
+                "repackaged by Agarwal et al. 2023)"),
+        licence="MIT (GraphXAI)",
+        loader="graphxai_mol",
+        has_ground_truth=True,
+        extras={"graphxai_class": "AlkaneCarbonyl", "max_graphs": 1000,
+                "seed": 0, "balance": True},
+        notes=("The third of GraphXAI's real-molecule keys, labelled by the "
+               "joint presence of an unbranched alkane chain and a carbonyl. "
+               "The loader has been able to read it since GraphXAI was cloned "
+               "from source, but it carried no spec, so every sweep that named "
+               "it failed with 'Unknown dataset' and the model-blind floor was "
+               "reported on six keys rather than seven. The conjunction makes "
+               "it the companion to FluorideCarbonyl rather than to Benzene: a "
+               "chain is not a conspicuous substructure the way a ring is, so "
+               "a ring-membership rule should not reproduce this key. Whether "
+               "some other model-blind rule does is the question the floor "
+               "measurement answers, and it is a question the ring result on "
+               "Benzene makes worth asking."),
+    ),
     # ---- Tier 2: real molecular property prediction -------------------------
     # ---- Real measured ADMET endpoints, deliberately WITHOUT a key ---------
     # Peer review objected that every ground-truth arm here labels a single

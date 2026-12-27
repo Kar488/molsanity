@@ -830,8 +830,20 @@ def macros():
         add("blindSurveyThreshold", f"{_thr:.2f}")
         add("blindSurveyNScored", str(len(_scored)))
         add("blindSurveyNAnswered", str(len(_ans)))
-        add("blindSurveyNBlocked",
-            str(sum(1 for d in _BF["datasets"] if "baselines" not in d)))
+        # The count alone produced "1 benchmarks" in a caption once the
+        # AlkaneCarbonyl spec landed and the blocked set fell from two to one.
+        # Emit the whole phrase, named, so it agrees with itself whatever the
+        # count becomes.
+        _blocked = [d["dataset"] for d in _BF["datasets"]
+                    if "baselines" not in d]
+        add("blindSurveyNBlocked", str(len(_blocked)))
+        add("blindSurveyBlockedPhrase",
+            "no benchmark in the baseline sweep is unloadable" if not _blocked
+            else (tex(_blocked[0]) + " is named in the baseline sweep but is "
+                  "not loadable as a dataset" if len(_blocked) == 1
+                  else (_andlist([tex(b) for b in _blocked]) +
+                        " are named in the baseline sweep but are not loadable "
+                        "as datasets")))
         # Named individually, because which benchmark fails matters more than
         # how many do: a planted synthetic key failing is expected, a real
         # molecular benchmark failing is the finding.

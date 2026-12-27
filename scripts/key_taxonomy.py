@@ -88,11 +88,14 @@ KEYS: list[dict] = [
         "label_asserts": "atoms of a benzene ring",
         "model_predicts": "presence of a benzene ring",
         "same_quantity": "yes",
-        "note": "GraphXAI. Not loadable in this environment, so its baseline "
-                "answerability is untested here; a ring detector would plausibly "
-                "answer it as it answers SynthMotifs, and that is a prediction, "
-                "not a result.",
-        "evidence": "molsanity/data/datasets.py (DatasetBlocked path)",
+        "note": "GraphXAI. An earlier version of this file recorded the key as "
+                "unloadable and predicted that a ring detector would answer it "
+                "as it answers SynthMotifs, marking that a prediction rather "
+                "than a result. With GraphXAI installed from a source checkout "
+                "the key loads and the prediction is confirmed: ring "
+                "membership reaches 0.803 AUROC over 500 molecules without "
+                "consulting any model.",
+        "evidence": "results/baseline_floor.json",
     },
     {
         "key": "FluorideCarbonyl",
@@ -100,8 +103,28 @@ KEYS: list[dict] = [
         "label_asserts": "atoms of a fluoride or carbonyl group",
         "model_predicts": "presence of that group",
         "same_quantity": "yes",
-        "note": "GraphXAI, same blocked status as Benzene.",
-        "evidence": "molsanity/data/datasets.py (DatasetBlocked path)",
+        "note": "GraphXAI. Loadable since the source checkout, and unlike "
+                "Benzene no model-blind rule reaches the threshold on it: the "
+                "best scores 0.497 over 500 molecules, at chance. A "
+                "conjunction of two small groups is not what a ring detector "
+                "or a degree counter finds.",
+        "evidence": "results/baseline_floor.json",
+    },
+    {
+        "key": "AlkaneCarbonyl",
+        "provenance": "planted",
+        "label_asserts": "atoms of an unbranched alkane chain and a carbonyl",
+        "model_predicts": "joint presence of both groups",
+        "same_quantity": "yes",
+        "note": "The third GraphXAI real-molecule key. It carried no dataset "
+                "spec until 2026-12-27, so every sweep that named it failed "
+                "with 'Unknown dataset' and the floor was reported on six keys "
+                "rather than seven. Measured now: the best model-blind rule "
+                "reaches 0.498 over 375 molecules, at chance. Together with "
+                "FluorideCarbonyl this bounds the Benzene result: a blind rule "
+                "answers a key shaped like a ring, and does not answer the two "
+                "keys that are conjunctions.",
+        "evidence": "results/baseline_floor.json",
     },
     {
         "key": "CrippenLogP",

@@ -152,13 +152,32 @@
     },
     {
       "dataset": "AlkaneCarbonyl",
-      "error": "KeyError: \"Unknown dataset 'AlkaneCarbonyl'. Known: ['BA-2Motifs', 'BACE', 'BBBP', 'Benzene', 'ClinTox', 'CrippenLogP', 'DILI', 'ESOL', 'FluorideCarbonyl', 'FreeSolv', 'Lipophilicity', 'MUTAG', 'MolMotif', 'MolMotifHard', 'OpenADMET-Caco2-Efflux', 'OpenADMET-Caco2-Papp', 'OpenADMET-HLM', 'OpenADMET-KSOL', 'OpenADMET-LogD', 'OpenADMET-MLM', 'SIDER', 'ShapeGGen', 'ShapeGGenT0', 'ShapeGGenT1', 'ShapeGGenT2', 'ShapeGGenT3', 'SynthMotifs', 'SynthMotifsXL', 'Tox21', 'hERG']\"",
-      "traceback": "Traceback (most recent call last):\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 146, in main\n    row = score_dataset(name, args.limit, args.seed)\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 73, in score_dataset\n    ld = load_dataset(name)\n  File \"/home/user/molsanity/molsanity/data/datasets.py\", line 918, in load_dataset\n    spec = get_spec(name)\nKeyError: \"Unknown dataset 'AlkaneCarbonyl'. Known: ['BA-2Motifs', 'BACE', 'BBBP', 'Benzene', 'ClinTox', 'CrippenLogP', 'DILI', 'ESOL', 'FluorideCarbonyl', 'FreeSolv', 'Lipophilicity', 'MUTAG', 'MolMotif', 'MolMotifHard', 'OpenADMET-Caco2-Efflux', 'OpenADMET-Caco2-Papp', 'OpenADMET-HLM', 'OpenADMET-KSOL', 'OpenADMET-LogD', 'OpenADMET-MLM', 'SIDER', 'ShapeGGen', 'ShapeGGenT0', 'ShapeGGenT1', 'ShapeGGenT2', 'ShapeGGenT3', 'SynthMotifs', 'SynthMotifsXL', 'Tox21', 'hERG']\"\n"
+      "n_graphs_seen": 750,
+      "baselines": {
+        "Degree": {
+          "auroc": 0.2796808906742657,
+          "n_graphs": 375
+        },
+        "Random": {
+          "auroc": 0.4980400330209007,
+          "n_graphs": 375
+        },
+        "RingMembership": {
+          "auroc": 0.18781471655206022,
+          "n_graphs": 375
+        }
+      },
+      "graphs_with_a_usable_key": 375,
+      "labelled_atoms": 1606,
+      "total_atoms": 16221,
+      "labelled_fraction": 0.09900745946612416,
+      "best_baseline_auroc": 0.4980400330209007,
+      "key_answered_by_baseline": false
     },
     {
       "dataset": "AZ-SoM",
-      "error": "KeyError: \"Unknown dataset 'AZ-SoM'. Known: ['BA-2Motifs', 'BACE', 'BBBP', 'Benzene', 'ClinTox', 'CrippenLogP', 'DILI', 'ESOL', 'FluorideCarbonyl', 'FreeSolv', 'Lipophilicity', 'MUTAG', 'MolMotif', 'MolMotifHard', 'OpenADMET-Caco2-Efflux', 'OpenADMET-Caco2-Papp', 'OpenADMET-HLM', 'OpenADMET-KSOL', 'OpenADMET-LogD', 'OpenADMET-MLM', 'SIDER', 'ShapeGGen', 'ShapeGGenT0', 'ShapeGGenT1', 'ShapeGGenT2', 'ShapeGGenT3', 'SynthMotifs', 'SynthMotifsXL', 'Tox21', 'hERG']\"",
-      "traceback": "Traceback (most recent call last):\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 146, in main\n    row = score_dataset(name, args.limit, args.seed)\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 73, in score_dataset\n    ld = load_dataset(name)\n  File \"/home/user/molsanity/molsanity/data/datasets.py\", line 918, in load_dataset\n    spec = get_spec(name)\nKeyError: \"Unknown dataset 'AZ-SoM'. Known: ['BA-2Motifs', 'BACE', 'BBBP', 'Benzene', 'ClinTox', 'CrippenLogP', 'DILI', 'ESOL', 'FluorideCarbonyl', 'FreeSolv', 'Lipophilicity', 'MUTAG', 'MolMotif', 'MolMotifHard', 'OpenADMET-Caco2-Efflux', 'OpenADMET-Caco2-Papp', 'OpenADMET-HLM', 'OpenADMET-KSOL', 'OpenADMET-LogD', 'OpenADMET-MLM', 'SIDER', 'ShapeGGen', 'ShapeGGenT0', 'ShapeGGenT1', 'ShapeGGenT2', 'ShapeGGenT3', 'SynthMotifs', 'SynthMotifsXL', 'Tox21', 'hERG']\"\n"
+      "error": "KeyError: \"Unknown dataset 'AZ-SoM'. Known: ['AlkaneCarbonyl', 'BA-2Motifs', 'BACE', 'BBBP', 'Benzene', 'ClinTox', 'CrippenLogP', 'DILI', 'ESOL', 'FluorideCarbonyl', 'FreeSolv', 'Lipophilicity', 'MUTAG', 'MolMotif', 'MolMotifHard', 'OpenADMET-Caco2-Efflux', 'OpenADMET-Caco2-Papp', 'OpenADMET-HLM', 'OpenADMET-KSOL', 'OpenADMET-LogD', 'OpenADMET-MLM', 'SIDER', 'ShapeGGen', 'ShapeGGenT0', 'ShapeGGenT1', 'ShapeGGenT2', 'ShapeGGenT3', 'SynthMotifs', 'SynthMotifsXL', 'Tox21', 'hERG']\"",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 146, in main\n    row = score_dataset(name, args.limit, args.seed)\n  File \"/home/user/molsanity/scripts/baseline_floor.py\", line 73, in score_dataset\n    ld = load_dataset(name)\n  File \"/home/user/molsanity/molsanity/data/datasets.py\", line 918, in load_dataset\n    spec = get_spec(name)\nKeyError: \"Unknown dataset 'AZ-SoM'. Known: ['AlkaneCarbonyl', 'BA-2Motifs', 'BACE', 'BBBP', 'Benzene', 'ClinTox', 'CrippenLogP', 'DILI', 'ESOL', 'FluorideCarbonyl', 'FreeSolv', 'Lipophilicity', 'MUTAG', 'MolMotif', 'MolMotifHard', 'OpenADMET-Caco2-Efflux', 'OpenADMET-Caco2-Papp', 'OpenADMET-HLM', 'OpenADMET-KSOL', 'OpenADMET-LogD', 'OpenADMET-MLM', 'SIDER', 'ShapeGGen', 'ShapeGGenT0', 'ShapeGGenT1', 'ShapeGGenT2', 'ShapeGGenT3', 'SynthMotifs', 'SynthMotifsXL', 'Tox21', 'hERG']\"\n"
     },
     {
       "dataset": "CrippenLogP",
@@ -185,6 +204,6 @@
       "key_answered_by_baseline": false
     }
   ],
-  "n_datasets_scored": 7,
+  "n_datasets_scored": 8,
   "n_keys_answered_by_baseline": 2
 }

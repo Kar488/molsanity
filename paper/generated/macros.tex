@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{15}
 \newcommand{\archiveArmsNotInTag}{\texttt{attention}, \texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{mmp\_shift}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{345}
+\newcommand{\archiveNCommitsSinceTag}{346}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -31,7 +31,8 @@
 \newcommand{\revisionNArmsNotInTag}{0}
 \newcommand{\revisionArmsNotInTag}{}
 \newif\ifHasRevisionCommitsSinceTag
-\HasRevisionCommitsSinceTagfalse
+\HasRevisionCommitsSinceTagtrue
+\newcommand{\revisionNCommitsSinceTag}{1}
 \newif\ifHasRevisionTagGap
 \HasRevisionTagGapfalse
 \newif\ifHasRevisionTag
@@ -190,9 +191,10 @@
 \newif\ifHasBaselineSurvey
 \HasBaselineSurveytrue
 \newcommand{\blindSurveyThreshold}{0.70}
-\newcommand{\blindSurveyNScored}{6}
+\newcommand{\blindSurveyNScored}{7}
 \newcommand{\blindSurveyNAnswered}{2}
-\newcommand{\blindSurveyNBlocked}{2}
+\newcommand{\blindSurveyNBlocked}{1}
+\newcommand{\blindSurveyBlockedPhrase}{AZ-SoM is named in the baseline sweep but is not loadable as a dataset}
 \newcommand{\blindBestSynthMotifs}{1.000}
 \newcommand{\blindRuleSynthMotifs}{RingMembership}
 \newcommand{\blindKeyedSynthMotifs}{1,000}
@@ -208,6 +210,9 @@
 \newcommand{\blindBestFluorideCarbonyl}{0.497}
 \newcommand{\blindRuleFluorideCarbonyl}{Degree}
 \newcommand{\blindKeyedFluorideCarbonyl}{500}
+\newcommand{\blindBestAlkaneCarbonyl}{0.498}
+\newcommand{\blindRuleAlkaneCarbonyl}{Degree}
+\newcommand{\blindKeyedAlkaneCarbonyl}{375}
 \newcommand{\blindBestCrippenLogP}{0.505}
 \newcommand{\blindRuleCrippenLogP}{RingMembership}
 \newcommand{\blindKeyedCrippenLogP}{600}

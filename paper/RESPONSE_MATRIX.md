@@ -669,10 +669,18 @@ Listed as a sceptical reviewer would, worst first.
    section no longer tells a reader to take the head of a branch, which moves.
    What remains for the author is the Zenodo deposit of the new tag, which
    needs their account.
-3. **The model-blind floor is measured on six of nine keys.** AlkaneCarbonyl and
-   AZ-SoM are named in the sweep's candidate list but are not registered
-   datasets, and MUTAG carries no mask that resolves to single atoms. The
-   finding is stated for the keys where it was measured and not generalised.
+3. **The model-blind floor is measured on seven of ten keys; one candidate
+   remains unregistered.** AlkaneCarbonyl was named in the sweep's candidate
+   list and failed with "Unknown dataset" because the loader knew it but the
+   manifest carried no spec for it. The spec was added on 2026-12-27 and the
+   key measured: 375 molecules carry a usable mask and the best model-blind
+   rule reaches 0.498, at chance. Every pre-existing value in
+   `results/baseline_floor.json` is unchanged by the re-run. AZ-SoM is still
+   not a registered dataset, and MUTAG carries no mask that resolves to single
+   atoms. The new measurement also bounds the Benzene result rather than
+   extending it: the two keys that label conjunctions are both at chance, so
+   what a blind rule answers is a key shaped like the rule, not a real-molecule
+   benchmark as such. The paper now says that.
 4. **The residual architecture gap has no attributed cause.** Matching on
    accuracy and calibration narrows the median explanation gap by 27%. What
    accounts for the remaining 0.068 is not established, and the manuscript says

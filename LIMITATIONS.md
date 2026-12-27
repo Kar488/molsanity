@@ -3059,3 +3059,26 @@ Two caveats stand:
   each file name is a function of the partition digest. Held-out accuracy ranges
   from 0.85 (GCN) to 1.00 (GINE). They are a different training run from the
   main sweep's and are not interchangeable with it.
+
+## AlkaneCarbonyl was unmeasured because of a missing spec, not a missing capability 2026-12-27
+
+The model-blind floor was reported on six answer keys. One of the three
+absentees, AlkaneCarbonyl, was absent for a reason that reflects badly on the
+audit rather than on the data: `molsanity/data/datasets.py` has registered its
+GraphXAI module since the loader was written, and `molsanity/data/manifest.py`
+carried no `DatasetSpec` for it, so `load_dataset("AlkaneCarbonyl")` raised
+`KeyError: Unknown dataset`. The sweep recorded that as a blocked cell and
+carried on, which is the correct behaviour under Hard Rule 4 and also the reason
+nobody looked at it for months: a blocked cell reads the same whether the data
+is gated, the dependency is missing, or the audit forgot to register something
+it could already read.
+
+The spec is now there and the key is measured: 750 graphs, 375 with a usable
+mask, best model-blind AUROC 0.498. Every value already in
+`results/baseline_floor.json` is bit-identical after the re-run, so the new
+number is an addition and not a revision.
+
+Two caveats stand. AZ-SoM is still not a registered dataset and its floor is
+still unmeasured. And MUTAG carries no mask that resolves to single atoms, so
+there is nothing for a per-atom baseline to score there; that is a property of
+the benchmark, not a gap in this sweep.

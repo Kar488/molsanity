@@ -268,6 +268,45 @@ def macros():
         add_flag("HasArchiveCommitsSinceTag", False)
         add_flag("HasArchiveTagMeasurement", False)
 
+    # The tag above is keyed to the Zenodo deposit of the earlier submission and
+    # must not be moved. A reviewer who wants to reproduce THIS revision needs an
+    # immutable revision to check out, and "the head of the branch" is not one:
+    # it moves. A second tag is cut for this revision, and the same measurement
+    # runs against it so the manuscript cannot claim a coverage it does not have.
+    try:
+        import subprocess as _sp2
+
+        _rtag = "v2.0.0-jcim-revision"
+        _rl = _sp2.run(["git", "ls-tree", "-r", "--name-only", _rtag, "--",
+                        "results/artifacts"],
+                       cwd=D.REPO, capture_output=True, text=True, timeout=60)
+        if _rl.returncode != 0:
+            raise RuntimeError(_rl.stderr.strip()[:200] or "tag not present")
+        _rin = {q.split("/")[2] for q in _rl.stdout.split() if q.count("/") >= 3}
+        _rdisk = {q.name for q in (D.REPO / "results" / "artifacts").iterdir()
+                  if q.is_dir() and q.name != "checkpoints"}
+        _rmiss = sorted(_rdisk - _rin)
+        add("revisionTag", r"\texttt{" + tex(_rtag) + "}")
+        add("revisionNArmsInTag", len(_rdisk & _rin))
+        add("revisionNArmsNotInTag", len(_rmiss))
+        add("revisionArmsNotInTag",
+            _andlist([r"\texttt{" + tex(a) + "}" for a in _rmiss]))
+        _rc = _sp2.run(["git", "rev-list", "--count", f"{_rtag}..HEAD"],
+                       cwd=D.REPO, capture_output=True, text=True, timeout=60)
+        _n = int(_rc.stdout.strip()) if _rc.returncode == 0 and \
+            _rc.stdout.strip().isdigit() else None
+        add_flag("HasRevisionCommitsSinceTag", _n is not None and _n > 0)
+        if _n:
+            add("revisionNCommitsSinceTag", _n)
+        add_flag("HasRevisionTagGap", bool(_rmiss))
+        add_flag("HasRevisionTag", True)
+    except Exception as exc:  # noqa: BLE001
+        print(f"  revision-tag macros unavailable "
+              f"({type(exc).__name__}: {exc})")
+        add_flag("HasRevisionTag", False)
+        add_flag("HasRevisionTagGap", False)
+        add_flag("HasRevisionCommitsSinceTag", False)
+
     led = COV["ledger"]
     add("nDone", led["done"])
     add("nFailed", led["failed"])

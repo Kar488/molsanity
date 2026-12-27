@@ -3082,12 +3082,24 @@ the crossed design, the signed-oracle arm, the GraphMask revalidation and
 which is to say most of what this paper claims
 beyond the main sweep.\ifHasArchiveCommitsSinceTag{} There are
 \archiveNCommitsSinceTag{} commits between that tag and the revision these pages
-were typeset from.\fi{} A reader who wants the state behind the numbers here
-should take the head of the repository until a tag is cut at submission; the
-existing tag is kept unrenamed because the Zenodo deposit is keyed to it. The
+were typeset from.\fi{} That tag is kept unmoved because the Zenodo deposit of
+the earlier submission is keyed to it. The
 number of arms it is missing is computed by \texttt{make\_\-tables.py} from
 \texttt{git ls-tree} on each build, so this sentence cannot silently go
 stale.\else{} Its tree holds every artifact arm this manuscript reads.\fi
+\fi
+\ifHasRevisionTag
+The state behind the numbers in these pages is tagged \revisionTag{}. The same
+measurement runs against it: of the \archiveNArms{} artifact arms on disk,
+\revisionNArmsInTag{} are in its tree\ifHasRevisionTagGap{} and
+\revisionNArmsNotInTag{} are not, \revisionArmsNotInTag{}\fi.
+\ifHasRevisionCommitsSinceTag{} The \revisionNCommitsSinceTag{} commits after it
+regenerate this manuscript against the tag and change no result.\fi{} A reader
+reproducing this paper should check out that tag rather than the head of the
+branch, which moves.
+\else
+No tag has yet been cut for this revision, so there is no immutable revision to
+check out for the numbers in these pages.
 \fi
 The run was on Python~\runPython{} with
 torch~\runTorch{}, PyTorch Geometric~\runPyG{}, RDKit~\runRDKit{},

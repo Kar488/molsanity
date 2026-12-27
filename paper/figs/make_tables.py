@@ -667,6 +667,46 @@ def macros():
         if trains:
             trains.sort()
             add("trainMedian", f"{trains[len(trains) // 2]:.0f}")
+    # --- the clustered re-analysis of the transfer test (R1.5) -------------
+    # The registered test treats 120 arms as independent. They are 4 datasets x
+    # 5 backbones x 6 attributors, so the prose has to be able to quote what
+    # respecting that design does to the uncertainty.
+    _cl_path = HERE.parents[1] / "results" / "transfer_clustering.json"
+    add_flag("HasTransferClustering", _cl_path.exists())
+    if _cl_path.exists():
+        import json as _json
+        _CL = _json.loads(_cl_path.read_text(encoding="utf-8"))
+        add("clusterPooledRho", f"{_CL['pooled_rho_recomputed']:+.3f}")
+        for _k, _tag in (("dataset", "Dataset"), ("backbone", "Backbone")):
+            _b = _CL["cluster_bootstrap_95ci"].get(_k)
+            if _b:
+                add(f"cluster{_tag}CiLo", f"{_b['ci_lo']:+.3f}")
+                add(f"cluster{_tag}CiHi", f"{_b['ci_hi']:+.3f}")
+            _p = _CL["cluster_permutation"].get(_k)
+            if _p:
+                add(f"cluster{_tag}PermP", f"{_p['p_one_tailed']:.4f}")
+                add(f"cluster{_tag}PermN", str(_p["n_permutations"]))
+                add(f"cluster{_tag}PermFloor",
+                    f"{1.0 / _p['n_permutations']:.4f}")
+        _nb = _CL["naive_bootstrap_95ci"]
+        add("clusterNaiveCiLo", f"{_nb['ci_lo']:+.3f}")
+        add("clusterNaiveCiHi", f"{_nb['ci_hi']:+.3f}")
+        for _k, _tag in (("dataset", "Dataset"), ("backbone", "Backbone"),
+                         ("attributor", "Attributor")):
+            _w = _CL["within_cluster"][_k]
+            add(f"within{_tag}MedianRho", f"{_w['median_rho']:+.3f}")
+            add(f"within{_tag}NPos", str(_w["n_positive"]))
+            add(f"within{_tag}NGroups", str(_w["n_groups"]))
+        _loo = _CL["leave_one_dataset_out"]
+        _vals = [v["rho_without"] for v in _loo.values()
+                 if v["rho_without"] is not None]
+        add("clusterLooMin", f"{min(_vals):+.3f}")
+        add("clusterLooMax", f"{max(_vals):+.3f}")
+        _ds = _CL["within_cluster"]["dataset"]["groups"]
+        _flat = sorted(_ds.items(), key=lambda kv: abs(kv[1]["rho"] or 0))[0]
+        add("withinDatasetFlattest", tex(_flat[0]))
+        add("withinDatasetFlattestRho", f"{_flat[1]['rho']:+.3f}")
+
     paired = per_cell          # _paired_cells already keeps only paired cells
     add_flag("HasPooledMolecular", len(paired) >= 8)
     if len(paired) >= 8:
@@ -3650,6 +3690,19 @@ def macros():
         add("transferOutcome", tex(_TR["outcome"]))
         add("transferParents",
             str(len({a["dataset"] for a in _TR["arms"]})))
+        # An arm is a (dataset, backbone, attributor) combination, so the arm
+        # count is the product of these three -- not a count of datasets. The
+        # manuscript states that product explicitly, which needs all three.
+        add("transferAttributors",
+            str(len({a["attributor"] for a in _TR["arms"]})))
+        # How many other arms each arm shares a dataset/backbone/attributor
+        # with: the manuscript quotes these to say plainly that the arms are
+        # not independent experiments.
+        _nt = len(_TR["arms"])
+        for _k, _nm in (("dataset", "Dataset"), ("backbone", "Backbone"),
+                        ("attributor", "Attributor")):
+            _lev = len({a[_k] for a in _TR["arms"]})
+            add(f"transferArmsPer{_nm}", str(_nt // _lev - 1) if _lev else "0")
         add("transferMeasurable", str(_TR["n_arms_target_measurable"]))
         add("transferFloor", f"{_TR['target_measurable_floor']:.2f}")
         add("transferGtMax", f"{_TR['gt_random_max']:.3f}")

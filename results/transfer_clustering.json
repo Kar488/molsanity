@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "n_arms": 120,
+  "design": {
+    "dataset": 4,
+    "backbone": 5,
+    "attributor": 6
+  },
+  "design_members": {
+    "dataset": [
+      "ShapeGGenT0",
+      "ShapeGGenT1",
+      "ShapeGGenT2",
+      "ShapeGGenT3"
+    ],
+    "backbone": [
+      "AttentiveFP",
+      "GAT",
+      "GCN",
+      "GINE",
+      "MPNN"
+    ],
+    "attributor": [
+      "GNNExplainer",
+      "GuidedBackprop",
+      "InputXGradient",
+      "IntegratedGradients",
+      "PGExplainer",
+      "Saliency"
+    ]
+  },
+  "arms_are_not_independent": "120 arms are 4 datasets x 5 backbones x 6 attributors; every arm shares its dataset with 29 others",
+  "registered": {
+    "rho": 0.2860932855515737,
+    "p_one_tailed": 0.0007683147454673208,
+    "outcome": "confirmed",
+    "note": "as pre-registered, treating the 120 arms as independent"
+  },
+  "pooled_rho_recomputed": 0.28609328555157376,
+  "within_cluster": {
+    "dataset": {
+      "groups": {
+        "ShapeGGenT0": {
+          "n": 30,
+          "rho": 0.3622607921673342
+        },
+        "ShapeGGenT1": {
+          "n": 30,
+          "rho": 0.4437027147307521
+        },
+        "ShapeGGenT2": {
+          "n": 30,
+          "rho": 0.3368936359590565
+        },
+        "ShapeGGenT3": {
+          "n": 30,
+          "rho": -0.022696929238985315
+        }
+      },
+      "median_rho": 0.34957721406319536,
+      "n_positive": 3,
+      "n_groups": 4
+    },
+    "backbone": {
+      "groups": {
+        "AttentiveFP": {
+          "n": 24,
+          "rho": 0.43902439024390244
+        },
+        "GAT": {
+          "n": 24,
+          "rho": 0.2373913043478261
+        },
+        "GCN": {
+          "n": 24,
+          "rho": -0.09826086956521739
+        },
+        "GINE": {
+          "n": 24,
+          "rho": 0.21913043478260869
+        },
+        "MPNN": {
+          "n": 24,
+          "rho": 0.6521739130434783
+        }
+      },
+      "median_rho": 0.2373913043478261,
+      "n_positive": 4,
+      "n_groups": 5
+    },
+    "attributor": {
+      "groups": {
+        "GNNExplainer": {
+          "n": 20,
+          "rho": 0.3744360902255639
+        },
+        "GuidedBackprop": {
+          "n": 20,
+          "rho": 0.02556390977443609
+        },
+        "InputXGradient": {
+          "n": 20,
+          "rho": -0.0481203007518797
+        },
+        "IntegratedGradients": {
+          "n": 20,
+          "rho": 0.3443609022556391
+        },
+        "PGExplainer": {
+          "n": 20,
+          "rho": 0.7954887218045112
+        },
+        "Saliency": {
+          "n": 20,
+          "rho": -0.07969924812030076
+        }
+      },
+      "median_rho": 0.18496240601503758,
+      "n_positive": 4,
+      "n_groups": 6
+    }
+  },
+  "leave_one_dataset_out": {
+    "ShapeGGenT0": {
+      "n": 90,
+      "rho_without": 0.2553629344264994
+    },
+    "ShapeGGenT1": {
+      "n": 90,
+      "rho_without": 0.2168387086152681
+    },
+    "ShapeGGenT2": {
+      "n": 90,
+      "rho_without": 0.27862564001251217
+    },
+    "ShapeGGenT3": {
+      "n": 90,
+      "rho_without": 0.38960504436871307
+    }
+  },
+  "cluster_bootstrap_95ci": {
+    "dataset": {
+      "n_draws": 3000,
+      "ci_lo": 0.07440451374412851,
+      "ci_hi": 0.4234744914971657,
+      "excludes_zero": true,
+      "clusters_resampled": 4
+    },
+    "backbone": {
+      "n_draws": 3000,
+      "ci_lo": 0.08438815634074835,
+      "ci_hi": 0.473032333398204,
+      "excludes_zero": true,
+      "clusters_resampled": 5
+    }
+  },
+  "naive_bootstrap_95ci": {
+    "n_draws": 3000,
+    "ci_lo": 0.10268291327423792,
+    "ci_hi": 0.4498756443567548,
+    "note": "resamples ARMS, which is the interval the registered test implies"
+  },
+  "cluster_permutation": {
+    "dataset": {
+      "n_permutations": 24,
+      "n_at_least_observed": 9,
+      "p_one_tailed": 0.375,
+      "exact": true,
+      "limit": "only 4 clusters, so the smallest attainable p is 0.0417"
+    },
+    "backbone": {
+      "n_permutations": 120,
+      "n_at_least_observed": 1,
+      "p_one_tailed": 0.008333333333333333,
+      "exact": true,
+      "limit": "only 5 clusters, so the smallest attainable p is 0.0083"
+    }
+  }
+}

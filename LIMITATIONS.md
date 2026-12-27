@@ -2982,3 +2982,19 @@ The decision not to spend the compute is a judgement, and it rests on the key ra
 than the method: the only panel available is one a model-blind ring-membership rule
 answers at AUROC 1.000, so a further method scored on it could not be distinguished
 from that baseline whatever it returned.
+
+### "Arm" meant three different things, and one headline count was misread 2026-12-27
+
+The manuscript used "arm" for a (dataset, backbone, attributor) combination (the
+120 transfer arms), for a dataset (leave-one-out, the pooled macros), and
+for a named experiment sweep (the archive), without defining it anywhere. A
+definition added earlier in this revision asserted the dataset meaning for all of
+them, which was wrong and would have told a reader the 120 arms were
+120 datasets. All three are now defined in the Notation section, the
+sensitivity check is named leave-one-dataset-out for what it drops, and the arm count
+is written out as its product.
+
+The statistical consequence is reported rather than absorbed: the registered
+transfer p-value assumed independence the design does not have, and with
+4 datasets no dataset-level test on this data could reach it.
+The relationship itself survives the re-analysis; its stated precision does not.

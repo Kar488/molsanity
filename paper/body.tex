@@ -318,13 +318,7 @@ metric on the faithfulness side signals it.
 \includegraphics[width=\textwidth]{figs/fig_overview.pdf}
 \caption{\textbf{What MolSanity does, and the asymmetry it is built around.}
 The sweep produces one \emph{cell} --- a (dataset, backbone, attributor, split)
-combination --- as the unit of every claim in this paper. Two further words are
-used throughout and are fixed here, since the paper otherwise leans on them
-without saying what they are: an \emph{arm} is one dataset's sweep, so
-``per-arm'' means per dataset and leave-one-arm-out drops a dataset entirely;
-a \emph{cell-run} is one execution of one cell, which differs from a cell
-because a cell may be re-run across seeds or resumed from cache, and cell-runs
-are counted only in the compute budget of \S\ref{sec:repro}. Each cell is scored
+combination --- as the unit of every claim in this paper. Each cell is scored
 on axes that ask whether the attribution describes the \emph{model}, which are
 computable wherever an attribution is, and on one axis that asks whether it
 describes the \emph{chemistry}, which needs per-atom labels and is therefore
@@ -352,6 +346,29 @@ $f_\theta$ maps $G$ to logits $f_\theta(G)\in\mathbb{R}^{C}$ (classification) or
 a scalar (regression); $t$ indexes the explained output. An \emph{attributor}
 is a map $A:(f_\theta,G,t)\mapsto a\in\mathbb{R}_{\ge0}^{|V|}$ assigning an
 \emph{importance magnitude} to every atom.
+
+Three words name the units of this study and are fixed here, because the paper
+leans on all three and they are not interchangeable. A \emph{cell} is a
+(dataset, backbone, attributor, split) combination; it is the unit of every
+claim. An \emph{arm} is a (dataset, backbone, attributor) combination with the
+split left free, so one arm contains one cell per split. A \emph{cell-run} is a
+single execution of a cell, which differs from a cell because a cell may be
+re-run across seeds or resumed from cache; cell-runs are counted only in the
+compute budget of \S\ref{sec:repro}.
+
+The distinction between an arm and a dataset matters for how the numbers in this
+paper should be read. The synthetic transfer experiment reports
+\transferArms{} arms, and those are \transferParents{} datasets $\times$
+\transferBackbones{} backbones $\times$ \transferAttributors{} attributors ---
+\emph{not} \transferArms{} independent experiments. Every arm shares its
+dataset with \transferArmsPerDataset{} others, its backbone with
+\transferArmsPerBackbone{} others and its attributor with
+\transferArmsPerAttributor{} others, so a coefficient estimated over all of them
+has far less independent information in it than its nominal sample size
+suggests. \S\ref{sec:clustering} measures that cost rather than assuming it is
+small. Where a count of \emph{datasets} is meant, this paper says datasets: the
+sensitivity check of \S\ref{sec:estimation} is leave-one-\emph{dataset}-out and
+drops every cell of one dataset.
 
 Non-negativity is a property of the quantity audited, not a convenience, and it
 is worth stating plainly because it bounds what the correctness statistics can
@@ -565,6 +582,7 @@ $\rho^{\mathrm{sel}}$ is attributable to the split rather than to a change of
 dataset or model.
 
 \subsection{Estimation and inference}
+\label{sec:estimation}
 
 Cell means are reported with $95\%$ percentile bootstrap intervals over
 molecules ($2000$ resamples, fixed seed). Attributor comparisons within a cell
@@ -580,16 +598,17 @@ multiplicity, leaning on replication across cells rather than on any single
 test. Where a statistic is undefined for a molecule it is dropped from that
 statistic's mean only, and the retained $n$ is reported alongside.
 
-\paragraph{Leave-one-arm-out} Pooled correlations in this paper are computed
-over cells drawn from a handful of ground-truth datasets, and cells from one
-dataset are not independent of each other. A pooled coefficient can therefore
-be carried by a single arm. Wherever one is reported we also refit it
-$\nArms{}$ times, each time omitting all cells of one dataset, and report how
+\paragraph{Leave-one-dataset-out} Pooled correlations in this paper are
+computed over cells drawn from a handful of ground-truth datasets, and cells
+from one dataset are not independent of each other. A pooled coefficient can
+therefore be carried by a single dataset. Wherever one is reported we also refit
+it $\nArms{}$ times, each time omitting all cells of one dataset, and report how
 many of those refits remain significant at $p<0.05$ --- written
 $k/\nArms{}$ throughout --- together with any refit that changes the sign. This
-is a sensitivity check on which arm drives an estimate, not a correction for
-dependence between cells, and it cannot rescue an estimate that only one arm
-supports: it is designed to \emph{expose} that case.
+is a sensitivity check on which dataset drives an estimate, not a correction for
+dependence between cells, and it cannot rescue an estimate that only one dataset
+supports: it is designed to \emph{expose} that case. \S\ref{sec:clustering}
+carries the correction this check is not.
 
 \paragraph{One- or two-sided} The paired tests comparing a faithfulness
 metric's chosen attributor against the ground-truth-best one admit a
@@ -1878,7 +1897,7 @@ study has not audited is unpredictable, and that --- not a pooled point estimate
 
 What the data do establish is narrower and sufficient for the practical point:
 no pooled coefficient here can be carried to a new cell. $\nLooSurvive{}$ of
-the $\nLooTotal{}$ leave-one-arm-out refits survive at $p<0.05$, and dropping a
+the $\nLooTotal{}$ leave-one-dataset-out refits survive at $p<0.05$, and dropping a
 single arm reverses the sign (Figure~\ref{fig:lead}c). Whether the arms truly
 differ or the estimate is merely too imprecise to pin down, a reader who
 quotes one number for ``the'' faithfulness--correctness relationship is
@@ -2745,7 +2764,7 @@ $+\pooledIndRho{}$ in distribution and $\pooledShiftRho{}$ under shift over
 $\nPooledCells{}$ cells, neither significant, and its two baselines disagree in
 sign in distribution; Fidelity$+$ and the characterisation score reach
 $+\sensFidShiftRho{}$ and $+\sensCharShiftRho{}$ under shift on the same cells
-and survive every leave-one-arm-out refit. We therefore make no claim that
+and survive every leave-one-dataset-out refit. We therefore make no claim that
 faithfulness in general carries no information about correctness, and a
 sharper claim in its place: the verdict a practitioner reaches is decided by a
 metric choice that is seldom reported, so an audit must vary the metric as it
@@ -2920,6 +2939,64 @@ none of them answers one of the three questions above. Each is referenced
 from the section it supports. Nothing here has been shortened or restated:
 the text is as it was computed, including the negative and degenerate
 outcomes in \S\ref{sec:negative}.
+
+\ifHasTransferClustering
+\subsection{What the clustered design costs the transfer test}
+\label{sec:clustering}
+
+The pre-registered transfer test correlates faithfulness drop against
+ground-truth drop over \transferArms{} arms and reports a one-tailed Spearman
+$\rho$. Those arms are \transferParents{} datasets $\times$
+\transferBackbones{} backbones $\times$ \transferAttributors{} attributors,
+so each one shares its dataset with \transferArmsPerDataset{} others. A
+$p$-value computed as though they were \transferArms{} independent experiments
+overstates the evidence. This section measures by how much. The registered
+result stands as registered; what follows is the uncertainty it does not carry.
+
+\emph{The relationship is not an artefact of pooling.} Refitting inside each
+dataset gives a median $\rho$ of \withinDatasetMedianRho{}, positive in
+\withinDatasetNPos{} of \withinDatasetNGroups{} datasets; inside each backbone
+\withinBackboneMedianRho{}, positive in \withinBackboneNPos{} of
+\withinBackboneNGroups{}; inside each attributor \withinAttributorMedianRho{},
+positive in \withinAttributorNPos{} of \withinAttributorNGroups{}. Dropping any
+one dataset entirely leaves the pooled coefficient between \clusterLooMin{} and
+\clusterLooMax{}, so no single dataset carries it. A relationship that exists
+only between clusters and inside none of them would show the opposite pattern.
+
+\emph{But it is heterogeneous, and one dataset shows nothing.} On
+\withinDatasetFlattest{} the coefficient is \withinDatasetFlattestRho{} --- flat.
+The pooled number is an average over datasets that do not agree, and the same is
+true across attributors, where it is positive in only
+\withinAttributorNPos{} of \withinAttributorNGroups{}.
+
+\emph{The interval widens once the design is respected.} Resampling whole
+datasets with replacement gives a 95\% interval of
+$[\clusterDatasetCiLo{}, \clusterDatasetCiHi{}]$, and resampling whole backbones
+$[\clusterBackboneCiLo{}, \clusterBackboneCiHi{}]$, against
+$[\clusterNaiveCiLo{}, \clusterNaiveCiHi{}]$ when arms are resampled
+individually as the registered test implies. All three exclude zero; the
+clustered ones are wider, which is the cost of the dependence.
+
+\emph{The registered $p$-value is the claim that does not survive.} Permuting
+whole datasets against each other --- the null that keeps each dataset's internal
+structure intact --- gives $p=\clusterDatasetPermP{}$ over the
+\clusterDatasetPermN{} available orderings. That is not a small number, and it
+cannot be: with \transferParents{} datasets the smallest attainable $p$ is
+\clusterDatasetPermFloor{}, so no arrangement of these data could have produced
+the registered $p$ at the dataset level. Permuting whole backbones, where
+\clusterBackbonePermN{} orderings are available, gives
+$p=\clusterBackbonePermP{}$.
+
+\emph{What this licenses, and what it does not.} The evidence for the
+relationship is the within-dataset refits and the clustered intervals, not the
+registered $p$-value, which assumed an independence the design does not have.
+Equally, $p=\clusterDatasetPermP{}$ at the dataset level is \emph{not} evidence
+that the relationship is absent: a test with \clusterDatasetPermN{} possible
+outcomes has almost no power, and failing to reject with it says nothing. The
+honest summary is that the effect is real within most datasets, absent in one,
+and estimated with \transferParents{} datasets' worth of independent
+information rather than \transferArms{}.
+\fi{}
 
 \subsection{Gating to the molecules the model actually reads}
 \label{sec:gatestability}
@@ -3374,7 +3451,7 @@ the spread swamps the central tendency, and averaging over it produces a number
 that describes none of the five arms.
 
 \ifHasLeaveOneOut
-Leave-one-arm-out makes the same point quantitatively, and it is the first
+Leave-one-dataset-out makes the same point quantitatively, and it is the first
 check a sceptical reader runs, so we run it. Removing each arm in turn from the
 shift pool: without MUTAG the correlation is $+\looMutRho{}$
 ($p=\looMutP{}$, $n=\nLooMut{}$) --- the sign reverses; without \molDataset{},
@@ -3469,7 +3546,7 @@ metric and one backbone.} \textbf{(a)} The pooled
 faithfulness--correctness correlation of \S\ref{sec:fnotc}, recomputed under
 every faithfulness metric the audit records, on the same $\sensFidShiftN{}$
 cells of the same $\nArms{}$ ground-truth arms. Filled markers are
-significant at $p<0.05$ \emph{and} survive every leave-one-arm-out refit;
+significant at $p<0.05$ \emph{and} survive every leave-one-dataset-out refit;
 open markers are not, and the annotation gives the surviving refits out of
 $\nArms{}$. Metric names in blue are this paper's own occlusion operators ---
 both show nothing, and in distribution they disagree in sign --- while the two
@@ -3515,7 +3592,7 @@ about faithfulness would commit exactly the overreach this audit is built to
 catch. The audit records $\nSensMetrics{}$ faithfulness metrics per molecule, so
 the pooled statistic of \S\ref{sec:fnotc} can simply be recomputed under each of
 them, on the same $\sensFidShiftN{}$ cells of the same $\nArms{}$ arms, with the
-same leave-one-arm-out test. Table~\ref{tab:sensitivity} is that grid, and it
+same leave-one-dataset-out test. Table~\ref{tab:sensitivity} is that grid, and it
 does not support a single verdict.
 
 The occlusion family behaves as reported. Under scaffold shift the zero-baseline
@@ -3535,7 +3612,7 @@ Two externally defined metrics behave differently. Under scaffold shift
 Fidelity$+$ reaches $+\sensFidShiftRho{}$ ($p=\sensFidShiftP{}$) and
 GraphFramEx's characterisation score $+\sensCharShiftRho{}$
 ($p=\sensCharShiftP{}$), and both survive all $\sensFidShiftLoo{}$
-leave-one-arm-out refits --- the robustness bar this paper set for itself and
+leave-one-dataset-out refits --- the robustness bar this paper set for itself and
 reported that nothing cleared. Both are positive: on these arms, under shift, a
 more faithful attributor by either of those measures does tend to localise the
 chemistry better. In distribution neither holds ($+\sensFidIndRho{}$,
@@ -3557,7 +3634,7 @@ an audit framework should report a grid rather than a figure.
 A caution on reading the two robust rows as a positive finding. They are pooled
 over cells that are not independent --- $\sensFidShiftN{}$ cells come from
 $\nArms{}$ arms, so arms contribute 9 to 10 cells each --- and the
-leave-one-arm-out test addresses which arm drives the estimate, not the
+leave-one-dataset-out test addresses which dataset drives the estimate, not the
 dependence within an arm. The paired bootstrap over arms of
 \S\ref{sec:cell} applies to these rows as much as to the occlusion ones.
 
@@ -4789,7 +4866,7 @@ ranking \emph{can} invert between backbones on a real molecular
 arm\ifHasCrossedReplication{} and \emph{can} survive on another\fi, not how
 often either happens, and further arms are the clearest next step. The same applies to the metric-sensitivity grid
 of \S\ref{sec:sensitivity}: $\sensFidShiftN{}$ cells drawn from $\nArms{}$ arms
-are not independent, and leave-one-arm-out addresses which arm drives an
+are not independent, and leave-one-dataset-out addresses which dataset drives an
 estimate, not the dependence inside one.
 
 \paragraph{Signed ground truth exists on one arm only} The signed channel of

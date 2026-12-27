@@ -296,6 +296,51 @@ Artifact: `results/gps_posthoc.json`. Interpretive note: an interim reading of
 this arm at two complete targets is corrected in LIMITATIONS.md; the five-target
 result above is the one that stands.
 
+### The 120 transfer arms are not 120 experiments (R1.5) 2026-12-27
+
+`scripts/transfer_clustering.py`, `results/transfer_clustering.json`.
+
+The pre-registered transfer test reports Spearman rho = 0.286,
+one-tailed p = 7.68e-04, over 120 arms. Those
+arms are **4 datasets x 5 backbones x
+6 attributors**, so every arm shares its dataset with 29
+others. The registered p treats them as independent and therefore overstates the
+evidence. The registered result stands as registered; this is the uncertainty it
+does not carry.
+
+| re-analysis | result |
+| --- | --- |
+| pooled rho (recomputed) | +0.286 |
+| within dataset | median +0.350, positive in 3/4 |
+| within backbone | median +0.237, positive in 4/5 |
+| within attributor | median +0.185, positive in 4/6 |
+| leave-one-dataset-out | +0.217 to +0.390 |
+| cluster bootstrap (datasets) | 95% CI [+0.074, +0.423] |
+| cluster bootstrap (backbones) | 95% CI [+0.084, +0.473] |
+| naive bootstrap (arms) | 95% CI [+0.103, +0.450] |
+| cluster permutation (datasets) | p = 0.3750 over 24 orderings |
+| cluster permutation (backbones) | p = 0.0083 over 120 orderings |
+
+**The relationship survives; the p-value does not.** It holds inside
+3 of 4 datasets and survives
+dropping any one dataset, so it is not an artefact of pooling, and all three
+bootstrap intervals exclude zero. But permuting whole datasets gives
+p = 0.3750, and with 4 datasets the
+smallest attainable p is 0.0417 -- no arrangement of
+these data could have reproduced the registered p at the dataset level.
+
+**And it is heterogeneous.** On ShapeGGenT3 the coefficient is
+-0.023 -- flat. Across attributors it is
+positive in only 4 of 6. The pooled
+number averages over units that disagree.
+
+**Neither direction is overclaimed.** p = 0.3750 at the dataset
+level is *not* evidence the relationship is absent: a test with only
+24 possible outcomes has almost no power, and failing to
+reject with it says nothing. The defensible summary is that the effect is real within
+most datasets, absent in one, and estimated with 4 datasets'
+worth of independent information rather than 120.
+
 ### The fingerprint split changes attribution quality in two directions (R1.4) 2026-12-27
 
 `scripts/fingerprint_attribution.py`, `results/fingerprint_attribution.json`.

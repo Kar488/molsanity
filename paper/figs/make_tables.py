@@ -761,12 +761,14 @@ def macros():
             add("bzNAttributors", str(len(_learned)))
             _bestattr = max(_learned.items(),
                             key=lambda kv: max(kv[1].values()))
-            add("bzBestAttr", tex(SHORT.get(_bestattr[0], _bestattr[0])))
+            add("bzBestAttr",
+                "\\mbox{" + tex(SHORT.get(_bestattr[0], _bestattr[0])) + "}")
             add("bzBestAuroc", f"{max(_bestattr[1].values()):.3f}")
             add("bzBestAttrMin", f"{min(_bestattr[1].values()):.3f}")
             _worst = min(_cells, key=lambda c: c[2])
             add("bzWorstAuroc", f"{_worst[2]:.3f}")
-            add("bzWorstAttr", tex(SHORT.get(_worst[0], _worst[0])))
+            add("bzWorstAttr",
+                "\\mbox{" + tex(SHORT.get(_worst[0], _worst[0])) + "}")
             add_flag("BzEveryAttrBelowSomewhere",
                      len({c[0] for c in _below}) == len(_learned))
 
@@ -902,8 +904,13 @@ def macros():
 
         # The gradient across strata: does matching the models more tightly
         # close the explanation gap?
+        # Four strata, not three. The figure plots all four and the prose used
+        # to name only three, so a reader comparing them would find a step the
+        # text did not mention. It is also the one step where the gap does not
+        # fall, which is worth saying rather than omitting.
         for _tag, _key in (("Unmatched", "unmatched"),
                            ("Loose", "matched_loose"),
+                           ("SamePred", "matched_same_prediction"),
                            ("Strict", "matched_on_accuracy_and_calibration")):
             _s = _BM.get(_key)
             if _s:

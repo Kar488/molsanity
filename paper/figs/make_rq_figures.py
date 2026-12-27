@@ -155,8 +155,11 @@ def fig_rq1_suitability(out: Path) -> bool:
         ax.plot([0.5, best], [y, y], color=GRID, lw=2.4, zorder=1,
                 solid_capstyle="round")
         ax.plot([best], [y], "o", ms=4.4, color=colour, zorder=3)
-        ax.annotate(name, (best, y), textcoords="offset points",
-                    xytext=(6, -2.4), fontsize=5.8, color=MUTED)
+        # The rule name goes in a column clear of the markers and the
+        # threshold line; placed beside each marker it collided with both at
+        # the width this figure is printed.
+        ax.annotate(name, (1.07, y), fontsize=5.8, color=MUTED, ha="left",
+                    va="center", annotation_clip=False)
     ax.axvline(thr, color=INK, lw=0.8, ls=":", zorder=2)
     ax.axvline(0.5, color=MUTED, lw=0.6, ls="-", zorder=1)
     for prov, colour in prov_colour.items():
@@ -165,7 +168,7 @@ def fig_rq1_suitability(out: Path) -> bool:
     ax.set_yticks(ypos)
     ax.set_yticklabels([r[0] for r in brows], fontsize=6.4)
     ax.set_xlabel("Best model-blind AUROC")
-    ax.set_xlim(0.2, 1.12)
+    ax.set_xlim(0.2, 1.05)
     ax.set_ylim(-0.7, len(brows) - 0.3)
     ax.xaxis.grid(True, color=GRID, lw=0.6)
     ax.set_axisbelow(True)
@@ -311,9 +314,9 @@ def fig_rq2_matched(out: Path) -> bool:
     ax.set_axisbelow(True)
     despine(ax)
     ax.legend(loc="upper center", fontsize=5.8, frameon=False,
-              handletextpad=0.4, borderpad=0.1, bbox_to_anchor=(0.52, 1.17),
+              handletextpad=0.4, borderpad=0.1, bbox_to_anchor=(0.60, 1.20),
               ncol=1)
-    panel_label(ax, "a", dx=-0.19)
+    panel_label(ax, "a", dx=-0.19, dy=1.10)
 
     # --- (b) the paired scores in the strictly matched group --------------
     ax = axes[1]

@@ -174,4 +174,17 @@
 \setlength{\headheight}{18.7pt}\addtolength{\topmargin}{-6.7pt}
 
 % ----------------------------------------------------- generated numbers --
+% Method, backbone and dataset names are not English words and TeX's patterns
+% break them in the wrong places: "GNNExpl." came out as "GN-NExpl." in a
+% column of the Benzene comparison. Listing a word with no hyphens in it tells
+% TeX never to break it.
+% A word in \hyphenation may hold only letters, so the abbreviated forms that
+% end in a period ("GNNExpl.") are kept unbreakable with \mbox where they are
+% generated instead.
+\hyphenation{SubgraphX GNNExplainer PGExplainer GraphMask
+  IntegratedGradients GuidedBackprop InputXGradient AttentiveFP GraphXAI
+  GraphFramEx RCExplainer GFlowExplainer GraphCFE MolMotif MolMotifHard
+  FluorideCarbonyl AlkaneCarbonyl SynthMotifs SynthMotifsXL ShapeGGen
+  RingMembership MolSanity}
+
 \input{generated/macros}

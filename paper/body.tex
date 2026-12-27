@@ -1201,9 +1201,34 @@ failed suitability test, and we label it as one rather than as a finding about
 attributors. Distinguishing the two is the whole reason the checks are worth
 naming.
 
+\paragraph{Answer to RQ1} Not reliably, and not uniformly across benchmarks.
+Whether a benchmark's reference labels describe what a model learned is an
+empirical property of the benchmark and the model together rather than of the
+benchmark alone. Across \nGateDatasets{} benchmarks the labelled atoms are the
+dominant influence on the prediction in \pctGateValid{}\% of
+\nGateMolecules{} molecule--model evaluations, covering
+\nGateDistinctMolecules{} distinct molecules, and in
+\pctGateWeakValid{}\% under the weaker requirement that they move the
+prediction in the right direction. The two criteria order the benchmarks
+similarly but not identically (Spearman $\rho = \gateRuleRho{}$ over
+$\nGateRuleRhoDatasets{}$ benchmarks), so only the extremes should be read as
+a ranking. The spread between benchmarks is larger than the pooled figure
+suggests: on \gateWorstDataset{} the strict criterion holds for
+\pctGateWorstDataset{}\% of evaluations and the weak criterion for
+\pctGateWeakOnWorstStrict{}\%. Failing the strict criterion does not show that
+a model ignores the labelled atoms, only that they are not the dominant
+influence on that prediction, which is why both are reported.
+\ifHasModelBlindFloor{} On the planted-motif benchmark the stronger conclusion
+holds: a ranking that consults no model reaches \blindBestAuroc{} AUROC on each
+of \blindBestBackbones{} backbones and is not exceeded by any model-reading
+attributor, so no attributor comparison on that benchmark can be read as
+evidence about explanation quality.\fi{} The practical consequence is the
+protocol above: establish suitability for the benchmark and model in hand before
+an attribution score is interpreted.
+
 \ifHasAttention
-\subsection{RQ2: how much does explanation quality depend on the trained
-  model rather than the attribution method?}
+\subsection{RQ2: how much can explanation scores change across similarly
+  accurate and calibrated models under the same attribution method?}
 \label{sec:q2}
 
 If two models that predict the same property equally well, and are equally
@@ -2109,6 +2134,25 @@ reveals is that they were never coupled to begin with
 (\siref{sec:selection}), which is why a faithfulness metric gives no warning
 that anything is wrong in either regime.
 
+\ifHasBackboneMatched
+\paragraph{Answer to RQ2} Substantially, and by more than predictive quality
+accounts for. Holding the attributor, the seed, the split and the molecule set
+fixed, and requiring the two models to agree to within $\bbmAccTol{}$ in
+accuracy and $\bbmEceTol{}$ in expected calibration error, the median absolute
+difference in ground-truth localisation AUROC between two architectures is
+$\bbmMedianGap{}$, with a 95\% interval of
+$[\bbmMedianCiLo{},\,\bbmMedianCiHi{}]$ over $\bbmNModelPairs{}$ model
+pairs. In that group the models differ by $\bbmMedianAccGap{}$ in accuracy and
+$\bbmMedianEceGap{}$ in calibration error at the median, and
+$\bbmPctOverTenth{}$\% of comparisons still differ by more than
+$\bbmGapThreshold{}$ AUROC. Tightening the match from the unmatched population
+reduces the median difference by $\bbmGapNarrowing{}$ AUROC, or
+$\bbmGapNarrowingPct{}$\%, so most of the disagreement between architectures is
+not attributable to accuracy or calibration. An attribution score therefore
+belongs to a model and a method jointly, and a method ranked on one backbone
+does not carry to another.
+\fi{}
+
 \subsection{RQ3: can unreliable explanations be detected when atom-level
   reference labels are unavailable?}
 \label{sec:q3}
@@ -2563,6 +2607,29 @@ these medians are descriptive rather than a controlled comparison.
 
 Table~\ref{tab:paired} gives the paired attributor contrasts behind
 Section~\nameref{SI-sec:selection}, computed from the per-molecule records.
+
+\paragraph{Answer to RQ3} Partially on generated data, and not yet on real
+molecules. The label-free signal is associated with the loss of ground-truth
+localisation on the synthetic benchmarks, at
+$\rho = \clusterPooledRho{}$ over \transferArms{} configurations, and the
+association holds inside clusters rather than arising from pooling: the median
+within-dataset coefficient is $\withinDatasetMedianRho{}$ and is positive in
+$\withinDatasetNPos{}$ of $\withinDatasetNGroups{}$ datasets, the median
+within-backbone coefficient is $\withinBackboneMedianRho{}$ in
+$\withinBackboneNPos{}$ of $\withinBackboneNGroups{}$, and dropping any one
+dataset leaves it between $\clusterLooMin{}$ and $\clusterLooMax{}$. It is
+also uneven: on $\withinDatasetFlattest{}$ the coefficient is
+$\withinDatasetFlattestRho{}$. The strength of the evidence is limited by the
+design rather than by the coefficient. The \transferArms{} configurations are
+\transferParents{} generated datasets, \nGateBackbones{} backbones and
+\transferAttributors{} attributors, so they are not independent experiments;
+permuting whole datasets gives $p = \clusterDatasetPermP{}$ against an
+attainable floor of $\clusterDatasetPermFloor{}$, which is a test with almost
+no power rather than evidence of no effect. No real-molecule benchmark has
+confirmed the association, and the three pre-registered attempts to do so are
+reported above with their outcomes. We therefore offer the signal as a
+diagnostic worth computing where no reference labels exist, and not as a
+validated substitute for them.
 
 \section{Discussion}
 

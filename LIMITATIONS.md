@@ -3023,3 +3023,39 @@ What this does and does not affect:
 authors, since a reader cannot legally reuse those components as things stand. It
 does not affect any result in this paper, only the ability of a third party to
 re-run two of its comparisons.
+
+## The Benzene results require a GraphXAI source checkout 2026-12-27
+
+`results/baseline_floor.json` recorded four of its nine answer keys as errors
+until this date. Three of them, Benzene, FluorideCarbonyl and AlkaneCarbonyl,
+failed with `No module named 'graphxai'`: GraphXAI's published wheel omits its
+subpackages, so the package installs and does not import. The fourth suitability
+check, whether a model-blind rule already reproduces the labels, was therefore
+missing on exactly the real-molecule benchmarks a reader would ask about, and
+the paper's model-blind finding rested on SynthMotifs alone.
+
+It is now measured. GraphXAI is checked out from source at commit `a11e65f`
+(MIT licensed) and put on `PYTHONPATH`:
+
+    git clone https://github.com/mims-harvard/GraphXAI
+    PYTHONPATH=<graphxai> python scripts/baseline_floor.py \
+        --json results/baseline_floor.json
+
+Every value the sweep had already measured is bit-identical after the re-run,
+so this is an addition rather than a revision. Benzene's labels are recovered at
+0.803 AUROC by ring membership, above the 0.70 threshold; FluorideCarbonyl's are
+not recovered by any rule tried (best 0.497).
+
+Two caveats stand:
+
+- **AlkaneCarbonyl and AZ-SoM are still unmeasured.** Both are named in
+  `scripts/baseline_floor.py`'s candidate list and neither is registered in
+  `molsanity.data.datasets`, so the sweep cannot load them. This is an
+  inconsistency between two lists in this repository, not an upstream block, and
+  it predates this entry.
+- **The Benzene head-to-head needed new checkpoints.** No committed checkpoint
+  was keyed to the Benzene random seed-0 partition, so five were trained with
+  `scripts/retrain_for_edge.py --dataset Benzene`. All five verify: the hash in
+  each file name is a function of the partition digest. Held-out accuracy ranges
+  from 0.85 (GCN) to 1.00 (GINE). They are a different training run from the
+  main sweep's and are not interchangeable with it.

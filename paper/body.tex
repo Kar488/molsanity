@@ -3093,6 +3093,19 @@ artifacts as the grid fills in.
 \section{Reproducibility and compute}
 \label{sec:repro}
 
+\paragraph{Upstream checkouts} Three of the benchmarks and two of the
+comparison frameworks are not installable from a published wheel in a form that
+imports. GraphXAI's wheel omits its subpackages, so \texttt{Benzene},
+\texttt{FluorideCarbonyl} and \texttt{ShapeGGen} require a source checkout on
+the path. The Benzene results reported here, both the model-blind survey and
+the head-to-head comparison, were produced against GraphXAI at commit
+\texttt{a11e65f}, MIT licensed, with \texttt{PYTHONPATH} pointing at that
+checkout. We record the commit rather than a version because the package
+publishes no version that corresponds to what imports. MAGE and GraphFramEx are
+likewise used from source checkouts, and neither repository carries a licence
+file; we therefore report numbers computed with them and redistribute no part
+of them.
+
 \paragraph{What is pinned} Every result in this paper comes from one
 invocation of \texttt{\runConfig{}}, seeds \runSeedList{}, launched at git
 revision \texttt{\runGitRev{}}: the revision the manifest records, and the

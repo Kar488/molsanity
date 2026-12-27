@@ -22,12 +22,12 @@ things.
 | item | status | what is still open |
 | --- | --- | --- |
 | R1.1 benchmark coverage and key provenance | resolved | — |
-| R1.2 modern explainers and baselines | **partially resolved** | GraphCFE unwired; GraphGPS panel untouched; no comparison yet on a key a trivial rule does not solve |
+| R1.2 modern explainers and baselines | **partially resolved** | GraphCFE unwired; GraphGPS panel untouched. The model-blind floor is now measured on a real-molecule key (Benzene, 0.803) as well as the synthetic one, so the comparison is no longer confined to a benchmark a trivial rule solves outright |
 | R1.3 native edge attributions | resolved for the planted substrate | no real edge key exists; the per-molecule statistic is still pooled |
 | R1.4 split sensitivity and leakage | resolved | — |
 | R1.5 selection tables, seeds and uncertainty | **partially resolved** | the clustered re-analysis is done, the registered transfer p is out of the abstract, and the body's confirmation sentence now points at the re-estimate; the 450-comparison uncertainty is quantified but the selection tables are not themselves re-fitted with clustering |
-| R1.6 predictive performance as a confounder | **partially resolved** | the residual gap is not attributed to a cause |
-| R2.7 / R2.8 structure and figures | **partially resolved** | figures not rebuilt around the three questions |
+| R1.6 predictive performance as a confounder | **partially resolved** | the matched comparison is now reported in the manuscript, which it was not: median 0.068 AUROC over 66 model pairs matched on accuracy and calibration. The residual gap is still not attributed to a cause |
+| R2.7 / R2.8 structure and figures | **partially resolved** | four figures are now built from the questions and the Supporting Information is a separate document; the older figures have not been retired and the page budget is not yet settled |
 | R2.9 reconciliation with committed results | **partially resolved** | the AI-use declaration needs the author |
 
 Two things in this file are **not** claims of resolution and should not be read as
@@ -625,12 +625,103 @@ and it will be the last thing rewritten, after which
 
 ## Items not yet started
 
-R1.1 (benchmark coverage taxonomy: planted rationales vs chemically motivated
-proxies vs experimentally derived atom labels, and whether each real label
-relates to the exact property predicted), R2.7 and R2.8 (rewrite from a blank
-outline, and rebuild figures and tables around the three questions).
+*Superseded 2026-12-27.* Every item this section listed has since been done, and
+leaving the list standing would have misreported the state of the revision. What
+it said, and what replaced it:
 
-R1.4's remainder: the matched fingerprint-split comparison is running.
+- *R1.1, the benchmark coverage taxonomy.* Done: `results/key_taxonomy.json`
+  classifies all nine keys by provenance and records, for each, whether the label
+  names the quantity the model predicts and whether a model-blind rule
+  reproduces it.
+- *R2.7 and R2.8, rewrite and rebuild figures.* The rewrite is done against the
+  three research questions. Four figures are now built from the questions
+  (`paper/figs/make_rq_figures.py`, `paper/figs/make_protocol_figure.py`). The
+  older figures remain and have not been retired.
+- *R1.4's matched fingerprint-split comparison.* Finished; reported.
+- *R1.6's matching on a common performance band.* Done, and the result reached
+  the manuscript only on 2026-12-27: `results/backbone_matched_v2.json` had been
+  computed but was read by no generator block, so none of it was in the paper.
 
-R1.6's remainder: matching on a common performance band, and separating
-implementation differences from architecture.
+## What is genuinely open 2026-12-27
+
+Listed as a sceptical reviewer would, worst first.
+
+1. **The AI-use declaration is still wrong and needs the author.** It is the one
+   item here that no amount of computation closes.
+2. **No archive tag exists for this revision.** `v1.0.0-jcheminf` is hundreds of
+   commits behind and must not be moved.
+3. **The model-blind floor is measured on six of nine keys.** AlkaneCarbonyl and
+   AZ-SoM are named in the sweep's candidate list but are not registered
+   datasets, and MUTAG carries no mask that resolves to single atoms. The
+   finding is stated for the keys where it was measured and not generalised.
+4. **The residual architecture gap has no attributed cause.** Matching on
+   accuracy and calibration narrows the median explanation gap by 27%. What
+   accounts for the remaining 0.068 is not established, and the manuscript says
+   architecture is confounded with initialisation and optimisation path.
+5. **The label-free signal has no confirmed transfer to real molecules.** Four
+   pre-registered attempts, none confirmed, one void because its key failed the
+   suitability protocol. Reported as an untested lead.
+6. **The edge statistic is still pooled rather than per molecule.**
+7. **No paired equivalence test was run for MAGE against the structural
+   baselines.** The manuscript does not claim one.
+8. **GraphCFE is unwired and GFlowExplainer never completed a training run.**
+   No score is claimed for either.
+9. **Verbatim reviewer text is not available.** `paper/REVIEWS.md` is a
+   deliberate paraphrase written to keep the reports out of a public repository.
+   Each concern here is answered against that paraphrase, which means the
+   wording of the original reports cannot be matched point by point.
+
+
+## R1.2b — The model-blind floor on a real-molecule key: resolved 2026-12-27
+
+**The concern.** The claim that a rule consulting no model can reproduce an
+attribution benchmark's reference labels rested entirely on SynthMotifs, which
+is this project's own synthetic dataset. A reviewer is entitled to read that as
+a property of a benchmark we built rather than of benchmarks.
+
+**What was done.** GraphXAI was checked out from source (commit `a11e65f`, MIT),
+since its published wheel omits the subpackages and does not import. That
+unblocked Benzene and FluorideCarbonyl, which `results/baseline_floor.json` had
+recorded as errors. Five Benzene checkpoints were trained on a stated partition
+so the hash in each file name is a function of the partition digest; all five
+verify. The blind rules and five attributors then scored the same 45 eligible
+molecules through the same pipeline: 40 cells, none failed.
+
+**Result.** `results/mage_benchmark_benzene.json`. A ring-membership ranking
+reaches 0.803 AUROC on every backbone. It is beaten, but not reliably: 9 of 25
+model-reading cells fall below it, and all five attributors fall below it on at
+least one backbone. The same attributor reaches 1.000 on one backbone and 0.504
+on another.
+
+**Where it is in the manuscript.** Section *A suitability check for an answer
+key*, the paragraph under `\ifHasBlindMatchedReal`; Figure 2 panel (b);
+the answer to RQ1.
+
+**Status: resolved for the benchmarks that can be loaded.** Six of nine keys are
+measured. The three that are not are recorded above and in `LIMITATIONS.md`.
+
+## R2.7c — Figures built from the research questions: partially resolved 2026-12-27
+
+**Done.** Four figures, each answering one question and nothing else, generated
+from committed artifacts with no hand-entered values:
+
+| Figure | Source | What it shows |
+| --- | --- | --- |
+| Protocol | `make_protocol_figure.py` | the four checks applied to one Benzene molecule, chosen by a stated rule; three pass, the fourth fails because a ring rule selects the same six atoms |
+| RQ1 | `make_rq_figures.py` | per-benchmark reliance at both thresholds with sample sizes; best model-blind score by label provenance; the protocol applied, one row per benchmark |
+| RQ2 | `make_rq_figures.py` | the explanation gap against the predictive gap as matching tightens; paired scores in the strictest group; that group by benchmark |
+| RQ3 | `make_rq_figures.py` | the label-free signal per generated dataset; within-cluster coefficients with cluster-resampled intervals; the four real-molecule attempts with their outcomes |
+
+Uncertainty is drawn at the sampling unit in each case: whole model pairs for
+RQ2, whole clusters for RQ3. No panel carries an explanatory paragraph.
+
+**Not done.** The older figures have not been retired, so the manuscript carries
+both. The page budget has not been settled against JCIM's expectations.
+
+## R2.7d — Em dashes removed 2026-12-27
+
+The author asked twice. There were 325 across the manuscript and the Supporting
+Information; there are none. `scripts/dedash.py` chooses the replacement per
+construction rather than substituting one character everywhere, and prints every
+change. Six the rules could not classify and two sentences they left grammatical
+but unreadable were rewritten by hand.

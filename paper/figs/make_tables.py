@@ -696,6 +696,107 @@ def macros():
             add("blindBeatenMax", f"{max(_learned):.3f}")
             add("blindNLearnedCells", str(len(_learned)))
 
+    # --- the model-blind floor on a real-molecule key (R1.2) --------------
+    # The same head-to-head as above, on Benzene rather than on this project's
+    # own synthetic dataset: the blind rules and the attributors score the same
+    # molecules, through the same pipeline, on checkpoints whose training
+    # partition is verifiable from the hash in the filename.
+    _mbz = HERE.parents[1] / "results" / "mage_benchmark_benzene.json"
+    add_flag("HasBlindMatchedReal", _mbz.exists())
+    if _mbz.exists():
+        import json as _json
+        _BZ = _json.loads(_mbz.read_text(encoding="utf-8"))
+        _by = {}
+        for _c in _BZ.get("cells", []):
+            if _c.get("gt_auroc_mean") is None:
+                continue
+            _by.setdefault(_c["attributor"], {})[_c["backbone"]] = \
+                _c["gt_auroc_mean"]
+        # A rule that reads no model returns the same score on every backbone.
+        _const = {a: v for a, v in _by.items()
+                  if len(v) > 1 and len({round(x, 6) for x in v.values()}) == 1}
+        _learned = {a: v for a, v in _by.items() if a not in _const}
+        if _const and _learned:
+            _bname, _bvals = max(_const.items(),
+                                 key=lambda kv: list(kv[1].values())[0])
+            _bv = list(_bvals.values())[0]
+            _cells = [(a, b, s) for a, v in _learned.items()
+                      for b, s in v.items()]
+            _below = [c for c in _cells if c[2] < _bv]
+            add("bzDataset", tex(_BZ["dataset"]))
+            add("bzEligible", f"{_BZ['n_eligible']:,}")
+            add("bzBlindRule", tex(_bname))
+            add("bzBlindAuroc", f"{_bv:.3f}")
+            add("bzBlindBackbones", str(len(_bvals)))
+            add("bzNLearnedCells", str(len(_cells)))
+            add("bzNBelowBlind", str(len(_below)))
+            add("bzNAttrBelowSomewhere", str(len({c[0] for c in _below})))
+            add("bzNAttributors", str(len(_learned)))
+            _bestattr = max(_learned.items(),
+                            key=lambda kv: max(kv[1].values()))
+            add("bzBestAttr", tex(SHORT.get(_bestattr[0], _bestattr[0])))
+            add("bzBestAuroc", f"{max(_bestattr[1].values()):.3f}")
+            add("bzBestAttrMin", f"{min(_bestattr[1].values()):.3f}")
+            _worst = min(_cells, key=lambda c: c[2])
+            add("bzWorstAuroc", f"{_worst[2]:.3f}")
+            add("bzWorstAttr", tex(SHORT.get(_worst[0], _worst[0])))
+            add_flag("BzEveryAttrBelowSomewhere",
+                     len({c[0] for c in _below}) == len(_learned))
+
+    # --- the model-blind survey across every answer key (R1.2) ------------
+    # baseline_floor.json scores three rules that never consult a model on each
+    # benchmark's own labels. It is the fourth suitability check applied as a
+    # survey, where mage_benchmark.json above is the matched head-to-head on
+    # one benchmark. Both are reported: the survey says which keys a trivial
+    # rule reproduces, the head-to-head says whether an attributor beats it on
+    # the same molecules.
+    _bf_path = HERE.parents[1] / "results" / "baseline_floor.json"
+    add_flag("HasBaselineSurvey", _bf_path.exists())
+    if _bf_path.exists():
+        import json as _json
+        _BF = _json.loads(_bf_path.read_text(encoding="utf-8"))
+        _thr = _BF["answered_by_baseline_threshold"]
+        _scored = [d for d in _BF["datasets"] if "baselines" in d
+                   and d.get("best_baseline_auroc") is not None]
+        _ans = [d for d in _scored if d.get("key_answered_by_baseline")]
+        add("blindSurveyThreshold", f"{_thr:.2f}")
+        add("blindSurveyNScored", str(len(_scored)))
+        add("blindSurveyNAnswered", str(len(_ans)))
+        add("blindSurveyNBlocked",
+            str(sum(1 for d in _BF["datasets"] if "baselines" not in d)))
+        # Named individually, because which benchmark fails matters more than
+        # how many do: a planted synthetic key failing is expected, a real
+        # molecular benchmark failing is the finding.
+        for _d in _scored:
+            _slug = _re.sub(r"[^A-Za-z]", "", _d["dataset"])
+            add(f"blindBest{_slug}", f"{_d['best_baseline_auroc']:.3f}")
+            _bn = max((b for b in _d["baselines"].items()
+                       if b[0] != "Random" and b[1].get("auroc") is not None),
+                      key=lambda kv: kv[1]["auroc"], default=None)
+            if _bn:
+                add(f"blindRule{_slug}", tex(_bn[0]))
+            add(f"blindKeyed{_slug}",
+                f"{_d['graphs_with_a_usable_key']:,}")
+        if _ans:
+            _worst = max(_ans, key=lambda d: d["best_baseline_auroc"])
+            add("blindSurveyWorstKey", tex(_worst["dataset"]))
+            add("blindSurveyWorstAuroc",
+                f"{_worst['best_baseline_auroc']:.3f}")
+            # The real-molecule case, which is the one a reviewer will press on.
+            _real = [d for d in _ans if d["dataset"] != "SynthMotifs"]
+            add_flag("HasBlindRealKey", bool(_real))
+            if _real:
+                _r = max(_real, key=lambda d: d["best_baseline_auroc"])
+                add("blindRealKey", tex(_r["dataset"]))
+                add("blindRealAuroc", f"{_r['best_baseline_auroc']:.3f}")
+                add("blindRealKeyed", f"{_r['graphs_with_a_usable_key']:,}")
+                _rb = max((b for b in _r["baselines"].items()
+                           if b[0] != "Random"
+                           and b[1].get("auroc") is not None),
+                          key=lambda kv: kv[1]["auroc"], default=None)
+                if _rb:
+                    add("blindRealRule", tex(_rb[0]))
+
     # --- the clustered re-analysis of the transfer test (R1.5) -------------
     # The registered test treats 120 arms as independent. They are 4 datasets x
     # 5 backbones x 6 attributors, so the prose has to be able to quote what

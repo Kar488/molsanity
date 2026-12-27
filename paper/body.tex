@@ -1116,6 +1116,33 @@ literature, including this paper's own pooled tables, is run.
 \subsubsection{A suitability check for an answer key}
 \label{sec:suitability}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_rq1_suitability.pdf}
+\caption{\textbf{Whether a benchmark can separate a good explanation from a bad
+one is a property of the benchmark and the model together.}
+(a) For each benchmark, the share of molecule--model evaluations in which the
+labelled atoms are the dominant influence on the prediction (filled) and in
+which they merely move it in the right direction (open); $n$ is the number of
+evaluations. The two criteria differ most where the pooled rate is lowest, so
+neither alone describes a benchmark.
+(b) The best score reached on the same labels by a rule that never consults the
+model, among ring membership and atom degree, with the random control excluded;
+the named rule is the one that achieved it. The dotted line is the
+\blindSurveyThreshold{} threshold above which a key is recorded as answered
+without a model, and the solid line is chance. Colour gives the provenance of
+the labels. \ifHasBlindRealKey{}\blindRealKey{} is the case that matters: a
+real-molecule benchmark whose labels a ring detector recovers at
+\blindRealAuroc{} AUROC over \blindRealKeyed{} molecules.\fi{}
+(c) The four-part protocol applied. A filled circle marks a benchmark that
+passes the check at the threshold the analysis already uses, an open circle one
+that fails, and a cross a check that could not be run: \blindSurveyNBlocked{}
+benchmarks are named in the baseline sweep but are not loadable as datasets, and
+MUTAG carries no mask that resolves to single atoms. No benchmark passes all
+four.}
+\label{fig:rq1}
+\end{figure*}
+
 Analytical chemistry does not run samples on an instrument until a system
 suitability test has shown the instrument fit to measure: resolution, tailing,
 repeatability, signal-to-noise, checked against acceptance criteria agreed
@@ -1186,6 +1213,29 @@ comparison in \S\ref{sec:q2} is framed as a measurement of model dependence
 rather than as a league table.
 \fi{}
 
+\ifHasBlindMatchedReal
+The same comparison on a real-molecule benchmark separates the two readings
+that the planted case leaves joined. On \bzDataset{}, whose reference labels
+name the atoms of a benzene ring, a \bzBlindRule{} ranking reaches
+\bzBlindAuroc{} AUROC on each of \bzBlindBackbones{} backbones, scoring the same
+\bzEligible{} molecules as the attributors through the same pipeline and on
+checkpoints whose training partition is recoverable from the hash in the file
+name. Here the blind rule is not unbeatable: \bzBestAttr{} reaches
+\bzBestAuroc{} on its best backbone. It is, however, not beaten reliably.
+\bzNBelowBlind{} of \bzNLearnedCells{} model-reading cells score below it, and
+\ifBzEveryAttrBelowSomewhere all \bzNAttributors{} attributors fall below it on
+at least one backbone\else \bzNAttrBelowSomewhere{} of \bzNAttributors{}
+attributors fall below it on at least one backbone\fi{}. The same attributor
+that reaches \bzBestAuroc{} on one backbone reaches \bzBestAttrMin{} on
+another, and the lowest cell in the comparison is \bzWorstAttr{} at
+\bzWorstAuroc{}.
+
+This is the point at which the first two questions meet. A model-blind rule
+gives a floor that any attributor comparison on a benchmark has to clear before
+it means anything, and whether a given attributor clears that floor is decided
+not by the method but by which model it is explaining.
+\fi{}
+
 We do not propose acceptance thresholds for these, because we have four keys
 and thresholds drawn from four observations would be invented rather than
 derived. What we claim is narrower and, we think, harder to argue with: all
@@ -1222,7 +1272,11 @@ influence on that prediction, which is why both are reported.
 holds: a ranking that consults no model reaches \blindBestAuroc{} AUROC on each
 of \blindBestBackbones{} backbones and is not exceeded by any model-reading
 attributor, so no attributor comparison on that benchmark can be read as
-evidence about explanation quality.\fi{} The practical consequence is the
+evidence about explanation quality.\fi{}\ifHasBlindMatchedReal{} On
+\bzDataset{}, a real-molecule benchmark, the same rule reaches
+\bzBlindAuroc{} and is beaten only unreliably: \bzNBelowBlind{} of
+\bzNLearnedCells{} model-reading cells score below it, and every attributor
+falls below it on at least one backbone.\fi{} The practical consequence is the
 protocol above: establish suitability for the benchmark and model in hand before
 an attribution score is interpreted.
 
@@ -1240,6 +1294,29 @@ audited unit is the pair, not the method.
 \ifHasBackboneMatched
 \subsubsection{Models matched on accuracy and calibration}
 \label{sec:matched}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_rq2_matched.pdf}
+\caption{\textbf{Explanation scores move between architectures by more than
+their predictive quality accounts for.}
+(a) Four nested populations of backbone pairs, each comparison holding the
+attributor, the seed, the split and the molecule set fixed. As the two models
+are required to agree more closely as predictors, the median gap in their
+accuracies falls from $\bbmUnmatchedMedianAccGap{}$ to
+$\bbmMedianAccGap{}$ while the median gap in their localisation AUROC falls only
+from $\bbmUnmatchedMedianGap{}$ to $\bbmMedianGap{}$. Sample sizes are
+comparisons, not independent models: the \bbmNPairs{} comparisons in the
+strictest group come from \bbmNModelPairs{} model pairs seen once per
+attributor.
+(b) The paired scores in that strictest group, one point per comparison,
+coloured by attributor. Points off the diagonal are pairs of models that agree
+as predictors and disagree about which atoms matter.
+(c) The same group by benchmark: the median absolute gap with its interquartile
+range. The disagreement is present on every benchmark rather than carried by
+one.}
+\label{fig:rq2}
+\end{figure*}
 
 A difference in explanation quality between two architectures says nothing
 useful if the two models differ as predictors, since the weaker model may simply
@@ -2156,6 +2233,30 @@ does not carry to another.
 \subsection{RQ3: can unreliable explanations be detected when atom-level
   reference labels are unavailable?}
 \label{sec:q3}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_rq3_signal.pdf}
+\caption{\textbf{A label-free signal tracks the loss of localisation on
+generated data, and has not been confirmed on real molecules.}
+(a) Each point is one configuration of a generated dataset, a backbone and an
+attributor: the drop in faithfulness under the shift, which needs no reference
+labels, against the drop in ground-truth localisation, which does. Series are
+the four generated datasets, with the within-dataset rank correlation in the
+legend.
+(b) The same association estimated pooled and within each clustering of the
+design, with 95\% intervals from resampling whole clusters rather than
+configurations, because the \transferArms{} configurations are
+\transferParents{} datasets, \nGateBackbones{} backbones and
+\transferAttributors{} attributors rather than \transferArms{} independent
+experiments. The within-attributor estimate is drawn open because the clustered
+bootstrap was computed over dataset and backbone clusters only.
+(c) The four attempts to reproduce the association on real-molecule answer
+keys, with the number of arms each used. None confirmed it. The matched-pair
+attempt is marked separately: its key did not pass the suitability protocol, so
+its coefficient measures nothing about the signal.}
+\label{fig:rq3}
+\end{figure*}
 
 The first two questions need an answer key. Deployment does not have one.
 This section asks what remains measurable when the labels are gone, and

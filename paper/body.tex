@@ -15,9 +15,30 @@ highlighted atoms are the atoms the model actually used, that they are the atoms
 that matter chemically, or that the highlighting behaves the same way on the
 next scaffold. Each of those is a separate question, and the answers come apart.
 
+Two propositions organise this paper, and both are easier to accept in the
+abstract than to act on.
+
+The first: \emph{a faithful explanation need not be chemically correct}. An
+attribution can describe exactly which atoms the model's output depends on and
+still point somewhere no chemist would call responsible for the property. The
+second, and the one that does more damage: \emph{a reference label need not
+describe what the model learned}. Scoring an attribution against a labelled
+substructure measures agreement with that label. Whether the label describes the
+quantity being predicted, whether the trained model ever used it, and whether a
+rule that reads no model at all would reproduce it are separate questions, and
+this paper shows that they are answered in the negative often enough that a low
+score cannot be read as a failed explanation.
+
+Taken together the two propositions say that a benchmark score for an attribution
+is a statement about three things at once --- the explanation, the model, and the
+answer key --- and that the field's practice of reading it as a statement about
+the first is what makes the number untrustworthy. The chemist above cannot tell
+which of the three they are looking at, and neither can a leaderboard.
+
 They come apart in a way that is measurable, and that gets worse in exactly the
 setting drug discovery operates in. An attribution can be \emph{faithful}, in
-that the atoms it ranks highest really are the atoms whose removal moves the
+that the atoms it ranks highest really are the atoms whose feature vectors,
+when masked, move the
 model's output most, and simultaneously \emph{wrong}, in that those atoms are
 not the substructure that determines the property. Across the \nGtCells{}
 \emph{cells} in this study --- a cell being one (dataset, trained backbone,
@@ -730,9 +751,12 @@ that can.\fi
 \centering
 \includegraphics[width=\textwidth]{figs/fig_lead.pdf}
 \caption{\textbf{The result and its scope, together.} Each point is one
-(dataset, backbone, attributor) cell of the $\nPooledArms{}$ molecular
-ground-truth arms, averaged over $\nPooledSeeds{}$ seeds; $n=\nPooledCells{}$
-cells. \textbf{(a)} In distribution and \textbf{(b)} under a Bemis--Murcko
+(dataset, backbone, attributor) combination drawn from the $\nPooledArms{}$
+molecular ground-truth \emph{datasets}, averaged over $\nPooledSeeds{}$ seeds;
+$n=\nPooledCells{}$ combinations, each appearing once in each panel. A
+\emph{cell} in this paper always includes the split
+(\S\ref{sec:selectiondef}), so a point here is a pair of cells, one per panel,
+not a cell. \textbf{(a)} In distribution and \textbf{(b)} under a Bemis--Murcko
 scaffold split, occlusion faithfulness carries no dependable information about
 ground-truth localisation: $+\pooledIndRho{}$ ($p=\pooledIndP{}$) and
 $\pooledShiftRho{}$ ($p=\pooledShiftP{}$), neither distinguishable from zero.
@@ -788,7 +812,7 @@ model should be graded against atoms the model never consulted. On the benchmark
 key describes the model for about half of all molecules, and for MUTAG a small
 minority of them. On a balanced binary task roughly half the molecules admit no
 such measurement at all, because a negative-class molecule's key is empty ---
-there is no substructure whose removal could be scored.
+there is no substructure whose masking could be scored.
 
 \emph{Second}, whether the key is valid is a property of the (model, benchmark)
 pair rather than of the benchmark. Trained on the same molecules, different
@@ -2619,7 +2643,7 @@ underpowered even at $\nPooledSeeds{}$ seeds, which is why the central claim
 is made on the pooled estimate rather than on any single cell.
 
 \paragraph{Occlusion as a counterfactual} Zeroing node features takes the graph
-off the data manifold; a motif whose removal barely moves the output may be
+off the data manifold; a motif whose zeroing barely moves the output may be
 redundant rather than unimportant. It bears most visibly on the regression cells, whose
 output-space Fidelity$\pm$ values are shifts in units of the training target's
 standard deviation and so leave the $[-1,1]$ a probability-space fidelity
@@ -3704,7 +3728,7 @@ molecules (RMSE \dirRmseMin{}--\dirRmseMax{} logP units), and the
 occlusion--attribution correlation of \S\ref{sec:fnotc} is positive in all
 \dirOccN{} cells, from \dirOccMin{} to \dirOccMax{}. On this arm the
 attributions are therefore faithful to the model in \emph{magnitude} ---
-the motifs they rank highest are the motifs whose removal moves the prediction
+the motifs they rank highest are the motifs whose masking moves the prediction
 most --- while carrying no recoverable information about \emph{sign}. The two
 properties come apart cleanly, and only one of them is what a reader of an
 attribution map believes they are being shown.

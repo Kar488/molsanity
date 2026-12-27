@@ -696,6 +696,33 @@ def macros():
             add("blindBeatenMax", f"{max(_learned):.3f}")
             add("blindNLearnedCells", str(len(_learned)))
 
+    # --- the worked example in the protocol figure ------------------------
+    # Figure 1 applies the four checks to one molecule. The caption quotes the
+    # same values the figure prints, from the file the figure wrote, so the two
+    # cannot disagree.
+    _pex = HERE.parent / "generated" / "protocol_example.json"
+    add_flag("HasProtocolExample", _pex.exists())
+    if _pex.exists():
+        import json as _json
+        _PE = _json.loads(_pex.read_text(encoding="utf-8"))
+        add("pexDataset", tex(_PE["dataset"]))
+        add("pexBackbone", tex(_PE["backbone"]))
+        add("pexAtoms", str(_PE["n_atoms"]))
+        add("pexLabelled", str(_PE["n_labelled"]))
+        add("pexLabelledPct", f"{100 * _PE['labelled_fraction']:.0f}")
+        add("pexMedianPct",
+            f"{100 * _PE['benchmark_median_fraction']:.0f}")
+        add("pexNMasked", f"{_PE['n_molecules_with_a_usable_mask']:,}")
+        add("pexConfidence", f"{_PE['confidence']:.3f}")
+        add("pexKeyDrop", f"{_PE['key_drop']:+.2f}")
+        add("pexRestDrop",
+            "0.00" if abs(_PE["rest_drop"]) < 0.005
+            else f"{_PE['rest_drop']:+.2f}")
+        add("pexRingAtoms", str(_PE["n_ring_atoms"]))
+        add_flag("PexRingMatchesKey", bool(_PE["ring_matches_key"]))
+        if _PE.get("jaccard_blind_key") is not None:
+            add("pexBlindOverlap", f"{_PE['jaccard_blind_key']:.2f}")
+
     # --- the model-blind floor on a real-molecule key (R1.2) --------------
     # The same head-to-head as above, on Benzene rather than on this project's
     # own synthetic dataset: the blind rules and the attributors score the same

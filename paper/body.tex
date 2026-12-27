@@ -1114,6 +1114,36 @@ literature, including this paper's own pooled tables, is run.
 
 \begin{figure*}[t]
 \centering
+\includegraphics[width=\textwidth]{figs/fig_protocol.pdf}
+\caption{\textbf{The four-part suitability protocol, applied to one molecule.}
+Before an attribution score computed against a benchmark's reference labels can
+be interpreted, four questions have to be answered about the labels themselves.
+Three of the four need no model. The example is a molecule from the
+\pexDataset{} benchmark, whose labels name the atoms of a benzene ring, scored
+with a \pexBackbone{} checkpoint whose training partition is recoverable from
+the hash in its file name. It is chosen by a stated rule rather than by eye:
+among molecules small enough to draw that the model predicts correctly and
+confidently, the one whose labelled fraction is closest to the median over the
+\pexNMasked{} molecules of this benchmark that carry a usable mask.
+Check~1 passes, since \pexLabelled{} of \pexAtoms{} atoms are labelled.
+Check~2 passes, since \pexLabelledPct{}\% of the molecule is labelled against a
+benchmark median of \pexMedianPct{}\%, so the label still singles atoms out.
+Check~3 passes, and clearly: the model predicts this molecule at
+\pexConfidence{} confidence, occluding the labelled atoms costs
+\pexKeyDrop{} of that, and occluding every other atom costs \pexRestDrop{}. The
+labels describe what this model reads.
+Check~4 fails. \ifPexRingMatchesKey A rule that asks only whether an atom lies
+in a ring selects exactly the same \pexRingAtoms{} atoms\else A rule that asks
+only whether an atom lies in a ring overlaps the label at
+\pexBlindOverlap{}\fi{}, without consulting the model at all. A benchmark in
+that position can still ask whether an attributor is faithful to a model, and
+it cannot rank attributors against each other, because the ranking is available
+without any of them.}
+\label{fig:protocol}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
 \includegraphics[width=\textwidth]{figs/fig_rq1_suitability.pdf}
 \caption{\textbf{Whether a benchmark can separate a good explanation from a bad
 one is a property of the benchmark and the model together.}

@@ -36,7 +36,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-DETERMINISM_PROBE_VERSION = 1
+DETERMINISM_PROBE_VERSION = 2
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -132,10 +132,18 @@ def main() -> int:
                     if isinstance(payload, dict) else payload
                 cfg = payload.get("model_cfg", {}) \
                     if isinstance(payload, dict) else {}
+                # Three runs, measuring two different things. Runs 1 and 2
+                # share a seed and answer "does the audit reproduce itself on
+                # the same machine". Run 3 uses a different seed and answers
+                # "how much of a mask-fitting attributor's score is the seed",
+                # which is the quantity a reader comparing two papers needs.
+                # The first version of this probe reseeded before every run and
+                # reported GNNExplainer as bit-identical, which is true and
+                # answers only the first question.
                 runs = []
-                for _ in range(2):
-                    torch.manual_seed(0)
-                    np.random.seed(0)
+                for _seed in (0, 0, 1):
+                    torch.manual_seed(_seed)
+                    np.random.seed(_seed)
                     model = build_backbone(bb, graphs[0][0], cfg)
                     model.load_state_dict(state)
                     model.eval()
@@ -148,39 +156,54 @@ def main() -> int:
                         labels.append(m)
                     runs.append((scores, labels))
                 flat = [np.concatenate(r[0]) for r in runs]
-                cell["max_abs_score_delta"] = float(
-                    np.max(np.abs(flat[0] - flat[1]))) if \
-                    flat[0].shape == flat[1].shape else None
-                cell["identical"] = bool(np.array_equal(flat[0], flat[1]))
                 y = np.concatenate(runs[0][1])
-                a0, a1 = _auroc(flat[0], y), _auroc(flat[1], y)
-                cell["auroc_run1"] = a0
-                cell["auroc_run2"] = a1
-                cell["abs_auroc_delta"] = (abs(a0 - a1)
-                                           if a0 is not None and a1 is not None
-                                           else None)
-                print(f"{bb:<12} {name:<20} identical={cell['identical']} "
-                      f"dAUROC={cell['abs_auroc_delta']}", file=sys.stderr)
+                aurocs = [_auroc(f, y) for f in flat]
+                cell["auroc_seed0_run1"] = aurocs[0]
+                cell["auroc_seed0_run2"] = aurocs[1]
+                cell["auroc_seed1"] = aurocs[2]
+                cell["identical"] = bool(np.array_equal(flat[0], flat[1]))
+                cell["max_abs_score_delta"] = float(
+                    np.max(np.abs(flat[0] - flat[1])))
+                cell["abs_auroc_delta"] = (
+                    abs(aurocs[0] - aurocs[1])
+                    if aurocs[0] is not None and aurocs[1] is not None else None)
+                cell["identical_across_seed"] = bool(
+                    np.array_equal(flat[0], flat[2]))
+                cell["max_abs_score_delta_across_seed"] = float(
+                    np.max(np.abs(flat[0] - flat[2])))
+                cell["abs_auroc_delta_across_seed"] = (
+                    abs(aurocs[0] - aurocs[2])
+                    if aurocs[0] is not None and aurocs[2] is not None else None)
+                print(f"{bb:<12} {name:<20} same_seed={cell['identical']} "
+                      f"across_seed={cell['identical_across_seed']} "
+                      f"dAUROC_seed={cell['abs_auroc_delta_across_seed']}",
+                      file=sys.stderr)
             except Exception as exc:  # noqa: BLE001
                 cell["error"] = f"{type(exc).__name__}: {exc}"
                 cell["traceback"] = traceback.format_exc(limit=4)
                 print(f"{bb:<12} {name:<20} FAILED {exc}", file=sys.stderr)
             report["cells"].append(cell)
 
-    ok = [c for c in report["cells"] if "abs_auroc_delta" in c
-          and c["abs_auroc_delta"] is not None]
-    det = [c for c in ok if c["identical"]]
-    nondet = [c for c in ok if not c["identical"]]
+    ok = [c for c in report["cells"]
+          if c.get("abs_auroc_delta_across_seed") is not None]
+    same = [c for c in ok if c["identical"]]
+    seed_stable = [c for c in ok if c["identical_across_seed"]]
+    seed_moves = [c for c in ok if not c["identical_across_seed"]]
     report["summary"] = {
         "n_cells": len(ok),
-        "n_identical": len(det),
-        "n_not_identical": len(nondet),
-        "identical_attributors": sorted({c["attributor"] for c in det}),
-        "not_identical_attributors": sorted({c["attributor"] for c in nondet}),
-        "max_abs_auroc_delta_nondet": (
-            max(c["abs_auroc_delta"] for c in nondet) if nondet else None),
-        "min_abs_auroc_delta_nondet": (
-            min(c["abs_auroc_delta"] for c in nondet) if nondet else None),
+        "n_identical_same_seed": len(same),
+        "n_identical_across_seed": len(seed_stable),
+        "n_moves_across_seed": len(seed_moves),
+        "seed_sensitive_attributors": sorted(
+            {c["attributor"] for c in seed_moves}),
+        "seed_insensitive_attributors": sorted(
+            {c["attributor"] for c in seed_stable}),
+        "max_abs_auroc_delta_across_seed": (
+            max(c["abs_auroc_delta_across_seed"] for c in seed_moves)
+            if seed_moves else None),
+        "min_abs_auroc_delta_across_seed": (
+            min(c["abs_auroc_delta_across_seed"] for c in seed_moves)
+            if seed_moves else None),
     }
 
     if args.json:

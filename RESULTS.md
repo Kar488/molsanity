@@ -551,8 +551,43 @@ comparable across molecules, which no attributor guarantees. The consequence for
 reading the result: "6 of 25 cells cross from above chance to below it under
 projection" is a statement about 25 pooled, cell-level statistics. It is **not**
 evidence that individual molecular explanations are below chance, and the
-per-molecule distribution behind each cell is not reported. A per-molecule version
-of this statistic is outstanding; see TASKS.md.
+per-molecule distribution behind each cell is not reported.
+
+### The per-molecule version of the edge statistic (R1.3) 2026-12-27
+
+`scripts/edge_attribution.py` (EDGE_ATTRIBUTION_VERSION 2),
+`results/edge_attribution.json`. The pooled statistic above compared edge
+scores between molecules as well as within them. This run adds the statistic
+that asks the question the audit actually cares about: rank the edges inside
+each molecule, then summarise over molecules, with the interval resampling
+molecules rather than edges.
+
+**Every pooled value is reproduced bit-identically**, all 25 of 25, so the
+per-molecule numbers are an addition and revise nothing.
+
+- **The projection finding survives the change of sampling unit, slightly
+  strengthened.** Pooled, 6 of 25 cells go from above chance on native edge
+  scores to at or below chance once those scores are projected onto atoms. Per
+  molecule, 7 of 25 do. The extra cell is MPNN with Integrated Gradients
+  (median 0.864 native, 0.474 projected).
+- **The crossing cells are not a scattered set.** Five of the seven are
+  GNNExplainer, on every backbone, and their projected intervals sit clearly
+  below chance (for example GINE, [0.380, 0.408]). The other two are Integrated
+  Gradients on GAT and on MPNN.
+- **One cell changes its sign between the two readings, and it is the one with
+  no precision.** GAT with Integrated Gradients scores 0.609 pooled on edges,
+  above chance, and 0.400 per molecule, below it. Its molecule-resampled
+  interval is [0.306, 0.953], which is the honest description: that cell does
+  not support a claim in either direction, and the pooled number concealed
+  that by reporting a single value with no spread.
+- **Everywhere else the two readings agree on direction.** The per-molecule
+  median runs a little above the pooled value for the gradient family, which is
+  what one expects when between-molecule score scales differ and within-molecule
+  rankings are good.
+
+What this does not do is make the edge arm a real-molecule result. The substrate
+is still a planted benchmark, and no real molecular dataset in this study carries
+a per-bond key.
 
 **What is now settled that was not before.** These 100 molecules are held out from
 the partition the scored checkpoints were trained on, and that is verifiable by
@@ -2370,3 +2405,32 @@ is HLM CLint and Caco-2 Papp A>B, at four gradient attributors and five
 backbones: **40 arms, power 0.456** by
 `scripts/preregistered_test.py::power` at the registered ρ of 0.247 — the same
 size and the same power as the test that came back void.
+
+### Run-to-run and seed-to-seed reproducibility of the attributors 2026-12-27
+
+`scripts/determinism_probe.py` (DETERMINISM_PROBE_VERSION 2),
+`results/determinism_probe.json`. Benzene, 40 molecules carrying a usable mask,
+five provenanced checkpoints, five attributors, 25 cells, CPU.
+
+Each cell is run three times: twice from the same global seed, and once from a
+different one. The first pair asks whether the audit reproduces itself; the
+second asks how much of a score is the seed.
+
+- **All 25 cells reproduce bit-identically between the two same-seed runs**,
+  GNNExplainer included.
+- **All 25 are also bit-identical when the global seed is changed.** This is a
+  design property rather than luck: `BaseExplainerAttributor` reseeds before
+  every molecule with `attribution_seed + graph_id`
+  (`molsanity/attributors/base.py`), so a stochastic attributor's fit depends on
+  which molecule it is looking at and not on global RNG state.
+- Consequently `max_abs_auroc_delta_across_seed` is null: no cell moved, so
+  there is no spread to report.
+
+**What this replaces.** The manuscript previously asserted that the gradient
+family is bit-identical on GPU and CPU while GNNExplainer "moves by 0.003 to
+0.012". No artifact in this repository produced those numbers and no
+device-parity experiment exists. The range has been removed from the paper.
+
+**What this does not establish.** Agreement between devices. There is no second
+device in this environment, the probe runs on CPU only, and the manuscript now
+says plainly that GPU-against-CPU agreement was not measured and is not claimed.

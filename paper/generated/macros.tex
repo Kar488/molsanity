@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{15}
 \newcommand{\archiveArmsNotInTag}{\texttt{attention}, \texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{mmp\_shift}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{348}
+\newcommand{\archiveNCommitsSinceTag}{349}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -32,11 +32,11 @@
 \newcommand{\revisionArmsNotInTag}{}
 \newif\ifHasRevisionCommitsSinceTag
 \HasRevisionCommitsSinceTagtrue
-\newcommand{\revisionNCommitsSinceTag}{3}
+\newcommand{\revisionNCommitsSinceTag}{4}
 \newif\ifHasRevisionTagStale
 \HasRevisionTagStaletrue
-\newcommand{\revisionNStalePaths}{6}
-\newcommand{\revisionStalePaths}{\texttt{molsanity/data/manifest.py}, \texttt{results/baseline\_floor.json}, \texttt{results/key\_taxonomy.json}, \texttt{scripts/determinism\_probe.py}, \texttt{scripts/edge\_attribution.py} and \texttt{scripts/key\_taxonomy.py}}
+\newcommand{\revisionNStalePaths}{7}
+\newcommand{\revisionStalePaths}{\texttt{molsanity/data/manifest.py}, \texttt{results/baseline\_floor.json}, \texttt{results/edge\_attribution.json}, \texttt{results/key\_taxonomy.json}, \texttt{scripts/determinism\_probe.py} and \texttt{scripts/edge\_attribution.py}}
 \newif\ifHasRevisionTagGap
 \HasRevisionTagGapfalse
 \newif\ifHasRevisionTag
@@ -261,8 +261,33 @@
 \BbmMatchingNarrowsGaptrue
 \newcommand{\bbmGapNarrowing}{0.025}
 \newcommand{\bbmGapNarrowingPct}{27}
+\newif\ifHasEdgePerMolecule
+\HasEdgePerMoleculetrue
+\newcommand{\edgeDataset}{SynthMotifs}
+\newcommand{\edgeNGraphs}{100}
+\newcommand{\edgeNCells}{25}
+\newcommand{\edgeNCrossPooled}{6}
+\newcommand{\edgeNCrossPerMolecule}{7}
+\newcommand{\edgeCrossAttributors}{GNNExpl. and IG}
+\newif\ifHasEdgeSignFlip
+\HasEdgeSignFliptrue
+\newcommand{\edgeFlipCell}{GAT with IG}
+\newcommand{\edgeFlipPooled}{0.609}
+\newcommand{\edgeFlipPerMol}{0.400}
+\newcommand{\edgeFlipCiLo}{0.306}
+\newcommand{\edgeFlipCiHi}{0.953}
 \newif\ifHasDeterminismProbe
-\HasDeterminismProbefalse
+\HasDeterminismProbetrue
+\newcommand{\detDataset}{Benzene}
+\newcommand{\detNGraphs}{40}
+\newcommand{\detNCells}{25}
+\newcommand{\detNSameSeed}{25}
+\newcommand{\detNAcrossSeed}{25}
+\newcommand{\detNMoves}{0}
+\newif\ifDetAllReproduce
+\DetAllReproducetrue
+\newif\ifHasDetMoves
+\HasDetMovesfalse
 \newif\ifHasTransferClustering
 \HasTransferClusteringtrue
 \newcommand{\clusterPooledRho}{+0.286}

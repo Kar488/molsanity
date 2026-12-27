@@ -2012,6 +2012,48 @@ residual similarity whose degree varies by dataset.
 \fi
 
 
+\section{Bond attributions, and the unit the statistic is computed on}
+\label{sec:edgeunit}
+
+\ifHasEdgePerMolecule
+Several of the attributors audited here emit a score per bond and have it
+projected onto atoms before scoring, because every answer key in this study
+labels atoms. Whether that projection costs anything is testable on a benchmark
+whose key can be regenerated over bonds, and \edgeDataset{} is such a benchmark.
+We score \edgeNGraphs{} molecules of its held-out partition on
+\edgeNCells{} cells, once on the native bond scores and once on the same scores
+after projection, on checkpoints whose training partition is recoverable from
+the hash in the file name.
+
+The result is that projection costs something, and on a minority of cells it
+costs the sign. \edgeNCrossPooled{} of \edgeNCells{} cells are above chance on
+bonds and at or below chance on atoms. The attributors this happens to are
+\edgeCrossAttributors{}.
+
+The statistic that number is computed from matters more than the number. An
+AUROC taken over every bond of every molecule at once ranks a bond in one
+molecule against a bond in another, which depends on how an attributor scales
+its scores between graphs as much as on whether it found the right bonds, and
+it makes the bond rather than the molecule look like the sampling unit. Ranking
+within each molecule and summarising over molecules asks the question the audit
+is about, and resampling molecules gives an interval that respects the
+dependence between bonds of the same graph.
+
+Computed that way the finding holds and is slightly stronger:
+\edgeNCrossPerMolecule{} of \edgeNCells{} cells cross. So the conclusion does
+not rest on the choice of unit.
+\ifHasEdgeSignFlip{} One cell does rest on it, and it is worth naming because of
+what it shows. \edgeFlipCell{} scores \edgeFlipPooled{} pooled, above chance,
+and \edgeFlipPerMol{} per molecule, below it. Its molecule-resampled interval
+is $[\edgeFlipCiLo{}, \edgeFlipCiHi{}]$, which spans almost the whole range: that
+cell supports no claim in either direction, and the pooled form concealed this
+by reporting one number with no spread.\fi{}
+
+This arm runs on a planted benchmark. No real molecular dataset in this study
+carries a per-bond key, so the comparison cannot be repeated on real molecules
+here, and we do not generalise it to them.
+\fi
+
 \section{Further figures from the audit}
 \label{sec:morefigs}
 

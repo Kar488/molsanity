@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "dataset": "SynthMotifs",
   "n_graphs_scored": 100,
   "split_provenance": {
@@ -25,9 +25,36 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.7207704133443659,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.772373188405797,
+        "ci_lo": 0.7188636363636364,
+        "ci_hi": 0.8354743083003953,
+        "frac_above_half": 0.98,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": null,
       "node_auroc_native": 0.8829696,
-      "node_auroc_projected": 0.7803696
+      "node_auroc_projected": 0.7803696,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.952,
+        "ci_lo": 0.936,
+        "ci_hi": 0.968,
+        "frac_above_half": 0.97,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.872,
+        "ci_lo": 0.856,
+        "ci_hi": 0.908,
+        "frac_above_half": 0.94,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "AttentiveFP",
@@ -38,9 +65,76 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.7207704133443659,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.772373188405797,
+        "ci_lo": 0.7188636363636364,
+        "ci_hi": 0.8354743083003953,
+        "frac_above_half": 0.98,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": 0.6936897441201546,
       "node_auroc_native": 0.91788,
-      "node_auroc_projected": 0.7803696
+      "node_auroc_projected": 0.7803696,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.968,
+        "ci_lo": 0.9560000000000001,
+        "ci_hi": 0.976,
+        "frac_above_half": 0.96,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.872,
+        "ci_lo": 0.856,
+        "ci_hi": 0.908,
+        "frac_above_half": 0.94,
+        "boot_n": 2000
+      }
+    },
+    {
+      "backbone": "AttentiveFP",
+      "attributor": "GuidedBackprop",
+      "checkpoint": "attentivefp_4b8dbdf7c91df15f.pt",
+      "checkpoint_acc": 0.99,
+      "hidden_channels": 64,
+      "edge_scores": true,
+      "n_graphs": 100,
+      "edge_auroc": 0.7207704133443659,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.772373188405797,
+        "ci_lo": 0.7188636363636364,
+        "ci_hi": 0.8354743083003953,
+        "frac_above_half": 0.98,
+        "boot_n": 2000
+      },
+      "edge_auroc_signed": 0.6936897441201546,
+      "node_auroc_native": 0.8829696,
+      "node_auroc_projected": 0.7803696,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.952,
+        "ci_lo": 0.936,
+        "ci_hi": 0.968,
+        "frac_above_half": 0.97,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.872,
+        "ci_lo": 0.856,
+        "ci_hi": 0.908,
+        "frac_above_half": 0.94,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "AttentiveFP",
@@ -51,22 +145,36 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.6562860438292965,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.6980902777777778,
+        "ci_lo": 0.6729166666666666,
+        "ci_hi": 0.7134848484848485,
+        "frac_above_half": 0.93,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": 0.6209697513916053,
       "node_auroc_native": 0.8333816000000002,
-      "node_auroc_projected": 0.6178584
-    },
-    {
-      "backbone": "AttentiveFP",
-      "attributor": "GuidedBackprop",
-      "checkpoint": "attentivefp_4b8dbdf7c91df15f.pt",
-      "checkpoint_acc": 0.99,
-      "hidden_channels": 64,
-      "edge_scores": true,
-      "n_graphs": 100,
-      "edge_auroc": 0.7207704133443659,
-      "edge_auroc_signed": 0.6936897441201546,
-      "node_auroc_native": 0.8829696,
-      "node_auroc_projected": 0.7803696
+      "node_auroc_projected": 0.6178584,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.88,
+        "ci_lo": 0.8160000000000001,
+        "ci_hi": 0.952,
+        "frac_above_half": 0.98,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.64,
+        "ci_lo": 0.5760000000000001,
+        "ci_hi": 0.694,
+        "frac_above_half": 0.73,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "AttentiveFP",
@@ -77,9 +185,36 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.3664960069705631,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.31968118686868685,
+        "ci_lo": 0.30780632411067194,
+        "ci_hi": 0.3360129830917875,
+        "frac_above_half": 0.07,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": null,
       "node_auroc_native": 0.5800024,
-      "node_auroc_projected": 0.4122572
+      "node_auroc_projected": 0.4122572,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.6559999999999999,
+        "ci_lo": 0.616,
+        "ci_hi": 0.6799999999999999,
+        "frac_above_half": 0.83,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.398,
+        "ci_lo": 0.376,
+        "ci_hi": 0.42400000000000004,
+        "frac_above_half": 0.19,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "GAT",
@@ -90,9 +225,36 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.894470719873627,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.9486376811594203,
+        "ci_lo": 0.9249999999999999,
+        "ci_hi": 0.9695652173913044,
+        "frac_above_half": 0.96,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": null,
       "node_auroc_native": 0.9368256000000001,
-      "node_auroc_projected": 0.9142664
+      "node_auroc_projected": 0.9142664,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.984,
+        "ci_lo": 0.968,
+        "ci_hi": 0.9840000000000001,
+        "frac_above_half": 0.96,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.968,
+        "ci_lo": 0.964,
+        "ci_hi": 0.984,
+        "frac_above_half": 0.96,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "GAT",
@@ -103,22 +265,36 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.894470719873627,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.9486376811594203,
+        "ci_lo": 0.9249999999999999,
+        "ci_hi": 0.9695652173913044,
+        "frac_above_half": 0.96,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": 0.5158492944812196,
       "node_auroc_native": 0.9411632,
-      "node_auroc_projected": 0.9142664
-    },
-    {
-      "backbone": "GAT",
-      "attributor": "IntegratedGradients",
-      "checkpoint": "gat_e2ac6544b2f62a3d.pt",
-      "checkpoint_acc": 0.98,
-      "hidden_channels": 64,
-      "edge_scores": true,
-      "n_graphs": 100,
-      "edge_auroc": 0.6088803767990572,
-      "edge_auroc_signed": 0.6901014242013941,
-      "node_auroc_native": 0.6864096,
-      "node_auroc_projected": 0.5666791999999999
+      "node_auroc_projected": 0.9142664,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.9840000000000001,
+        "ci_lo": 0.984,
+        "ci_hi": 1.0,
+        "frac_above_half": 0.96,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.968,
+        "ci_lo": 0.964,
+        "ci_hi": 0.984,
+        "frac_above_half": 0.96,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "GAT",
@@ -129,9 +305,76 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.8990222327741839,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.9416666666666667,
+        "ci_lo": 0.916,
+        "ci_hi": 0.9739583333333334,
+        "frac_above_half": 0.96,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": 0.5233826506945489,
       "node_auroc_native": 0.9460047999999999,
-      "node_auroc_projected": 0.9264631999999999
+      "node_auroc_projected": 0.9264631999999999,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.984,
+        "ci_lo": 0.968,
+        "ci_hi": 0.992,
+        "frac_above_half": 0.96,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.984,
+        "ci_lo": 0.964,
+        "ci_hi": 0.994,
+        "frac_above_half": 0.96,
+        "boot_n": 2000
+      }
+    },
+    {
+      "backbone": "GAT",
+      "attributor": "IntegratedGradients",
+      "checkpoint": "gat_e2ac6544b2f62a3d.pt",
+      "checkpoint_acc": 0.98,
+      "hidden_channels": 64,
+      "edge_scores": true,
+      "n_graphs": 100,
+      "edge_auroc": 0.6088803767990572,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.4,
+        "ci_lo": 0.3064393939393939,
+        "ci_hi": 0.9530495169082126,
+        "frac_above_half": 0.44,
+        "boot_n": 2000
+      },
+      "edge_auroc_signed": 0.6901014242013941,
+      "node_auroc_native": 0.6864096,
+      "node_auroc_projected": 0.5666791999999999,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.7080000000000001,
+        "ci_lo": 0.56,
+        "ci_hi": 0.944,
+        "frac_above_half": 0.66,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.47,
+        "ci_lo": 0.31200000000000006,
+        "ci_hi": 0.976,
+        "frac_above_half": 0.48,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "GAT",
@@ -142,9 +385,36 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.2945694682124768,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.2833498023715415,
+        "ci_lo": 0.2625,
+        "ci_hi": 0.304,
+        "frac_above_half": 0.0,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": null,
       "node_auroc_native": 0.684958,
-      "node_auroc_projected": 0.4173996
+      "node_auroc_projected": 0.4173996,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.704,
+        "ci_lo": 0.696,
+        "ci_hi": 0.712,
+        "frac_above_half": 0.99,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.396,
+        "ci_lo": 0.376,
+        "ci_hi": 0.416,
+        "frac_above_half": 0.19,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "GCN",
@@ -155,9 +425,36 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.82914578475252,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.86325,
+        "ci_lo": 0.8391304347826087,
+        "ci_hi": 0.8965415019762846,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": null,
       "node_auroc_native": 0.9566608000000001,
-      "node_auroc_projected": 0.8922479999999999
+      "node_auroc_projected": 0.8922479999999999,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.992,
+        "ci_lo": 0.984,
+        "ci_hi": 1.0,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.942,
+        "ci_lo": 0.904,
+        "ci_hi": 0.968,
+        "frac_above_half": 0.99,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "GCN",
@@ -168,22 +465,36 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.82914578475252,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.86325,
+        "ci_lo": 0.8391304347826087,
+        "ci_hi": 0.8965415019762846,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": 0.52870440455594,
       "node_auroc_native": 0.971232,
-      "node_auroc_projected": 0.8922479999999999
-    },
-    {
-      "backbone": "GCN",
-      "attributor": "IntegratedGradients",
-      "checkpoint": "gcn_c5e8815e8d018353.pt",
-      "checkpoint_acc": 0.99,
-      "hidden_channels": 64,
-      "edge_scores": true,
-      "n_graphs": 100,
-      "edge_auroc": 0.8641950786068903,
-      "edge_auroc_signed": 0.7642175276440499,
-      "node_auroc_native": 0.9772592,
-      "node_auroc_projected": 0.9753191999999999
+      "node_auroc_projected": 0.8922479999999999,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 1.0,
+        "ci_lo": 0.9840000000000001,
+        "ci_hi": 1.0,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.942,
+        "ci_lo": 0.904,
+        "ci_hi": 0.968,
+        "frac_above_half": 0.99,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "GCN",
@@ -194,9 +505,76 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.7829483695652174,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.7458333333333333,
+        "ci_lo": 0.7090909090909091,
+        "ci_hi": 0.8360507246376812,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": 0.5757396428840079,
       "node_auroc_native": 0.9585328,
-      "node_auroc_projected": 0.8784491999999999
+      "node_auroc_projected": 0.8784491999999999,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.984,
+        "ci_lo": 0.976,
+        "ci_hi": 0.992,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.9279999999999999,
+        "ci_lo": 0.896,
+        "ci_hi": 0.964,
+        "frac_above_half": 0.96,
+        "boot_n": 2000
+      }
+    },
+    {
+      "backbone": "GCN",
+      "attributor": "IntegratedGradients",
+      "checkpoint": "gcn_c5e8815e8d018353.pt",
+      "checkpoint_acc": 0.99,
+      "hidden_channels": 64,
+      "edge_scores": true,
+      "n_graphs": 100,
+      "edge_auroc": 0.8641950786068903,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.8703125,
+        "ci_lo": 0.8545454545454545,
+        "ci_hi": 0.8893402777777777,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "edge_auroc_signed": 0.7642175276440499,
+      "node_auroc_native": 0.9772592,
+      "node_auroc_projected": 0.9753191999999999,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.9840000000000001,
+        "ci_lo": 0.984,
+        "ci_hi": 1.0,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 1.0,
+        "ci_lo": 1.0,
+        "ci_hi": 1.0,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "GCN",
@@ -207,9 +585,36 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.30957633612908075,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.2981150793650794,
+        "ci_lo": 0.2809090909090909,
+        "ci_hi": 0.308,
+        "frac_above_half": 0.02,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": null,
       "node_auroc_native": 0.7603432,
-      "node_auroc_projected": 0.4152836
+      "node_auroc_projected": 0.4152836,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.776,
+        "ci_lo": 0.752,
+        "ci_hi": 0.784,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.416,
+        "ci_lo": 0.368,
+        "ci_hi": 0.46399999999999997,
+        "frac_above_half": 0.27,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "GINE",
@@ -220,9 +625,36 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.9305404066997642,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.9623106060606061,
+        "ci_lo": 0.9409090909090908,
+        "ci_hi": 0.9711309523809524,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": null,
       "node_auroc_native": 0.9497616000000001,
-      "node_auroc_projected": 0.9716292
+      "node_auroc_projected": 0.9716292,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.984,
+        "ci_lo": 0.972,
+        "ci_hi": 1.0,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.996,
+        "ci_lo": 0.996,
+        "ci_hi": 1.0,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "GINE",
@@ -233,22 +665,36 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.9305404066997642,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.9623106060606061,
+        "ci_lo": 0.9409090909090908,
+        "ci_hi": 0.9711309523809524,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": 0.7898268642495361,
       "node_auroc_native": 0.9570536000000001,
-      "node_auroc_projected": 0.9716292
-    },
-    {
-      "backbone": "GINE",
-      "attributor": "IntegratedGradients",
-      "checkpoint": "gine_bafb5479d3defc8a.pt",
-      "checkpoint_acc": 0.98,
-      "hidden_channels": 64,
-      "edge_scores": true,
-      "n_graphs": 100,
-      "edge_auroc": 0.9368525823053008,
-      "edge_auroc_signed": 0.7145671527882254,
-      "node_auroc_native": 0.9974264,
-      "node_auroc_projected": 0.9646368
+      "node_auroc_projected": 0.9716292,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.984,
+        "ci_lo": 0.976,
+        "ci_hi": 1.0,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.996,
+        "ci_lo": 0.996,
+        "ci_hi": 1.0,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "GINE",
@@ -259,9 +705,76 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.9834862453613159,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.9958333333333333,
+        "ci_lo": 0.9948958333333333,
+        "ci_hi": 0.9981884057971014,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": 0.9834862453613159,
       "node_auroc_native": 0.9830696000000001,
-      "node_auroc_projected": 0.98156
+      "node_auroc_projected": 0.98156,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 1.0,
+        "ci_lo": 1.0,
+        "ci_hi": 1.0,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 1.0,
+        "ci_lo": 1.0,
+        "ci_hi": 1.0,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      }
+    },
+    {
+      "backbone": "GINE",
+      "attributor": "IntegratedGradients",
+      "checkpoint": "gine_bafb5479d3defc8a.pt",
+      "checkpoint_acc": 0.98,
+      "hidden_channels": 64,
+      "edge_scores": true,
+      "n_graphs": 100,
+      "edge_auroc": 0.9368525823053008,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.9565217391304348,
+        "ci_lo": 0.9425000000000001,
+        "ci_hi": 0.9673913043478262,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "edge_auroc_signed": 0.7145671527882254,
+      "node_auroc_native": 0.9974264,
+      "node_auroc_projected": 0.9646368,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 1.0,
+        "ci_lo": 1.0,
+        "ci_hi": 1.0,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.976,
+        "ci_lo": 0.976,
+        "ci_hi": 0.984,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "GINE",
@@ -272,9 +785,36 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.3164992979288902,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.3066699604743083,
+        "ci_lo": 0.30104166666666665,
+        "ci_hi": 0.3142361111111111,
+        "frac_above_half": 0.0,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": null,
       "node_auroc_native": 0.7605728,
-      "node_auroc_projected": 0.42001479999999997
+      "node_auroc_projected": 0.42001479999999997,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.76,
+        "ci_lo": 0.752,
+        "ci_hi": 0.768,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.4,
+        "ci_lo": 0.38,
+        "ci_hi": 0.40800000000000003,
+        "frac_above_half": 0.16,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "MPNN",
@@ -285,9 +825,36 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.8256432648187151,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.8528819444444444,
+        "ci_lo": 0.836016414141414,
+        "ci_hi": 0.8721275252525252,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": null,
       "node_auroc_native": 0.9608848000000001,
-      "node_auroc_projected": 0.9401404
+      "node_auroc_projected": 0.9401404,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.988,
+        "ci_lo": 0.984,
+        "ci_hi": 1.0,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.968,
+        "ci_lo": 0.964,
+        "ci_hi": 0.984,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "MPNN",
@@ -298,22 +865,36 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.8256432648187151,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.8528819444444444,
+        "ci_lo": 0.836016414141414,
+        "ci_hi": 0.8721275252525252,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": 0.5601918236923925,
       "node_auroc_native": 0.9722152,
-      "node_auroc_projected": 0.9401404
-    },
-    {
-      "backbone": "MPNN",
-      "attributor": "IntegratedGradients",
-      "checkpoint": "mpnn_e07eea46eb4aec87.pt",
-      "checkpoint_acc": 0.99,
-      "hidden_channels": 64,
-      "edge_scores": true,
-      "n_graphs": 100,
-      "edge_auroc": 0.6226138593225015,
-      "edge_auroc_signed": 0.5291255688656538,
-      "node_auroc_native": 0.8494784,
-      "node_auroc_projected": 0.477986
+      "node_auroc_projected": 0.9401404,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 1.0,
+        "ci_lo": 1.0,
+        "ci_hi": 1.0,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.968,
+        "ci_lo": 0.964,
+        "ci_hi": 0.984,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "MPNN",
@@ -324,9 +905,76 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.8501542440825436,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.8641666666666666,
+        "ci_lo": 0.8447916666666666,
+        "ci_hi": 0.8819444444444444,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": 0.570373421907126,
       "node_auroc_native": 0.9766928000000001,
-      "node_auroc_projected": 0.9493076
+      "node_auroc_projected": 0.9493076,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.992,
+        "ci_lo": 0.984,
+        "ci_hi": 1.0,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.968,
+        "ci_lo": 0.944,
+        "ci_hi": 0.978,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      }
+    },
+    {
+      "backbone": "MPNN",
+      "attributor": "IntegratedGradients",
+      "checkpoint": "mpnn_e07eea46eb4aec87.pt",
+      "checkpoint_acc": 0.99,
+      "hidden_channels": 64,
+      "edge_scores": true,
+      "n_graphs": 100,
+      "edge_auroc": 0.6226138593225015,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.6111111111111112,
+        "ci_lo": 0.5815217391304348,
+        "ci_hi": 0.634963768115942,
+        "frac_above_half": 0.9,
+        "boot_n": 2000
+      },
+      "edge_auroc_signed": 0.5291255688656538,
+      "node_auroc_native": 0.8494784,
+      "node_auroc_projected": 0.477986,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.864,
+        "ci_lo": 0.8480000000000001,
+        "ci_hi": 0.88,
+        "frac_above_half": 1.0,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.474,
+        "ci_lo": 0.37,
+        "ci_hi": 0.556,
+        "frac_above_half": 0.47,
+        "boot_n": 2000
+      }
     },
     {
       "backbone": "MPNN",
@@ -337,9 +985,36 @@
       "edge_scores": true,
       "n_graphs": 100,
       "edge_auroc": 0.4869567372185447,
+      "edge_per_molecule": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.3923181818181818,
+        "ci_lo": 0.3717391304347826,
+        "ci_hi": 0.5078125,
+        "frac_above_half": 0.41,
+        "boot_n": 2000
+      },
       "edge_auroc_signed": null,
       "node_auroc_native": 0.757996,
-      "node_auroc_projected": 0.4956792
+      "node_auroc_projected": 0.4956792,
+      "node_per_molecule_native": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.768,
+        "ci_lo": 0.728,
+        "ci_hi": 0.8160000000000001,
+        "frac_above_half": 0.99,
+        "boot_n": 2000
+      },
+      "node_per_molecule_projected": {
+        "n_molecules": 100,
+        "n_skipped": 0,
+        "median": 0.5,
+        "ci_lo": 0.432,
+        "ci_hi": 0.6559999999999999,
+        "frac_above_half": 0.5,
+        "boot_n": 2000
+      }
     }
   ]
 }

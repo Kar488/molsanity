@@ -999,22 +999,88 @@ def macros():
     # Run-to-run spread, which replaced a hand-typed GPU/CPU range that no
     # artifact produced. The flag is false until the probe has been run, so the
     # paragraph says the spread is unmeasured rather than asserting one.
+    # Native bond attributions, and the per-molecule form of the statistic that
+    # the earlier draft reported only pooled. The pooled number ranks edges of
+    # different molecules against each other, which is not the comparison the
+    # audit is about and makes the edge look like the sampling unit.
+    _edge_path = HERE.parents[1] / "results" / "edge_attribution.json"
+    if _edge_path.exists():
+        import json as _json
+        _ED = _json.loads(_edge_path.read_text())
+        _ec = [c for c in _ED.get("cells", []) if c.get("edge_scores")]
+        _with_pm = [c for c in _ec
+                    if (c.get("node_per_molecule_native") or {}).get("median")
+                    is not None
+                    and (c.get("node_per_molecule_projected") or {}).get("median")
+                    is not None]
+        add_flag("HasEdgePerMolecule", bool(_with_pm))
+        if _with_pm:
+            add("edgeDataset", tex(str(_ED.get("dataset", ""))))
+            add("edgeNGraphs", str(_ED.get("n_graphs_scored", 0)))
+            add("edgeNCells", str(len(_ec)))
+            _cross_pool = sum(
+                1 for c in _with_pm
+                if c.get("node_auroc_native") is not None
+                and c.get("node_auroc_projected") is not None
+                and c["node_auroc_native"] > 0.5 >= c["node_auroc_projected"])
+            _cross_perm = sum(
+                1 for c in _with_pm
+                if c["node_per_molecule_native"]["median"] > 0.5
+                >= c["node_per_molecule_projected"]["median"])
+            add("edgeNCrossPooled", str(_cross_pool))
+            add("edgeNCrossPerMolecule", str(_cross_perm))
+            _cross_attrs = sorted({
+                c["attributor"] for c in _with_pm
+                if c["node_per_molecule_native"]["median"] > 0.5
+                >= c["node_per_molecule_projected"]["median"]})
+            add("edgeCrossAttributors",
+                _andlist([tex(SHORT.get(a, a)) for a in _cross_attrs]))
+            # The cell whose sign changes between the two readings is the point
+            # of the exercise, so it is named rather than counted.
+            _flip = [c for c in _with_pm
+                     if c.get("edge_auroc") is not None
+                     and (c["edge_auroc"] - 0.5)
+                     * (c["edge_per_molecule"]["median"] - 0.5) < 0]
+            add_flag("HasEdgeSignFlip", bool(_flip))
+            if _flip:
+                _f = max(_flip, key=lambda c: abs(c["edge_auroc"] - 0.5))
+                add("edgeFlipCell",
+                    tex(_f["backbone"]) + " with "
+                    + tex(SHORT.get(_f["attributor"], _f["attributor"])))
+                add("edgeFlipPooled", f"{_f['edge_auroc']:.3f}")
+                add("edgeFlipPerMol",
+                    f"{_f['edge_per_molecule']['median']:.3f}")
+                add("edgeFlipCiLo", f"{_f['edge_per_molecule']['ci_lo']:.3f}")
+                add("edgeFlipCiHi", f"{_f['edge_per_molecule']['ci_hi']:.3f}")
+    else:
+        add_flag("HasEdgePerMolecule", False)
+        add_flag("HasEdgeSignFlip", False)
+
     _det_path = HERE.parents[1] / "results" / "determinism_probe.json"
     if _det_path.exists():
         import json as _json
         _DET = _json.loads(_det_path.read_text())
         _ds = _DET.get("summary", {})
-        _lo, _hi = (_ds.get("min_abs_auroc_delta_nondet"),
-                    _ds.get("max_abs_auroc_delta_nondet"))
-        _have = _lo is not None and _hi is not None and _ds.get("n_cells")
-        add_flag("HasDeterminismProbe", bool(_have))
-        if _have:
+        _n = _ds.get("n_cells") or 0
+        add_flag("HasDeterminismProbe", bool(_n))
+        if _n:
             add("detDataset", tex(str(_DET.get("dataset", ""))))
             add("detNGraphs", str(_DET.get("n_graphs_scored", 0)))
-            add("detNCells", str(_ds.get("n_cells", 0)))
-            add("detNIdentical", str(_ds.get("n_identical", 0)))
-            add("detMinDelta", f"{_lo:.3f}")
-            add("detMaxDelta", f"{_hi:.3f}")
+            add("detNCells", str(_n))
+            add("detNSameSeed", str(_ds.get("n_identical_same_seed", 0)))
+            add("detNAcrossSeed", str(_ds.get("n_identical_across_seed", 0)))
+            add("detNMoves", str(_ds.get("n_moves_across_seed", 0)))
+            # The claim the paper may make is "all of them" only when the
+            # measurement says all of them.
+            add_flag("DetAllReproduce",
+                     _ds.get("n_identical_across_seed") == _n
+                     and _ds.get("n_identical_same_seed") == _n)
+            _mv = _ds.get("max_abs_auroc_delta_across_seed")
+            add_flag("HasDetMoves", _mv is not None)
+            if _mv is not None:
+                add("detMaxDelta", f"{_mv:.3f}")
+                add("detMinDelta",
+                    f"{_ds.get('min_abs_auroc_delta_across_seed', 0.0):.3f}")
     else:
         add_flag("HasDeterminismProbe", False)
 

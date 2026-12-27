@@ -189,7 +189,13 @@ correctness: the quantity a faithfulness-only benchmark cannot see
 no benchmark we are aware of does, since a binary rationale mask cannot express
 which way an atom pushes a prediction, and report that direction is not
 recovered, against each molecule's own constant-sign null
-(\siref{sec:direction}). Where no ground truth exists at all, we ask what can
+(\siref{sec:direction}).\ifHasEdgePerMolecule{} Every answer key in this study
+labels atoms, so bond-level attributions are projected before they are scored,
+and on the one benchmark whose key can be regenerated over bonds we measure what
+that projection costs: \edgeNCrossPooled{} of \edgeNCells{} cells are above
+chance on bonds and at or below chance on atoms, and the finding holds when the
+statistic is computed inside each molecule rather than over pooled bonds
+(\siref{sec:edgeunit}).\fi{} Where no ground truth exists at all, we ask what can
 still be checked without one and test the resulting detector on planted
 rationales (\S\ref{sec:abstention}, \siref{sec:transfer}).
 
@@ -3156,18 +3162,23 @@ gradient attributors evaluate a fixed function of the weights and the input, so
 repeating one returns the same array; GNNExplainer fits a mask with Adam over
 $\sim$100 steps, so repeating it returns a different fit.
 \ifHasDeterminismProbe
-Measured on \detDataset{} over \detNGraphs{} molecules and \detNCells{} cells,
-the gradient attributors repeat bit-identically and GNNExplainer does not: its
-localisation AUROC moves by \detMinDelta{} to \detMaxDelta{} between two runs of
-the same cell on the same machine. A reader reproducing a GNNExplainer number
-should expect agreement to about two decimals, and the gradient numbers to
-agree exactly. That spread is between repeated runs on one machine. We did not
-measure GPU-against-CPU agreement for this revision and make no claim about it,
-so read the figure as a lower bound on what a reader on different hardware
-should expect.
+In practice the mask-fitting case is handled by construction rather than
+tolerated. The audit reseeds before every molecule from a fixed base seed plus
+the graph identifier, so a stochastic attributor fits the same mask each time it
+sees the same molecule. Measured on \detDataset{} over \detNGraphs{} molecules
+and \detNCells{} cells,
+\ifDetAllReproduce all \detNCells{} reproduce bit-identically, GNNExplainer
+included, and all \detNCells{} are unchanged when the global seed is changed,
+which is what a per-molecule seed derived from the graph identifier should
+do\else \detNSameSeed{} of \detNCells{} reproduce bit-identically and
+\detNMoves{} change when the global seed changes\fi{}.
+\ifHasDetMoves{} Where a cell does move, its localisation AUROC moves by
+\detMinDelta{} to \detMaxDelta{}.\fi{}
+This is a statement about repeating the audit on one machine. We did not
+measure GPU-against-CPU agreement for this revision and make no claim about it.
 \else
-How far GNNExplainer moves between runs is not measured here, and neither is
-GPU-against-CPU agreement; we make no claim about either.
+How far a stochastic attributor moves between runs is not measured here, and
+neither is GPU-against-CPU agreement; we make no claim about either.
 \fi{} The parallel audit loop
 reproduces the serial one field-by-field over complete per-molecule records, so
 cores may be traded for wall time freely.

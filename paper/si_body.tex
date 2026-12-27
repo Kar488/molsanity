@@ -2011,3 +2011,60 @@ description is a partition with no shared ring systems and considerable
 residual similarity whose degree varies by dataset.
 \fi
 
+
+\section{Further figures from the audit}
+\label{sec:morefigs}
+
+These three figures support claims the main text states numerically.
+They are here rather than there because each is cited once and none is
+needed in order to follow the argument.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_abstention.pdf}
+\caption{\textbf{Coverage--reliability curves for abstention signals, over the
+$\nAbstainRecords{}$ audited molecules that carry ground truth.} Every signal is
+computable at inference time without rationale labels. Moving left to right is
+abstaining on more molecules. \textbf{(a)} Mean ground-truth localisation of
+the retained set; the dotted line is chance. \textbf{(b)} The fraction of the
+retained set whose attribution is \emph{below} chance: the quantity a
+deployment is hurt by, and the one the pooled mean in (a) hides. The best
+signal (\abstainBest{}) is highlighted; \abstainWorst{} is dashed because its
+lift is negative, so abstaining by it makes the retained set worse.}
+\label{fig:abstention}
+\end{figure}
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_distributions.pdf}
+\caption{\textbf{Distributions across all audited combinations.} \textbf{(a)}
+Occlusion faithfulness by dataset regime; bars are medians. \textbf{(b)} The
+same cell on both splits, joined: faithfulness falls under the scaffold split
+in only $\nSplitOccDrop{}$ of $\nSplitPairs{}$ cells (median change
+$\medSplitOccDelta{}$), so shift does not systematically reduce faithfulness.
+\textbf{(c)} Cross-checkpoint
+stability by attributor; the mask-learning methods are not uniformly more
+stable than the gradient ones.}
+\label{fig:distributions}
+\end{figure*}
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_regime.pdf}
+\caption{\textbf{Regime stratification and calibration linkage, over the
+\nRecords{} per-molecule audit records.} \textbf{(a)} Occlusion
+faithfulness and \textbf{(b)} ground-truth localisation by
+confidence/correctness regime; $n$ is printed per bar because ground truth
+exists for only a minority of molecules. Localisation on confident-\emph{error}
+molecules is lower ($\regCCGt{}$ to $\regCEGt{}$, $n=\nRegCEGt{}$) while
+occlusion faithfulness on the same molecules is \emph{higher} ($\regCCOcc{}$ to
+$\regCEOcc{}$). Both gaps are pooled across cells and are largely between-cell
+composition; the within-cell contrast is reported in the text. \textbf{(c)} Calibration linkage computed per cell
+(solid $=p<0.05$): the median cell is clearly positive, but pooling all
+molecules into one correlation attenuates it to near zero, a Simpson's paradox
+and a caution against reporting the pooled number.}
+\label{fig:regime}
+\end{figure*}
+

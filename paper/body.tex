@@ -346,7 +346,7 @@ describes the \emph{chemistry}, which needs per-atom labels and is therefore
 unavailable on every real molecular property dataset \emph{in this audit
 matrix}. Real per-atom keys are not unobtainable in general, and this paper
 builds or obtains four of them off the matrix
-(\siref{sec:mmpkey}, \siref{sec:som}, \siref{sec:cliff}); none carries the
+(\sirefs{\sn{sec:mmpkey}, \sn{sec:som} and \sn{sec:cliff}}); none carries the
 result across. The
 model-side panel also carries Fidelity$\pm$, sparsity and the GraphFramEx
 characterisation score, computed on the same molecules for comparability. An
@@ -2156,7 +2156,8 @@ the arms built to have it. Panel~b is short because correctness is unmeasurable
 elsewhere, not because it scores badly there: no real molecular property dataset
 \emph{in this matrix} publishes per-atom labels. Keys for real molecules are
 obtainable and are pursued separately in \siref{sec:mmpkey},
-\siref{sec:som} and \siref{sec:cliff}, which is where the real-key results live.
+\sirefs{\sn{sec:som} and \sn{sec:cliff}}, which is where the real-key
+results live.
 Blank cells were not audited.}
 \label{fig:heatmaps}
 \end{figure*}
@@ -2224,7 +2225,7 @@ attributors), far from preserved.
 scaffold shift simply made attributions less faithful. It does not. Across the
 $\nSplitPairs{}$ cells audited on both splits, occlusion faithfulness
 falls under the scaffold split in $\nSplitOccDrop{}$ of them, roughly half, with
-a median change of $\medSplitOccDelta{}$ (Figure~\ref{fig:distributions}b):
+a median change of $\medSplitOccDelta{}$ (Figure~\ref{SI-fig:distributions}b):
 a coin flip, on the complete grid. Ground-truth localisation is equally
 unmoved across the split ($\pooledIndGt{}$ to $\pooledShiftGt{}$,
 $p=\pooledShiftGtP{}$). Both levels survive the shift; what neither level
@@ -2297,7 +2298,7 @@ trust this one}: a selective-prediction framing, transplanted from
 prediction to explanation. We rank $\nAbstainSignals{}$ candidate signals, all
 computable at inference time without any labels, by the gain in mean
 ground-truth localisation between full coverage and half coverage
-(Figure~\ref{fig:abstention}).
+(Figure~\ref{SI-fig:abstention}).
 
 The best is \abstainBest{} ($+\abstainBestLift{}$ over
 $\nAbstainRecords{}$ molecules with ground truth).
@@ -2350,21 +2351,6 @@ concentrate on a single chemically coherent one, makes the retained set
 \emph{worse}. That is the intuition a chemist is most likely to apply by eye,
 and on this data it is anti-predictive. An audit that reported only the working
 signal would have left that trap in place.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figs/fig_abstention.pdf}
-\caption{\textbf{Coverage--reliability curves for abstention signals, over the
-$\nAbstainRecords{}$ audited molecules that carry ground truth.} Every signal is
-computable at inference time without rationale labels. Moving left to right is
-abstaining on more molecules. \textbf{(a)} Mean ground-truth localisation of
-the retained set; the dotted line is chance. \textbf{(b)} The fraction of the
-retained set whose attribution is \emph{below} chance: the quantity a
-deployment is hurt by, and the one the pooled mean in (a) hides. The best
-signal (\abstainBest{}) is highlighted; \abstainWorst{} is dashed because its
-lift is negative, so abstaining by it makes the retained set worse.}
-\label{fig:abstention}
-\end{figure}
 
 \paragraph{What this rule does not license} These curves are fitted where
 ground truth exists. Applying them to a dataset where it does not assumes the
@@ -2587,41 +2573,9 @@ nothing either way.
 \ifHasTransfer
 \subsubsection{Where attributions fail: regimes and calibration}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figs/fig_distributions.pdf}
-\caption{\textbf{Distributions across all audited combinations.} \textbf{(a)}
-Occlusion faithfulness by dataset regime; bars are medians. \textbf{(b)} The
-same cell on both splits, joined: faithfulness falls under the scaffold split
-in only $\nSplitOccDrop{}$ of $\nSplitPairs{}$ cells (median change
-$\medSplitOccDelta{}$), so shift does not systematically reduce faithfulness.
-\textbf{(c)} Cross-checkpoint
-stability by attributor; the mask-learning methods are not uniformly more
-stable than the gradient ones.}
-\label{fig:distributions}
-\end{figure*}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figs/fig_regime.pdf}
-\caption{\textbf{Regime stratification and calibration linkage, over the
-\nRecords{} per-molecule audit records.} \textbf{(a)} Occlusion
-faithfulness and \textbf{(b)} ground-truth localisation by
-confidence/correctness regime; $n$ is printed per bar because ground truth
-exists for only a minority of molecules. Localisation on confident-\emph{error}
-molecules is lower ($\regCCGt{}$ to $\regCEGt{}$, $n=\nRegCEGt{}$) while
-occlusion faithfulness on the same molecules is \emph{higher} ($\regCCOcc{}$ to
-$\regCEOcc{}$). Both gaps are pooled across cells and are largely between-cell
-composition; the within-cell contrast is reported in the text. \textbf{(c)} Calibration linkage computed per cell
-(solid $=p<0.05$): the median cell is clearly positive, but pooling all
-molecules into one correlation attenuates it to near zero, a Simpson's paradox
-and a caution against reporting the pooled number.}
-\label{fig:regime}
-\end{figure*}
-
 With per-molecule records available, two audit axes that
 previous drafts could only define are now measurable
-(Figure~\ref{fig:regime}).
+(Figure~\ref{SI-fig:regime}).
 
 \paragraph{Regime stratification} Pooling the \nRegimeMol{} audited molecules
 by regime gives the audit's most directly actionable result, with a caveat

@@ -71,7 +71,7 @@ def tex(s: str) -> str:
     return s
 
 
-def n(v, nd=3, dash="---"):
+def n(v, nd=3, dash="--"):
     """Table number; negatives get a real minus sign."""
     if v is None or (isinstance(v, float) and math.isnan(v)):
         return dash
@@ -79,7 +79,7 @@ def n(v, nd=3, dash="---"):
     return "$-$" + s[1:] if s.startswith("-") else s
 
 
-def nm(v, nd=3, dash="---"):
+def nm(v, nd=3, dash="--"):
     """Table number for use INSIDE math mode.
 
     ``n`` returns ``$-$0.400``, which is correct in a text cell and wrong the
@@ -108,7 +108,7 @@ def _andlist(items: list[str]) -> str:
     return ", ".join(items[:-1]) + " and " + items[-1]
 
 
-def pfmt(p, dash="---"):
+def pfmt(p, dash="--"):
     if p is None or (isinstance(p, float) and math.isnan(p)):
         return dash
     return "$<$0.001" if p < 0.001 else f"{p:.3f}"
@@ -148,7 +148,7 @@ def macros():
     def num(v, nd=3):
         """Macro-safe number (negatives typeset correctly in text or math)."""
         if v is None or (isinstance(v, float) and math.isnan(v)):
-            return "---"
+            return "--"
         s = f"{v:.{nd}f}"
         return "\\ensuremath{" + s + "}" if s.startswith("-") else s
 
@@ -164,7 +164,7 @@ def macros():
         contrast back in the macro.
         """
         if v is None or (isinstance(v, float) and math.isnan(v)):
-            return "---"
+            return "--"
         return "\\ensuremath{" + f"{v:+.{nd}f}" + "}"
 
     def _check_name(cmd: str) -> str:
@@ -1327,8 +1327,8 @@ def macros():
         add("degenVal", num(v))
         add("degenN", nmol)
     else:
-        add("degenCell", "---")
-        add("degenVal", "---")
+        add("degenCell", "--")
+        add("degenVal", "--")
         add("degenN", "0")
 
     # attributor GT ordering: does it survive the change of split?
@@ -5708,7 +5708,7 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
             "\\emph{both} backbones, "
             "same dataset (" + tex(dataset) + "), same "
             + " and ".join(tex(x) for x in splits) + " split, same molecules, "
-            + str(len(seeds)) + " seeds --- the smallest design that varies "
+            + str(len(seeds)) + " seeds, the smallest design that varies "
             "attributor and backbone together, which the main sweep does not "
             "(Table~\\ref{tab:coverage}). Entries are mean ground-truth AUROC "
             "over the audited molecules that have one -- a molecule with no "
@@ -5978,7 +5978,7 @@ def tab_sensitivity():
          + str(len(ARMS)) + " ground-truth arms, recomputed per metric and per "
          "split. \\textbf{LOO} counts leave-one-arm-out refits that stay "
          "significant at $p<0.05$ out of " + str(len(ARMS)) + ". The occlusion "
-         "family --- this paper's own operator, under either baseline --- shows "
+         "family (this paper's own operator, under either baseline) shows "
          "no relationship that survives, which is the result reported in "
          "\\siref{sec:fnotc}. Two externally defined metrics do: under "
          "scaffold shift Fidelity$+$ and Characterisation are both "
@@ -6050,7 +6050,7 @@ def tab_coverage():
          "is made at one backbone and every backbone comparison at one "
          "attributor. The two factors are never varied together, and no "
          "decomposition over them is identifiable from this sweep however many "
-         "cells it holds --- which is why the crossed comparison of "
+         "cells it holds, which is why the crossed comparison of "
          "Table~\\ref{tab:crossed} was run. Restricted to the "
          + str(len(ARMS)) + " ground-truth arms the coverage is "
          + str(cov_gt.n_audited) + " of " + str(cov_gt.n_product) + ".}",
@@ -6136,7 +6136,7 @@ def tab_transport():
          "Spearman $\\rho=" + nm(T["mean_rho"]) + "$ over " + str(T["n"]) +
          " comparisons, and picks the same leader " + str(T["n_top1_agree"]) +
          " times of " + str(T["n"]) + " (" + f"{T['pct_top1_agree']:.1f}" +
-         "\\%) --- indistinguishable from the " +
+         "\\%), indistinguishable from the " +
          f"{CH['pct_chance']:.1f}" + "\\% expected by choosing at random "
          "among " + str(len(P["attributors"])) + " (exact binomial $p=" +
          f"{CH['p_value']:.3f}" + "$). The control holds the backbone fixed "
@@ -6262,7 +6262,7 @@ def tab_selection():
     L[2] = L[2].replace(
         "FAMILYSIZE",
         f"the {n_family} of this table's {n_tests} selections that were tested "
-        "at all --- a row whose chosen attributor already \\emph{is} the "
+        "at all, a row whose chosen attributor already \\emph{is} the "
         "ground-truth-best one has nothing to compare and carries no $p$, so "
         "it is not in the family")
     assert L[2].endswith("}"), "caption no longer ends where this appends"
@@ -6534,9 +6534,9 @@ def tab_regression():
     if neg:
         verdict = ("In " + str(len(neg)) + " of the " + str(len(vals))
                    + " committed regression cells the attribution--occlusion "
-                   "agreement is \\emph{negative} --- the atoms an attributor "
+                   "agreement is \\emph{negative}: the atoms an attributor "
                    "ranks highest are not the atoms whose removal moves the "
-                   "prediction most --- on "
+                   "prediction most, on "
                    + ", ".join(_pairs(neg)) + ". ")
     else:
         verdict = ("All " + str(len(vals)) + " committed regression cells run "

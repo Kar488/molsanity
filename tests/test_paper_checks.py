@@ -2462,3 +2462,24 @@ def test_the_keyword_lists_agree():
         f"SUBMISSION.md and .zenodo.json disagree: "
         f"only in SUBMISSION.md {listed - zen}, only in .zenodo.json "
         f"{zen - listed}")
+
+
+def test_the_deposit_sheets_carry_no_broken_compounds():
+    r"""Hard-wrapped source becomes broken words in a web form.
+
+    The abstract is wrapped at column 79, and three of its wraps fall just
+    after a hyphen inside a compound: molecule-model, feature-masking,
+    activity-cliff. Pasting the wrapped text into a form field turned each
+    newline into a space, and the deposit went up reading "molecule- model".
+    The generator now joins a hyphen-ending line with no space.
+    """
+    import re as _re
+    root = Path(__file__).resolve().parents[1]
+    for name in ("CHEMRXIV_UPDATE.md", "RESEARCHSQUARE_UPDATE.md"):
+        txt = (root / "paper" / name).read_text()
+        broken = _re.findall(r"\w+- \w+", txt)
+        assert not broken, (
+            f"paper/{name} has hyphen-space breaks that will paste as broken "
+            f"words: {broken[:4]}")
+        for whole in ("molecule-model", "feature-masking", "activity-cliff"):
+            assert whole in txt, f"paper/{name} lost the compound {whole}"

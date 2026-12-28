@@ -41,29 +41,7 @@ should appear here too, this is the moment.
 
 The deposit holds the superseded abstract. Select all and replace with:
 
-Graph neural networks are increasingly used to predict molecular properties,
-but an explanation that identifies a chemically plausible substructure does
-not necessarily reveal how the model arrived at its prediction. Evaluating
-attribution methods against labelled substructures without establishing
-whether the trained model relies on them can therefore confound the quality of
-the explanation with the behaviour of the model itself. We introduce
-MolSanity, a reliability audit framework that evaluates the suitability of
-molecular reference labels, compares attribution methods across model
-architectures, and examines whether explanation reliability can be assessed
-without reference labels. Across 6 benchmarks, only 53.7% of 5,031 molecule-
-model evaluations, representing 1,330 distinct molecules, satisfied a feature-
-masking criterion for reliance on the labelled atoms. On a synthetic motif
-benchmark, a simple ring-membership rule achieved perfect localisation (AUROC
-=1.000) without consulting the trained models, while on molecular activity-
-cliff benchmarks, pooled localisation AUROC varied from 0.388 to 0.641 across
-architectures using the same molecules and attribution methods. A label-free
-reliability indicator showed a modest association with localisation loss on
-synthetic data (Spearman rho=+0.286), but this relationship varied across
-datasets and methods and was not confirmed on real molecular benchmarks.
-MolSanity provides a four-part suitability protocol that assesses label
-validity, atom-level specificity, model reliance through feature masking, and
-whether simple structural rules can reproduce reference labels without
-consulting the model.
+Graph neural networks are increasingly used to predict molecular properties, but an explanation that identifies a chemically plausible substructure does not necessarily reveal how the model arrived at its prediction. Evaluating attribution methods against labelled substructures without establishing whether the trained model relies on them can therefore confound the quality of the explanation with the behaviour of the model itself. We introduce MolSanity, a reliability audit framework that evaluates the suitability of molecular reference labels, compares attribution methods across model architectures, and examines whether explanation reliability can be assessed without reference labels. Across 6 benchmarks, only 53.7% of 5,031 molecule-model evaluations, representing 1,330 distinct molecules, satisfied a feature-masking criterion for reliance on the labelled atoms. On a synthetic motif benchmark, a simple ring-membership rule achieved perfect localisation (AUROC =1.000) without consulting the trained models, while on molecular activity-cliff benchmarks, pooled localisation AUROC varied from 0.388 to 0.641 across architectures using the same molecules and attribution methods. A label-free reliability indicator showed a modest association with localisation loss on synthetic data (Spearman rho=+0.286), but this relationship varied across datasets and methods and was not confirmed on real molecular benchmarks. MolSanity provides a four-part suitability protocol that assesses label validity, atom-level specificity, model reliance through feature masking, and whether simple structural rules can reproduce reference labels without consulting the model.
 
 ## 4. Keywords
 
@@ -91,29 +69,9 @@ competing financial interests.
 
 ## 6. Data Availability Statement — REPLACE
 
-All code, configurations, trained model checkpoints, per-combination results,
-per-molecule audit records and the run manifest (seed, library versions,
-hardware and the per-combination outcome ledger) generated during this study
-are available in the MolSanity repository,
-https://github.com/Kar488/molsanity, released under the MIT licence. A single
-command regenerates every figure, table and quoted statistic in this article
-from those artefacts. The per-cell audit matrix, the across-seed variance
-register and the head-to-head benchmark are additionally provided as
-Supporting Information.
+All code, configurations, trained model checkpoints, per-combination results, per-molecule audit records and the run manifest (seed, library versions, hardware and the per-combination outcome ledger) generated during this study are available in the MolSanity repository, https://github.com/Kar488/molsanity, released under the MIT licence. A single command regenerates every figure, table and quoted statistic in this article from those artefacts. The per-cell audit matrix, the across-seed variance register and the head-to-head benchmark are additionally provided as Supporting Information.
 
-This study analyses only publicly available datasets and generated no new
-experimental data. MUTAG was obtained through TUDataset
-(https://chrsmrrs.github.io/datasets/); BBBP, BACE, ClinTox, SIDER, Tox21,
-ESOL, FreeSolv and Lipophilicity through MoleculeNet
-(https://moleculenet.org/); DILI and hERG through the Therapeutics Data
-Commons (https://tdcommons.ai/); and the Benzene and FluorideCarbonyl
-attribution benchmarks of Sanchez-Lengeling et al. (NeurIPS 2020) through
-GraphXAI (https://github.com/mims-harvard/GraphXAI). BA-2Motifs and ShapeGGen
-are synthetic benchmarks obtained through PyTorch Geometric and GraphXAI
-respectively; SynthMotifs and SynthMotifsXL are generated by the released
-code. MolMotif and MolMotifHard are derived from the MoleculeNet BBBP and
-Tox21 molecules respectively by the released code, which reproduces them from
-those sources. No dataset used here is access-restricted.
+This study analyses only publicly available datasets and generated no new experimental data. MUTAG was obtained through TUDataset (https://chrsmrrs.github.io/datasets/); BBBP, BACE, ClinTox, SIDER, Tox21, ESOL, FreeSolv and Lipophilicity through MoleculeNet (https://moleculenet.org/); DILI and hERG through the Therapeutics Data Commons (https://tdcommons.ai/); and the Benzene and FluorideCarbonyl attribution benchmarks of Sanchez-Lengeling et al. (NeurIPS 2020) through GraphXAI (https://github.com/mims-harvard/GraphXAI). BA-2Motifs and ShapeGGen are synthetic benchmarks obtained through PyTorch Geometric and GraphXAI respectively; SynthMotifs and SynthMotifsXL are generated by the released code. MolMotif and MolMotifHard are derived from the MoleculeNet BBBP and Tox21 molecules respectively by the released code, which reproduces them from those sources. No dataset used here is access-restricted.
 
 ## 7. Acknowledgements, including the AI disclosure — REPLACE
 
@@ -121,30 +79,9 @@ The deposit's AI disclosure is a two-sentence version. The manuscript's is
 longer and says plainly what the assistant did and did not do. Replace the
 whole acknowledgements block with:
 
-This work was carried out at La Trobe University; K.I. has since moved to
-the University of Technology Sydney. It builds directly on
-open-source software and released benchmarks: PyTorch Geometric, Captum,
-RDKit, DIG and GraphXAI, and the MUTAG, MoleculeNet and Therapeutics Data
-Commons collections. MolSanity wraps the canonical implementations of the
-attribution methods it audits rather than reimplementing them, and would not
-be possible without the authors of those packages releasing them openly.
-Compute for the reported sweep was provided by Google Colab.
+This work was carried out at La Trobe University; K.I. has since moved to the University of Technology Sydney. It builds directly on open-source software and released benchmarks: PyTorch Geometric, Captum, RDKit, DIG and GraphXAI, and the MUTAG, MoleculeNet and Therapeutics Data Commons collections. MolSanity wraps the canonical implementations of the attribution methods it audits rather than reimplementing them, and would not be possible without the authors of those packages releasing them openly. Compute for the reported sweep was provided by Google Colab.
 
-**Generative AI disclosure.** An AI coding assistant (Claude Code, Anthropic)
-was used extensively in this work. It wrote and revised most of the analysis
-and experiment code in the released repository, drafted and revised text in
-this manuscript and in the Supporting Information, generated the figures and
-tables from the computed artifacts, and proposed analyses and candidate
-readings of results. It was not used as a source of facts or quantities.
-Every value reported here is computed by the released code from the committed
-artifacts; no number in the text, the figures or the tables was written by
-hand or supplied by the assistant. K.I. set the research questions and the
-structure of the paper, drafted the abstract, directed the work, and accepted
-or rejected each proposed analysis. Review of assistant-drafted material
-identified and corrected errors in reported values, figures and framing
-before submission; every reported quantity was checked against the artifacts
-and the code that produce it. The authors take full responsibility for the
-content of the paper.
+**Generative AI disclosure.** An AI coding assistant (Claude Code, Anthropic) was used extensively in this work. It wrote and revised most of the analysis and experiment code in the released repository, drafted and revised text in this manuscript and in the Supporting Information, generated the figures and tables from the computed artifacts, and proposed analyses and candidate readings of results. It was not used as a source of facts or quantities. Every value reported here is computed by the released code from the committed artifacts; no number in the text, the figures or the tables was written by hand or supplied by the assistant. K.I. set the research questions and the structure of the paper, drafted the abstract, directed the work, and accepted or rejected each proposed analysis. Review of assistant-drafted material identified and corrected errors in reported values, figures and framing before submission; every reported quantity was checked against the artifacts and the code that produce it. The authors take full responsibility for the content of the paper.
 
 ## 8. Files to upload
 
@@ -198,23 +135,7 @@ validator raises "Missing Supplement Caption" once per item.
 
 ## 9. Version note
 
-This version reorganises the manuscript around three research questions:
-whether molecular benchmarks can distinguish a good explanation from a bad
-one, how much explanation scores vary across similarly accurate and
-similarly calibrated models, and whether unreliable explanations can be
-detected without atom-level reference labels. It adds a four-part protocol
-for assessing whether a benchmark's reference labels can support an
-attribution score at all, covering label validity, atom-level specificity,
-model reliance under feature masking, and whether a structural rule that
-never consults the model already reproduces the labels. Comparisons across
-architectures are now matched on accuracy and calibration and carry
-uncertainty intervals computed over trained models rather than over
-comparisons, which widens them. A Myerson-Taylor interaction attributor
-(MAGE) is benchmarked and reported. Bond attributions are evaluated in their
-native form as well as projected to atoms. The label-free reliability
-indicator is reported as a negative result: its association with
-localisation loss did not hold on real molecular benchmarks. Supporting
-Information accompanies this version for the first time.
+This version reorganises the manuscript around three research questions: whether molecular benchmarks can distinguish a good explanation from a bad one, how much explanation scores vary across similarly accurate and similarly calibrated models, and whether unreliable explanations can be detected without atom-level reference labels. It adds a four-part protocol for assessing whether a benchmark's reference labels can support an attribution score at all, covering label validity, atom-level specificity, model reliance under feature masking, and whether a structural rule that never consults the model already reproduces the labels. Comparisons across architectures are now matched on accuracy and calibration and carry uncertainty intervals computed over trained models rather than over comparisons, which widens them. A Myerson-Taylor interaction attributor (MAGE) is benchmarked and reported. Bond attributions are evaluated in their native form as well as projected to atoms. The label-free reliability indicator is reported as a negative result: its association with localisation loss did not hold on real molecular benchmarks. Supporting Information accompanies this version for the first time.
 
 ## 10. After posting
 

@@ -53,6 +53,28 @@ def quoted(body: str) -> str:
     return "\n".join(out).strip()
 
 
+def unwrap(text: str) -> str:
+    """Join hard-wrapped lines into paragraphs fit for a web form.
+
+    The source is wrapped at column 79, and three of its wraps fall straight
+    after a hyphen inside a compound: molecule-model, feature-masking,
+    activity-cliff. Pasting the wrapped text into a single-line form field
+    turns each newline into a space and the compounds into "molecule- model".
+    That is what reached the deposit the first time. A line ending in a hyphen
+    is therefore joined with no space; every other line joins with one.
+    """
+    out = []
+    for para in text.split("\n\n"):
+        lines = [l.strip() for l in para.splitlines() if l.strip()]
+        if not lines:
+            continue
+        acc = lines[0]
+        for nxt in lines[1:]:
+            acc = acc + nxt if acc.endswith("-") else acc + " " + nxt
+        out.append(acc)
+    return "\n\n".join(out)
+
+
 def prose(body: str) -> str:
     """A section's plain paragraphs, with the markdown stripped."""
     out = [l for l in body.splitlines() if not l.startswith(("|", ">", "#"))]
@@ -65,11 +87,13 @@ def main() -> int:
         return 1
     t = SUB.read_text(encoding="utf-8")
 
-    abstract = prose(section(t, "## Abstract (plain text)"))
+    abstract = unwrap(prose(section(t, "## Abstract (plain text)")))
     keywords = prose(section(t, "## Keywords")).split("\n\n")[0].strip()
-    acks = quoted(section(t, "## Acknowledgements (paste-ready)"))
-    data = quoted(section(t, "## Data availability *(JCIM)* — paste-ready"))
-    version_note = quoted(section(t, "**Version note, paste-ready:**"))
+    acks = unwrap(quoted(section(t, "## Acknowledgements (paste-ready)")))
+    data = unwrap(quoted(
+        section(t, "## Data availability *(JCIM)* — paste-ready")))
+    version_note = unwrap(
+        quoted(section(t, "**Version note, paste-ready:**")))
 
     # ChemRxiv's validator raises "Missing Supplement Caption" for every
     # supplementary item without a caption title and caption text, so each

@@ -507,11 +507,12 @@ policy, not optional courtesy.
 > ones throughout.
 >
 > **SUPERSEDED — do not send this paragraph.** It names one deposit when two
-> are public, and the DOI below does not resolve. The replacement is in
-> §Preprint deposits, "The cover letter's preprint paragraph, rewritten".
+> are public, and gives the ChemRxiv DOI without the version path it needs in
+> order to resolve. The replacement is in §Preprint deposits, "The cover
+> letter's preprint paragraph, rewritten".
 >
 > A preprint of an earlier version of this work is deposited on ChemRxiv
-> (DOI: 10.26434/chemrxiv.15007184 — unresolvable, see §Preprint deposits).
+> (DOI: 10.26434/chemrxiv.15007184 — needs `/v2`, see §Preprint deposits).
 > The present manuscript differs from that deposit in the following respects: the ground-truth analysis was extended
 > from three arms to five, which removed the previously reported significant
 > collapse under scaffold shift; a crossed backbone x attributor design was
@@ -560,9 +561,10 @@ and version number it returns, write both into the cover letter, then submit.
 > work on another server would give the paper a third preprint identifier.
 >
 > **Corrected 2026-12-28.** This passage assumed one deposit existed. A second
-> is already public on Research Square (rs-10621100), and the ChemRxiv DOI
-> recorded here does not resolve. Both deposits are to be updated and both
-> disclosed; see §Preprint deposits.
+> is already public on Research Square (`10.21203/rs.3.rs-10621100/v1`), posted
+> 2 November 2026 under CC BY 4.0, almost certainly BMC's automatic In Review
+> posting. Both deposits are real, both are to be updated and both disclosed;
+> see §Preprint deposits.
 >
 > ACS journals accept preprints on ChemRxiv and arXiv alike, so this was never
 > a policy question — only a question of which deposit exists.
@@ -729,38 +731,41 @@ Information set.
 
 ## Preprint deposits — there are two, and the cover letter must say so
 
-### What was verified on 2026-12-28, and what could not be
+### Both deposits, confirmed 2026-12-28
 
-**Research Square: a preprint of this work is live.**
-`https://www.researchsquare.com/article/rs-10621100/v1` carries this paper's
-exact title. Research Square is BMC's preprint server, and BMC posts "In
-Review" preprints automatically for submissions to its journals, so this is
-almost certainly the deposit created by the *Journal of Cheminformatics*
-submission rather than one the authors posted deliberately. Nothing in this
-repository recorded its existence before today.
+| | ChemRxiv | Research Square |
+| --- | --- | --- |
+| Live DOI | `10.26434/chemrxiv.15007184/v2` | `10.21203/rs.3.rs-10621100/v1` |
+| Next version | `/v3` (unregistered, so v2 is current) | v2 |
+| Posted | version 2; date not read | 2 November 2026 |
+| Licence | not read | CC BY 4.0 |
+| Type | not read | Method Article |
+| Affiliation on deposit | not read | La Trobe University, both authors |
 
-**ChemRxiv: the recorded DOI does not resolve.** `doi.org` returns HTTP 404
-for `10.26434/chemrxiv.15007184` and for each of its `.v1`, `.v2` and `.v3`
-forms. `chemrxiv.org` itself sits behind a Cloudflare challenge that refuses
-automated requests from both the build container and the author's machine, so
-the deposit's title, authors, version, licence and metadata could not be read
-programmatically and are **not** confirmed here.
+Both resolve through `doi.org`, and both appear in CrossRef's index.
 
-Two readings fit the 404, and they have opposite consequences:
+**Cite these with the version in the path.** ChemRxiv registers a DOI per
+version here, and the bare `10.26434/chemrxiv.15007184` does **not** resolve —
+nor do the dotted forms `…15007184.v1` and `…15007184.v2`. Only the slash form
+works. The same holds for Research Square: `…rs-10621100` alone returns 404 and
+`…rs-10621100/v1` resolves. A cover letter carrying a version-less DOI would
+hand an editor a dead link, which is worth knowing precisely because the dead
+form is the one that looks canonical.
 
-1. The deposit exists and its DOI simply is not registered with the global
-   resolver, or is registered under an identifier different from the one this
-   file has carried. Then the cover letter needs the *correct* DOI.
-2. The recorded DOI is wrong. `10.26434/chemrxiv.NNNNNNNN` is the figshare-era
-   ChemRxiv pattern used until around 2021; deposits made since then take the
-   form `10.26434/chemrxiv-YYYY-xxxxx`. An eight-digit figshare identifier on a
-   2026 deposit is unexpected on its face.
+ChemRxiv's own site is behind a Cloudflare challenge that refuses automated
+requests from both the container and the author's machine, so its licence,
+posting date and category could not be read here and are marked "not read"
+above rather than guessed. The Research Square row comes from that deposit's
+own cover sheet.
 
-**This is the one thing in the submission package that a machine cannot settle
-from here.** Open the deposit in a browser, copy the DOI exactly as ChemRxiv
-prints it on the page, and replace every occurrence in this file. Until then
-the cover letter below carries `«CHEMRXIV-DOI»` rather than a number, because
-sending an unresolvable DOI to an editor is worse than sending none.
+**An earlier note in this file, now withdrawn, said the ChemRxiv DOI did not
+resolve.** That was wrong, and the error was mine: I tested the bare DOI and
+the dotted version forms, not the slash form. The deposit is real.
+
+**One thing to check.** The Research Square deposit lists both authors at La
+Trobe University. The manuscript now carries a UTS present address for K.I. A
+version update is the natural moment to correct that, if the deposit allows
+affiliations to be edited.
 
 ### Why two deposits matter
 
@@ -843,8 +848,9 @@ manuscript differs from a single deposit and was written before this revision
 round, so it describes neither deposit as it now stands.
 
 > Two preprint postings of earlier versions of this work are public: one on
-> Research Square (rs-10621100), created when an earlier version was submitted
-> to another journal, and one on ChemRxiv («CHEMRXIV-DOI»). Both are being
+> ChemRxiv (DOI: 10.26434/chemrxiv.15007184/v2) and one on Research Square
+> (DOI: 10.21203/rs.3.rs-10621100/v1), the latter created automatically when an
+> earlier version was submitted to another journal. Both are being
 > updated to the present version before this submission, so that the public
 > record matches the manuscript under consideration. The present manuscript
 > differs from those earlier postings in that it is organised around three
@@ -860,11 +866,12 @@ round, so it describes neither deposit as it now stands.
 Three things to check before sending, in addition to the four already listed
 in §Cover letter:
 
-1. `«CHEMRXIV-DOI»` is replaced with the DOI as ChemRxiv prints it.
-2. Both deposits have actually been updated. The paragraph says they are being
+1. Both DOIs carry their version path. Without it neither resolves.
+2. The DOIs name the versions current when the letter is sent. If the deposits
+   are updated first, as planned, ChemRxiv becomes `/v3` and Research Square
+   `/v2`.
+3. Both deposits have actually been updated. The paragraph says they are being
    updated; if that has not happened, the sentence is untrue.
-3. The Research Square identifier is written as it appears on the page. This
-   file records `rs-10621100` from a search result, not from the page itself.
 
 ## Author contributions (paste-ready)
 

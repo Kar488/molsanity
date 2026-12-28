@@ -2858,29 +2858,36 @@ copy, which is the failure mode it exists for.
 
 ### Preprint deposits, checked 2026-12-28
 
-Asked to update the preprint drafts, and found the recorded position wrong in
-two ways.
+Asked to update the preprint drafts, and found two deposits where the
+repository recorded one.
 
-**A second preprint is public and was unrecorded.** Research Square carries
-this paper's exact title at `rs-10621100/v1`. Research Square is BMC's
-preprint server and BMC posts "In Review" preprints automatically for its
-journals, so this is most likely the deposit created by the Journal of
-Cheminformatics submission rather than one the authors posted. Nothing in this
-repository mentioned it. The repository had recorded a decision not to create a
-second deposit because two identifiers would complicate disclosure; that
-decision was taken believing one existed, and a second already did.
+**Research Square was unrecorded.** `10.21203/rs.3.rs-10621100/v1`, posted
+2 November 2026 under CC BY 4.0 as a Method Article, both authors listed at La
+Trobe University. Research Square is BMC's preprint server and BMC posts "In
+Review" preprints automatically, so this is almost certainly a by-product of
+the Journal of Cheminformatics submission rather than a deliberate deposit.
+Nothing in this repository mentioned it. The repository had also recorded a
+decision not to create a second deposit, because two identifiers would
+complicate disclosure; that decision assumed one existed, and a second already
+did.
 
-**The recorded ChemRxiv DOI does not resolve.** `doi.org` returns 404 for
-`10.26434/chemrxiv.15007184` and for its `.v1`, `.v2` and `.v3` forms.
-`chemrxiv.org` is behind a Cloudflare challenge that refused automated
-requests from both the container and the author's machine, so the deposit's
-metadata could not be read and is not confirmed either way. Separately,
-`10.26434/chemrxiv.NNNNNNNN` is the figshare-era ChemRxiv pattern used until
-about 2021; current deposits take the form `10.26434/chemrxiv-YYYY-xxxxx`.
+**ChemRxiv is real, and the DOI needs its version path.**
+`10.26434/chemrxiv.15007184/v2` resolves, as does `/v1`; `/v3` does not, so v2
+is current. The bare `10.26434/chemrxiv.15007184` returns 404, and so do the
+dotted `.v1` and `.v2` forms. Research Square behaves identically: the bare
+identifier 404s and `/v1` resolves. A cover letter carrying a version-less DOI
+would give an editor a dead link, and the version-less form is the one that
+looks canonical.
 
-The DOI appears nowhere in the manuscript or the Supporting Information. It was
-confined to `paper/SUBMISSION.md`, where it would have been pasted into the
-cover letter. The cover-letter paragraph that asserted it is marked superseded;
-its replacement carries a placeholder and discloses both deposits. A test
-fails if the DOI is asserted as a live deposit again or reaches either
-document. Only an author with a browser can settle the real DOI.
+**A wrong finding, recorded and withdrawn.** An earlier entry in this file
+reported that the ChemRxiv DOI did not resolve in any form and that the
+deposit might not exist. That was wrong. The bare and dotted forms were tested
+and the slash form was not; CrossRef's index then showed both versions
+registered. Nothing in the manuscript depended on it, and the identifier
+appears in neither document.
+
+Both drafts now carry resolving DOIs, the files to upload include the 41-page
+Supporting Information for the first time, and the cover letter's preprint
+paragraph discloses both deposits. One open point for the authors: the
+Research Square deposit lists K.I. at La Trobe, while the manuscript carries
+the UTS present address.

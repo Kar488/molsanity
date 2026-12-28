@@ -2250,31 +2250,39 @@ def test_the_bundle_refuses_to_ship_without_the_supporting_information():
         "a missing si.pdf is still only warned about")
 
 
-def test_no_unresolvable_preprint_doi_is_stated_as_a_live_deposit():
-    """The recorded ChemRxiv DOI does not resolve.
+def test_both_preprint_deposits_are_cited_with_resolving_dois():
+    """Two preprints are public, and both need the version in the DOI path.
 
-    doi.org returned 404 for 10.26434/chemrxiv.15007184 and for its .v1, .v2
-    and .v3 forms on 2026-12-28, and chemrxiv.org refuses automated requests,
-    so the deposit could not be confirmed. A second preprint is public on
-    Research Square. Until an author reads the real DOI off the page, no
-    paste-ready text may assert that DOI as fact, and the cover-letter
-    paragraph that did is marked superseded.
+    ChemRxiv registers a DOI per version for this deposit: the bare
+    10.26434/chemrxiv.15007184 returns 404 at doi.org, as do the dotted
+    .v1/.v2 forms, while 10.26434/chemrxiv.15007184/v2 resolves. Research
+    Square behaves the same way. A cover letter carrying a version-less DOI
+    would hand an editor a dead link, and the version-less form is the one
+    that looks canonical, so this is easy to get wrong.
+
+    An earlier version of this test asserted the opposite -- that the ChemRxiv
+    DOI did not resolve at all -- which was wrong: the slash form had not been
+    tried.
     """
     root = Path(__file__).resolve().parents[1]
     sub = (root / "paper" / "SUBMISSION.md").read_text()
 
-    assert "«CHEMRXIV-DOI»" in sub, (
-        "the rewritten cover-letter paragraph should carry a placeholder, not "
-        "an unverified DOI")
+    letter = sub[sub.index("The cover letter's preprint paragraph, rewritten"):]
+    letter = letter[:2000]
+    for doi in ("10.26434/chemrxiv.15007184/v2",
+                "10.21203/rs.3.rs-10621100/v1"):
+        assert doi in letter, f"the letter does not cite {doi}"
 
-    i = sub.index("A preprint of an earlier version of this work is deposited")
-    assert "SUPERSEDED" in sub[max(0, i - 400):i], (
-        "the old single-deposit paragraph is not marked superseded")
+    # No bare DOI standing on its own as the thing to send.
+    import re as _re
+    bare = _re.findall(r"10\.26434/chemrxiv\.15007184(?!/v)", letter)
+    assert not bare, (
+        "the letter carries a ChemRxiv DOI without its version path, which "
+        "does not resolve")
 
-    assert "rs-10621100" in sub, (
-        "the Research Square deposit is not recorded")
+    assert "«" not in sub, "a placeholder is still unfilled in SUBMISSION.md"
 
-    # And the claim must not reappear in the manuscript itself.
+    # And neither document should carry the identifier at all.
     for name in ("body.tex", "si_body.tex"):
         assert "15007184" not in (root / "paper" / name).read_text(), (
-            f"the unresolvable DOI appears in {name}")
+            f"a preprint DOI appears in {name}")

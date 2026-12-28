@@ -59,9 +59,10 @@ def fig_rq1_suitability(out: Path) -> bool:
     benchmark, so a reader can see which checks each benchmark passes rather
     than only the pooled rate.
 
-    Every threshold drawn here is the one the analysis already uses, read from
-    the committed artifacts and the gate module rather than chosen for the
-    figure.
+    The only threshold drawn in this figure is the model-blind one in panel
+    (b), which the analysis defines. Panel (c) reports its three readings as
+    measured, because the analysis proposes no acceptance threshold for them
+    and any drawn here would be invented for the figure.
     """
     import importlib.util
     spec = importlib.util.spec_from_file_location(
@@ -185,57 +186,61 @@ def fig_rq1_suitability(out: Path) -> bool:
     # benchmark passes that check at the threshold the analysis already uses,
     # open when it fails, and crossed when the check could not be run.
     ax = axes[2]
-    checks = ["usable label", "atom specificity", "model reliance",
-              "not solved blind"]
+
+    # Three of the four checks produce a continuous reading and the analysis
+    # proposes no acceptance threshold for any of them, because thresholds
+    # drawn from this many benchmarks would be invented rather than derived.
+    # An earlier version of this panel drew pass/fail verdicts at 0.5 on all
+    # three. Those cuts appear nowhere else in the paper, and the facing text
+    # says explicitly that no such threshold exists. The readings are shown as
+    # measured. The fourth check is the only one with a threshold the analysis
+    # defines, and it is panel (b), where that threshold is drawn.
+    SERIES = [
+        ("coverage", "o", "#0072B2"),
+        ("labelled fraction", "s", "#D55E00"),
+        ("model reliance", "^", "#009E73"),
+    ]
     names = sorted(set(floor_by_ds) | set(per_dataset))
-    names = [n for n in names if n in floor_by_ds or n in per_dataset]
-    grid = []
+    rows = []
     for ds in names:
         f = floor_by_ds.get(ds, {})
         d = per_dataset.get(ds)
-        seen = f.get("n_graphs_seen")
-        usable = f.get("graphs_with_a_usable_key")
-        c1 = None if not seen or usable is None else (usable / seen >= 0.5)
+        seen, usable = f.get("n_graphs_seen"), f.get("graphs_with_a_usable_key")
+        cov = (usable / seen) if seen and usable is not None else None
         frac = f.get("labelled_fraction")
-        # Specificity: the labels must single atoms out rather than name most
-        # of the molecule. Half the atoms is the point past which the label
-        # stops discriminating, which is the same reading the gate uses.
-        c2 = None if frac is None else (frac < 0.5)
-        if d and (d["valid"] + d["invalid"]):
-            c3 = d["valid"] / (d["valid"] + d["invalid"]) >= 0.5
-        else:
-            c3 = None
-        best = f.get("best_baseline_auroc")
-        c4 = None if best is None else (best < thr)
-        grid.append((ds, [c1, c2, c3, c4]))
-    grid.sort(key=lambda r: sum(1 for v in r[1] if v))
-    for yi, (ds, vals) in enumerate(grid):
-        for xi, v in enumerate(vals):
+        tot = (d["valid"] + d["invalid"]) if d else 0
+        rel = (d["valid"] / tot) if tot else None
+        if cov is None and frac is None and rel is None:
+            continue
+        rows.append((ds, [cov, frac, rel]))
+
+    # Order by how much of a benchmark could be read at all, then by coverage,
+    # so rows with unmeasurable checks fall to the bottom without implying a
+    # ranking among the rest.
+    rows.sort(key=lambda r: (sum(v is not None for v in r[1]),
+                             -1 if r[1][0] is None else r[1][0]))
+
+    for yi, (ds, vals) in enumerate(rows):
+        ax.plot([0, 1], [yi, yi], color=GRID, lw=0.6, zorder=1)
+        for (label, mk, col), v in zip(SERIES, vals):
             if v is None:
-                ax.plot([xi], [yi], "x", ms=4.6, color=MUTED, mew=1.1,
-                        zorder=3)
-            elif v:
-                ax.plot([xi], [yi], "o", ms=5.6, color="#0072B2", zorder=3)
-            else:
-                ax.plot([xi], [yi], "o", ms=5.6, markerfacecolor="white",
-                        markeredgecolor="#D55E00", markeredgewidth=1.2,
-                        zorder=3)
-    ax.set_xticks(range(len(checks)))
-    ax.set_xticklabels(checks, fontsize=5.9, rotation=30, ha="right",
-                       rotation_mode="anchor")
-    ax.set_yticks(range(len(grid)))
-    ax.set_yticklabels([g[0] for g in grid], fontsize=6.4)
-    ax.set_xlim(-0.6, len(checks) - 0.4)
-    ax.set_ylim(-0.7, len(grid) - 0.3)
-    ax.grid(True, color=GRID, lw=0.5)
+                continue
+            ax.plot([v], [yi], mk, ms=4.6, color=col, zorder=3,
+                    markeredgewidth=0)
+
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([r[0] for r in rows], fontsize=6.4)
+    ax.set_xlim(-0.04, 1.04)
+    ax.set_ylim(-0.7, len(rows) - 0.3)
+    ax.set_xticks([0, 0.5, 1.0])
+    ax.set_xlabel("Measured value", fontsize=7)
+    ax.grid(True, axis="x", color=GRID, lw=0.5)
     ax.set_axisbelow(True)
-    despine(ax, keep=())
+    despine(ax, keep=("bottom",))
     ax.tick_params(length=0)
-    ax.plot([], [], "o", ms=5.0, color="#0072B2", label="passes")
-    ax.plot([], [], "o", ms=5.0, markerfacecolor="white",
-            markeredgecolor="#D55E00", markeredgewidth=1.2, label="fails")
-    ax.plot([], [], "x", ms=4.6, color=MUTED, mew=1.1, label="not measurable")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3,
+    for label, mk, col in SERIES:
+        ax.plot([], [], mk, ms=4.6, color=col, markeredgewidth=0, label=label)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2,
               fontsize=5.6, frameon=False, handletextpad=0.3,
               columnspacing=0.8)
     panel_label(ax, "c", dx=-0.42)

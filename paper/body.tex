@@ -1176,12 +1176,16 @@ without a model, and the solid line is chance. Colour gives the provenance of
 the labels. \ifHasBlindRealKey{}\blindRealKey{} is the case that matters: a
 real-molecule benchmark whose labels a ring detector recovers at
 \blindRealAuroc{} AUROC over \blindRealKeyed{} molecules.\fi{}
-(c) The four-part protocol applied. A filled circle marks a benchmark that
-passes the check at the threshold the analysis already uses, an open circle one
-that fails, and a cross a check that could not be run:
+(c) The three readings of the protocol that are continuous, shown as measured.
+Coverage is the share of molecules carrying a usable label; labelled fraction
+is the share of a molecule's atoms the label names, so a smaller value means a
+more specific label; model reliance is the share of evaluations in which the
+model uses the labelled atoms. No acceptance threshold is drawn, because the
+analysis proposes none: with this many benchmarks a cut would be invented
+rather than derived. The fourth check is the only one with a defined threshold
+and is panel (b). A reading is absent where it could not be taken:
 \blindSurveyBlockedPhrase{}, and MUTAG carries no mask that resolves to single
-atoms. No benchmark passes all
-four.}
+atoms.}
 \label{fig:rq1}
 \end{figure*}
 
@@ -1352,8 +1356,8 @@ audited unit is the pair, not the method.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_rq2_matched.pdf}
-\caption{\textbf{Explanation scores move between architectures by more than
-their predictive quality accounts for.}
+\caption{\textbf{Explanation scores differ between architectures whose
+predictions are similarly accurate and similarly calibrated.}
 (a) Four nested populations of backbone pairs, each comparison holding the
 attributor, the seed, the split and the molecule set fixed. As the two models
 are required to agree more closely as predictors, the median gap in their

@@ -2057,3 +2057,57 @@ def test_both_documents_resolve_every_citation():
     si = (root / "paper" / "si_body.tex").read_text()
     assert r"\begin{thebibliography}" in si, (
         "the Supporting Information has no bibliography of its own")
+
+
+def test_the_rq1_figure_invents_no_acceptance_thresholds():
+    r"""Panel (c) must report its readings, not grade them.
+
+    It drew a pass/fail verdict per benchmark at a hard 0.5 on coverage,
+    labelled fraction and model reliance. None of those cuts appears anywhere
+    else in the paper, and the facing column says in as many words that
+    thresholds drawn from this many benchmarks "would be invented rather than
+    derived". Two benchmarks were shown passing all four checks while the
+    caption said none did, which is how the invented cuts became visible.
+    """
+    root = Path(__file__).resolve().parents[1]
+    src = (root / "paper" / "figs" / "make_rq_figures.py").read_text()
+
+    i = src.index('ax = axes[2]')
+    j = src.index('panel_label(ax, "c"', i)
+    panel = src[i:j]
+
+    for pattern, what in (
+            (r"labelled_fraction.{0,40}<\s*0\.5", "a specificity cut"),
+            (r"usable\s*/\s*seen\s*>=\s*0\.5", "a coverage cut"),
+            (r"valid.{0,40}>=\s*0\.5", "a reliance cut")):
+        assert re.search(pattern, panel) is None, (
+            f"panel (c) applies {what} the analysis does not define")
+
+    for word in ("passes", "fails", "not measurable"):
+        assert f'label="{word}"' not in panel, (
+            f"panel (c) still renders a {word!r} verdict")
+
+    body = (root / "paper" / "body.tex").read_text()
+    k = body.index("fig_rq1_suitability")
+    caption = body[k:body.index(r"\label{fig:rq1}", k)]
+    assert "No benchmark passes all" not in caption, (
+        "the caption asserts a verdict the panel contradicts")
+
+
+def test_the_toc_graphic_states_its_unit_and_its_intervention():
+    """Both claims on the graphic were wrong in the submitted draft.
+
+    53.7% is the share of molecule-model evaluations, not of molecules: one
+    molecule is scored under several models. And the experiment zeroes the
+    labelled atoms' features, leaving the graph intact; it does not delete
+    atoms, which would change connectivity and mean something else.
+    """
+    root = Path(__file__).resolve().parents[1]
+    src = (root / "paper" / "figs" / "make_toc_graphic.py").read_text()
+
+    assert "% of molecules" not in src, (
+        "the graphic reports the evaluation share as a share of molecules")
+    assert "evaluations" in src, (
+        "the graphic does not name the unit it counts")
+    assert re.search(r'"Delete the', src) is None, (
+        "the graphic says atoms are deleted; the experiment masks features")

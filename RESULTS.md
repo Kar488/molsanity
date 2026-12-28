@@ -2689,3 +2689,46 @@ from a Python raw string reached LaTeX as `GraphMask\'s`, where `\'` is the
 acute-accent command, so the page read "GraphMaskś". It compiled, resolved
 every reference and passed the text-equivalence check, because the frozen build
 contained the same error. Found on a visual read of page 19.
+
+### Figure 4 graded benchmarks against thresholds that do not exist 2026-12-28
+
+Panel (c) of the RQ1 figure drew a pass/fail verdict per benchmark on each of
+the four suitability checks. Only one of those four thresholds exists in the
+analysis: the model-blind floor at 0.70. The other three were cuts at 0.5
+written into the figure code and used nowhere else:
+
+| check | cut drawn | where it comes from |
+|---|---|---|
+| usable label | coverage >= 0.5 | the figure only |
+| atom specificity | labelled fraction < 0.5 | the figure only |
+| model reliance | valid share >= 0.5 | the figure only |
+| not solved blind | best blind AUROC < 0.70 | `baseline_floor.json` |
+
+The facing column of the same page says that acceptance thresholds are not
+proposed, "because we have four keys and thresholds drawn from four
+observations would be invented rather than derived". The figure contradicted
+its own page.
+
+It also contradicted its caption. Under those cuts MolMotif (coverage 0.500,
+labelled fraction 0.103, reliance 0.548, blind 0.526) and FluorideCarbonyl
+(0.500, 0.152, 0.957, 0.497) pass all four, while the caption said no benchmark
+passes all four.
+
+Panel (c) now shows the three continuous readings as measured, on a common
+0 to 1 axis, with no verdict and no threshold. The fourth check keeps its one
+real threshold in panel (b), where it is drawn. The caption states the three
+quantities and says explicitly that no acceptance threshold is drawn.
+
+### Two further corrections 2026-12-28
+
+Figure 5's title said explanation scores move "by more than their predictive
+quality accounts for", the causal reading withdrawn from the body text earlier
+today. It now says scores differ between architectures whose predictions are
+similarly accurate and similarly calibrated, which is what the matched strata
+show.
+
+The table-of-contents graphic said 53.7% "of molecules". The denominator is
+molecule-model evaluations: 5,031 of them over 1,330 distinct molecules. It
+also said "Delete the labelled group", where the experiment zeroes the atoms'
+features and leaves the graph intact. Both corrected, and naming the
+intervention properly made the line overflow the panel, so it is set smaller.

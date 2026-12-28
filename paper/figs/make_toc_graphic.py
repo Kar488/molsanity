@@ -170,8 +170,8 @@ def build() -> plt.Figure:
         # what licenses "not always"; without it a reader is entitled to
         # assume the structure below was shopped for.
         ax.text(0.5, 0.900,
-                f"it does for {M['pctGateValid']}% of molecules across "
-                f"{M['nGateDatasets']} benchmarks",
+                f"it does for {M['pctGateValid']}% of molecule-model "
+                f"evaluations across {M['nGateDatasets']} benchmarks",
                 ha="center", va="top", fontsize=6.0, color=MUTED)
 
         # Two panels of ONE molecule: the same structure, highlighted twice.
@@ -194,11 +194,12 @@ def build() -> plt.Figure:
         # Probability left after deleting each group, not the drop: "94% falls
         # to 4%" is legible where "a drop of 0.897" is not.
         ax.text(0.5, 0.220,
-                f"Delete the labelled group: {mol['confidence_pct']:.0f}% "
-                f"confident \u2192 {mol['left_without_key_pct']:.0f}%.   "
-                f"Delete the rest: {mol['confidence_pct']:.0f}% \u2192 "
+                f"Mask the labelled atoms' features: "
+                f"{mol['confidence_pct']:.0f}% confident \u2192 "
+                f"{mol['left_without_key_pct']:.0f}%.   "
+                f"Mask the rest: {mol['confidence_pct']:.0f}% \u2192 "
                 f"{mol['left_without_rest_pct']:.0f}%.",
-                ha="center", va="top", fontsize=6.2, color=MUTED)
+                ha="center", va="top", fontsize=5.4, color=MUTED)
         ax.text(0.5, 0.118,
                 "Graded against the label, a faithful explanation scores "
                 "badly.",

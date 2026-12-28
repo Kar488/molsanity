@@ -425,6 +425,15 @@ def macros():
         add_flag("CkIdHashIdentifiesDataset",
                  bool(_I.get("hash_identifies_dataset")))
         add("ckIdNCollisions", str(_I.get("n_cross_dataset_collisions", 0)))
+        # Which benchmarks the verified set actually covers. Without this the
+        # text said "the checkpoints the conclusions rest on", which reads as
+        # all of them; the verified set is the generated benchmarks behind the
+        # RQ1 illustrations and the bond study, not the trained models behind
+        # the matched RQ2 comparison.
+        _vds = sorted({_v["dataset"] for _v in (_I.get("verified") or [])})
+        if _vds:
+            add("ckIdVerifiedDatasets", _andlist([tex(_d) for _d in _vds]))
+            add("ckIdNVerifiedDatasets", str(len(_vds)))
         _coll = _I.get("cross_dataset_collisions") or []
         if _coll:
             add("ckIdCollisionDatasets",

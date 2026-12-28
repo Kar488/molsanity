@@ -2639,3 +2639,36 @@ stratum is now reported.
 The figure was correct throughout. Only the sentence was wrong, and it was found
 by rendering the figure and checking its axis labels against the artifact rather
 than against the text.
+
+### The verified checkpoint set covers RQ1, not RQ2 2026-12-28
+
+The identity verification of `scripts/verify_checkpoint_identity.py` reproduces
+the filename hash for 10 checkpoints. All 10 are Benzene and SynthMotifs, five
+backbones each. They support the protocol illustration and the bond-level
+comparison. They do not cover the 74 trained models behind the matched RQ2
+analysis, whose configurations are recorded by the pipeline but whose weight
+files have not been tied back to a reproduced hash.
+
+The manuscript said "the checkpoints the conclusions in this paper rest on",
+which reads as all of them. It now names the two benchmarks, states that the
+matched RQ2 models are outside the set, and says what reproducibility claim
+does hold for them: the configurations and seeds are recorded for every run, so
+the result is reproducible from them, but no claim is made that each released
+weight file has been identified. Extending the check to those models is
+mechanical and is not asserted as done.
+
+### Editorial compression of the main text 2026-12-28
+
+| | before | after |
+|---|---|---|
+| main text | 47 pages | 43 pages |
+| Supporting Information | 28 pages | 33 pages |
+| RQ1 / RQ2 / RQ3 (words) | 3,865 / 7,792 / 3,642 | 3,865 / 3,859 / 3,642 |
+
+RQ2 was more than double either of the other research questions, which also
+worked against RQ1 being the lead contribution. The arm-by-arm crossed-design
+account (primary arm, the replication that does not reproduce its sign, the
+third arm on which the seeds split, and the adversarial case with its
+recomputation) moved to Supporting Information, leaving the finding and the
+coefficients in the main text. Resumability, caching and device policy moved
+with it. The three research questions now carry comparable weight.

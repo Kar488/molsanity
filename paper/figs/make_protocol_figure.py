@@ -135,12 +135,29 @@ def occlusion(model, g, key):
     return (cls, conf, use)
 
 
+# Exit code for "the inputs this figure needs are not present here", as
+# distinct from "this figure failed to build". A reviewer's checkout has
+# neither the benchmark nor the checkpoint, and must still be able to build the
+# manuscript from the committed copy. Any other failure is a real one and the
+# build should stop, rather than silently reusing a figure whose verdicts may
+# no longer match the audit it illustrates.
+EXIT_INPUTS_ABSENT = 77
+
+
 def choose():
     from molsanity.data import load_dataset
     from molsanity.data.groundtruth import ground_truth_mask
     from molsanity.models import build_backbone
 
-    ds = load_dataset(DATASET).dataset
+    if not CKPT.exists():
+        print(f"inputs absent: no checkpoint at {CKPT}", file=sys.stderr)
+        raise SystemExit(EXIT_INPUTS_ABSENT)
+    try:
+        ds = load_dataset(DATASET).dataset
+    except Exception as exc:  # the benchmark is gated, missing or unreadable
+        print(f"inputs absent: cannot load {DATASET}: "
+              f"{type(exc).__name__}: {exc}", file=sys.stderr)
+        raise SystemExit(EXIT_INPUTS_ABSENT)
     payload = torch.load(CKPT, map_location="cpu", weights_only=False)
     model = build_backbone(BACKBONE, ds[0], {})
     model.load_state_dict(payload["state_dict"])

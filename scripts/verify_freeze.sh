@@ -70,12 +70,31 @@ text_fail=0
 for doc in main si; do
     mine="$HERE_REPO/paper/$doc.pdf"
     theirs="paper/$doc.pdf"
+    # A missing or unreadable input used to be skipped, which turned the
+    # whole comparison into a no-op that still printed a pass. Treat every
+    # one of them as a failure instead: there is no case here where not
+    # comparing is a good outcome.
     if [ ! -f "$mine" ]; then
-        echo "  $doc.pdf: no local build to compare against, skipped"
+        echo "  $doc.pdf: FAIL, no local build to compare against"
+        echo "    build the manuscript locally first, then re-run this check"
+        text_fail=1
         continue
     fi
-    pdftotext "$mine" "$WORK/$doc.local.txt" 2>/dev/null || continue
-    pdftotext "$theirs" "$WORK/$doc.frozen.txt" 2>/dev/null || continue
+    if ! pdftotext "$mine" "$WORK/$doc.local.txt"; then
+        echo "  $doc.pdf: FAIL, could not extract text from the local build"
+        text_fail=1
+        continue
+    fi
+    if ! pdftotext "$theirs" "$WORK/$doc.frozen.txt"; then
+        echo "  $doc.pdf: FAIL, could not extract text from the frozen build"
+        text_fail=1
+        continue
+    fi
+    if [ ! -s "$WORK/$doc.local.txt" ] || [ ! -s "$WORK/$doc.frozen.txt" ]; then
+        echo "  $doc.pdf: FAIL, extracted text is empty"
+        text_fail=1
+        continue
+    fi
     for f in "$WORK/$doc.local.txt" "$WORK/$doc.frozen.txt"; do
         tr -s '[:space:]' ' ' < "$f" > "$f.norm"
     done

@@ -1945,3 +1945,66 @@ def test_the_main_text_does_not_narrate_this_study_s_own_history():
         "Information; it should be moved there, not dropped")
     assert r"\siref{sec:superseded}" in body, (
         "the main text does not point at the superseded material")
+
+
+def test_the_rq2_answer_quotes_the_interval_the_analysis_supports():
+    """The concluding answer must not contradict the analysis above it.
+
+    The RQ2 interval was widened to the model-level cluster bootstrap in the
+    body, and the "Answer to RQ2" paragraph went on quoting the narrower
+    pair-level one and asserting that the gap exceeds what predictive quality
+    accounts for. Both statements were in the same section, three pages apart.
+    """
+    root = Path(__file__).resolve().parents[1]
+    body = (root / "paper" / "body.tex").read_text()
+
+    i = body.index(r"\paragraph{Answer to RQ2}")
+    j = body.index(r"\subsection{RQ3", i)
+    answer = body[i:j]
+
+    assert r"\mdepModelCiLo" in answer and r"\mdepModelCiHi" in answer, (
+        "the RQ2 answer does not quote the model-level interval")
+    assert r"\bbmMedianCiLo" not in answer, (
+        "the RQ2 answer still quotes the pair-level interval, which the "
+        "dependence analysis superseded")
+
+    # The causal reading must stay withdrawn wherever it was asserted.
+    for claim in ("by more than predictive quality",
+                  "not attributable to accuracy or calibration"):
+        assert claim not in answer, (
+            f"the RQ2 answer reasserts a causal reading: {claim!r}")
+
+
+def test_verified_checkpoints_are_not_described_as_covering_every_conclusion():
+    """The verified set is two generated benchmarks, not the whole study.
+
+    Rebuilding configurations and reproducing filename hashes verifies ten
+    checkpoints. All ten are Benzene and SynthMotifs: they support the RQ1
+    protocol illustration and the bond-level comparison, and not the trained
+    models behind the matched RQ2 analysis. The text said "the checkpoints the
+    conclusions in this paper rest on", which reads as all of them.
+    """
+    root = Path(__file__).resolve().parents[1]
+    import json as _json
+    blob = _json.loads(
+        (root / "results" / "checkpoint_identity.json").read_text())
+
+    datasets = {v["dataset"] for v in blob["verified"]}
+    assert datasets, "no verified checkpoints recorded"
+
+    body = (root / "paper" / "body.tex").read_text()
+    assert "the checkpoints the conclusions in this paper rest on" not in body, (
+        "the manuscript claims the verified set covers every conclusion")
+
+    # The scope must be named, and the gap stated.
+    assert r"\ckIdVerifiedDatasets" in body, (
+        "the manuscript does not say which benchmarks the verified set covers")
+    assert "does not cover" in body and r"\mdepNModels" in body, (
+        "the manuscript does not state that the matched RQ2 models are "
+        "outside the verified set")
+
+    # And that scoping must be in the main text, where the claim is made.
+    si = (root / "paper" / "si_body.tex").read_text()
+    assert r"\ckIdVerifiedDatasets" not in si, (
+        "the provenance scoping drifted into the Supporting Information; it "
+        "belongs beside the reproducibility claim in the main text")

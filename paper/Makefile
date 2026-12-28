@@ -43,8 +43,14 @@ figures: rqfigures
 # without needing the data.
 rqfigures:
 	$(PY) figs/make_rq_figures.py
-	@$(PY) figs/make_protocol_figure.py || \
-		echo "  NOTE: protocol illustration not rebuilt (benchmark unavailable here); using the committed copy"
+	@$(PY) figs/make_protocol_figure.py; s=$$?; \
+	if [ $$s -eq 0 ]; then :; \
+	elif [ $$s -eq 77 ]; then \
+		echo "  NOTE: protocol illustration not rebuilt (its benchmark and checkpoint are not in this checkout); using the committed copy"; \
+	else \
+		echo "  ERROR: protocol illustration failed to build (exit $$s)"; \
+		exit $$s; \
+	fi
 
 # The ACS Table of Contents graphic. Built here rather than by hand: it was
 # not a target at all, so `make pdf` embedded whatever copy happened to be on

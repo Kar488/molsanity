@@ -119,7 +119,7 @@ because they are open.
 
 ---
 
-## 2.8 Four issues raised on review of the frozen revision, and what each turned out to be
+### 2.8 Four issues raised on review of the frozen revision, and what each turned out to be
 
 All four were raised against tag `v2.0.0-jcim-revision` and all four are closed.
 They are recorded here because three of them were real errors in the science,
@@ -158,6 +158,14 @@ the text by its key name rather than its definition. Found by rendering the
 figure and reading its axis labels against the artifact. Checking the prose
 against the figure would have agreed with itself.
 
+### 2.9 Settled by the authors
+
+**The affiliation statement.** Both title pages carry "Present address:
+University of Technology Sydney, Ultimo, New South Wales 2007, Australia". The
+line was raised because formal enrolment may still have been pending. The
+author confirmed on 2026-12-28 that it stands as written, and no change was
+made.
+
 ## 3. Blocked on the authors
 
 These cannot be closed by computation.
@@ -170,13 +178,7 @@ These cannot be closed by computation.
    `v1.0.0-jcheminf` tag is deliberately unmoved because the earlier deposit is
    keyed to it.
 3. **Originality and submission declarations, and the TOC graphic.**
-4. **The affiliation statement.** Both `main.tex` and `si.tex` carry
-   "Present address: University of Technology Sydney, Ultimo, New South Wales
-   2007, Australia". If formal enrolment is still pending, that line should
-   come out or be softened before submission. This is a factual claim about the
-   author that only the author can settle, and it is on the title page of both
-   documents.
-5. **Reading the complete PDF.** The standing instruction is that nothing is
+4. **Reading the complete PDF.** The standing instruction is that nothing is
    submitted until the authors have reviewed the full manuscript and the
    response matrix.
 

@@ -2413,3 +2413,49 @@ def test_the_ai_disclosure_credits_the_right_author_and_the_corrections():
     # The honest part must survive: no softening of what the assistant did.
     assert "used extensively" in sec and "wrote and revised most" in sec, (
         "the disclosure has been softened about the assistant's role")
+
+
+def test_the_deposit_sheets_answer_the_validator_warnings():
+    """ChemRxiv's validator raised seven warnings on the deposit.
+
+    Keywords, Funder Information, and one "Missing Supplement Caption" per
+    supplementary item: five of them, because every item needs both a caption
+    title and caption text. The sheets have to carry all three, and the
+    captions come from the packaging script's own FILES table so they cannot
+    drift from the files they describe.
+    """
+    root = Path(__file__).resolve().parents[1]
+    for name in ("CHEMRXIV_UPDATE.md", "RESEARCHSQUARE_UPDATE.md"):
+        txt = (root / "paper" / name).read_text()
+
+        assert "## 4. Keywords" in txt, f"paper/{name} has no keywords section"
+        assert "explainable AI" in txt, f"paper/{name} lists no keywords"
+        assert "Funder Information" in txt, (
+            f"paper/{name} has no funder section, which the validator wants "
+            f"even when there is no funder")
+
+        caps = txt[txt.index("### Supplement captions"):]
+        assert caps.count("*Caption title:*") == 5, (
+            f"paper/{name} does not caption all five supplementary items")
+        assert caps.count("*Caption text:*") == 5, (
+            f"paper/{name} is missing caption text for an item")
+        for fn in ("Supporting_Information.pdf", "Additional_file_1.pdf",
+                   "Additional_file_2.csv", "Additional_file_3.csv",
+                   "Additional_file_4.csv"):
+            assert fn in caps, f"paper/{name} does not caption {fn}"
+
+
+def test_the_keyword_lists_agree():
+    """Three copies existed and two of them disagreed."""
+    import json
+    root = Path(__file__).resolve().parents[1]
+    sub = (root / "paper" / "SUBMISSION.md").read_text()
+    i = sub.index("## Keywords")
+    listed = sub[i + len("## Keywords"):].strip().split("\n\n")[0]
+    listed = {k.strip() for k in listed.replace("\n", " ").split(";")}
+
+    zen = set(json.loads((root / ".zenodo.json").read_text())["keywords"])
+    assert listed == zen, (
+        f"SUBMISSION.md and .zenodo.json disagree: "
+        f"only in SUBMISSION.md {listed - zen}, only in .zenodo.json "
+        f"{zen - listed}")

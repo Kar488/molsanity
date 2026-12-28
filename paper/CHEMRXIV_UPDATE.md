@@ -51,7 +51,21 @@ validity, atom-level specificity, model reliance through feature masking, and
 whether simple structural rules can reproduce reference labels without
 consulting the model.
 
-## 4. Data Availability Statement — REPLACE
+## 4. Keywords
+
+explainable AI; feature attribution; graph neural networks; molecular property prediction; benchmark evaluation; ground-truth localisation; model reliability; faithfulness; cheminformatics; reproducibility
+
+Enter them one at a time if the form takes them as separate tags; the
+semicolons are only a separator here.
+
+## 5. Funder Information
+
+The validator raises "Missing Funder information" until this section exists,
+even when there is no funder. State it rather than leaving it empty:
+
+This research received no external funding.
+
+## 6. Data Availability Statement — REPLACE
 
 All code, configurations, trained model checkpoints, per-combination results,
 per-molecule audit records and the run manifest (seed, library versions,
@@ -77,7 +91,7 @@ code. MolMotif and MolMotifHard are derived from the MoleculeNet BBBP and
 Tox21 molecules respectively by the released code, which reproduces them from
 those sources. No dataset used here is access-restricted.
 
-## 5. Acknowledgements, including the AI disclosure — REPLACE
+## 7. Acknowledgements, including the AI disclosure — REPLACE
 
 The deposit's AI disclosure is a two-sentence version. The manuscript's is
 longer and says plainly what the assistant did and did not do. Replace the
@@ -108,7 +122,7 @@ before submission; every reported quantity was checked against the artifacts
 and the code that produce it. The authors take full responsibility for the
 content of the paper.
 
-## 6. Files to upload
+## 8. Files to upload
 
 | Form field | File | Notes |
 | --- | --- | --- |
@@ -128,7 +142,37 @@ make -C paper pdf && make -C paper submission-files
 The packaging step refuses to run if `si.pdf` is absent, so a bundle missing
 the Supporting Information cannot be produced by accident.
 
-## 7. Version note
+### Supplement captions
+
+Every supplementary item needs both a caption title and caption text, or the
+validator raises "Missing Supplement Caption" once per item.
+
+**Supporting_Information.pdf**
+
+- *Caption title:* Supporting Information
+- *Caption text:* Methods, derivations, extended tables, sensitivity analyses and the full audited-cell inventories. Every S-numbered section and table referenced in the manuscript appears in this document.
+
+**Additional_file_1.pdf**
+
+- *Caption title:* Supplementary notes and summary tables
+- *Caption text:* Ground-truth benchmark summary per dataset and split; the rationale-use partition testing the Faber objection; and the abstention coverage–reliability analysis, including the operating point that the 10% below-chance target is not reachable at any coverage.
+
+**Additional_file_2.csv**
+
+- *Caption title:* Per-cell audit matrix
+- *Caption text:* One row per (dataset, backbone, attributor, split, seed) combination: ground-truth localisation and AUPRC where node labels exist, occlusion faithfulness, motif coherence, Fidelity+/-, sparsity, calibration error and the predictive metrics. This is the table every figure and every quoted statistic in the manuscript is computed from.
+
+**Additional_file_3.csv**
+
+- *Caption title:* Across-seed variance per cell
+- *Caption text:* Mean, standard deviation, minimum and maximum over the three seeds for every cell run under more than one seed. The spread here is the check on the single-seed selection tests of Table 5.
+
+**Additional_file_4.csv**
+
+- *Caption title:* Head-to-head benchmark including framework metrics
+- *Caption text:* Every audited cell scored on MolSanity's axes alongside the field-standard Fidelity+/-, sparsity, the GraphFramEx characterisation score and the PyG/DIG unfaithfulness metric, computed on the same molecules.
+
+## 9. Version note
 
 This version reorganises the manuscript around three research questions:
 whether molecular benchmarks can distinguish a good explanation from a bad
@@ -148,7 +192,7 @@ indicator is reported as a negative result: its association with
 localisation loss did not hold on real molecular benchmarks. Supporting
 Information accompanies this version for the first time.
 
-## 8. After posting
+## 10. After posting
 
 1. The DOI becomes `10.26434/chemrxiv.15007184/v3`. Write the real one
    into `paper/SUBMISSION.md` and `.zenodo.json`.

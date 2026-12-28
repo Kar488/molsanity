@@ -2921,3 +2921,30 @@ analyses. A test fails if that wording is weakened.
 
 The deposit sheets are generated from these same blocks, so both inherited the
 correction when regenerated.
+
+### ChemRxiv validator warnings answered 2026-12-28
+
+The deposit's validator raised seven, all metadata rather than content:
+keywords, funder information, and one missing supplement caption per
+supplementary item. The update sheets now carry all three.
+
+**Keywords.** Three copies existed and two disagreed: `SUBMISSION.md` and
+`.zenodo.json` held different lists, and the generated sheets had no keyword
+field at all. Unified to one list of ten, taken from `SUBMISSION.md` by the
+generator so the sheets cannot drift. The list itself changed: the earlier one
+led with scaffold split and distribution shift, which the reorganised paper no
+longer leads with, and omitted the benchmark-suitability framing that is now
+the contribution.
+
+**Funder information.** The validator wants the section to exist even when
+there is no funder. The manuscript already states no external funding; the
+sheet now gives it as a field to paste.
+
+**Supplement captions.** Each of the five items needs a caption title and
+caption text. The four additional files already carried both in
+`make_additional_files.py`'s `FILES` table, so the generator imports them from
+there rather than restating them; only the Supporting Information's caption is
+written in the generator, mirroring the manuscript's SI listing.
+
+A test holds the sheets to all three, including exactly five captioned items,
+and a second test fails if the two keyword lists diverge again.

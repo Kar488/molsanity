@@ -287,9 +287,13 @@ other figure draws this one.
 
 ## Keywords
 
-explainable AI; feature attribution; graph neural networks; molecular property
-prediction; scaffold split; distribution shift; model reliability;
-faithfulness; benchmark; reproducibility
+explainable AI; feature attribution; graph neural networks; molecular property prediction; benchmark evaluation; ground-truth localisation; model reliability; faithfulness; cheminformatics; reproducibility
+
+The same list is in `.zenodo.json`, and the deposit sheets take it from here,
+so the three cannot drift apart. It changed on 2026-12-28: the earlier list led
+with scaffold split and distribution shift, which the reorganised paper no
+longer leads with, and omitted the benchmark-suitability framing that is now
+the contribution.
 
 ## Licence and copyright
 

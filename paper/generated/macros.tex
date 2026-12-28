@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{15}
 \newcommand{\archiveArmsNotInTag}{\texttt{attention}, \texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{mmp\_shift}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{351}
+\newcommand{\archiveNCommitsSinceTag}{352}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -27,15 +27,17 @@
 \newif\ifHasArchiveTagMeasurement
 \HasArchiveTagMeasurementtrue
 \newcommand{\revisionTag}{\texttt{v2.0.0-jcim-revision}}
+\newcommand{\revisionNArmsOnDisk}{16}
 \newcommand{\revisionNArmsInTag}{16}
 \newcommand{\revisionNArmsNotInTag}{0}
 \newcommand{\revisionArmsNotInTag}{}
 \newif\ifHasRevisionCommitsSinceTag
-\HasRevisionCommitsSinceTagfalse
+\HasRevisionCommitsSinceTagtrue
+\newcommand{\revisionNCommitsSinceTag}{1}
 \newif\ifHasRevisionTagStale
-\HasRevisionTagStalefalse
-\newcommand{\revisionNStalePaths}{0}
-\newcommand{\revisionStalePaths}{}
+\HasRevisionTagStaletrue
+\newcommand{\revisionNStalePaths}{1}
+\newcommand{\revisionStalePaths}{\texttt{results/crippen\_provenance.json}}
 \newif\ifHasRevisionTagGap
 \HasRevisionTagGapfalse
 \newif\ifHasRevisionTag

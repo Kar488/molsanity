@@ -287,6 +287,11 @@ def macros():
                   if q.is_dir() and q.name != "checkpoints"}
         _rmiss = sorted(_rdisk - _rin)
         add("revisionTag", r"\texttt{" + tex(_rtag) + "}")
+        # Its own count of the arms on disk. The prose used \archiveNArms,
+        # which only the OTHER tag's block emits, so a shallow clone that does
+        # not carry v1.0.0-jcheminf built the Supporting Information fine and
+        # then stopped on an undefined control sequence in the main document.
+        add("revisionNArmsOnDisk", str(len(_rdisk)))
         add("revisionNArmsInTag", len(_rdisk & _rin))
         add("revisionNArmsNotInTag", len(_rmiss))
         add("revisionArmsNotInTag",

@@ -2483,3 +2483,27 @@ def test_the_deposit_sheets_carry_no_broken_compounds():
             f"words: {broken[:4]}")
         for whole in ("molecule-model", "feature-masking", "activity-cliff"):
             assert whole in txt, f"paper/{name} lost the compound {whole}"
+
+
+def test_the_sheets_cover_the_graphical_abstract_and_its_alt_text():
+    """The deposit form asks for a graphical abstract with accessibility text.
+
+    A graphical abstract carries the paper's central claim, so alt text and a
+    long description are not decoration: without them a screen reader conveys
+    nothing of it. The PNG is generated alongside the EPS, TIFF and PDF by
+    make_toc_graphic.py, so the deposit and the manuscript show one picture.
+    """
+    root = Path(__file__).resolve().parents[1]
+    assert (root / "paper" / "figs" / "fig_toc_graphic.png").exists(), (
+        "the PNG the uploader needs has not been generated")
+    src = (root / "paper" / "figs" / "make_toc_graphic.py").read_text()
+    assert 'format="png"' in src, (
+        "make_toc_graphic.py no longer writes the PNG")
+
+    for name in ("CHEMRXIV_UPDATE.md", "RESEARCHSQUARE_UPDATE.md"):
+        txt = (root / "paper" / name).read_text()
+        assert "### Graphical abstract" in txt, f"paper/{name} omits it"
+        assert "fig_toc_graphic.png" in txt, (
+            f"paper/{name} does not name the file to upload")
+        for field in ("*Alt text:*", "*Long description:*", "*Caption:*"):
+            assert field in txt, f"paper/{name} has no {field} for it"

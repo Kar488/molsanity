@@ -240,7 +240,14 @@ def _save(fig) -> int:
     fig.savefig(pdf, format="pdf", bbox_inches=None, pad_inches=0.0,
                 facecolor="white")
     plt.close(fig)
-    for p in (eps, tif, pdf):
+    # PNG as well: the ChemRxiv graphical-abstract uploader is a web form,
+    # and EPS and multi-page-capable PDF are awkward there. Same canvas, same
+    # 300 dpi, so it is the same deliverable in a format a browser accepts.
+    png = OUT / "fig_toc_graphic.png"
+    fig.savefig(png, format="png", dpi=300, bbox_inches=None, pad_inches=0.0,
+                facecolor="white")
+
+    for p in (eps, tif, pdf, png):
         print(f"  wrote {p} ({p.stat().st_size // 1024} KB)")
     print(f"  canvas: {MAX_W} x {MAX_H} in, the ACS maximum display area")
     return 0

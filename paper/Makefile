@@ -78,7 +78,10 @@ submission: tables
 # The journal package: an editable LaTeX source archive for the manuscript
 # upload (the form does not accept a PDF), plus numbered BMC additional
 # files -- narrative to PDF, data to CSV, as BMC asks.
-submission-files: tables figures
+preprint-updates:
+	$(PY) make_preprint_update.py
+
+submission-files: preprint-updates
 	$(PY) make_additional_files.py
 
 zip: supplementary

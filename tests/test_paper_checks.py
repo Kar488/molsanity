@@ -2322,3 +2322,45 @@ def test_the_deposit_sequence_is_written_down():
               sub.index("## Open items before submitting")]
     for needed in ("verify_freeze", "concept DOI", "immutable"):
         assert needed in sec, f"the deposit sequence does not mention {needed}"
+
+
+def test_the_preprint_update_sheets_match_the_current_abstract():
+    """Updating a deposit means retyping fields into a web form.
+
+    The ChemRxiv record still held the superseded abstract and a two-sentence
+    AI disclosure, which is what a hand-copied field looks like after the
+    paper moves on. The sheets are generated from SUBMISSION.md, whose
+    abstract is itself checked against the manuscript, so this test only has
+    to confirm the generated files are current.
+    """
+    root = Path(__file__).resolve().parents[1]
+    sub = (root / "paper" / "SUBMISSION.md").read_text()
+
+    # The first sentence of the current abstract, as the manuscript has it.
+    opener = ("Graph neural networks are increasingly used to predict "
+              "molecular properties")
+    assert opener in sub, "SUBMISSION.md no longer holds the known abstract"
+
+    for name in ("CHEMRXIV_UPDATE.md", "RESEARCHSQUARE_UPDATE.md"):
+        f = root / "paper" / name
+        assert f.exists(), f"paper/{name} has not been generated"
+        txt = f.read_text()
+        assert opener in txt, (
+            f"paper/{name} carries an abstract that is not the current one; "
+            f"rerun paper/make_preprint_update.py")
+        assert "Generative AI disclosure" in txt, (
+            f"paper/{name} omits the AI disclosure")
+        assert "Supporting_Information.pdf" in txt, (
+            f"paper/{name} does not list the Supporting Information")
+        # Every preprint DOI it names must carry a version path, except where
+        # the sheet names the bare form precisely to warn against it.
+        import re as _re
+        pat = (r"10\.(?:26434/chemrxiv\.15007184|21203/rs\.3\.rs-10621100)"
+               r"(?:/v\d)?")
+        for m in _re.finditer(pat, txt):
+            if m.group().endswith(("/v1", "/v2", "/v3")):
+                continue
+            lead = txt[max(0, m.start() - 12):m.start()].lower()
+            assert "bare" in lead, (
+                f"paper/{name} names {m.group()} without a resolving version "
+                f"path, and not as a warning about the bare form")

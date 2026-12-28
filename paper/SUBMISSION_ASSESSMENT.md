@@ -119,6 +119,45 @@ because they are open.
 
 ---
 
+## 2.8 Four issues raised on review of the frozen revision, and what each turned out to be
+
+All four were raised against tag `v2.0.0-jcim-revision` and all four are closed.
+They are recorded here because three of them were real errors in the science,
+not presentation, and one of them was found only by recomputing a figure.
+
+**The bond-to-atom crossing count was the wrong comparison.** The Supporting
+Information reported 6 of 25 cells pooled and 7 per molecule going from above
+chance on bonds to below chance on atoms. Both counts compared
+`node_auroc_native` with `node_auroc_projected`, which are two atom scores;
+neither touched `edge_auroc`. The true count is 1 of 25 either way, and that
+cell's interval on the projected side is [0.370, 0.556], containing chance. The
+claim that projection reverses the reading is withdrawn.
+
+**The protocol illustration did not run the protocol.** It computed its own
+occlusion and passed a molecule when the labelled-atom drop beat the
+rest-of-molecule drop; the audit passes on reliance above a threshold, and the
+two agree only while both drops are positive. It also thresholded the labelled
+fraction at a half, a cut that exists nowhere in the analysis. Both fixed; the
+figure now calls the audit's own function and reports check 2 without a verdict.
+
+**Checkpoint identity was asserted rather than verified.** Three places said a
+training partition was "recoverable from the hash in the file name". A hash does
+not invert. The 10 checkpoints the conclusions rest on are now verified by
+rebuilding the configuration and reproducing the hash, which also exposed that
+the hash does not identify the dataset: Benzene and SynthMotifs, both 1000
+graphs, collide on all five backbones.
+
+**The RQ2 interval used the wrong resampling unit.** A trained model appears in
+6 comparisons at the median and up to 24, so neither comparisons nor model pairs
+are exchangeable. A cluster bootstrap over models gives [0.037, 0.137] against
+the [0.050, 0.095] reported. The finding survives; the interval is 2.2 times
+wider and the manuscript now quotes it.
+
+A fifth error surfaced while closing these: a matched stratum was described in
+the text by its key name rather than its definition. Found by rendering the
+figure and reading its axis labels against the artifact. Checking the prose
+against the figure would have agreed with itself.
+
 ## 3. Blocked on the authors
 
 These cannot be closed by computation.
@@ -131,7 +170,13 @@ These cannot be closed by computation.
    `v1.0.0-jcheminf` tag is deliberately unmoved because the earlier deposit is
    keyed to it.
 3. **Originality and submission declarations, and the TOC graphic.**
-4. **Reading the complete PDF.** The standing instruction is that nothing is
+4. **The affiliation statement.** Both `main.tex` and `si.tex` carry
+   "Present address: University of Technology Sydney, Ultimo, New South Wales
+   2007, Australia". If formal enrolment is still pending, that line should
+   come out or be softened before submission. This is a factual claim about the
+   author that only the author can settle, and it is on the title page of both
+   documents.
+5. **Reading the complete PDF.** The standing instruction is that nothing is
    submitted until the authors have reviewed the full manuscript and the
    response matrix.
 

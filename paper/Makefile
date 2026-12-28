@@ -24,8 +24,27 @@ export PYTHONPATH := $(CURDIR)/figs:$(CURDIR)/..:$(PYTHONPATH)
 
 all: pdf
 
-figures:
+figures: rqfigures
 	$(PY) figs/make_figures.py
+
+# The research-question figures and the protocol illustration. These were not
+# build targets at all, so `make pdf` embedded whatever copy was on disk --
+# the same fault the TOC graphic had. It matters more here: the protocol
+# illustration's four verdicts are computed when it is drawn, so a stale copy
+# shows verdicts the caption no longer describes.
+#
+# The RQ figures read committed artifacts and always rebuild. The protocol
+# illustration loads a benchmark through GraphXAI, which a plain checkout does
+# not have, so it is best-effort and says loudly when it is skipped rather
+# than failing a build a reviewer is running. The committed copy is held to
+# the current criteria by
+# tests/test_paper_checks.py::test_the_protocol_illustration_uses_the_audit_criteria,
+# which checks the payload rather than the dataset, so staleness is caught
+# without needing the data.
+rqfigures:
+	$(PY) figs/make_rq_figures.py
+	@$(PY) figs/make_protocol_figure.py || \
+		echo "  NOTE: protocol illustration not rebuilt (benchmark unavailable here); using the committed copy"
 
 # The ACS Table of Contents graphic. Built here rather than by hand: it was
 # not a target at all, so `make pdf` embedded whatever copy happened to be on

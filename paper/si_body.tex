@@ -2141,3 +2141,61 @@ and a caution against reporting the pooled number.}
 \label{fig:regime}
 \end{figure*}
 
+\section{The superseded crossed-design figures}
+\label{sec:superseded}
+
+An earlier analysis included GraphMask in the crossed-design rank
+correlations. It is excluded from the main text because its
+faithfulness score in those cells was wrong by up to
+\gmRevalOccDropMax{}. What the six-attributor values were, and why
+the exclusion neither strengthens nor weakens the primary analysis,
+is recorded here rather than in the main text, because it is a fact
+about this study's history rather than about attribution.
+
+Including
+GraphMask would give \crossRhoList{} on
+\crossDataset{}\ifHasCrossedReplication{} against \crossRepRhoList{} on
+\crossRepDataset{}\fi{}, at $n=\crossAN{}$.
+\ifCrossSixSignSplitMatchesFive These divide across arms exactly as the
+five-attributor coefficients do: the sign splits on the same
+\crossNArmsSignSplitSix{} of \crossNArms{} arms, and
+\crossAllSixNInverting{} of \crossAllSixNComparisons{} comparisons
+invert.\else{}They do not divide across arms the way the five-attributor
+coefficients do: the sign splits on \crossNArmsSignSplitSix{} of
+\crossNArms{} arms against \crossNArmsSignSplit{} of \crossNArms{} on the
+five, and \crossAllSixNInverting{} of \crossAllSixNComparisons{} comparisons
+invert against \crossAllFiveNInverting{}. Which is one more reason to report
+them nowhere: a single attributor's cells move both counts.\fi{} An earlier
+version of this
+sentence enumerated two seeds by hand and called the result ``the same
+qualitative contrast'' between a negative arm and a positive one; the third
+seed made the primary arm's six-attributor coefficients sign-split too, so the
+contrast it described no longer existed. We report those nowhere as a result.
+They are
+printed in grey beneath each $\rho_{\mathrm{rank}}$ row of every crossed table
+only so that the effect of the exclusion is visible.
+\ifGmRevalDone Recomputing GraphMask's cells on the \gmRevalArms{} arms
+against the frozen predictor leaves
+\ifGmRevalTransportUnchanged every one of them unchanged\else those
+coefficients at values the table prints\fi{}: GraphMask's \emph{correctness}
+barely moved, and a rank correlation across attributors sees only its
+position in the correctness ordering, which did not change at all. That is
+not a reason to reinstate them. The figures include an attributor whose
+faithfulness score in those cells was wrong by up to \gmRevalOccDropMax{},
+and the coefficient they feed is quoted in a section about faithfulness and
+correctness together.\else They will be replaced rather than reinstated once
+GraphMask's cells are recomputed against the frozen predictor and
+verified.\fi
+
+That the contrast holds either way is reassurance about robustness and not an
+argument for using the affected figures. Nor is the primary analysis
+\emph{stronger} for excluding GraphMask: dropping it removes an attributor the
+measurement \emph{does} separate on
+\crossDataset{}\ifHasCrossedReplication{} and, on \crossRepDataset{}, leaves
+a GINE side consisting largely of the near-ceiling cluster that cannot be
+ordered at all\fi, which is part of why the five-attributor coefficients sit
+further from zero. The within-backbone faithfulness--correctness coupling is
+computed on the same unaffected $\crossFiveAN{}$
+($\crossCupFiveGINERho{}$ on GINE, $\crossCupFiveGPSRho{}$ on GPS,
+$n=\crossCupFiveGINEN{}$ each) and keeps the signs the six-attributor version
+had.

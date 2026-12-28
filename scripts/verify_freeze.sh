@@ -57,4 +57,42 @@ if [ "$fail" != "0" ]; then
     exit 1
 fi
 
-echo "OK: $TAG builds clean"
+# Compiling is not the same as reproducing. Both clean-checkout failures this
+# check was written for compiled fine at some point and still differed from the
+# authors' build, because a paragraph was measured from local git state. So
+# compare the text, not just the exit code.
+#
+# The comparison is on extracted text with whitespace collapsed: the PDF bytes
+# differ on every build because the toolchain embeds a timestamp, and that is
+# not a difference anybody cares about.
+HERE_REPO="${HERE_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+text_fail=0
+for doc in main si; do
+    mine="$HERE_REPO/paper/$doc.pdf"
+    theirs="paper/$doc.pdf"
+    if [ ! -f "$mine" ]; then
+        echo "  $doc.pdf: no local build to compare against, skipped"
+        continue
+    fi
+    pdftotext "$mine" "$WORK/$doc.local.txt" 2>/dev/null || continue
+    pdftotext "$theirs" "$WORK/$doc.frozen.txt" 2>/dev/null || continue
+    for f in "$WORK/$doc.local.txt" "$WORK/$doc.frozen.txt"; do
+        tr -s '[:space:]' ' ' < "$f" > "$f.norm"
+    done
+    if cmp -s "$WORK/$doc.local.txt.norm" "$WORK/$doc.frozen.txt.norm"; then
+        echo "  $doc.pdf: text identical to the local build"
+    else
+        echo "  $doc.pdf: TEXT DIFFERS from the local build"
+        diff <(tr ' ' '\n' < "$WORK/$doc.local.txt.norm") \
+             <(tr ' ' '\n' < "$WORK/$doc.frozen.txt.norm") \
+            | head -20 || true
+        text_fail=1
+    fi
+done
+
+if [ "$text_fail" != "0" ]; then
+    echo "FAIL: $TAG compiles but does not reproduce the local build"
+    exit 1
+fi
+
+echo "OK: $TAG builds clean and reproduces the local build"

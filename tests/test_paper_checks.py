@@ -1910,3 +1910,38 @@ def test_no_claim_that_a_partition_is_recoverable_from_a_filename_hash():
             "does not branch on it")
         assert data["n_cross_dataset_collisions"] > 0, (
             "hash_identifies_dataset is false but no collision is recorded")
+
+
+def test_the_main_text_does_not_narrate_this_study_s_own_history():
+    """Experimental history belongs in the technical record, not the paper.
+
+    The main text carried a running account of what earlier versions of the
+    analysis had said and why each changed: a superseded crossed-design
+    paragraph, three "an earlier version of this paragraph" clauses, and a
+    sentence that opened by describing what peer review had objected to. All of
+    it is true and none of it is a result. It now lives in the Supporting
+    Information and in RESULTS.md.
+    """
+    root = Path(__file__).resolve().parents[1]
+    body = (root / "paper" / "body.tex").read_text()
+
+    banned = [
+        ("an earlier version", "narrates what a previous draft said"),
+        ("peer review", "discloses the review process"),
+        ("we previously reported", "narrates a previous report"),
+        ("in an earlier draft", "narrates a previous draft"),
+    ]
+    found = [(phrase, why) for phrase, why in banned
+             if phrase in body.lower()]
+    assert not found, (
+        "the main text narrates its own history: "
+        + "; ".join(f"{p!r} ({w})" for p, w in found))
+
+    # The superseded material must still exist, in the Supporting Information,
+    # rather than having been deleted outright.
+    si = (root / "paper" / "si_body.tex").read_text()
+    assert r"\label{sec:superseded}" in si, (
+        "the superseded crossed-design material is not in the Supporting "
+        "Information; it should be moved there, not dropped")
+    assert r"\siref{sec:superseded}" in body, (
+        "the main text does not point at the superseded material")

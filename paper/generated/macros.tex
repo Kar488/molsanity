@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{15}
 \newcommand{\archiveArmsNotInTag}{\texttt{attention}, \texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{mmp\_shift}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{361}
+\newcommand{\archiveNCommitsSinceTag}{362}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -32,12 +32,11 @@
 \newcommand{\revisionNArmsNotInTag}{0}
 \newcommand{\revisionArmsNotInTag}{}
 \newif\ifHasRevisionCommitsSinceTag
-\HasRevisionCommitsSinceTagtrue
-\newcommand{\revisionNCommitsSinceTag}{3}
+\HasRevisionCommitsSinceTagfalse
 \newif\ifHasRevisionTagStale
-\HasRevisionTagStaletrue
-\newcommand{\revisionNStalePaths}{5}
-\newcommand{\revisionStalePaths}{\texttt{results/checkpoint\_identity.json}, \texttt{results/matched\_dependence.json}, \texttt{scripts/matched\_pair\_dependence.py}, \texttt{scripts/verify\_checkpoint\_identity.py} and \texttt{scripts/verify\_freeze.sh}}
+\HasRevisionTagStalefalse
+\newcommand{\revisionNStalePaths}{0}
+\newcommand{\revisionStalePaths}{}
 \newif\ifHasRevisionTagGap
 \HasRevisionTagGapfalse
 \newif\ifHasRevisionTag
@@ -280,6 +279,7 @@
 \newif\ifHasBackboneMatched
 \HasBackboneMatchedtrue
 \newcommand{\bbmAccTol}{0.02}
+\newcommand{\bbmLooseTol}{0.05}
 \newcommand{\bbmEceTol}{0.05}
 \newcommand{\bbmNPairs}{396}
 \newcommand{\bbmNModelPairs}{66}
@@ -300,9 +300,12 @@
 \newcommand{\bbmLooseMedianGap}{0.069}
 \newcommand{\bbmLooseNPairs}{744}
 \newcommand{\bbmLooseMedianAccGap}{0.015}
-\newcommand{\bbmSamePredMedianGap}{0.072}
-\newcommand{\bbmSamePredNPairs}{432}
-\newcommand{\bbmSamePredMedianAccGap}{0.005}
+\newcommand{\bbmAccTightMedianGap}{0.072}
+\newcommand{\bbmAccTightNPairs}{432}
+\newcommand{\bbmAccTightMedianAccGap}{0.005}
+\newcommand{\bbmAllSharedMedianGap}{0.075}
+\newcommand{\bbmAllSharedNPairs}{432}
+\newcommand{\bbmAllSharedMedianAccGap}{0.005}
 \newcommand{\bbmStrictMedianGap}{0.068}
 \newcommand{\bbmStrictNPairs}{396}
 \newcommand{\bbmStrictMedianAccGap}{0.005}

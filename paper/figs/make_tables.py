@@ -1070,6 +1070,7 @@ def macros():
                 _q["abs_gt_gap"])
 
         add("bbmAccTol", f"{_acc_tol:.2f}")
+        add("bbmLooseTol", f"{_BM.get('loose_acc_tol', 0.05):.2f}")
         add("bbmEceTol", f"{_ece_tol:.2f}")
         add("bbmNPairs", f"{len(_matched):,}")
         add("bbmNModelPairs", str(len(_units)))
@@ -1111,9 +1112,16 @@ def macros():
         # to name only three, so a reader comparing them would find a step the
         # text did not mention. It is also the one step where the gap does not
         # fall, which is worth saying rather than omitting.
+        # "SamePred" was a bad name for this stratum and the prose read the
+        # name rather than the definition. Every stratum here, the unmatched
+        # one included, scores only molecules on which the two models agree;
+        # what distinguishes matched_same_prediction is the tighter accuracy
+        # tolerance. The stratum that actually relaxes the same-prediction
+        # requirement is matched_all_shared_molecules, emitted below.
         for _tag, _key in (("Unmatched", "unmatched"),
                            ("Loose", "matched_loose"),
-                           ("SamePred", "matched_same_prediction"),
+                           ("AccTight", "matched_same_prediction"),
+                           ("AllShared", "matched_all_shared_molecules"),
                            ("Strict", "matched_on_accuracy_and_calibration")):
             _s = _BM.get(_key)
             if _s:

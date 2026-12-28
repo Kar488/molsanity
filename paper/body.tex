@@ -1421,9 +1421,14 @@ removing it. The median difference falls from $\bbmUnmatchedMedianGap{}$ over
 all $\bbmUnmatchedNPairs{}$ unmatched comparisons, where accuracy differs by
 $\bbmUnmatchedMedianAccGap{}$ at the median, to $\bbmLooseMedianGap{}$ under a
 loose match and $\bbmStrictMedianGap{}$ under the strict one. It does not fall
-monotonically: requiring the two models to make the same prediction on every
-scored molecule, at $\bbmSamePredNPairs{}$ comparisons, leaves the median at
-$\bbmSamePredMedianGap{}$, slightly above the looser stratum. Almost all of the
+monotonically: tightening the accuracy tolerance from $\bbmLooseTol{}$ to
+$\bbmAccTol{}$, at $\bbmAccTightNPairs{}$ comparisons, leaves the median at
+$\bbmAccTightMedianGap{}$, slightly above the looser stratum, and only the
+calibration constraint brings it down again. Every stratum here scores
+molecules on which the two models agree; relaxing that and scoring all shared
+molecules gives $\bbmAllSharedMedianGap{}$ over the same
+$\bbmAllSharedNPairs{}$ comparisons, higher than any of the matched strata
+though still below the unmatched median. Almost all of the
 difference between the strata appears at the first step, and further matching
 changes little: the median falls by $\bbmGapNarrowing{}$ AUROC, or
 $\bbmGapNarrowingPct{}$\% of the unmatched median, while the accuracy

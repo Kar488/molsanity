@@ -2606,3 +2606,36 @@ manuscript now states the narrowing descriptively and says explicitly that the
 percentage is not an estimate of the share predictive quality explains, keeping
 only the weaker claim the strata do support: requiring two models to agree
 closely as predictors leaves most of the disagreement about atoms in place.
+
+### Correction: a matched stratum was described by its name, not its definition 2026-12-28
+
+The RQ2 text said the median "does not fall monotonically" because "requiring
+the two models to make the same prediction on every scored molecule" leaves the
+median at 0.072. That read the stratum's key name, `matched_same_prediction`,
+rather than what `scripts/backbone_matched_v2.py` builds it from.
+
+Every stratum in that figure, the unmatched one included, is built with
+`same_pred_only=True`. What distinguishes `matched_same_prediction` is a tighter
+accuracy tolerance, 0.02 against the loose 0.05. The stratum that actually
+relaxes the same-prediction requirement is `matched_all_shared_molecules`, which
+was computed but never reported.
+
+The five strata, all on the same comparison population:
+
+| stratum | n | median abs gap |
+|---|---|---|
+| unmatched | 1,800 | 0.092 |
+| accuracy within 0.05 | 744 | 0.069 |
+| accuracy within 0.02 | 432 | 0.072 |
+| accuracy within 0.02, all shared molecules scored | 432 | 0.075 |
+| accuracy within 0.02 and ECE within 0.05 | 396 | 0.068 |
+
+The non-monotonicity is real and stays; its cause is the tighter accuracy
+tolerance, with the calibration constraint bringing the median down again. The
+macro is renamed from `bbmSamePred*` to `bbmAccTight*` so the name cannot
+mislead the prose again, and the previously unreported all-shared-molecules
+stratum is now reported.
+
+The figure was correct throughout. Only the sentence was wrong, and it was found
+by rendering the figure and checking its axis labels against the artifact rather
+than against the text.

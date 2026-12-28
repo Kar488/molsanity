@@ -3110,3 +3110,22 @@ them against relative ones, so the ignored set never matched and the test passed
 with the bug still in place. Only after checking that the test fails when
 `results/crippen_provenance.json` is removed did it become a check rather than a
 decoration.
+
+## Most released checkpoints cannot be keyed to a split and seed 2026-12-28
+
+Of 499 checkpoints in the manifest, 22 can be paired with the split and seed
+that produced them by joining to the audit records on accuracy. For 61 the
+accuracy is shared by more than one audited run, so the pairing is not
+determined and no assignment is made. The remaining 416 are outside what the
+released records cover.
+
+The information is not lost in principle: the filename hash encodes it. It is
+not recoverable in practice because a hash does not invert, and enumerating
+candidates against the current config reproduces no stored filename, which means
+these checkpoints predate the current config or split version.
+
+Anyone who needs a specific model's partition should regenerate it from the
+configuration rather than infer it from the file. Closing the gap properly needs
+the training manifests re-emitted, which means re-running training. That is
+recorded here rather than done, because the question it answers is bookkeeping
+and the cost is a full retraining sweep.

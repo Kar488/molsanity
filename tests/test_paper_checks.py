@@ -1684,3 +1684,48 @@ def test_no_generator_input_lives_under_a_gitignored_path():
         "the macro generator reads these paths, git ignores them, and no "
         "tracked alternative is read first at the same place in the code, so "
         "a clean checkout cannot build the manuscript: " + ", ".join(unexcused))
+
+
+def test_recovered_checkpoint_keys_hold_no_contradiction():
+    """No two checkpoints may be assigned the same configuration.
+
+    One (dataset, backbone, split, seed) names exactly one trained model. The
+    first version of the recovery joined the checkpoint manifest to the audit
+    records on accuracy, checked only that the accuracy was unique among the
+    candidates, and reported 36 recoveries -- 14 of which assigned the same
+    split and seed to two different checkpoints. Those were contradictions
+    printed as results, and the paper now quotes this file's counts, so the
+    property needs pinning rather than remembering.
+    """
+    path = Path(__file__).resolve().parents[1] / "results" / "checkpoint_keys.json"
+    if not path.exists():
+        pytest.skip("checkpoint key recovery has not been run")
+
+    import json as _json
+    data = _json.loads(path.read_text())
+
+    seen = {}
+    clashes = []
+    for r in data["recovered"]:
+        key = (r["dataset"], r["backbone"], r["split"], r["seed"])
+        if key in seen:
+            clashes.append((key, seen[key], r["checkpoint"]))
+        seen[key] = r["checkpoint"]
+
+    assert not clashes, (
+        "two checkpoints were assigned the same configuration, and one "
+        "configuration names one model: "
+        + "; ".join(f"{k} claimed by {a} and {b}" for k, a, b in clashes[:4]))
+
+    # A recovered entry must carry the evidence it was recovered from, so the
+    # count the manuscript quotes can be checked rather than taken on trust.
+    for r in data["recovered"]:
+        assert r.get("matched_on"), f"{r['checkpoint']} records no basis"
+        assert r.get("audit_accuracy") is not None, (
+            f"{r['checkpoint']} records no accuracy to have matched on")
+
+    # Ambiguous and unmatched entries must not carry an assignment.
+    for r in data["ambiguous"] + data["unmatched"]:
+        assert "split" not in r and "seed" not in r, (
+            f"{r.get('checkpoint')} is reported as undetermined but carries "
+            f"an assignment anyway")

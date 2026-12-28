@@ -373,6 +373,24 @@ def macros():
         add_flag("HasRevisionCommitsSinceTag", False)
 
     led = COV["ledger"]
+    # How much of the checkpoint provenance can be recovered from what is
+    # stored. The files record no split or seed, so the paper should say how
+    # many of the released weights can actually be keyed rather than implying
+    # all of them are usable as they stand.
+    _ckkeys = D.REPO / "results" / "checkpoint_keys.json"
+    add_flag("HasCheckpointKeys", _ckkeys.exists())
+    if _ckkeys.exists():
+        import json as _json
+        _K = _json.loads(_ckkeys.read_text())
+        add("ckKeyNTotal", str(_K["n_manifest_entries"]))
+        add("ckKeyNRecovered", str(_K["n_recovered"]))
+        add("ckKeyNAmbiguous", str(_K["n_ambiguous"]))
+        add("ckKeyNUnmatched", str(_K["n_unmatched"]))
+        _nocell = sum(1 for u in _K["unmatched"]
+                      if "ran no cell" in u.get("reason", ""))
+        add("ckKeyNNoCell", str(_nocell))
+        add("ckKeyNNoAcc", str(_K["n_unmatched"] - _nocell))
+
     add("nDone", led["done"])
     add("nFailed", led["failed"])
     add("nSkipped", led["skipped"])

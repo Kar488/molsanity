@@ -3155,6 +3155,26 @@ the same principle and, since the fix, on a digest of the realised train/val/tes
 partition rather than on the split's name, so a checkpoint cannot silently
 outlive the partition it was trained for.
 
+\ifHasCheckpointKeys
+Content addressing is not the same as self-description, and the released
+weights illustrate the difference. A checkpoint's filename is a hash of the
+configuration that produced it, which is enough to stop the audit reusing a
+stale model but not enough for a reader to tell which partition a given file was
+fitted to, because a hash does not invert. The files themselves record no split
+or seed. Joining the checkpoint manifest to the audit records on dataset,
+backbone and test accuracy recovers the pairing for \ckKeyNRecovered{} of
+\ckKeyNTotal{} checkpoints. For \ckKeyNAmbiguous{} more than one audited run
+shares the accuracy, so the pairing is not determined and we do not assign one.
+The remaining \ckKeyNUnmatched{} are outside what the released records cover:
+\ckKeyNNoCell{} belong to a dataset and backbone the audit ran no cell for, and
+\ckKeyNNoAcc{} report an accuracy no audited run of their cohort reports.
+Recovering the rest would need the training manifests re-emitted, which means
+re-running training rather than re-reading artifacts. We state the count rather
+than describe the weights as reusable without qualification; anyone who needs a
+specific model's partition should regenerate it from the configuration rather
+than assume it from the file.
+\fi{}
+
 \paragraph{Device policy} Training uses the GPU and the attribution loop runs on
 CPU workers, which has one reproducibility consequence worth stating. The
 gradient attributors evaluate a fixed function of the weights and the input, so

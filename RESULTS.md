@@ -2434,3 +2434,44 @@ device-parity experiment exists. The range has been removed from the paper.
 **What this does not establish.** Agreement between devices. There is no second
 device in this environment, the probe runs on CPU only, and the manuscript now
 says plainly that GPU-against-CPU agreement was not measured and is not claimed.
+
+### How much checkpoint provenance is recoverable from stored artifacts 2026-12-28
+
+The released checkpoints are content-addressed: each filename is a hash of the
+model config, the train config, the split kind, a digest of the realised
+partition, the seed, the backbone and the model-selection version. That is
+enough to stop the audit reusing a model whose configuration changed. It is not
+enough for a reader to tell which partition a given file was fitted to, because
+a hash does not invert and the files record no split or seed of their own.
+
+Two recovery routes were tried. Inverting the filename by enumerating
+backbone x split kind x seed against `configs/full.yaml` and hashing each
+candidate recovered nothing: no candidate reproduces any stored filename, which
+means the checkpoints predate the current config or split version. That is a
+fact about the checkpoints rather than a failure of the method, and it is
+recorded in `results/checkpoint_keys.json` under `hash_inversion`.
+
+Joining `results/artifacts/checkpoints/MANIFEST.json` to
+`results/checkpoint_provenance.json` on dataset, backbone and test accuracy does
+recover some of it, over 499 manifest entries and 930 audit records spanning 25
+(dataset, backbone) cohorts:
+
+| outcome | n | why |
+|---|---|---|
+| recovered | 22 | one audited run of that cohort has that accuracy |
+| ambiguous | 61 | more than one candidate; no assignment made |
+| unmatched | 416 | 292 have no audited cell for their cohort; 124 report an accuracy no audited run of their cohort reports |
+
+The uniqueness condition has to hold on both sides. A first version checked only
+that the accuracy was unique among the candidate runs and reported 36
+recoveries, 14 of which assigned the same split and seed to two different
+checkpoints. One configuration names one model, so those were contradictions,
+and all 14 are now demoted to ambiguous.
+`tests/test_paper_checks.py::test_recovered_checkpoint_keys_hold_no_contradiction`
+pins the property, and was itself checked by planting a duplicate assignment and
+confirming it fails.
+
+Recovering the remainder needs the training manifests re-emitted, which means
+re-running training rather than re-reading artifacts. The manuscript states the
+counts in the reproducibility section rather than describing the released
+weights as reusable without qualification.

@@ -259,14 +259,54 @@ def macros():
             add_flag("HasArchiveCommitsSinceTag", False)
         add_flag("HasArchiveTagGap", bool(_missing))
         add_flag("HasArchiveTagMeasurement", True)
+        # Record it, so a checkout that cannot see this tag still prints the
+        # same paragraph. A shallow clone of the revision tag does not carry
+        # v1.0.0-jcheminf, and without this the reviewer's PDF and the authors'
+        # differ in the availability section.
+        import json as _json
+        (D.REPO / "results" / "archive_tag_coverage.json").write_text(
+            _json.dumps({
+                "tag": _tag,
+                "n_arms_on_disk": len(_on_disk),
+                "n_arms_in_tag": len(_on_disk & _in_tag),
+                "arms_not_in_tag": _missing,
+                "n_commits_since_tag": (
+                    int(_rev.stdout.strip())
+                    if _rev.returncode == 0 and _rev.stdout.strip().isdigit()
+                    else None),
+                "_why": ("Measured from git when the tag is reachable, read "
+                         "from here when it is not, so the manuscript prints "
+                         "the same text in a shallow clone as in a full one."),
+            }, indent=2) + "\n", encoding="utf-8")
     except Exception as exc:  # noqa: BLE001
-        # No git, a shallow clone, or the tag not fetched. Say nothing rather
-        # than claim the tag is current.
-        print(f"  release-tag macros unavailable "
-              f"({type(exc).__name__}: {exc})")
-        add_flag("HasArchiveTagGap", False)
-        add_flag("HasArchiveCommitsSinceTag", False)
-        add_flag("HasArchiveTagMeasurement", False)
+        # No git, a shallow clone, or the tag not fetched. Fall back to the
+        # recorded measurement; say nothing only when there is nothing to say.
+        _rec = D.REPO / "results" / "archive_tag_coverage.json"
+        if _rec.exists():
+            import json as _json
+            _R = _json.loads(_rec.read_text())
+            print(f"  release-tag macros read from {_rec.name} "
+                  f"({type(exc).__name__})")
+            add("archiveTag", r"\texttt{" + tex(_R["tag"]) + "}")
+            add("archiveNArms", _R["n_arms_on_disk"])
+            add("archiveNArmsInTag", _R["n_arms_in_tag"])
+            add("archiveNArmsNotInTag", len(_R["arms_not_in_tag"]))
+            add("archiveArmsNotInTag",
+                _andlist([r"\texttt{" + tex(a) + "}"
+                          for a in _R["arms_not_in_tag"]]))
+            if _R.get("n_commits_since_tag") is not None:
+                add("archiveNCommitsSinceTag", _R["n_commits_since_tag"])
+                add_flag("HasArchiveCommitsSinceTag", True)
+            else:
+                add_flag("HasArchiveCommitsSinceTag", False)
+            add_flag("HasArchiveTagGap", bool(_R["arms_not_in_tag"]))
+            add_flag("HasArchiveTagMeasurement", True)
+        else:
+            print(f"  release-tag macros unavailable "
+                  f"({type(exc).__name__}: {exc})")
+            add_flag("HasArchiveTagGap", False)
+            add_flag("HasArchiveCommitsSinceTag", False)
+            add_flag("HasArchiveTagMeasurement", False)
 
     # The tag above is keyed to the Zenodo deposit of the earlier submission and
     # must not be moved. A reviewer who wants to reproduce THIS revision needs an

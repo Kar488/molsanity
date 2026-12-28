@@ -114,10 +114,13 @@ tables from the computed artifacts, and proposed analyses and candidate
 readings of results. It was not used as a source of facts or quantities.
 Every value reported here is computed by the released code from the committed
 artifacts; no number in the text, the figures or the tables was written by
-hand or supplied by the assistant. The authors set the research questions,
-directed the work, checked the reported values against the artifacts and code
-that produce them, accepted or rejected each proposed analysis, and take full
-responsibility for the content of the paper.
+hand or supplied by the assistant. K.I. set the research questions and the
+structure of the paper, drafted the abstract, directed the work, and accepted
+or rejected each proposed analysis. Review of assistant-drafted material
+identified and corrected errors in reported values, figures and framing
+before submission; every reported quantity was checked against the artifacts
+and the code that produce it. The authors take full responsibility for the
+content of the paper.
 
 ## 6. Files to upload
 

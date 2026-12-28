@@ -2891,3 +2891,33 @@ Supporting Information for the first time, and the cover letter's preprint
 paragraph discloses both deposits. One open point for the authors: the
 Research Square deposit lists K.I. at La Trobe, while the manuscript carries
 the UTS present address.
+
+### Contribution statement and AI disclosure corrected 2026-12-28
+
+**N.S.'s contribution was overstated.** The statement claimed supervision of
+the work and advice on study design and interpretation. Settled by the author:
+N.S. reviewed the finished manuscript. Both claims are removed from the
+manuscript and the paste-ready copy rather than softened, and a test fails if
+either returns.
+
+Flagged for the authors, not resolved here: ACS, like most publishers, expects
+an author to have contributed to the conception, design, execution or
+interpretation of the work as well as reviewing it. Review and approval alone
+is thinner than the usual bar. That is a judgement for the authors; the
+statement is accurate either way, which is the part this repository controls.
+
+**The AI disclosure was unbalanced in two directions.** It credited "the
+authors" with setting the research questions and checking the values, when
+K.I. did that work. And it said only that values were checked, which is weaker
+than what happened: author review of assistant-drafted material corrected
+reported values, figures and framing before submission, including the
+bond-to-atom comparison, the MAGE omission, the RQ2 interval, the checkpoint
+coverage claim and Figure 4's invented thresholds.
+
+Nothing describing the assistant's role was softened. It still says the tool
+was used extensively, wrote and revised most of the analysis code, drafted
+manuscript and SI text, generated the figures and tables, and proposed
+analyses. A test fails if that wording is weakened.
+
+The deposit sheets are generated from these same blocks, so both inherited the
+correction when regenerated.

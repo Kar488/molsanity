@@ -2364,3 +2364,52 @@ def test_the_preprint_update_sheets_match_the_current_abstract():
             assert "bare" in lead, (
                 f"paper/{name} names {m.group()} without a resolving version "
                 f"path, and not as a warning about the bare form")
+
+
+def test_the_contribution_statement_matches_what_each_author_did():
+    r"""N.S.'s involvement was review of the finished manuscript.
+
+    The statement claimed supervision of the work and advice on study design
+    and interpretation. Settled by the author on 2026-12-28: it was review.
+    Overstating a contribution is the kind of thing that surfaces badly later,
+    so the claim is removed from the manuscript and from the paste-ready copy
+    rather than softened.
+    """
+    root = Path(__file__).resolve().parents[1]
+    for rel in ("paper/body.tex", "paper/SUBMISSION.md"):
+        txt = (root / rel).read_text()
+        for gone in ("supervised the work",
+                     "advised on study design and interpretation"):
+            assert gone not in txt, f"{rel} still claims N.S. {gone}"
+
+    body = (root / "paper" / "body.tex").read_text()
+    i = body.index(r"\section{Author Contributions}")
+    sec = " ".join(body[i:i + 700].split())
+    assert "N.S. critically reviewed the" in sec, (
+        "the contributions section no longer describes N.S.'s actual role")
+
+
+def test_the_ai_disclosure_credits_the_right_author_and_the_corrections():
+    """Two imbalances, both now fixed.
+
+    The disclosure said "the authors" set the research questions and checked
+    the values, when K.I. did that work. It also said only that values were
+    checked, which is weaker than what happened: author review of
+    assistant-drafted material corrected reported values, figures and framing.
+    """
+    root = Path(__file__).resolve().parents[1]
+    body = (root / "paper" / "body.tex").read_text()
+    i = body.index(r"\paragraph{Generative AI disclosure}")
+    # LaTeX wraps these sentences across lines, so match on collapsed
+    # whitespace rather than on the literal source.
+    sec = " ".join(body[i:body.index("\n\n", i)].split())
+
+    assert "K.I. set the research questions" in sec, (
+        "the disclosure attributes the research questions to both authors")
+    assert "identified and corrected errors" in sec, (
+        "the disclosure does not say that author review changed the paper")
+    assert "take full responsibility" in sec, (
+        "the disclosure no longer asserts author responsibility")
+    # The honest part must survive: no softening of what the assistant did.
+    assert "used extensively" in sec and "wrote and revised most" in sec, (
+        "the disclosure has been softened about the assistant's role")

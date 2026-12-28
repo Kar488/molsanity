@@ -614,10 +614,13 @@ authorship" **[verified]** — no AI tool is listed as an author.
 > readings of results. It was not used as a source of facts or quantities.
 > Every value reported here is computed by the released code from the committed
 > artifacts; no number in the text, the figures or the tables was written by
-> hand or supplied by the assistant. The authors set the research questions,
-> directed the work, checked the reported values against the artifacts and code
-> that produce them, accepted or rejected each proposed analysis, and take full
-> responsibility for the content of the paper.
+> hand or supplied by the assistant. K.I. set the research questions and the
+> structure of the paper, drafted the abstract, directed the work, and accepted
+> or rejected each proposed analysis. Review of assistant-drafted material
+> identified and corrected errors in reported values, figures and framing
+> before submission; every reported quantity was checked against the artifacts
+> and the code that produce it. The authors take full responsibility for the
+> content of the paper.
 
 ACS also says that "for more substantial use cases or descriptions of AI tool
 use, authors should provide full details within the Methods or other
@@ -875,15 +878,21 @@ in §Cover letter:
 
 ## Author contributions (paste-ready)
 
-> K.I. conceived the study, designed and implemented the MolSanity framework
-> and audit pipeline, ran the experiments, produced all figures and tables, and
-> wrote the manuscript. N.S. supervised the work, advised on study design and
-> interpretation, and critically reviewed and revised the manuscript. All
-> authors read and approved the final manuscript.
+> K.I. conceived the study, set the research questions, designed and implemented
+> the MolSanity framework and audit pipeline, ran the experiments, produced all
+> figures and tables, and wrote the manuscript. N.S. critically reviewed the
+> manuscript. All authors read and approved the final manuscript.
 
-If N.S.'s involvement was review and approval only, drop "supervised the work,
-advised on study design and interpretation, and" — overstating a contribution
-is the kind of thing that surfaces badly later.
+**Settled by the author, 2026-12-28.** N.S.'s involvement was review of the
+finished manuscript. The earlier wording, which claimed supervision of the work
+and advice on study design and interpretation, is removed rather than softened.
+
+Worth one look before submitting: most journals, ACS included, expect an author
+to have contributed to the conception, design, execution or interpretation of
+the work *as well as* reviewing it. Review and approval alone is thinner than
+the usual bar. That is a judgement for the authors, not a defect in the
+statement, and the statement is now accurate either way, which is the part that
+matters.
 
 ## Declarations
 

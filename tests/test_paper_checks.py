@@ -2503,7 +2503,10 @@ def test_the_sheets_cover_the_graphical_abstract_and_its_alt_text():
     for name in ("CHEMRXIV_UPDATE.md", "RESEARCHSQUARE_UPDATE.md"):
         txt = (root / "paper" / name).read_text()
         assert "### Graphical abstract" in txt, f"paper/{name} omits it"
-        assert "fig_toc_graphic.png" in txt, (
+        # ChemRxiv's picker refuses PNG, so the sheet must name the TIFF.
+        assert "fig_toc_graphic.tif" in txt, (
             f"paper/{name} does not name the file to upload")
+        assert "Not the PNG" in txt, (
+            f"paper/{name} does not warn that the picker refuses PNG")
         for field in ("*Alt text:*", "*Long description:*", "*Caption:*"):
             assert field in txt, f"paper/{name} has no {field} for it"

@@ -91,9 +91,17 @@ the Supporting Information cannot be produced by accident.
 
 ### Graphical abstract
 
-Upload `paper/figs/fig_toc_graphic.png` (975 x 525 px at 300 dpi, the ACS
-maximum display area). The same graphic is the manuscript's own table-of-
-contents image, so the deposit and the paper show one picture, not two.
+Upload `paper/figs/fig_toc_graphic.tif` (975 x 525 px at 300 dpi, RGB, LZW
+compressed, the ACS maximum display area). The same graphic is the
+manuscript's own table-of-contents image, so the deposit and the paper show
+one picture, not two.
+
+**Not the PNG.** ChemRxiv's picker lists a long set of image extensions and
+refuses PNG in practice, tried on 2026-12-28. TIFF is listed and accepted. The
+PNG is still built, because it is the better format for anywhere that takes
+it: browsers render it inline and the file is smaller. Avoid JPEG here
+whatever the picker allows, since this graphic is line art and lettering and
+JPEG will ring around the edges.
 
 - *Caption:* A benchmark's reference labels and the atoms a trained model
   relies on need not be the same atoms.

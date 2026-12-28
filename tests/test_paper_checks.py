@@ -2191,3 +2191,60 @@ def test_the_submission_folder_ships_the_supporting_information():
     if out.exists() and si.exists():
         assert out.read_bytes() == si.read_bytes(), (
             "the shipped Supporting Information differs from the built one")
+
+
+def test_a_blind_benchmark_is_described_as_limiting_the_right_thing():
+    r"""The consequence of a model-blind rule was stated backwards.
+
+    Both the Figure 3 caption and the RQ1 text said such a benchmark "can
+    still ask whether an attributor is faithful to a model, and it cannot rank
+    attributors against each other". It is the other way round: agreement with
+    the labels is still rankable -- that is just a number -- and what the
+    ranking cannot do is establish faithfulness to the model, because the same
+    agreement is reachable without consulting the model.
+    """
+    root = Path(__file__).resolve().parents[1]
+    body = (root / "paper" / "body.tex").read_text()
+
+    assert "the ranking is available without any of them" not in body, (
+        "the inverted statement of the blind-rule consequence is back")
+    for wrong in ("can still ask\nwhether an attributor is faithful",
+                  "can still measure whether an attributor is\nfaithful"):
+        assert wrong not in body, f"inverted phrasing present: {wrong!r}"
+
+    n = body.count("can still rank attributors")
+    assert n >= 2, (
+        f"expected the corrected statement at both sites, found {n}")
+
+    # And the protocol caption must not reassert that a partition is
+    # recoverable from a filename hash.
+    assert "recoverable from\nthe hash" not in body, (
+        "the figure caption claims a partition is recoverable from a hash")
+
+
+def test_mage_is_cited_where_it_is_introduced():
+    """A method reported in a table needs its source."""
+    root = Path(__file__).resolve().parents[1]
+    si = (root / "paper" / "si_body.tex").read_text()
+    body = (root / "paper" / "body.tex").read_text()
+
+    sec = si[si.index(r"\label{sec:modern}"):]
+    assert r"\cite{mage}" in sec, (
+        "the section introduces MAGE without citing it")
+    for doc, name in ((si, "si_body.tex"), (body, "body.tex")):
+        assert r"\bibitem{mage}" in doc, (
+            f"{name} has no bibliography entry for MAGE")
+        assert "Bui" in doc and "4854" in doc, (
+            f"{name}'s MAGE entry is missing its authors or pages")
+
+
+def test_the_bundle_refuses_to_ship_without_the_supporting_information():
+    """A warning scrolls past in a build log. This has to stop the build."""
+    root = Path(__file__).resolve().parents[1]
+    src = (root / "paper" / "make_additional_files.py").read_text()
+    i = src.index("Supporting_Information.pdf")
+    tail = src[i:i + 1200]
+    assert "raise SystemExit" in tail, (
+        "a missing si.pdf does not fail the packaging step")
+    assert "WARNING" not in tail, (
+        "a missing si.pdf is still only warned about")

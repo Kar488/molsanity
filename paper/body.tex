@@ -1127,8 +1127,8 @@ Before an attribution score computed against a benchmark's reference labels can
 be interpreted, four questions have to be answered about the labels themselves.
 Three of the four need no model. The example is a molecule from the
 \pexDataset{} benchmark, whose labels name the atoms of a benzene ring, scored
-with a \pexBackbone{} checkpoint whose training partition is recoverable from
-the hash in its file name. It is chosen by a stated rule rather than by eye:
+with a \pexBackbone{} checkpoint whose training configuration is verified
+rather than assumed (\S\ref{sec:repro}). It is chosen by a stated rule rather than by eye:
 among molecules small enough to draw that the model predicts correctly and
 confidently, the one whose labelled fraction is closest to the median over the
 \pexNMasked{} molecules of this benchmark that carry a usable mask.
@@ -1150,9 +1150,11 @@ Check~4 fails. The best rule that never consults the model scores
 the sweep treats a key as already answered; \ifPexRingMatchesKey the drawing
 shows why, since asking only whether an atom lies in a ring selects exactly the
 same \pexRingAtoms{} atoms\else the drawing shows a ring rule overlapping the
-label at \pexBlindOverlap{}\fi{}. A benchmark in that position can still ask
-whether an attributor is faithful to a model, and it cannot rank attributors
-against each other, because the ranking is available without any of them.}
+label at \pexBlindOverlap{}\fi{}. A benchmark in that
+position can still rank attributors by how well they agree with its labels.
+What that ranking cannot do is establish that an attributor is faithful to the
+model, because the same agreement is reachable without consulting the model at
+all.}
 \label{fig:protocol}
 \end{figure*}
 
@@ -1250,9 +1252,10 @@ each of \blindBestBackbones{} backbones. No attributor that reads a model
 exceeds it anywhere: the best score over \blindNLearnedCells{} model-reading
 cells is \blindBeatenMax{}. The planted motifs are rings, so ring membership is
 not a competitive explanation method but a restatement of how the benchmark was
-built. A benchmark in that position can still measure whether an attributor is
-faithful to a model, and it cannot rank attributors against each other, because
-the ranking is available without any of them. We report this for every key in
+built. A benchmark in that position can still rank attributors
+by how well they agree with its labels. What that ranking cannot do is
+establish that an attributor is faithful to the model, because the same
+agreement is reachable without consulting the model at all. We report this for every key in
 this paper whose graphs can be materialised, and it is the reason the explainer
 comparison in \S\ref{sec:q2} is framed as a measurement of model dependence
 rather than as a league table.
@@ -2937,7 +2940,7 @@ financial interests.
 \clearpage
 \begin{thebibliography}{99}
 \footnotesize
-\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
 
 \bibitem{ig} M.~Sundararajan, A.~Taly, and Q.~Yan. Axiomatic attribution for
 deep networks. \emph{Proceedings of the 34th International Conference on
@@ -2969,6 +2972,11 @@ explainability of graph neural networks via subgraph explorations.
 \bibitem{schlichtkrull2021} M.~S.~Schlichtkrull, N.~De~Cao, and I.~Titov.
 Interpreting graph neural networks for NLP with differentiable edge masking.
 \emph{International Conference on Learning Representations (ICLR)}, 2021.
+
+\bibitem{mage} N.~Bui, H.~T.~Nguyen, V.~A.~Nguyen, and R.~Ying.
+Explaining graph neural networks via structure-aware interaction index.
+\emph{Proceedings of the 41st International Conference on Machine
+Learning (ICML)}, PMLR 235:4854--4883, 2024.
 
 \bibitem{gradcamgraph} P.~E.~Pope, S.~Kolouri, M.~Rostami, C.~E.~Martin, and
 H.~Hoffmann. Explainability methods for graph convolutional neural networks.

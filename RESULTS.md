@@ -2824,3 +2824,34 @@ One consistency point closed today: the disclosure says no number in the text,
 figures or tables was written by hand, and until this morning the
 data-availability statement excepted a hand-typed GPU-versus-CPU drift. That
 exception is gone, so the two statements now agree.
+
+### Final pre-submission edits 2026-12-28
+
+**MAGE is cited.** The Supporting Information reported MAGE's results without
+its source. Added, verified against the publisher's page: N. Bui, H. T. Nguyen,
+V. A. Nguyen and R. Ying, "Explaining graph neural networks via structure-aware
+interaction index", ICML 2024, PMLR 235:4854–4883. The entry is in both
+bibliographies, since the two documents compile separately.
+
+**The blind-rule consequence was stated backwards.** Two places said a
+benchmark whose labels a model-blind rule recovers "can still ask whether an
+attributor is faithful to a model, and it cannot rank attributors against each
+other". That is the wrong way round. Agreement with the labels is perfectly
+rankable; what the ranking cannot do is establish faithfulness to the model,
+because the same agreement is reachable without consulting the model at all.
+Corrected in the Figure 3 caption and in the RQ1 text.
+
+**One more hash overclaim.** The Figure 3 caption still described the example
+checkpoint as one "whose training partition is recoverable from the hash in its
+file name" — the claim removed from the reproducibility section. It now says
+the training configuration is verified rather than assumed.
+
+**Pagination.** The bibliography ran two entries onto a page of its own.
+Bibliography item spacing reduced from 1.5 pt to 0 pt; it now ends on one page
+and the main text is 37 pages. Checked visually: still legible, 37 entries.
+
+**The bundle now refuses to ship without the Supporting Information.** A
+missing `si.pdf` only warned, which is how the omission went unnoticed. It now
+raises. Verified by hiding `si.pdf` and confirming a non-zero exit, and the
+test comparing shipped bytes to built bytes immediately caught a stale staged
+copy, which is the failure mode it exists for.

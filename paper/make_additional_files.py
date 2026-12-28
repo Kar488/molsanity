@@ -646,8 +646,10 @@ def main() -> int:
         print(f"  {si_dst.name}: {si_dst.stat().st_size // 1024} KB "
               f"(the document the manuscript's S-references resolve into)")
     else:
-        print("  WARNING: paper/si.pdf is absent, so the Supporting "
-              "Information document is not in the submission folder")
+        raise SystemExit(
+            "paper/si.pdf is absent, so the submission bundle would ship "
+            "without the Supporting Information that the manuscript's "
+            "S-references resolve into. Run `make -C paper pdf` first.")
 
     pages = latex_sources(OUT / "molsanity_latex_sources.zip")
     where = ", ".join(f"{n} pages under {e}" for e, n in sorted(pages.items()))

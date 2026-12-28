@@ -377,6 +377,28 @@ def macros():
     # stored. The files record no split or seed, so the paper should say how
     # many of the released weights can actually be keyed rather than implying
     # all of them are usable as they stand.
+    # Verified training identities for the checkpoints the main conclusions
+    # rest on: a configuration rebuilt and shown to reproduce the checkpoint's
+    # own filename hash, which is a stronger statement than an accuracy join.
+    _ckid = D.REPO / "results" / "checkpoint_identity.json"
+    add_flag("HasCheckpointIdentity", _ckid.exists())
+    if _ckid.exists():
+        import json as _json
+        _I = _json.loads(_ckid.read_text())
+        add("ckIdNTargets", str(_I["n_targets"]))
+        add("ckIdNVerified", str(_I["n_verified"]))
+        add("ckIdNUnverified", str(_I["n_unverified"]))
+        add("ckIdNConfigs", str(len(_I["configs_searched"])))
+        add_flag("CkIdAllVerified",
+                 _I["n_verified"] == _I["n_targets"] and _I["n_targets"] > 0)
+        add_flag("CkIdHashIdentifiesDataset",
+                 bool(_I.get("hash_identifies_dataset")))
+        add("ckIdNCollisions", str(_I.get("n_cross_dataset_collisions", 0)))
+        _coll = _I.get("cross_dataset_collisions") or []
+        if _coll:
+            add("ckIdCollisionDatasets",
+                _andlist([tex(d) for d in _coll[0]["datasets"]]))
+
     _ckkeys = D.REPO / "results" / "checkpoint_keys.json"
     add_flag("HasCheckpointKeys", _ckkeys.exists())
     if _ckkeys.exists():
@@ -864,7 +886,8 @@ def macros():
     # The same head-to-head as above, on Benzene rather than on this project's
     # own synthetic dataset: the blind rules and the attributors score the same
     # molecules, through the same pipeline, on checkpoints whose training
-    # partition is verifiable from the hash in the filename.
+    # identity is verified in results/checkpoint_identity.json, by
+    # reproducing the filename hash from a rebuilt configuration.
     _mbz = HERE.parents[1] / "results" / "mage_benchmark_benzene.json"
     add_flag("HasBlindMatchedReal", _mbz.exists())
     if _mbz.exists():

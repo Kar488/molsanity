@@ -2532,3 +2532,36 @@ Check 4's verdict was a binary "does a ring rule select the same atoms". It is
 now the measured model-blind floor, 0.803 AUROC against the sweep's own 0.70
 threshold, so the illustration fails that check for the same reason and by the
 same number as the analysis does.
+
+### Verified training identities for the main-conclusion checkpoints 2026-12-28
+
+Three places in the sources said a checkpoint's "training partition is
+recoverable from the hash in the file name". A hash does not invert, so that
+sentence was never true as written. What is possible is to rebuild a candidate
+configuration and check that it reproduces the hash, which is a stronger claim
+than the accuracy join reported earlier: it identifies the configuration rather
+than pairing the file with a run that happens to report the same accuracy.
+
+`scripts/verify_checkpoint_identity.py` does that for the checkpoints the
+conclusions rest on: the 5 backbones of the Benzene head-to-head, the 5 of the
+SynthMotifs bond-attribution arm, and the one the protocol illustration draws.
+Searching 28 configuration files crossed with 2 split kinds and 3 seeds,
+**10 of 10 are verified**, all under `tier2.yaml`, random split, seed 0.
+
+Two things had to be right before any of them matched.
+
+The first attempt searched only the configuration form `run_all` builds, which
+augments the model config with the task and output width and the train config
+with the resolved epoch budget. `scripts/edge_attribution.py` recomputes its
+expected hash from the raw configuration instead. Searching one form reported
+0 of 10 verifiable; searching both reports 10 of 10. The two forms are a real
+inconsistency in the codebase, recorded in LIMITATIONS.md.
+
+The second is that the hash does not identify the dataset.
+`split_digest` hashes the partition's index lists and nothing about the
+molecules, so Benzene and SynthMotifs, which both hold 1000 graphs, produce the
+identical digest `186ee6da268731b7` under a random seed-0 split and therefore
+identical checkpoint filenames. All 5 backbone hashes collide across the two
+benchmarks. Nothing is mixed up, because every arm loads from the benchmark's
+own directory, but a checkpoint's identity is the directory together with the
+filename. The manuscript now says so.

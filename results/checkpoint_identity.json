@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "hash_identifies_dataset": false,
+  "n_cross_dataset_collisions": 5,
+  "cross_dataset_collisions": [
+    {
+      "config_hash": "4b8dbdf7c91df15f",
+      "datasets": [
+        "Benzene",
+        "SynthMotifs"
+      ]
+    },
+    {
+      "config_hash": "bafb5479d3defc8a",
+      "datasets": [
+        "Benzene",
+        "SynthMotifs"
+      ]
+    },
+    {
+      "config_hash": "c5e8815e8d018353",
+      "datasets": [
+        "Benzene",
+        "SynthMotifs"
+      ]
+    },
+    {
+      "config_hash": "e07eea46eb4aec87",
+      "datasets": [
+        "Benzene",
+        "SynthMotifs"
+      ]
+    },
+    {
+      "config_hash": "e2ac6544b2f62a3d",
+      "datasets": [
+        "Benzene",
+        "SynthMotifs"
+      ]
+    }
+  ],
+  "model_selection_version": 2,
+  "configs_searched": [
+    "attention.yaml",
+    "benchmark_gt.yaml",
+    "caco2_probe.yaml",
+    "crippen_oos.yaml",
+    "fingerprint_sweep.yaml",
+    "full.yaml",
+    "groundtruth.yaml",
+    "hlm_probe.yaml",
+    "matrix.yaml",
+    "mmp_shift.yaml",
+    "molmotif_hard.yaml",
+    "openadmet.yaml",
+    "selection.yaml",
+    "selection_backbones.yaml",
+    "selection_bb_attentivefp.yaml",
+    "selection_bb_gat.yaml",
+    "selection_bb_gcn.yaml",
+    "selection_bb_mpnn.yaml",
+    "selection_bb_mpnn_benzene.yaml",
+    "selection_bb_mpnn_fluoride.yaml",
+    "selection_bb_mpnn_mmhard.yaml",
+    "selection_bb_mpnn_molmotif.yaml",
+    "selection_delete.yaml",
+    "selection_repro_mm.yaml",
+    "selection_repro_mm_sgx.yaml",
+    "smoke.yaml",
+    "synthetic_transfer.yaml",
+    "tier2.yaml"
+  ],
+  "split_kinds_searched": [
+    "scaffold",
+    "random"
+  ],
+  "seeds_searched": [
+    0,
+    1,
+    2
+  ],
+  "n_targets": 10,
+  "n_verified": 10,
+  "n_unverified": 0,
+  "verified": [
+    {
+      "checkpoint": "gine_bafb5479d3defc8a.pt",
+      "dataset": "Benzene",
+      "backbone": "GINE",
+      "used_for": [
+        "the protocol illustration",
+        "RQ1 Benzene head-to-head"
+      ],
+      "config_hash": "bafb5479d3defc8a",
+      "config": "tier2.yaml",
+      "config_form": "raw config",
+      "split": "random",
+      "seed": 0,
+      "partition_digest": "186ee6da268731b7",
+      "frac_train": 0.8,
+      "frac_val": 0.1,
+      "verified_by": "the configuration reproduces this filename hash"
+    },
+    {
+      "checkpoint": "attentivefp_4b8dbdf7c91df15f.pt",
+      "dataset": "Benzene",
+      "backbone": "AttentiveFP",
+      "used_for": [
+        "RQ1 Benzene head-to-head"
+      ],
+      "config_hash": "4b8dbdf7c91df15f",
+      "config": "tier2.yaml",
+      "config_form": "raw config",
+      "split": "random",
+      "seed": 0,
+      "partition_digest": "186ee6da268731b7",
+      "frac_train": 0.8,
+      "frac_val": 0.1,
+      "verified_by": "the configuration reproduces this filename hash"
+    },
+    {
+      "checkpoint": "gat_e2ac6544b2f62a3d.pt",
+      "dataset": "Benzene",
+      "backbone": "GAT",
+      "used_for": [
+        "RQ1 Benzene head-to-head"
+      ],
+      "config_hash": "e2ac6544b2f62a3d",
+      "config": "tier2.yaml",
+      "config_form": "raw config",
+      "split": "random",
+      "seed": 0,
+      "partition_digest": "186ee6da268731b7",
+      "frac_train": 0.8,
+      "frac_val": 0.1,
+      "verified_by": "the configuration reproduces this filename hash"
+    },
+    {
+      "checkpoint": "gcn_c5e8815e8d018353.pt",
+      "dataset": "Benzene",
+      "backbone": "GCN",
+      "used_for": [
+        "RQ1 Benzene head-to-head"
+      ],
+      "config_hash": "c5e8815e8d018353",
+      "config": "tier2.yaml",
+      "config_form": "raw config",
+      "split": "random",
+      "seed": 0,
+      "partition_digest": "186ee6da268731b7",
+      "frac_train": 0.8,
+      "frac_val": 0.1,
+      "verified_by": "the configuration reproduces this filename hash"
+    },
+    {
+      "checkpoint": "mpnn_e07eea46eb4aec87.pt",
+      "dataset": "Benzene",
+      "backbone": "MPNN",
+      "used_for": [
+        "RQ1 Benzene head-to-head"
+      ],
+      "config_hash": "e07eea46eb4aec87",
+      "config": "tier2.yaml",
+      "config_form": "raw config",
+      "split": "random",
+      "seed": 0,
+      "partition_digest": "186ee6da268731b7",
+      "frac_train": 0.8,
+      "frac_val": 0.1,
+      "verified_by": "the configuration reproduces this filename hash"
+    },
+    {
+      "checkpoint": "attentivefp_4b8dbdf7c91df15f.pt",
+      "dataset": "SynthMotifs",
+      "backbone": "AttentiveFP",
+      "used_for": [
+        "RQ1 bond attribution arm"
+      ],
+      "config_hash": "4b8dbdf7c91df15f",
+      "config": "tier2.yaml",
+      "config_form": "raw config",
+      "split": "random",
+      "seed": 0,
+      "partition_digest": "186ee6da268731b7",
+      "frac_train": 0.8,
+      "frac_val": 0.1,
+      "verified_by": "the configuration reproduces this filename hash"
+    },
+    {
+      "checkpoint": "gat_e2ac6544b2f62a3d.pt",
+      "dataset": "SynthMotifs",
+      "backbone": "GAT",
+      "used_for": [
+        "RQ1 bond attribution arm"
+      ],
+      "config_hash": "e2ac6544b2f62a3d",
+      "config": "tier2.yaml",
+      "config_form": "raw config",
+      "split": "random",
+      "seed": 0,
+      "partition_digest": "186ee6da268731b7",
+      "frac_train": 0.8,
+      "frac_val": 0.1,
+      "verified_by": "the configuration reproduces this filename hash"
+    },
+    {
+      "checkpoint": "gcn_c5e8815e8d018353.pt",
+      "dataset": "SynthMotifs",
+      "backbone": "GCN",
+      "used_for": [
+        "RQ1 bond attribution arm"
+      ],
+      "config_hash": "c5e8815e8d018353",
+      "config": "tier2.yaml",
+      "config_form": "raw config",
+      "split": "random",
+      "seed": 0,
+      "partition_digest": "186ee6da268731b7",
+      "frac_train": 0.8,
+      "frac_val": 0.1,
+      "verified_by": "the configuration reproduces this filename hash"
+    },
+    {
+      "checkpoint": "gine_bafb5479d3defc8a.pt",
+      "dataset": "SynthMotifs",
+      "backbone": "GINE",
+      "used_for": [
+        "RQ1 bond attribution arm"
+      ],
+      "config_hash": "bafb5479d3defc8a",
+      "config": "tier2.yaml",
+      "config_form": "raw config",
+      "split": "random",
+      "seed": 0,
+      "partition_digest": "186ee6da268731b7",
+      "frac_train": 0.8,
+      "frac_val": 0.1,
+      "verified_by": "the configuration reproduces this filename hash"
+    },
+    {
+      "checkpoint": "mpnn_e07eea46eb4aec87.pt",
+      "dataset": "SynthMotifs",
+      "backbone": "MPNN",
+      "used_for": [
+        "RQ1 bond attribution arm"
+      ],
+      "config_hash": "e07eea46eb4aec87",
+      "config": "tier2.yaml",
+      "config_form": "raw config",
+      "split": "random",
+      "seed": 0,
+      "partition_digest": "186ee6da268731b7",
+      "frac_train": 0.8,
+      "frac_val": 0.1,
+      "verified_by": "the configuration reproduces this filename hash"
+    }
+  ],
+  "unverified": [],
+  "errors": [],
+  "_why": "A verified entry means a configuration was rebuilt and shown to produce the checkpoint's own filename hash, so its split, seed and config are known rather than inferred. An unverified entry means no configuration in the searched space does, and nothing is filled in from a weaker source. This is a stronger claim than the accuracy join in recover_checkpoint_keys.py, which pairs a checkpoint with a run reporting the same accuracy."
+}

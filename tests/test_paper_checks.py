@@ -1862,3 +1862,51 @@ def test_the_protocol_illustration_uses_the_audit_criteria():
     assert r"Check~2 passes" not in caption, (
         "the caption claims check 2 passes, but no threshold in the analysis "
         "issues that verdict")
+
+
+def test_no_claim_that_a_partition_is_recoverable_from_a_filename_hash():
+    """A hash does not invert, so that sentence was never true as written.
+
+    Three places said a checkpoint's "training partition is recoverable from
+    the hash in the file name". A reader cannot recover anything from a hash;
+    what is possible is to rebuild a candidate configuration and check that it
+    reproduces the hash, which is what scripts/verify_checkpoint_identity.py
+    does and what the text now claims.
+
+    The same artifact records a second thing the sentence got wrong: the hash
+    covers the partition's indices, not the molecules they index, so two
+    benchmarks of equal size split alike share a filename.
+    """
+    root = Path(__file__).resolve().parents[1]
+    for rel in ("paper/body.tex", "paper/si_body.tex",
+                "paper/figs/make_tables.py",
+                "paper/figs/make_protocol_figure.py"):
+        text = (root / rel).read_text()
+        for phrase in ("recoverable from the hash",
+                       "verifiable from the hash"):
+            assert phrase not in text, (
+                f"{rel} claims a partition is {phrase}; a hash does not "
+                f"invert, so verify the configuration reproduces it instead")
+
+    art = root / "results" / "checkpoint_identity.json"
+    if not art.exists():
+        pytest.skip("checkpoint identity verification has not been run")
+
+    import json as _json
+    data = _json.loads(art.read_text())
+
+    # Every verified entry must name the configuration that reproduces it.
+    for v in data["verified"]:
+        for field in ("config", "config_form", "split", "seed",
+                      "partition_digest", "config_hash"):
+            assert v.get(field) is not None, (
+                f"{v['checkpoint']} is called verified but records no {field}")
+
+    # If the hash does not identify the dataset, the paper has to say so.
+    body = (root / "paper" / "body.tex").read_text()
+    if not data.get("hash_identifies_dataset"):
+        assert "CkIdHashIdentifiesDataset" in body, (
+            "the checkpoint hash collides across datasets and the manuscript "
+            "does not branch on it")
+        assert data["n_cross_dataset_collisions"] > 0, (
+            "hash_identifies_dataset is false but no collision is recorded")

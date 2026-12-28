@@ -9,7 +9,8 @@ visible rather than abstract: the rule that recovers the labels without
 consulting the model highlights the same atoms the benchmark does.
 
 Everything drawn is computed here from the dataset and a committed checkpoint
-whose training partition is recoverable from the hash in its file name. The
+whose training identity is verified in results/checkpoint_identity.json by
+rebuilding the configuration and reproducing the filename hash. The
 molecule is chosen by a stated rule, not by eye: among molecules small enough
 to draw, the one whose prediction the model gets right with the highest
 confidence. Nothing about which atoms light up is chosen after looking.

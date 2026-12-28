@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{15}
 \newcommand{\archiveArmsNotInTag}{\texttt{attention}, \texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{mmp\_shift}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{358}
+\newcommand{\archiveNCommitsSinceTag}{359}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -32,7 +32,8 @@
 \newcommand{\revisionNArmsNotInTag}{0}
 \newcommand{\revisionArmsNotInTag}{}
 \newif\ifHasRevisionCommitsSinceTag
-\HasRevisionCommitsSinceTagfalse
+\HasRevisionCommitsSinceTagtrue
+\newcommand{\revisionNCommitsSinceTag}{1}
 \newif\ifHasRevisionTagStale
 \HasRevisionTagStalefalse
 \newcommand{\revisionNStalePaths}{0}
@@ -41,6 +42,18 @@
 \HasRevisionTagGapfalse
 \newif\ifHasRevisionTag
 \HasRevisionTagtrue
+\newif\ifHasCheckpointIdentity
+\HasCheckpointIdentitytrue
+\newcommand{\ckIdNTargets}{10}
+\newcommand{\ckIdNVerified}{10}
+\newcommand{\ckIdNUnverified}{0}
+\newcommand{\ckIdNConfigs}{28}
+\newif\ifCkIdAllVerified
+\CkIdAllVerifiedtrue
+\newif\ifCkIdHashIdentifiesDataset
+\CkIdHashIdentifiesDatasetfalse
+\newcommand{\ckIdNCollisions}{5}
+\newcommand{\ckIdCollisionDatasets}{Benzene and SynthMotifs}
 \newif\ifHasCheckpointKeys
 \HasCheckpointKeystrue
 \newcommand{\ckKeyNTotal}{499}

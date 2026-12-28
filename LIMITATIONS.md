@@ -3129,3 +3129,28 @@ configuration rather than infer it from the file. Closing the gap properly needs
 the training manifests re-emitted, which means re-running training. That is
 recorded here rather than done, because the question it answers is bookkeeping
 and the cost is a full retraining sweep.
+
+## The checkpoint hash neither identifies the dataset nor has one canonical form 2026-12-28
+
+Two defects in how checkpoints are keyed, both found while verifying the
+training identities of the models behind the main conclusions. Neither
+invalidates a reported number; both weaken what a filename can be relied on to
+mean, and both would cost a full retraining sweep to fix properly.
+
+`split_digest` hashes the train/val/test index lists and nothing about the
+molecules they index. Two benchmarks of equal size split the same way therefore
+produce the same digest and the same checkpoint filename. Benzene and
+SynthMotifs both hold 1000 graphs and collide on all five backbones at the
+random seed-0 split. The directory separates them, and every arm loads from the
+right one, so no model was scored against the wrong benchmark. A filename alone
+is still not a statement about which molecules a model saw.
+
+The configuration is hashed in two different forms. `run_all` augments the model
+config with the task and output width and the train config with the resolved
+epoch budget before hashing; `scripts/edge_attribution.py` hashes the raw
+configuration. A checkpoint written under one form is invisible to a lookup
+under the other, which is why the first identity sweep reported 0 of 10
+verifiable before both forms were searched.
+
+Fixing either means changing the hash, which renames every checkpoint and
+invalidates every `.done` marker, so it is recorded here rather than done.

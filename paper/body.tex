@@ -1261,8 +1261,8 @@ that the planted case leaves joined. On \bzDataset{}, whose reference labels
 name the atoms of a benzene ring, a \bzBlindRule{} ranking reaches
 \bzBlindAuroc{} AUROC on each of \bzBlindBackbones{} backbones, scoring the same
 \bzEligible{} molecules as the attributors through the same pipeline and on
-checkpoints whose training partition is recoverable from the hash in the file
-name. Here the blind rule is not unbeatable: \bzBestAttr{} reaches
+checkpoints whose training identity is verified rather than assumed
+(\S\ref{sec:repro}). Here the blind rule is not unbeatable: \bzBestAttr{} reaches
 \bzBestAuroc{} on its best backbone. It is, however, not beaten reliably.
 \bzNBelowBlind{} of \bzNLearnedCells{} model-reading cells score below it, and
 \ifBzEveryAttrBelowSomewhere all \bzNAttributors{} attributors fall below it on
@@ -3165,24 +3165,43 @@ the same principle and, since the fix, on a digest of the realised train/val/tes
 partition rather than on the split's name, so a checkpoint cannot silently
 outlive the partition it was trained for.
 
-\ifHasCheckpointKeys
+\ifHasCheckpointIdentity
 Content addressing is not the same as self-description, and the released
-weights illustrate the difference. A checkpoint's filename is a hash of the
+weights show the difference. A checkpoint's filename is a hash of the
 configuration that produced it, which is enough to stop the audit reusing a
-stale model but not enough for a reader to tell which partition a given file was
-fitted to, because a hash does not invert. The files themselves record no split
-or seed. Joining the checkpoint manifest to the audit records on dataset,
-backbone and test accuracy recovers the pairing for \ckKeyNRecovered{} of
-\ckKeyNTotal{} checkpoints. For \ckKeyNAmbiguous{} more than one audited run
-shares the accuracy, so the pairing is not determined and we do not assign one.
-The remaining \ckKeyNUnmatched{} are outside what the released records cover:
-\ckKeyNNoCell{} belong to a dataset and backbone the audit ran no cell for, and
-\ckKeyNNoAcc{} report an accuracy no audited run of their cohort reports.
-Recovering the rest would need the training manifests re-emitted, which means
-re-running training rather than re-reading artifacts. We state the count rather
-than describe the weights as reusable without qualification; anyone who needs a
-specific model's partition should regenerate it from the configuration rather
-than assume it from the file.
+stale model. It does not tell a reader what that configuration was, because a
+hash does not invert, and the files record no split or seed of their own.
+
+For the checkpoints the conclusions in this paper rest on, the configuration is
+recovered rather than assumed. Each candidate is rebuilt from a configuration
+file, a split kind and a seed, its partition regenerated, and its hash
+recomputed; a match means the configuration is the one that produced the file
+and anyone can repeat the check. Searching \ckIdNConfigs{} configurations
+crossed with the split kinds and seeds of this study,
+\ifCkIdAllVerified all \ckIdNVerified{} of \ckIdNTargets{} such checkpoints are
+identified this way\else \ckIdNVerified{} of \ckIdNTargets{} are identified this
+way and \ckIdNUnverified{} are not\fi{}.
+
+\ifCkIdHashIdentifiesDataset\else
+That identity is the directory together with the filename, not the filename
+alone. The hash covers the partition's indices rather than the molecules they
+index, so two benchmarks of equal size split the same way receive the same
+name: \ckIdCollisionDatasets{} collide for all \ckIdNCollisions{} of these
+checkpoints, since both hold the same number of graphs and share a random
+partition at this seed. Nothing is mixed up by it, because every arm loads from
+the benchmark's own directory, but a filename is not on its own a statement
+about which molecules a model saw.
+\fi
+
+\ifHasCheckpointKeys
+Beyond that set we do not claim identity. Joining the full checkpoint manifest
+to the audit records on dataset, backbone and test accuracy pairs
+\ckKeyNRecovered{} of \ckKeyNTotal{} checkpoints with an audited run, which is
+evidence of a pairing rather than a verified configuration; \ckKeyNAmbiguous{}
+have more than one candidate and \ckKeyNUnmatched{} have none. Anyone who needs
+a specific model's partition should regenerate it from the configuration rather
+than infer it from the file.
+\fi{}
 \fi{}
 
 \paragraph{Device policy} Training uses the GPU and the attribution loop runs on

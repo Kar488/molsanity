@@ -2788,3 +2788,39 @@ the test that required the disclosure now requires its absence.
 Main text 43 pages to 38, Supporting Information 34 to 41: the two full
 classification inventories and the three crossed-design tables moved, the
 latter joining the arm-by-arm text that discusses them.
+
+### The submission folder did not contain the Supporting Information 2026-12-28
+
+Reviewing the archive before submission found that `paper/submission/` held the
+four supplementary data files and the LaTeX source zip, and not the Supporting
+Information document. `Additional_file_1.pdf` is a separate 4-page file of
+summary tables; the Supporting Information the manuscript cites is `si.pdf`, 41
+pages, and roughly forty `\siref{}` pointers in the main text resolve into it.
+
+A submission assembled from that folder would have shipped a manuscript whose
+S-numbered cross-references point at a document the publisher never received.
+The manuscript's own Supporting Information list did not name it either: it
+listed the four additional files and stopped.
+
+The packaging script now copies it as `Supporting_Information.pdf`, warns
+loudly if `si.pdf` is absent rather than quietly omitting it, and the
+manuscript lists it first. A test checks that the script ships it, that the
+list names it, and that the shipped bytes match the built document.
+
+Two further leftovers from the Journal of Cheminformatics submission were
+corrected while there: the per-file size check raised "over BMC's 20 MB
+per-file limit", and a test required every listed item to match the BMC
+`Additional_file_N` naming, which rejected the Supporting Information itself.
+
+### Generative AI disclosure, reviewed 2026-12-28
+
+Checked against the manuscript and found accurate: the assistant wrote and
+revised most of the analysis code, drafted and revised manuscript and SI text,
+generated figures and tables from computed artifacts, and proposed analyses;
+no reported quantity came from it. It sits inside the Acknowledgements section,
+which is where ACS asks for it.
+
+One consistency point closed today: the disclosure says no number in the text,
+figures or tables was written by hand, and until this morning the
+data-availability statement excepted a hand-typed GPU-versus-CPU drift. That
+exception is gone, so the two statements now agree.

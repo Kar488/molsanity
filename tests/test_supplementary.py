@@ -144,7 +144,7 @@ def test_the_supporting_information_follows_the_acs_rules():
     assert len(items) >= 1, "the Supporting Information section lists no files"
     for it in items:
         one = " ".join(it.split())
-        assert re.search(r"Additional\\_file\\_\d+\.(pdf|csv)", one), (
+        assert re.search(r"[A-Za-z][\w\\]*\.(pdf|csv)", one), (
             f"no file name with an extension in: {one[:90]!r}")
         assert re.search(r"\((PDF|CSV)\)\s*$", one), (
             f"item does not end with its file type in parentheses: "

@@ -2162,3 +2162,32 @@ def test_the_mage_experiment_is_reported_not_just_licensed():
     for method in ("GFlowExplainer", "GraphCFE"):
         assert method in sec, (
             f"{method} was attempted and is not accounted for")
+
+
+def test_the_submission_folder_ships_the_supporting_information():
+    """Every S-reference in the manuscript resolves into si.pdf.
+
+    The submission folder carried the four supplementary data files and the
+    LaTeX source zip, and not the Supporting Information document itself. A
+    submission assembled from that folder would have shipped a manuscript
+    whose cross-references point at a document the publisher never received.
+    The manuscript's own Supporting Information list did not name it either.
+    """
+    root = Path(__file__).resolve().parents[1]
+    src = (root / "paper" / "make_additional_files.py").read_text()
+    assert "Supporting_Information.pdf" in src, (
+        "the packaging script does not ship the Supporting Information")
+
+    body = (root / "paper" / "body.tex").read_text()
+    i = body.index(r"\label{sec:si}")
+    listing = body[i:body.index(r"\end{itemize}", i)]
+    assert "Supporting" in listing and "Information.pdf" in listing, (
+        "the Supporting Information list does not name the document that the "
+        "manuscript's S-references resolve into")
+
+    # If it was built, it must match what the paper was built against.
+    out = root / "paper" / "submission" / "Supporting_Information.pdf"
+    si = root / "paper" / "si.pdf"
+    if out.exists() and si.exists():
+        assert out.read_bytes() == si.read_bytes(), (
+            "the shipped Supporting Information differs from the built one")

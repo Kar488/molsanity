@@ -633,6 +633,22 @@ def main() -> int:
         else:
             si_pdf(target)
             print(f"  {target.name}: {target.stat().st_size // 1024} KB")
+    # The Supporting Information document itself. Every \siref{} pointer in
+    # the manuscript resolves into this file, roughly forty of them, and it
+    # was not in the submission folder at all: the folder carried the four
+    # supplementary data files and the source zip, so a submission built from
+    # it would have shipped a manuscript whose cross-references point at a
+    # document the publisher never received.
+    si_src = HERE / "si.pdf"
+    if si_src.exists():
+        si_dst = OUT / "Supporting_Information.pdf"
+        si_dst.write_bytes(si_src.read_bytes())
+        print(f"  {si_dst.name}: {si_dst.stat().st_size // 1024} KB "
+              f"(the document the manuscript's S-references resolve into)")
+    else:
+        print("  WARNING: paper/si.pdf is absent, so the Supporting "
+              "Information document is not in the submission folder")
+
     pages = latex_sources(OUT / "molsanity_latex_sources.zip")
     where = ", ".join(f"{n} pages under {e}" for e, n in sorted(pages.items()))
     print(f"  molsanity_latex_sources.zip: manuscript upload, compiles flat "
@@ -640,7 +656,7 @@ def main() -> int:
     over = [f.name for f in OUT.iterdir()
             if f.is_file() and f.stat().st_size > 20 * 1024 * 1024]
     if over:
-        raise SystemExit(f"over BMC's 20 MB per-file limit: {over}")
+        raise SystemExit(f"over the 20 MB per-file limit: {over}")
     return 0
 
 

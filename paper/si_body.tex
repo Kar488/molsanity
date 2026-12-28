@@ -2192,6 +2192,72 @@ that changed if a run resumed at a different point. Seeding per molecule from
 which is both order-independent and resume-safe.
 
 
+\section{Full audited-cell inventories}
+\label{sec:inventory}
+
+Every audited combination on a real molecular classification dataset, and the
+three crossed-design tables whose arms are described in \siref{sec:crossed}.
+They are reported in full so that any cell quoted in the main text can be
+located, and placed here because reading them end to end is not how the main
+argument is followed.
+
+\input{generated/tab_molecular_1}
+\input{generated/tab_molecular_2}
+\input{generated/tab_crossed}
+
+\section{Modern explainers: what was tested, and what was not}
+\label{sec:modern}
+
+\ifHasMageBenchmark
+MAGE, a Myerson--Taylor interaction attributor, was scored against the
+attributor pool used throughout this paper on the same held-out molecules:
+\mageNCells{} cells, \mageNAttributors{} attributors crossed with the
+\mageNBackbones{} backbones, on \mageNEligible{} eligible molecules of
+\mageDataset{} under the \mageSplit{} split, with \mageSamples{} samples per
+attribution. Table~\ref{tab:mage} reports it.
+
+\input{generated/tab_mage}
+
+MAGE places \mageRank{} of \mageNAttributors{}, with a mean ground-truth
+localisation AUROC of \mageMean{} and a range of \mageLo{} to \mageHi{} across
+backbones, at \mageSecPerMol{}~s per molecule. \mageNBeating{} of the
+model-reading attributors score above it.
+
+That ordering should not be read as a result, and we do not report it as one.
+\mageBlindBest{} reaches \mageBlindBestAuroc{} on this benchmark without
+consulting the model at all\ifMageBlindBeatsAll, which is at or above every
+model-reading attributor in the table\fi{}. By the four-part suitability
+protocol of the main text the benchmark fails check four, so an attributor
+comparison on it measures how well each method recovers a motif that a ring
+detector already recovers, not how well it explains a model. The table is
+reported because the experiment was run and a reader is entitled to see it,
+and it is a further instance of the paper's own argument: a comparison can be
+executed cleanly and still carry no evidence, because the key it is graded
+against was not checked first.
+
+\ifMageRanOnSecondDataset\else
+The same pool was run on \mageSecondDataset{} without MAGE
+(\mageSecondNCells{} cells), so MAGE's comparison rests on \mageDataset{}
+alone.
+\fi
+\fi
+
+Three further methods were attempted and are not reported, each for a stated
+reason rather than because the result was unwelcome. GFlowExplainer's adapter
+was implemented but no training run completed within the compute budget, so no
+score exists for it. GraphCFE was not wired into the uniform adapter. The MAGE
+paired equivalence test, which would compare MAGE against the pool
+molecule-by-molecule rather than cell-by-cell, cannot be computed from the
+stored artifacts because the per-molecule records for the pool and for MAGE
+were written by different runs.
+
+We make no claim to have surveyed the modern explainer literature. The
+attributors audited here are those the uniform adapter covers, and the purpose
+of the audit is the benchmark rather than the ranking: the suitability protocol
+applies to any attributor, including ones not tested, and
+Table~\ref{tab:mage} shows why adding more attributors to an unchecked
+benchmark does not make the comparison more informative.
+
 \section{The crossed design, arm by arm}
 \label{sec:crossed}
 

@@ -316,8 +316,6 @@ def test_no_hand_typed_statistics_in_the_prose():
         "0.9": "make_tables.py NAboveNine bunching threshold",
         "0.6": "make_tables.py nMotifInBand lower edge",
         "0.8": "audit threshold tau_c",
-        "0.003": "GPU-vs-CPU GNNExplainer drift, measured and recorded in TASKS.md",
-        "0.012": "GPU-vs-CPU GNNExplainer drift, measured and recorded in TASKS.md",
         "0.495": "figure width fraction, not a statistic",
     }
     # The bibliography is DOIs, arXiv ids and lengths, none of them results.
@@ -1391,40 +1389,40 @@ def test_the_sweep_complete_flag_agrees_with_the_two_counts():
         "counts come from the same ledger and cannot differ")
 
 
-def test_the_transcription_claim_names_its_own_exception():
-    """"no value ... transcribed by hand" had two, listed in this very file.
+def test_the_transcription_claim_has_no_exception_left_to_disclose():
+    """The disclosed exception outlived the measurement it disclosed.
 
-    The GPU-versus-CPU drift under Device policy is measured off-pipeline and
-    typed into the manuscript; test_no_hand_typed_statistics_in_the_prose
-    allows it by name. A blanket claim in the data-availability statement that
-    contradicts the repository's own test is the kind of thing a reviewer
-    checks, so the statement now discloses the exception.
+    The data-availability statement excepted "the GPU-versus-CPU drift quoted
+    under Device policy, which was measured once off-pipeline". This revision
+    does not make that measurement: the Supporting Information says in as many
+    words that GPU-against-CPU agreement was not measured and no claim is made
+    about it. The two documents contradicted each other, and the main text was
+    the stale one. The drift values are gone from the prose, so the rule now
+    stands unqualified -- and this test fails if either the exception or a
+    hand-typed drift value comes back.
     """
     import re
     root = Path(__file__).resolve().parents[1] / "paper"
     body = (root / "body.tex").read_text()
+    si = (root / "si_body.tex").read_text()
 
-    assert "no value in this manuscript is transcribed by hand" not in body, \
-        "the unqualified transcription claim is back"
     m = re.search(r"no statistic in this manuscript is transcribed by hand[^.]*",
                   body)
     assert m, "the data-availability statement lost the transcription claim"
-    assert "exception" in m.group(0), \
-        "the transcription claim no longer discloses its exception"
-    assert "Device policy" in m.group(0), \
-        "the disclosed exception should name where the hand-typed value appears"
+    assert "exception" not in m.group(0), (
+        "the transcription claim discloses an exception again; if a value is "
+        "genuinely hand-typed, say so, and make the Supporting Information "
+        "agree")
 
-    # And the exception must still be the only one of its kind: a *result*
-    # allowed through as a literal. Thresholds and figure widths are
-    # definitions, not values read off this run.
-    src = Path(__file__).read_text()
-    allowed = re.search(r"ALLOWED = \{(.*?)\n    \}", src, re.S).group(1)
-    measured = [ln for ln in allowed.splitlines()
-                if "measured" in ln or "drift" in ln]
-    assert len(measured) == 2, (
-        "the number of measured-but-hand-typed literals changed; the "
-        "data-availability statement names one source of them and would need "
-        f"updating. Found: {measured}")
+    for doc, name in ((body, "body.tex"), (si, "si_body.tex")):
+        for lit in ("0.003", "0.012"):
+            assert lit not in doc, (
+                f"{name} quotes {lit}, the off-pipeline GPU-versus-CPU drift "
+                "this revision does not measure")
+
+    assert "GPU-versus-CPU drift" not in body, (
+        "the main text quotes a drift the Supporting Information says was "
+        "not measured")
 
 
 def test_the_per_seed_section_says_it_is_the_headline_test():
@@ -2111,3 +2109,56 @@ def test_the_toc_graphic_states_its_unit_and_its_intervention():
         "the graphic does not name the unit it counts")
     assert re.search(r'"Delete the', src) is None, (
         "the graphic says atoms are deleted; the experiment masks features")
+
+
+def test_no_repository_filenames_in_the_capability_matrix():
+    """A filename is not a capability.
+
+    The related-work table carried "3 seeds, `SEED_VARIANCE.md`" through to
+    page 6 of the submitted PDF: a reference to a file in the repository,
+    printed in a table comparing this work with published frameworks.
+    """
+    root = Path(__file__).resolve().parents[1]
+    src = (root / "paper" / "RELATED_WORK.md").read_text()
+    table = [ln for ln in src.splitlines()
+             if ln.startswith("|") and "Capability" not in ln]
+    bad = [ln for ln in table
+           if re.search(r"`[\w./-]+\.(md|py|json|ya?ml|tex|csv)`", ln)]
+    assert not bad, (
+        "the capability matrix cites repository filenames, which reach the "
+        "rendered table:\n" + "\n".join(b[:100] for b in bad))
+
+
+def test_the_mage_experiment_is_reported_not_just_licensed():
+    """45 cells ran and the manuscript mentioned MAGE only in a licence note.
+
+    Work that was done has to be reported. The table also has to carry the
+    reading that matters: a model-blind rule tops that benchmark, so by this
+    paper's own protocol no ordering on it is evidence about explanation
+    quality.
+    """
+    root = Path(__file__).resolve().parents[1]
+    import json as _json
+    blob = _json.loads(
+        (root / "results" / "mage_benchmark.json").read_text())
+    cells = blob["cells"]
+    assert any(c["attributor"] == "MAGE" for c in cells)
+
+    si = (root / "paper" / "si_body.tex").read_text()
+    assert r"\label{sec:modern}" in si, (
+        "no Supporting Information section reports the modern-explainer work")
+    assert r"\input{generated/tab_mage}" in si, (
+        "the MAGE table is not included anywhere")
+
+    sec = si[si.index(r"\label{sec:modern}"):]
+    sec = sec[:sec.index(r"\section{")] if r"\section{" in sec else sec
+    for macro in (r"\mageMean", r"\mageNCells", r"\mageBlindBestAuroc"):
+        assert macro in sec, f"the section does not quote {macro}"
+    assert "fails check four" in sec, (
+        "the section does not say the benchmark fails the blind check, which "
+        "is what makes the ordering uninterpretable")
+
+    # And the methods that produced no score must be named.
+    for method in ("GFlowExplainer", "GraphCFE"):
+        assert method in sec, (
+            f"{method} was attempted and is not accounted for")

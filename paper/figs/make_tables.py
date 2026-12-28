@@ -5264,6 +5264,73 @@ def macros():
         print(f"  validity-by-model macros unavailable "
               f"({type(exc).__name__}: {exc})")
 
+    # The MAGE comparison. It ran to completion, 45 cells over five
+    # backbones, and reached the manuscript only as a licensing note, which is
+    # not reporting it. The reading that matters is not MAGE's rank: a rule
+    # that never consults the model tops this benchmark, so by this paper's
+    # own protocol no ordering on it is evidence about explanation quality.
+    try:
+        import json as _mj
+        import statistics as _mst
+        _msrc = D.REPO / "results" / "mage_benchmark.json"
+        if _msrc.exists():
+            _mb = _mj.loads(_msrc.read_text())
+            _mc = _mb.get("cells") or []
+            if _mc:
+                _mby = {}
+                for _mcell in _mc:
+                    _mby.setdefault(_mcell["attributor"], []).append(_mcell)
+                _MBLIND = {"RingMembership", "Degree", "Random"}
+                _mrows = []
+                for _ma, _mcs in _mby.items():
+                    _mms = [_x["gt_auroc_mean"] for _x in _mcs]
+                    _mrows.append((_ma, _mst.mean(_mms), _ma in _MBLIND))
+                _mrows.sort(key=lambda r: -r[1])
+
+                add("mageNCells", str(len(_mc)))
+                add("mageNBackbones", str(len(_mb.get("backbones") or [])))
+                add("mageNAttributors", str(len(_mby)))
+                add("mageNEligible", str(_mb.get("n_eligible", 0)))
+                add("mageDataset", tex(_mb["dataset"]))
+                add("mageSplit", tex(_mb.get("split", "random")))
+                add("mageSamples", str(_mb.get("mage_samples", 0)))
+
+                _mself = _mby.get("MAGE")
+                if _mself:
+                    _mv = [_x["gt_auroc_mean"] for _x in _mself]
+                    add("mageMean", f"{_mst.mean(_mv):.3f}")
+                    add("mageLo", f"{min(_mv):.3f}")
+                    add("mageHi", f"{max(_mv):.3f}")
+                    add("mageSecPerMol",
+                        f"{_mst.mean([_x['seconds_per_molecule'] for _x in _mself]):.1f}")
+                    add("mageRank",
+                        str(1 + sum(1 for r in _mrows
+                                    if r[1] > _mst.mean(_mv))))
+                    add("mageNBeating",
+                        str(sum(1 for r in _mrows
+                                if r[1] > _mst.mean(_mv) and not r[2])))
+
+                _mbl = [r for r in _mrows if r[2]]
+                if _mbl:
+                    add("mageBlindBest", tex(SHORT.get(_mbl[0][0], _mbl[0][0])))
+                    add("mageBlindBestAuroc", f"{_mbl[0][1]:.3f}")
+                    add_flag("MageBlindBeatsAll",
+                             _mbl[0][1] >= max(r[1] for r in _mrows))
+                add_flag("HasMageBenchmark", True)
+
+                # The Benzene arm of the same experiment ran the pool without
+                # MAGE. Say so rather than leave a reader to infer that MAGE
+                # was tested on both.
+                _mb2 = D.REPO / "results" / "mage_benchmark_benzene.json"
+                if _mb2.exists():
+                    _bb = _mj.loads(_mb2.read_text())
+                    _battrs = {_x["attributor"] for _x in (_bb.get("cells") or [])}
+                    add("mageSecondDataset", tex(_bb.get("dataset", "")))
+                    add("mageSecondNCells", str(len(_bb.get("cells") or [])))
+                    add_flag("MageRanOnSecondDataset", "MAGE" in _battrs)
+    except Exception as exc:  # noqa: BLE001
+        print(f"  mage macros unavailable ({type(exc).__name__}: {exc})")
+
     write("macros.tex", "\n".join(m) + "\n")
 
 
@@ -6102,7 +6169,7 @@ def _crossed_table(dataset: str, arms, label: str, primary: bool,
             + " and ".join(tex(x) for x in splits) + " split, same molecules, "
             + str(len(seeds)) + " seeds, the smallest design that varies "
             "attributor and backbone together, which the main sweep does not "
-            "(Table~\\ref{tab:coverage}). Entries are mean ground-truth AUROC "
+            "(the coverage table of the main text). Entries are mean ground-truth AUROC "
             "over the audited molecules that have one -- a molecule with no "
             "positive rationale atom has no AUROC to compute -- with occlusion "
             "$\\rho$ beneath. "
@@ -6443,7 +6510,7 @@ def tab_coverage():
          "attributor. The two factors are never varied together, and no "
          "decomposition over them is identifiable from this sweep however many "
          "cells it holds, which is why the crossed comparison of "
-         "Table~\\ref{tab:crossed} was run. Restricted to the "
+         "the crossed design was run. Restricted to the "
          + str(len(ARMS)) + " ground-truth arms the coverage is "
          + str(cov_gt.n_audited) + " of " + str(cov_gt.n_product) + ".}",
          "\\label{tab:coverage}",
@@ -7023,10 +7090,65 @@ def tab_related():
     write("tab_related.tex", "\n".join(L) + "\n")
 
 
+def tab_mage():
+    """The MAGE comparison table, reported in the Supporting Information.
+
+    Written from the same artifact the macros read. The caption's point is not
+    MAGE's rank but that a model-blind rule tops the benchmark, which by this
+    paper's own protocol makes every ordering in the table uninterpretable as
+    evidence about explanation quality.
+    """
+    import json as _json
+    import statistics as _st
+    src = D.REPO / "results" / "mage_benchmark.json"
+    if not src.exists():
+        return
+    blob = _json.loads(src.read_text())
+    cells = blob.get("cells") or []
+    if not cells:
+        return
+
+    by = {}
+    for c in cells:
+        by.setdefault(c["attributor"], []).append(c)
+    BLIND = {"RingMembership", "Degree", "Random"}
+    rows = []
+    for a, cs in by.items():
+        ms = [c["gt_auroc_mean"] for c in cs]
+        rows.append((a, _st.mean(ms), min(ms), max(ms),
+                     _st.mean([c["seconds_per_molecule"] for c in cs]),
+                     a in BLIND))
+    rows.sort(key=lambda r: -r[1])
+
+    L = [r"\begin{table}[t]", r"\centering",
+         r"\caption{\textbf{MAGE scored against the attributor pool.} Mean "
+         r"ground-truth localisation AUROC over the \mageNBackbones{} "
+         r"backbones, the range across them, and the mean cost per molecule. "
+         r"\mageNEligible{} held-out molecules of \mageDataset{}, "
+         r"\mageSplit{} split. Rules marked $b$ never consult the model. "
+         r"\mageBlindBest{} reaches \mageBlindBestAuroc{} without reading "
+         r"the model, so this benchmark fails check four of the suitability "
+         r"protocol and no ordering here, MAGE's included, is evidence about "
+         r"explanation quality.}",
+         r"\label{tab:mage}", r"\small",
+         r"\begin{tabular}{lrrr}", r"\toprule",
+         r"\textbf{Attributor} & \textbf{Mean GT AUROC} & \textbf{Range} & "
+         r"\textbf{s/molecule} \\", r"\midrule"]
+    for a, mean, lo, hi, sec, blind in rows:
+        nm = tex(SHORT.get(a, a)) + (r"\,$^{b}$" if blind else "")
+        L.append(f"{nm} & {mean:.3f} & {lo:.3f}--{hi:.3f} & {sec:.2f} "
+                 + r"\\")
+    L += [r"\bottomrule", r"\end{tabular}",
+          r"\\[2pt]{\footnotesize $^{b}$ model-blind rule.}",
+          r"\end{table}"]
+    write("tab_mage.tex", "\n".join(L) + "\n")
+
+
 if __name__ == "__main__":
     print("Generating LaTeX tables and macros from results/ …")
     macros()
     tab_related()
+    tab_mage()
     tab_ledger()
     tab_coverage()
     tab_sensitivity()

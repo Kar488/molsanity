@@ -2732,3 +2732,59 @@ molecule-model evaluations: 5,031 of them over 1,330 distinct molecules. It
 also said "Delete the labelled group", where the experiment zeroes the atoms'
 features and leaves the graph intact. Both corrected, and naming the
 intervention properly made the line overflow the panel, so it is set smaller.
+
+### The MAGE comparison, reported 2026-12-28
+
+45 cells ran to completion in this revision and reached the manuscript only as
+a sentence about MAGE's missing licence file. The experiment scores nine
+attributors across five backbones on 40 eligible held-out molecules of
+SynthMotifs, random split, seed 0, with 150 samples per attribution.
+
+| attributor | mean GT AUROC | range | s/molecule |
+|---|---|---|---|
+| RingMembership (blind) | 1.000 | 1.000–1.000 | 0.00 |
+| Input×Gradient | 0.951 | 0.900–0.992 | 0.42 |
+| GuidedBackprop | 0.949 | 0.890–0.996 | 0.39 |
+| Saliency | 0.940 | 0.890–0.982 | 0.42 |
+| IntegratedGradients | 0.861 | 0.657–0.998 | 0.12 |
+| Degree (blind) | 0.781 | 0.781–0.781 | 0.00 |
+| GNNExplainer | 0.723 | 0.639–0.772 | 5.36 |
+| **MAGE** | **0.703** | **0.389–0.980** | **4.77** |
+| Random (blind) | 0.504 | 0.504–0.504 | 0.00 |
+
+MAGE places eighth of nine, below five model-reading attributors, at roughly
+forty times the cost of a gradient method.
+
+That ordering is not reported as a result and the manuscript says so.
+RingMembership, which never consults the model, scores a perfect 1.000 on this
+benchmark: by the suitability protocol the benchmark fails check four, so no
+ordering on it, MAGE's included, is evidence about explanation quality. The
+experiment is an instance of this paper's own argument — a comparison executed
+cleanly that carries no evidence, because the key was not checked first.
+
+The Benzene arm of the same experiment ran the pool without MAGE (40 cells,
+eight attributors), so MAGE's comparison rests on SynthMotifs alone. Stated in
+the Supporting Information rather than left to be inferred.
+
+Three methods produced no score and are accounted for by name: GFlowExplainer
+(adapter implemented, no training run completed in budget), GraphCFE (never
+wired into the uniform adapter), and the MAGE paired equivalence test (not
+computable from stored artifacts, because the per-molecule records for the pool
+and for MAGE came from different runs).
+
+### Two stale statements removed, and the late tables moved 2026-12-28
+
+Table 1 printed `SEED_VARIANCE.md` as a capability, a repository filename in a
+table comparing this work with published frameworks. The cell now reads
+"3 seeds".
+
+The data-availability statement excepted "the GPU-versus-CPU drift quoted under
+Device policy, which was measured once off-pipeline". This revision does not
+make that measurement: the Supporting Information says GPU-against-CPU
+agreement was not measured and no claim is made. The drift values appear
+nowhere in the prose, so the exception had nothing left to except. Deleted, and
+the test that required the disclosure now requires its absence.
+
+Main text 43 pages to 38, Supporting Information 34 to 41: the two full
+classification inventories and the three crossed-design tables moved, the
+latter joining the arm-by-arm text that discusses them.

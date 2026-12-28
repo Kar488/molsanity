@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{MAGE scored against the attributor pool.} Mean ground-truth localisation AUROC over the \mageNBackbones{} backbones, the range across them, and the mean cost per molecule. \mageNEligible{} held-out molecules of \mageDataset{}, \mageSplit{} split. Rules marked $b$ never consult the model. \mageBlindBest{} reaches \mageBlindBestAuroc{} without reading the model, so this benchmark fails check four of the suitability protocol and no ordering here, MAGE's included, is evidence about explanation quality.}
+\label{tab:mage}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Attributor} & \textbf{Mean GT AUROC} & \textbf{Range} & \textbf{s/molecule} \\
+\midrule
+RingMembership\,$^{b}$ & 1.000 & 1.000--1.000 & 0.00 \\
+Input$\times$Grad & 0.951 & 0.900--0.992 & 0.42 \\
+GuidedBP & 0.949 & 0.890--0.996 & 0.39 \\
+Saliency & 0.940 & 0.890--0.982 & 0.42 \\
+IG & 0.861 & 0.657--0.998 & 0.12 \\
+Degree\,$^{b}$ & 0.781 & 0.781--0.781 & 0.00 \\
+GNNExpl. & 0.723 & 0.639--0.772 & 5.36 \\
+MAGE & 0.703 & 0.389--0.980 & 4.77 \\
+Random\,$^{b}$ & 0.504 & 0.504--0.504 & 0.00 \\
+\bottomrule
+\end{tabular}
+\\[2pt]{\footnotesize $^{b}$ model-blind rule.}
+\end{table}

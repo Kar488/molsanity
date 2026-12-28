@@ -20,7 +20,7 @@ Legend: ✓ = core capability · ~ = partial / possible but not central · ✗ =
 | **Scaffold-shift regime stratification** | ✗ | ~ | ✗ | ✗ | ✓ (the core differentiator) |
 | Multiple GNN backbones (agnostic) | ~ | ✓ | ✓ | ~ | ✓ (GINE/GCN/GAT/MPNN/AttentiveFP) |
 | Paired statistics (Wilcoxon, bootstrap CI) | ~ | ~ | ~ | ~ | ✓ |
-| Across-seed variance reported per cell | ✗ | ✗ | ✗ | ✗ | ✓ (3 seeds, `SEED_VARIANCE.md`) |
+| Across-seed variance reported per cell | ✗ | ✗ | ✗ | ✗ | ✓ (3 seeds) |
 | Wraps canonical implementations (no re-impl) | ✓ | ✓ | ✓ | ✓ | ✓ (Captum/PyG/RDKit) |
 | **Same statistic recomputed under every faithfulness metric** | ✗ | ✗ | ✗ | ✗ | ✓ (4 metrics x 2 splits, with leave-one-arm-out) |
 | **Attributor x backbone varied together (crossed)** | ✗ | ✗ | ✗ | ✗ | ✓ (GINE x GPS, same molecules) |

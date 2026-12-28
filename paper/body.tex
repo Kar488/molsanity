@@ -909,8 +909,6 @@ figure and quoted statistic is computed from is
 
 
 
-\input{generated/tab_molecular_1}
-\input{generated/tab_molecular_2}
 
 \subsection{RQ1: can existing benchmarks distinguish a good explanation
   from a bad one?}
@@ -1178,8 +1176,9 @@ real-molecule benchmark whose labels a ring detector recovers at
 \blindRealAuroc{} AUROC over \blindRealKeyed{} molecules.\fi{}
 (c) The three readings of the protocol that are continuous, shown as measured.
 Coverage is the share of molecules carrying a usable label; labelled fraction
-is the share of a molecule's atoms the label names, so a smaller value means a
-more specific label; model reliance is the share of evaluations in which the
+is a pooled atom-level proportion: of all atoms in the molecules that carry a
+mask, the share the masks name. A smaller value means a more specific label.
+It is pooled over the benchmark rather than averaged over molecules; model reliance is the share of evaluations in which the
 model uses the labelled atoms. No acceptance threshold is drawn, because the
 analysis proposes none: with this many benchmarks a cut would be invented
 rather than derived. The fourth check is the only one with a defined threshold
@@ -1468,7 +1467,7 @@ tested on the sweep that motivated it. We therefore ran the smallest design that
 can test it: $\crossNAttr{}$ attributors on \emph{both} backbones
 (\crossBackbones{}), same dataset (MUTAG), same scaffold split, same molecules,
 $\crossNSeeds{}$ seeds, $\crossNCells{}$ cells in all
-(Table~\ref{tab:crossed}, Figure~\ref{SI-fig:sensitivity}b). GPS is included because it
+(\siref{sec:crossed}, Figure~\ref{SI-fig:sensitivity}b). GPS is included because it
 is architecturally distant from GINE, a graph transformer with global
 attention alongside local message passing, rather than another message-passing
 variant, so a ranking that survives it has survived something.
@@ -1567,7 +1566,6 @@ dropping it, but the arm is not identical in implementation to the other four.
 \ifHasTransport
 \input{generated/tab_transport}
 \fi
-\input{generated/tab_crossed}
 
 \paragraph{What the crossed design shows} The crossed design runs
 \crossNArms{} arms, each a dataset with two backbones scored under the same
@@ -2219,8 +2217,9 @@ it does.
 \subsubsection{Cross-task reliability}
 \label{sec:crosstask}
 
-Tables~\ref{tab:regression}, \ref{tab:molecular} and~\ref{tab:molecularb} give
-every audited combination on a real molecular dataset. Three cross-task
+Table~\ref{tab:regression} and the two classification
+inventories of \siref{sec:inventory} give every audited combination on a real
+molecular dataset. Three cross-task
 patterns hold, and one apparent pattern turns out to be an artefact.
 
 \paragraph{Occlusion faithfulness needs a different operator on regression}
@@ -2640,7 +2639,9 @@ checkout. We record the commit rather than a version because the package
 publishes no version that corresponds to what imports. MAGE and GraphFramEx are
 likewise used from source checkouts, and neither repository carries a licence
 file; we therefore report numbers computed with them and redistribute no part
-of them.
+of them.\ifHasMageBenchmark{} The MAGE comparison itself, \mageNCells{} cells
+over \mageNBackbones{} backbones, is reported in \siref{sec:modern}, together
+with the methods that were attempted and produced no score.\fi{}
 
 \paragraph{What is pinned} Every result in this paper comes from one
 invocation of \texttt{\runConfig{}}, seeds \runSeedList{}, launched at git
@@ -2837,12 +2838,8 @@ each change, so a divergence between the two fails the build.
 Every figure and table in this paper is generated from those artifacts by
 \texttt{paper/figs/make\_\-figures.py} and
 \texttt{paper/figs/make\_\-tables.py}, which read the released results
-directly; no statistic in this manuscript is transcribed by hand, with one
-disclosed exception: the GPU-versus-CPU drift quoted under Device policy,
-which was measured once off-pipeline and is recorded in the repository rather
-than regenerated on each build, and which the test that enforces this rule
-names for that reason. Re-running them
-after a new sweep updates every number, figure and table in place. Dataset
+directly; no statistic in this manuscript is transcribed by hand. Re-running
+them after a new sweep updates every number, figure and table in place. Dataset
 licences and provenance are recorded in the repository's dataset manifest; the
 credential-gated resources referenced in Section~\nameref{sec:setup} are out of
 scope and were never accessed.

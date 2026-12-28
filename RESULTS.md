@@ -2855,3 +2855,32 @@ missing `si.pdf` only warned, which is how the omission went unnoticed. It now
 raises. Verified by hiding `si.pdf` and confirming a non-zero exit, and the
 test comparing shipped bytes to built bytes immediately caught a stale staged
 copy, which is the failure mode it exists for.
+
+### Preprint deposits, checked 2026-12-28
+
+Asked to update the preprint drafts, and found the recorded position wrong in
+two ways.
+
+**A second preprint is public and was unrecorded.** Research Square carries
+this paper's exact title at `rs-10621100/v1`. Research Square is BMC's
+preprint server and BMC posts "In Review" preprints automatically for its
+journals, so this is most likely the deposit created by the Journal of
+Cheminformatics submission rather than one the authors posted. Nothing in this
+repository mentioned it. The repository had recorded a decision not to create a
+second deposit because two identifiers would complicate disclosure; that
+decision was taken believing one existed, and a second already did.
+
+**The recorded ChemRxiv DOI does not resolve.** `doi.org` returns 404 for
+`10.26434/chemrxiv.15007184` and for its `.v1`, `.v2` and `.v3` forms.
+`chemrxiv.org` is behind a Cloudflare challenge that refused automated
+requests from both the container and the author's machine, so the deposit's
+metadata could not be read and is not confirmed either way. Separately,
+`10.26434/chemrxiv.NNNNNNNN` is the figshare-era ChemRxiv pattern used until
+about 2021; current deposits take the form `10.26434/chemrxiv-YYYY-xxxxx`.
+
+The DOI appears nowhere in the manuscript or the Supporting Information. It was
+confined to `paper/SUBMISSION.md`, where it would have been pasted into the
+cover letter. The cover-letter paragraph that asserted it is marked superseded;
+its replacement carries a placeholder and discloses both deposits. A test
+fails if the DOI is asserted as a live deposit again or reaches either
+document. Only an author with a browser can settle the real DOI.

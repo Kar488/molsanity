@@ -2248,3 +2248,33 @@ def test_the_bundle_refuses_to_ship_without_the_supporting_information():
         "a missing si.pdf does not fail the packaging step")
     assert "WARNING" not in tail, (
         "a missing si.pdf is still only warned about")
+
+
+def test_no_unresolvable_preprint_doi_is_stated_as_a_live_deposit():
+    """The recorded ChemRxiv DOI does not resolve.
+
+    doi.org returned 404 for 10.26434/chemrxiv.15007184 and for its .v1, .v2
+    and .v3 forms on 2026-12-28, and chemrxiv.org refuses automated requests,
+    so the deposit could not be confirmed. A second preprint is public on
+    Research Square. Until an author reads the real DOI off the page, no
+    paste-ready text may assert that DOI as fact, and the cover-letter
+    paragraph that did is marked superseded.
+    """
+    root = Path(__file__).resolve().parents[1]
+    sub = (root / "paper" / "SUBMISSION.md").read_text()
+
+    assert "«CHEMRXIV-DOI»" in sub, (
+        "the rewritten cover-letter paragraph should carry a placeholder, not "
+        "an unverified DOI")
+
+    i = sub.index("A preprint of an earlier version of this work is deposited")
+    assert "SUPERSEDED" in sub[max(0, i - 400):i], (
+        "the old single-deposit paragraph is not marked superseded")
+
+    assert "rs-10621100" in sub, (
+        "the Research Square deposit is not recorded")
+
+    # And the claim must not reappear in the manuscript itself.
+    for name in ("body.tex", "si_body.tex"):
+        assert "15007184" not in (root / "paper" / name).read_text(), (
+            f"the unresolvable DOI appears in {name}")

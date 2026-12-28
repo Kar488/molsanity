@@ -1,6 +1,6 @@
 # Submission metadata
 
-Paste-ready fields for two destinations: the ChemRxiv deposit (already live)
+Paste-ready fields for the preprint deposits (two, see §Preprint deposits)
 and the **Journal of Chemical Information and Modeling (JCIM)** submission this
 manuscript is now targeted at.
 
@@ -506,9 +506,13 @@ policy, not optional courtesy.
 > manuscript reports negative and null results at the same length as positive
 > ones throughout.
 >
+> **SUPERSEDED — do not send this paragraph.** It names one deposit when two
+> are public, and the DOI below does not resolve. The replacement is in
+> §Preprint deposits, "The cover letter's preprint paragraph, rewritten".
+>
 > A preprint of an earlier version of this work is deposited on ChemRxiv
-> (DOI: 10.26434/chemrxiv.15007184). The present manuscript differs from that
-> deposit in the following respects: the ground-truth analysis was extended
+> (DOI: 10.26434/chemrxiv.15007184 — unresolvable, see §Preprint deposits).
+> The present manuscript differs from that deposit in the following respects: the ground-truth analysis was extended
 > from three arms to five, which removed the previously reported significant
 > collapse under scaffold shift; a crossed backbone x attributor design was
 > added across three benchmarks; a signed ground-truth arm based on Crippen
@@ -552,9 +556,13 @@ and version number it returns, write both into the cover letter, then submit.
 > is the one that goes in the cover letter.
 >
 > No arXiv deposit for this work is recorded anywhere, and none should be
-> created as part of this submission — posting a second preprint of the same
-> work on a different server would give the paper two independent preprint
-> DOIs and make the cover letter's disclosure ambiguous.
+> created as part of this submission — posting a further preprint of the same
+> work on another server would give the paper a third preprint identifier.
+>
+> **Corrected 2026-12-28.** This passage assumed one deposit existed. A second
+> is already public on Research Square (rs-10621100), and the ChemRxiv DOI
+> recorded here does not resolve. Both deposits are to be updated and both
+> disclosed; see §Preprint deposits.
 >
 > ACS journals accept preprints on ChemRxiv and arXiv alike, so this was never
 > a policy question — only a question of which deposit exists.
@@ -719,27 +727,144 @@ Do **not** upload the `.md` files in `paper/supplementary/` — that bundle is
 the repository's own copy of the generated reports, not a Supporting
 Information set.
 
-## Files to upload — ChemRxiv
+## Preprint deposits — there are two, and the cover letter must say so
 
-ChemRxiv hosts the article as a PDF, so the main file is the built PDF, not the
-source archive.
+### What was verified on 2026-12-28, and what could not be
+
+**Research Square: a preprint of this work is live.**
+`https://www.researchsquare.com/article/rs-10621100/v1` carries this paper's
+exact title. Research Square is BMC's preprint server, and BMC posts "In
+Review" preprints automatically for submissions to its journals, so this is
+almost certainly the deposit created by the *Journal of Cheminformatics*
+submission rather than one the authors posted deliberately. Nothing in this
+repository recorded its existence before today.
+
+**ChemRxiv: the recorded DOI does not resolve.** `doi.org` returns HTTP 404
+for `10.26434/chemrxiv.15007184` and for each of its `.v1`, `.v2` and `.v3`
+forms. `chemrxiv.org` itself sits behind a Cloudflare challenge that refuses
+automated requests from both the build container and the author's machine, so
+the deposit's title, authors, version, licence and metadata could not be read
+programmatically and are **not** confirmed here.
+
+Two readings fit the 404, and they have opposite consequences:
+
+1. The deposit exists and its DOI simply is not registered with the global
+   resolver, or is registered under an identifier different from the one this
+   file has carried. Then the cover letter needs the *correct* DOI.
+2. The recorded DOI is wrong. `10.26434/chemrxiv.NNNNNNNN` is the figshare-era
+   ChemRxiv pattern used until around 2021; deposits made since then take the
+   form `10.26434/chemrxiv-YYYY-xxxxx`. An eight-digit figshare identifier on a
+   2026 deposit is unexpected on its face.
+
+**This is the one thing in the submission package that a machine cannot settle
+from here.** Open the deposit in a browser, copy the DOI exactly as ChemRxiv
+prints it on the page, and replace every occurrence in this file. Until then
+the cover letter below carries `«CHEMRXIV-DOI»` rather than a number, because
+sending an unresolvable DOI to an editor is worse than sending none.
+
+### Why two deposits matter
+
+ACS asks authors to note any use of a preprint server in the cover letter
+**[verified]**. The earlier decision recorded in this file — that a second
+preprint "would make the cover letter's disclosure ambiguous" — was taken
+believing only one deposit existed. It does not: a second one is already
+public. The remedy is not to remove anything but to disclose both plainly, so
+an editor who searches the title and finds two postings sees them already
+accounted for.
+
+### Draft: ChemRxiv, new version
+
+| Field | Value |
+| --- | --- |
+| Title | MolSanity: A Reliability Audit for Feature Attributions on Molecular Graph Neural Networks |
+| Authors | Karthik Iyer; Nasser Sabar |
+| Category | Theoretical and Computational Chemistry — machine learning / cheminformatics |
+| Licence | CC BY 4.0, matching the existing deposit; do not change it on a version update |
+| Abstract | §Abstract of this file, verbatim. `make -C paper submission-files` fails if it has drifted from the manuscript. |
+
+Files, which have changed since the last deposit:
 
 | Form field | File | Notes |
 | --- | --- | --- |
-| Main manuscript | `paper/main.pdf` | The two-column build. Rebuild with `make -C paper pdf` if any number changed; the figures and tables in it are generated, so a stale PDF and a fresh `SUBMISSION.md` can disagree. |
-| Supplementary | `submission/Additional_file_1.pdf` | Supplementary notes and summary tables. |
-| Supplementary | `submission/Additional_file_2.csv` | Per-cell audit matrix (558 rows). |
-| Supplementary | `submission/Additional_file_3.csv` | Across-seed variance (886 rows). |
-| Supplementary | `submission/Additional_file_4.csv` | Head-to-head benchmark (520 rows). |
+| Main manuscript | `paper/main.pdf` | The 37-page two-column build. |
+| Supplementary | `paper/submission/Supporting_Information.pdf` | **New, and the important one.** 41 pages. Every S-numbered section and table the manuscript cites is in here. The previous deposit did not carry it. |
+| Supplementary | `paper/submission/Additional_file_1.pdf` | Supplementary notes and summary tables, 4 pages. |
+| Supplementary | `paper/submission/Additional_file_2.csv` | Per-cell audit matrix. |
+| Supplementary | `paper/submission/Additional_file_3.csv` | Across-seed variance. |
+| Supplementary | `paper/submission/Additional_file_4.csv` | Head-to-head benchmark. |
 
-## Category *(ChemRxiv)*
+Rebuild all of them with `make -C paper pdf && make -C paper submission-files`
+before uploading. The packaging step now refuses to run if `si.pdf` is absent,
+so a bundle missing the Supporting Information cannot be produced by accident.
 
-Theoretical and Computational Chemistry — machine learning / cheminformatics.
+**Version note, paste-ready:**
 
-JCIM's own scope covers "machine learning on chemical and biological data"
-**[verified]**, and the exclusion it names — "straightforward applications of
-molecular docking methods to a single target system without adequate
-experimental validation" **[verified]** — does not apply here.
+> This version reorganises the manuscript around three research questions:
+> whether molecular benchmarks can distinguish a good explanation from a bad
+> one, how much explanation scores vary across similarly accurate and
+> similarly calibrated models, and whether unreliable explanations can be
+> detected without atom-level reference labels. It adds a four-part protocol
+> for assessing whether a benchmark's reference labels can support an
+> attribution score at all, covering label validity, atom-level specificity,
+> model reliance under feature masking, and whether a structural rule that
+> never consults the model already reproduces the labels. Comparisons across
+> architectures are now matched on accuracy and calibration and carry
+> uncertainty intervals computed over trained models rather than over
+> comparisons, which widens them. A Myerson-Taylor interaction attributor
+> (MAGE) is benchmarked and reported. Bond attributions are evaluated in their
+> native form as well as projected to atoms. The label-free reliability
+> indicator is reported as a negative result: its association with
+> localisation loss did not hold on real molecular benchmarks. Supporting
+> Information accompanies this version for the first time.
+
+### Draft: Research Square
+
+Decide first which of these applies, because it changes what to do:
+
+- **If the posting is BMC's automatic "In Review" deposit** from the
+  *Journal of Cheminformatics* submission, its review status is now stale, that
+  submission having been declined. Research Square does not withdraw such
+  postings on rejection. Post the current version as a new version so the
+  public record is the current science, and let the stale status lapse.
+- **If the authors posted it deliberately**, treat it exactly like the ChemRxiv
+  deposit and update it with the same files and version note.
+
+Either way the metadata is the same as the ChemRxiv draft above: same title,
+same authors, same abstract, same files. Research Square accepts the manuscript
+PDF plus supplementary files, so `Supporting_Information.pdf` goes up here too.
+
+**Do not** add a third deposit on arXiv or anywhere else. Two already require
+explanation; a third would need its own.
+
+### The cover letter's preprint paragraph, rewritten
+
+This replaces the paragraph in §Cover letter. The old one described how the
+manuscript differs from a single deposit and was written before this revision
+round, so it describes neither deposit as it now stands.
+
+> Two preprint postings of earlier versions of this work are public: one on
+> Research Square (rs-10621100), created when an earlier version was submitted
+> to another journal, and one on ChemRxiv («CHEMRXIV-DOI»). Both are being
+> updated to the present version before this submission, so that the public
+> record matches the manuscript under consideration. The present manuscript
+> differs from those earlier postings in that it is organised around three
+> research questions, introduces a four-part protocol for assessing whether a
+> benchmark's reference labels can support an attribution score, matches
+> cross-architecture comparisons on accuracy and calibration and widens their
+> uncertainty intervals to the level of trained models, benchmarks an
+> additional interaction-based attributor, evaluates bond attributions without
+> projecting them to atoms, and reports the label-free reliability indicator as
+> a negative result on real molecular benchmarks. No result from either posting
+> is restated here without being recomputed.
+
+Three things to check before sending, in addition to the four already listed
+in §Cover letter:
+
+1. `«CHEMRXIV-DOI»` is replaced with the DOI as ChemRxiv prints it.
+2. Both deposits have actually been updated. The paragraph says they are being
+   updated; if that has not happened, the sentence is untrue.
+3. The Research Square identifier is written as it appears on the page. This
+   file records `rs-10621100` from a search result, not from the page itself.
 
 ## Author contributions (paste-ready)
 

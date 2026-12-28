@@ -2008,3 +2008,52 @@ def test_verified_checkpoints_are_not_described_as_covering_every_conclusion():
     assert r"\ckIdVerifiedDatasets" not in si, (
         "the provenance scoping drifted into the Supporting Information; it "
         "belongs beside the reproducibility claim in the main text")
+
+
+def test_no_mangled_possessives_from_escaped_apostrophes():
+    r"""A backslash before an apostrophe is a LaTeX accent, not punctuation.
+
+    Writing LaTeX from a Python raw string leaves \' intact, so a possessive
+    typed as GraphMask\'s reaches LaTeX as an acute accent over the s and
+    renders "GraphMaskś". It compiles cleanly, resolves every reference, and is
+    only visible in the rendered page.
+
+    Accented names (Barab\'asi, Veli\v{c}kovi\'c) are legitimate; a possessive
+    is the giveaway, so this looks for \' followed by s and a word boundary.
+    """
+    root = Path(__file__).resolve().parents[1]
+    bad = []
+    for name in ("body.tex", "si_body.tex", "main.tex", "si.tex"):
+        path = root / "paper" / name
+        if not path.exists():
+            continue
+        text = path.read_text()
+        for m in re.finditer(r"\w\\'s\b", text):
+            line = text.count("\n", 0, m.start()) + 1
+            bad.append(f"{name}:{line}: {text[m.start() - 25:m.end() + 10]!r}")
+    assert not bad, (
+        "escaped apostrophe renders as an accented s:\n" + "\n".join(bad))
+
+
+def test_both_documents_resolve_every_citation():
+    """The Supporting Information is compiled separately and needs its own list.
+
+    It cited four works and carried no bibliography, so each rendered as "[?]"
+    in the released PDF. The build was green throughout: an undefined citation
+    is a LaTeX warning, not an error, and the reference check only looked for
+    undefined *references*.
+    """
+    root = Path(__file__).resolve().parents[1]
+    for doc in ("main", "si"):
+        log = root / "paper" / f"{doc}.log"
+        if not log.exists():
+            continue
+        text = log.read_text(errors="replace")
+        undefined = re.findall(r"Citation `([^']+)' .*undefined", text)
+        assert not undefined, (
+            f"{doc}.pdf has undefined citations, which render as [?]: "
+            + ", ".join(sorted(set(undefined))))
+
+    si = (root / "paper" / "si_body.tex").read_text()
+    assert r"\begin{thebibliography}" in si, (
+        "the Supporting Information has no bibliography of its own")

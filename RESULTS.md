@@ -2672,3 +2672,20 @@ third arm on which the seeds split, and the adversarial case with its
 recomputation) moved to Supporting Information, leaving the finding and the
 coefficients in the main text. Resumability, caching and device policy moved
 with it. The three research questions now carry comparable weight.
+
+### Two defects found by reading the rendered pages 2026-12-28
+
+Neither was visible to the build, which stayed green throughout.
+
+**The Supporting Information had no bibliography.** It cites four works
+(`graphxai`, `sanchez2020`, `schlichtkrull2021`, `wildman1999`) and the two
+documents are compiled separately, so each rendered as `[?]` in the released
+PDF, six times across five pages. An undefined citation is a LaTeX warning
+rather than an error, and the freeze check counted undefined *references* only.
+The four entries are now repeated in the SI and both checks are in the suite.
+
+**A possessive rendered as an accented letter.** A pointer paragraph written
+from a Python raw string reached LaTeX as `GraphMask\'s`, where `\'` is the
+acute-accent command, so the page read "GraphMaskś". It compiled, resolved
+every reference and passed the text-equivalence check, because the frozen build
+contained the same error. Found on a visual read of page 19.

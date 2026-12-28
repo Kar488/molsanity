@@ -21,7 +21,7 @@ first section says what exists; the second is the part that matters.
 | Cross-references | zero undefined in either document, enforced by a test using the pattern LaTeX actually writes |
 | Numbers | 2,400 macros, every one traced to an artifact by `scripts/trace_claims.py`; the prose swept for hand-typed values and the two results found there removed or computed |
 | Response matrix | `paper/RESPONSE_MATRIX.md`, reconciled against the evidence rather than against its own earlier status |
-| Reproducibility | tag `v2.0.0-jcim-revision`; a clean shallow clone builds both documents with no undefined references, checked by `scripts/verify_freeze.sh` |
+| Reproducibility | tag `v2.0.0-jcim-revision`; a clean shallow clone builds both documents with no undefined references **and produces text identical to the authors' build**, checked by `scripts/verify_freeze.sh` |
 | AI-use declaration | rewritten to describe what was actually done; needs the authors' sign-off |
 
 ---
@@ -111,7 +111,11 @@ because they are open.
 - A GPU-to-CPU range with no artifact behind it. Removed; what can be measured
   without a second device now is, and the paper says GPU parity was not measured.
 - The manuscript did not build from a clean checkout of its own release tag,
-  twice, for two different reasons. Both fixed, with a script that checks it.
+  and then built but did not match. Three distinct faults, all from the paper
+  depending on state the working tree had and a fresh checkout did not: a
+  gitignored generator input, a macro borrowed from another tag's block, and a
+  paragraph measured live from git. All fixed, verified, and checked by a
+  script.
 
 ---
 

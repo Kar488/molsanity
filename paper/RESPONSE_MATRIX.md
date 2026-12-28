@@ -679,9 +679,23 @@ Listed as a sceptical reviewer would, worst first.
    section says in words when they differ. `tests/test_paper_checks.py` pins
    that it is the content check and not the arm count that drives the claim.
 
-   Two things remain: re-cutting the tag at the final revision once the content
-   is frozen, so the check reports no difference, and the Zenodo deposit, which
-   needs the author's account.
+   The tag is now cut at the frozen revision and verified, not asserted. A
+   clean shallow clone of `v2.0.0-jcim-revision` builds both documents with no
+   undefined references and produces text identical to the build here, for the
+   manuscript and the Supporting Information alike. `scripts/verify_freeze.sh`
+   repeats that check.
+
+   Getting there took four re-cuts and found three faults that the working tree
+   had been hiding: the macro generator read four values out of gitignored
+   `data/`, so the Supporting Information would not build anywhere else; the
+   revision-tag paragraph used a macro only the older tag's block emits, which a
+   shallow clone of one tag does not carry; and the availability section was
+   measured live from git, so a reviewer's copy lost a paragraph the authors'
+   copy had. All three are fixed, and the recorded tag measurement deliberately
+   omits the commits-since count, which changes on every commit and would make
+   the freeze impossible to settle.
+
+   What remains is the Zenodo deposit, which needs the author's account.
 3. **The model-blind floor is measured on seven of ten keys; one candidate
    remains unregistered.** AlkaneCarbonyl was named in the sweep's candidate
    list and failed with "Unknown dataset" because the loader knew it but the

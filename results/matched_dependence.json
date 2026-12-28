@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "artifact": "results/backbone_matched_v2.json",
+  "stratum": "matched_on_accuracy_and_calibration",
+  "n_boot": 4000,
+  "seed": 0,
+  "median_abs_gt_gap": 0.0675145940480601,
+  "n_comparisons": 396,
+  "n_model_pairs": 66,
+  "n_models": 74,
+  "median_comparisons_per_model": 6,
+  "max_comparisons_per_model": 24,
+  "n_empty_model_resamples": 0,
+  "units": [
+    {
+      "unit": "comparisons",
+      "n_units": 396,
+      "ci_lo": 0.053469198556228247,
+      "ci_hi": 0.08834596563344693,
+      "width": 0.034876767077218686,
+      "note": "six attributors sharing one pair of checkpoints counted as six independent observations"
+    },
+    {
+      "unit": "model pairs",
+      "n_units": 66,
+      "ci_lo": 0.050137061995948695,
+      "ci_hi": 0.09475361023057649,
+      "width": 0.044616548234627795,
+      "note": "a pair of checkpoints counted once, but a model counted in every pair it belongs to"
+    },
+    {
+      "unit": "models",
+      "n_units": 74,
+      "ci_lo": 0.037374751250287996,
+      "ci_hi": 0.13730528591019223,
+      "width": 0.09993053465990423,
+      "note": "the trained model resampled as the cluster, so a model's comparisons move together"
+    }
+  ],
+  "_why": "The same median under three resampling units. The unit decides the width, and the trained model is the one that actually repeats across comparisons: a model appears in several pairs and under several attributors, so neither comparisons nor model pairs are exchangeable."
+}

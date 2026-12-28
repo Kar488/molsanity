@@ -380,6 +380,37 @@ def macros():
     # Verified training identities for the checkpoints the main conclusions
     # rest on: a configuration rebuilt and shown to reproduce the checkpoint's
     # own filename hash, which is a stronger statement than an accuracy join.
+    # The matched-gap interval at three resampling units. The unit decides
+    # the width, and a trained model appears in several comparisons, so
+    # neither comparisons nor model pairs are exchangeable.
+    _mdep = D.REPO / "results" / "matched_dependence.json"
+    add_flag("HasMatchedDependence", _mdep.exists())
+    if _mdep.exists():
+        import json as _json
+        _MD = _json.loads(_mdep.read_text())
+        _by_unit = {r["unit"]: r for r in _MD["units"]}
+        add("mdepNComparisons", str(_MD["n_comparisons"]))
+        add("mdepNModelPairs", str(_MD["n_model_pairs"]))
+        add("mdepNModels", str(_MD["n_models"]))
+        add("mdepMedianPerModel", str(_MD["median_comparisons_per_model"]))
+        add("mdepMaxPerModel", str(_MD["max_comparisons_per_model"]))
+        add("mdepMedian", f"{_MD['median_abs_gt_gap']:.3f}")
+        for _key, _tag in (("comparisons", "Comp"), ("model pairs", "Pair"),
+                           ("models", "Model")):
+            _r = _by_unit.get(_key)
+            if _r and _r["ci_lo"] is not None:
+                add(f"mdep{_tag}CiLo", f"{_r['ci_lo']:.3f}")
+                add(f"mdep{_tag}CiHi", f"{_r['ci_hi']:.3f}")
+                add(f"mdep{_tag}Width", f"{_r['width']:.3f}")
+        _pw = _by_unit.get("model pairs", {}).get("width")
+        _mw = _by_unit.get("models", {}).get("width")
+        if _pw and _mw:
+            add("mdepWidthRatio", f"{_mw / _pw:.1f}")
+        # Whether the finding survives the widest honest interval is the
+        # question the unit choice was hiding, so it is a flag.
+        _ml = _by_unit.get("models", {}).get("ci_lo")
+        add_flag("MdepModelCiExcludesZero", bool(_ml and _ml > 0))
+
     _ckid = D.REPO / "results" / "checkpoint_identity.json"
     add_flag("HasCheckpointIdentity", _ckid.exists())
     if _ckid.exists():

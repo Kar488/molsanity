@@ -1389,11 +1389,29 @@ same prediction are scored. This leaves $\bbmNPairs{}$ comparisons, which are
 $\bbmNModelPairs{}$ distinct model pairs each seen under
 $\bbmNAttributors{}$ attributors, over $\bbmNDatasets{}$ datasets. Across them
 the median absolute difference in ground-truth localisation AUROC is
-$\bbmMedianGap{}$, with a 95\% interval of
-$[\bbmMedianCiLo{},\,\bbmMedianCiHi{}]$ obtained by resampling whole model pairs
-rather than individual comparisons, because six attributors share each pair of
-checkpoints and an interval over the comparisons would understate the
-dependence. The realised differences in predictive quality in this group are
+$\bbmMedianGap{}$.
+\ifHasMatchedDependence
+The interval around that median depends on what is treated as independent, so
+we report the unit rather than only the bounds. These \mdepNComparisons{}
+comparisons come from \mdepNModelPairs{} pairs of checkpoints and
+\mdepNModels{} trained models, and a single model appears in
+\mdepMedianPerModel{} comparisons at the median and up to \mdepMaxPerModel{}:
+it is paired with every other backbone in its cohort and scored under every
+attributor. Neither comparisons nor model pairs are exchangeable under that
+structure. Resampling the trained model as the cluster, and keeping the
+comparisons whose both endpoints survive, gives a 95\% interval of
+$[\mdepModelCiLo{},\,\mdepModelCiHi{}]$. That is $\mdepWidthRatio{}$ times the
+width obtained by resampling model pairs,
+$[\mdepPairCiLo{},\,\mdepPairCiHi{}]$, and wider still than resampling
+comparisons, $[\mdepCompCiLo{},\,\mdepCompCiHi{}]$, which would treat six
+attributors sharing one pair of checkpoints as six independent observations.
+\ifMdepModelCiExcludesZero The finding survives the widest of the three: the
+model-level interval excludes zero.\fi{} We quote the model-level interval
+throughout, and earlier versions of this section quoted the pair-level one.
+\else
+The interval is $[\bbmMedianCiLo{},\,\bbmMedianCiHi{}]$, obtained by resampling
+whole model pairs rather than individual comparisons.
+\fi The realised differences in predictive quality in this group are
 $\bbmMedianAccGap{}$ in accuracy and $\bbmMedianEceGap{}$ in ECE at the median.
 The distribution has a long tail: $\bbmPctOverTenth{}$\% of comparisons differ
 by more than $\bbmGapThreshold{}$ AUROC and the largest is $\bbmMaxGap{}$.
@@ -1406,12 +1424,20 @@ loose match and $\bbmStrictMedianGap{}$ under the strict one. It does not fall
 monotonically: requiring the two models to make the same prediction on every
 scored molecule, at $\bbmSamePredNPairs{}$ comparisons, leaves the median at
 $\bbmSamePredMedianGap{}$, slightly above the looser stratum. Almost all of the
-reduction happens at the first step, and further matching changes little. That
-first step is a
-reduction of $\bbmGapNarrowing{}$ AUROC, or $\bbmGapNarrowingPct{}$\% of the
-unmatched median, achieved while the accuracy difference falls by more than an
-order of magnitude. Most of the disagreement between architectures therefore
-survives the control.
+difference between the strata appears at the first step, and further matching
+changes little: the median falls by $\bbmGapNarrowing{}$ AUROC, or
+$\bbmGapNarrowingPct{}$\% of the unmatched median, while the accuracy
+difference falls by more than an order of magnitude.
+
+That comparison is between populations, not within one, and we read it as
+descriptive. The matched strata are selected subsets of the unmatched set, so
+the difference between them confounds the matching with whatever else
+distinguishes a pair of models that can be matched from a pair that cannot.
+Nothing here isolates the contribution of predictive quality, and the
+$\bbmGapNarrowingPct{}$\% is not an estimate of how much of the gap predictive
+quality explains. What the strata do support is the weaker and sufficient
+statement that requiring two models to agree closely as predictors leaves most
+of the disagreement about which atoms matter in place.
 
 Two limits on how far this can be read. The comparison establishes that
 explanation quality varies between models of matched predictive quality; it
@@ -2718,9 +2744,13 @@ these medians are descriptive rather than a controlled comparison.
 Table~\ref{tab:paired} gives the paired attributor contrasts behind
 Section~\nameref{SI-sec:selection}, computed from the per-molecule records.
 
-\paragraph{Answer to RQ3} Partially on generated data, and not yet on real
-molecules. The label-free signal is associated with the loss of ground-truth
-localisation on the synthetic benchmarks, at
+\paragraph{Answer to RQ3} No, on the evidence here. We can measure something
+that moves with reliability on generated data, and we cannot show that it
+transfers to real molecules, which is the case that would matter. The result is
+reported as negative for that reason, and the signal is offered as a diagnostic
+to compute rather than a detector to rely on.
+
+The association exists on the synthetic benchmarks, at
 $\rho = \clusterPooledRho{}$ over \transferArms{} configurations, and the
 association holds inside clusters rather than arising from pooling: the median
 within-dataset coefficient is $\withinDatasetMedianRho{}$ and is positive in
@@ -2743,7 +2773,7 @@ validated substitute for them.
 
 \section{Discussion}
 
-\paragraph{What the audit buys} The single most useful thing MolSanity produces
+\paragraph{The most useful output} The single most useful thing MolSanity produces
 is not a score but a \emph{negative certificate}. For \nNoGtCells{} of the
 \nRowsTotal{} rows, covering every real molecular dataset in the
 sweep, attribution correctness cannot be measured at all, because no per-atom

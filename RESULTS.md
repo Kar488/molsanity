@@ -2565,3 +2565,44 @@ identical checkpoint filenames. All 5 backbone hashes collide across the two
 benchmarks. Nothing is mixed up, because every arm loads from the benchmark's
 own directory, but a checkpoint's identity is the directory together with the
 filename. The manuscript now says so.
+
+### The matched-backbone interval at three resampling units 2026-12-28
+
+The RQ2 median absolute gap of 0.068 AUROC was reported with a 95% interval
+obtained by resampling model pairs. That is better than resampling comparisons,
+which would treat six attributors sharing one pair of checkpoints as six
+independent observations, but it is still not the exchangeable unit. A single
+trained model appears in several pairs: with five backbones there are ten
+ordered pairs per cohort, and across the 396 comparisons the 74 distinct models
+appear in 6 comparisons each at the median and up to 24.
+
+`scripts/matched_pair_dependence.py` computes the interval at all three units on
+the headline stratum, which it reconstructs from the recorded tolerances and
+checks against the artifact's own median (0.0675 over 396 comparisons) before
+proceeding:
+
+| resampling unit | n | 95% interval | width |
+|---|---|---|---|
+| comparisons | 396 | [0.053, 0.088] | 0.035 |
+| model pairs | 66 | [0.050, 0.095] | 0.045 |
+| **trained models (cluster)** | **74** | **[0.037, 0.137]** | **0.100** |
+
+The correct interval is 2.2 times the width previously reported. The finding
+survives it: the model-level lower bound is 0.037, clearly above zero. The
+manuscript now quotes the model-level interval and names the unit.
+
+### The 27% narrowing is a between-population comparison 2026-12-28
+
+The text said the gap narrows by 27% of the unmatched median at the first
+matching step, "achieved while the accuracy difference falls by more than an
+order of magnitude", and concluded that most of the disagreement "survives the
+control". That reads as an estimate of how much predictive quality explains.
+
+It is not one. The matched strata are selected subsets of the unmatched set, so
+the difference between strata confounds the matching with whatever else
+distinguishes a pair of models that can be matched from a pair that cannot.
+Nothing in the design isolates the contribution of predictive quality. The
+manuscript now states the narrowing descriptively and says explicitly that the
+percentage is not an estimate of the share predictive quality explains, keeping
+only the weaker claim the strata do support: requiring two models to agree
+closely as predictors leaves most of the disagreement about atoms in place.

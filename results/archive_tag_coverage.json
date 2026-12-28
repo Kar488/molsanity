@@ -19,6 +19,5 @@
     "selection_delete",
     "synthetic_transfer"
   ],
-  "n_commits_since_tag": 353,
-  "_why": "Measured from git when the tag is reachable, read from here when it is not, so the manuscript prints the same text in a shallow clone as in a full one."
+  "_why": "Measured from git when the tag is reachable, read from here when it is not, so the manuscript prints the same text in a shallow clone as in a full one. The commits-since-tag count is deliberately NOT recorded here: it changes with every commit, so writing it would dirty results/ on every build and the freeze check would never settle."
 }

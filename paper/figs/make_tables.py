@@ -270,13 +270,13 @@ def macros():
                 "n_arms_on_disk": len(_on_disk),
                 "n_arms_in_tag": len(_on_disk & _in_tag),
                 "arms_not_in_tag": _missing,
-                "n_commits_since_tag": (
-                    int(_rev.stdout.strip())
-                    if _rev.returncode == 0 and _rev.stdout.strip().isdigit()
-                    else None),
                 "_why": ("Measured from git when the tag is reachable, read "
                          "from here when it is not, so the manuscript prints "
-                         "the same text in a shallow clone as in a full one."),
+                         "the same text in a shallow clone as in a full one. "
+                         "The commits-since-tag count is deliberately NOT "
+                         "recorded here: it changes with every commit, so "
+                         "writing it would dirty results/ on every build and "
+                         "the freeze check would never settle."),
             }, indent=2) + "\n", encoding="utf-8")
     except Exception as exc:  # noqa: BLE001
         # No git, a shallow clone, or the tag not fetched. Fall back to the

@@ -2286,3 +2286,39 @@ def test_both_preprint_deposits_are_cited_with_resolving_dois():
     for name in ("body.tex", "si_body.tex"):
         assert "15007184" not in (root / "paper" / name).read_text(), (
             f"a preprint DOI appears in {name}")
+
+
+def test_the_zenodo_record_declares_the_preprints_and_a_version():
+    """The archive should point at the postings it accompanies.
+
+    .zenodo.json cited the M-JEPA article and declared no relation to either
+    preprint of this work, and carried no version string. A reader landing on
+    any one of the three then has no route to the others.
+    """
+    import json
+    root = Path(__file__).resolve().parents[1]
+    z = json.loads((root / ".zenodo.json").read_text())
+
+    assert z.get("version"), ".zenodo.json declares no version"
+
+    ids = {r.get("identifier") for r in z.get("related_identifiers", [])}
+    for doi in ("10.26434/chemrxiv.15007184/v2",
+                "10.21203/rs.3.rs-10621100/v1"):
+        assert doi in ids, f".zenodo.json does not relate to {doi}"
+
+    # Every DOI it names must carry a resolving form, not a bare identifier.
+    for r in z.get("related_identifiers", []):
+        i = r.get("identifier", "")
+        if i.startswith(("10.26434/chemrxiv.15007184",
+                         "10.21203/rs.3.rs-10621100")):
+            assert "/v" in i, f"{i} lacks the version path it needs to resolve"
+
+
+def test_the_deposit_sequence_is_written_down():
+    """The order is load-bearing: a deposited tag can never move again."""
+    root = Path(__file__).resolve().parents[1]
+    sub = (root / "paper" / "SUBMISSION.md").read_text()
+    sec = sub[sub.index("## Archiving and the Zenodo deposit"):
+              sub.index("## Open items before submitting")]
+    for needed in ("verify_freeze", "concept DOI", "immutable"):
+        assert needed in sec, f"the deposit sequence does not mention {needed}"

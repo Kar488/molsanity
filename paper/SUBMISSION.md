@@ -968,6 +968,59 @@ required — do not resolve these from this table alone:**
 file, so its absence from the accepted-manuscript PDF says nothing about
 whether one was submitted.
 
+## Archiving and the Zenodo deposit — the order matters
+
+The tag is a convenience until it is deposited, and permanent afterwards. The
+`v1.0.0-jcheminf` tag is the cautionary case: the Zenodo deposit of the earlier
+submission is keyed to it, so it cannot be moved, and the manuscript now has to
+explain that it is *not* the state the paper was built from. Cut the archive
+once, at the last possible moment, rather than early and often.
+
+**Do these in order. Each step depends on the one before it.**
+
+1. **Update both preprints** (§Preprint deposits). ChemRxiv becomes `/v3`,
+   Research Square `/v2`.
+2. **Write the real DOIs into `SUBMISSION.md` and `.zenodo.json`.** Both files
+   currently name `10.26434/chemrxiv.15007184/v2` and
+   `10.21203/rs.3.rs-10621100/v1`, which are the versions current *before* the
+   update. After step 1 they are one version stale.
+3. **Re-cut `v2.0.0-jcim-revision`** at the resulting commit. Tag pushes fail
+   from the build container with HTTP 403; cut and push it from the author's
+   machine, which needs an explicit committer identity:
+   `git -c user.name=... -c user.email=... tag -a ...`.
+4. **Re-run `scripts/verify_freeze.sh v2.0.0-jcim-revision <workdir>`.** It
+   clones the tag shallow, builds it, counts undefined references and compares
+   the extracted text against the local build. It must print
+   `OK: … builds clean and reproduces the local build`.
+5. **Deposit to Zenodo from that tag**, using `.zenodo.json`.
+6. **Do not move the tag again.** From here it is immutable, exactly as
+   `v1.0.0-jcheminf` is.
+7. **Submit**, with the cover letter citing the deposit DOI and both preprint
+   DOIs, each with its version path.
+
+### Use Zenodo's versioning, not a fresh record
+
+If reviewers ask for changes, the accepted manuscript will differ from
+whatever is deposited at submission. Deposit through Zenodo's *New version*
+flow rather than creating an unrelated record, so that both versions sit under
+one **concept DOI** that always resolves to the latest. The manuscript can
+then cite the concept DOI and stay correct after the second deposit.
+
+This has to be decided before the first deposit: a concept DOI exists only if
+the record is created with versioning in mind. Two independent records cannot
+be merged afterwards.
+
+### `.zenodo.json`, as it now stands
+
+- `version` is `2.0.0`, matching the tag.
+- `related_identifiers` declares `isSupplementTo` for both preprint DOIs, so a
+  reader landing on the archive, either preprint or the article can reach the
+  others. It also cites the M-JEPA article.
+- Affiliations say La Trobe for both authors. If K.I.'s UTS present address
+  should appear on the archive as it does on the manuscript, change it here
+  **before** the deposit; a published Zenodo record's metadata is editable but
+  its files are not.
+
 ## Open items before submitting
 
 Ordered by what blocks the upload.

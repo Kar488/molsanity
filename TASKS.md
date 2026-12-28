@@ -1986,3 +1986,24 @@ Open, in priority order:
   carries one, so neither can be legally reused by a reader reproducing those
   comparisons. MolSanity redistributes no upstream code, so this blocks third-party
   reproduction rather than this paper.
+
+## Before submitting to JCIM — the archive, in order
+
+Written up in full in `paper/SUBMISSION.md`, §Archiving and the Zenodo deposit.
+Each step depends on the one before it; the tag becomes immutable at step 5.
+
+1. Update both preprints. ChemRxiv becomes `/v3`, Research Square `/v2`.
+2. Write the resulting DOIs into `paper/SUBMISSION.md` and `.zenodo.json`.
+3. Re-cut `v2.0.0-jcim-revision` from the author's machine (tag pushes return
+   403 from the build container, and that machine has no global git identity,
+   so pass `-c user.name=... -c user.email=...`).
+4. Re-run `scripts/verify_freeze.sh`; it must print `OK: … reproduces the
+   local build`.
+5. Deposit to Zenodo from that tag, using Zenodo's *New version* flow so the
+   record has a concept DOI. This cannot be retrofitted later.
+6. Never move the tag again.
+7. Submit, citing the deposit DOI and both preprint DOIs with version paths.
+
+Decisions still owned by the authors: whether K.I.'s UTS present address
+should appear on the Zenodo record as it does on the manuscript, and whether
+the Research Square posting is updated or left to lapse.

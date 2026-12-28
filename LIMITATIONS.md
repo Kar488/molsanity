@@ -3082,3 +3082,31 @@ Two caveats stand. AZ-SoM is still not a registered dataset and its floor is
 still unmeasured. And MUTAG carries no mask that resolves to single atoms, so
 there is nothing for a per-atom baseline to score there; that is a property of
 the benchmark, not a gap in this sweep.
+
+## The manuscript could not be built from a clean checkout of its own release tag 2026-12-28
+
+Reproducing the PDF from a fresh clone of `v2.0.0-jcim-revision`, which is the
+thing a reviewer or an archive would do, failed. The Supporting Information
+stopped on an undefined `\dirArmResidual`.
+
+The cause: `paper/figs/make_tables.py` read four values of the direction arm
+from `data/CrippenLogP/provenance.json`, and `/data/` is gitignored because it
+holds dataset caches that are meant to be rebuilt rather than shipped. On the
+machine the paper was written on the file was present, so every build succeeded
+and nothing in the test suite noticed. On any other machine the generator
+emitted no `dirArm*` macros and LaTeX stopped.
+
+Fixed by committing `results/crippen_provenance.json`, which the generator now
+reads first, falling back to the untracked path only when it is absent.
+
+The test that pins this took three attempts, and the first two are worth
+recording because both were worthless in the same way. The first compared macro
+names used in the prose against macro names emitted; it produced a long list of
+false positives, because LaTeX built-ins share prefixes with generated names and
+because plenty of macros are legitimately used only inside a conditional that is
+false. The second checked whether any generator input is gitignored, but passed
+absolute paths to `git check-ignore`, which echoes absolute paths, and compared
+them against relative ones, so the ignored set never matched and the test passed
+with the bug still in place. Only after checking that the test fails when
+`results/crippen_provenance.json` is removed did it become a check rather than a
+decoration.

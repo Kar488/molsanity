@@ -9,6 +9,7 @@ every other figure in the same run is fine.
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -1619,3 +1620,67 @@ def test_the_revision_tag_check_detects_a_tag_that_predates_the_results():
         assert "not" in branch and "draft" in branch, (
             "with the tag stale, the availability section must say the tag is "
             "not the state behind the numbers and that this copy is a draft")
+
+
+
+def test_no_generator_input_lives_under_a_gitignored_path():
+    """Everything the macro generator reads has to be in the repository.
+
+    Building the release tag in a clean clone failed on an undefined
+    \\dirArmResidual: make_tables.py read four values from
+    data/CrippenLogP/provenance.json, data/ is gitignored because it holds
+    caches that are rebuilt rather than shipped, and the clone therefore had no
+    file to read. The working tree had one, so nothing in the suite noticed.
+
+    Checking macro names used against macro names emitted does not catch this,
+    because the prose that uses them sits inside conditionals that are false
+    when the input is missing, and plenty of legitimate macros are only ever
+    expanded under a true flag. The precise statement is the one below: a path
+    the generator opens must not be ignored.
+    """
+    root = Path(__file__).resolve().parents[1]
+    gen = root / "paper" / "figs" / "make_tables.py"
+    src = gen.read_text(encoding="utf-8")
+
+    # Each literal D.REPO / "a" / "b" expression, with the position it sits at,
+    # so an excuse can be tied to the same code site rather than to any file in
+    # results/ that happens to share a name.
+    found = []
+    for m in re.finditer(r'D\.REPO((?:\s*/\s*"[^"]+")+)', src):
+        parts = re.findall(r'"([^"]+)"', m.group(1))
+        found.append((m.start(), parts, root.joinpath(*parts)))
+
+    assert found, "no generator inputs found; the pattern this test scans for changed"
+
+    existing = [(pos, parts, q) for pos, parts, q in found if q.exists()]
+    if not existing:
+        pytest.skip("no generator inputs present in this checkout")
+
+    # Relative paths in, relative paths out. Passing absolute paths makes git
+    # echo absolute paths, and comparing those against relative ones silently
+    # matches nothing, which is how the first version of this test passed with
+    # the bug still present.
+    rels = [str(q.relative_to(root)) for _, _, q in existing]
+    proc = subprocess.run(
+        ["git", "check-ignore", "--no-index", *rels],
+        cwd=root, capture_output=True, text=True)
+    ignored = {line.strip() for line in proc.stdout.splitlines() if line.strip()}
+    assert ignored or proc.returncode == 1, (
+        f"git check-ignore failed: {proc.stderr.strip()[:200]}")
+
+    unexcused = []
+    for pos, parts, q in existing:
+        rel = str(q.relative_to(root))
+        if rel not in ignored:
+            continue
+        # Excused only when the SAME code site prefers a tracked path first:
+        # the generator reads results/<name> and falls back to the ignored one.
+        window = src[max(0, pos - 500):pos]
+        alts = re.findall(r'D\.REPO\s*/\s*"results"\s*/\s*"([^"]+)"', window)
+        if not any((root / "results" / a).exists() for a in alts):
+            unexcused.append(rel)
+
+    assert not unexcused, (
+        "the macro generator reads these paths, git ignores them, and no "
+        "tracked alternative is read first at the same place in the code, so "
+        "a clean checkout cannot build the manuscript: " + ", ".join(unexcused))

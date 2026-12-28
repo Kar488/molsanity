@@ -2931,7 +2931,14 @@ def macros():
             # more than an order of magnitude, and conflating them in the prose
             # understates the relabelling by that factor.
             add("dirNAudited", max((c.n_molecules for c in dcells), default=0))
-            _prov = D.REPO / "data" / "CrippenLogP" / "provenance.json"
+            # results/ first, data/ second. data/ is gitignored, so a clean
+            # checkout of the release tag has only the tracked copy; building
+            # the Supporting Information from the tag failed on an undefined
+            # \dirArmResidual before this fallback existed.
+            _prov = D.REPO / "results" / "crippen_provenance.json"
+            if not _prov.exists():
+                _prov = D.REPO / "data" / "CrippenLogP" / "provenance.json"
+            add_flag("HasDirArmProvenance", _prov.exists())
             if _prov.exists():
                 import json as _json
                 _p = _json.loads(_prov.read_text())

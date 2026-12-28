@@ -58,12 +58,22 @@ explainable AI; feature attribution; graph neural networks; molecular property p
 Enter them one at a time if the form takes them as separate tags; the
 semicolons are only a separator here.
 
-## 5. Funder Information
+## 5. Funder Information — leave it empty
 
-The validator raises "Missing Funder information" until this section exists,
-even when there is no funder. State it rather than leaving it empty:
+The validator raises "Missing Funder information" when no funder is listed.
+It cannot be satisfied for this paper: the field is a lookup against a funder
+registry, so there is no entry for "none" and typing it returns no options.
 
-This research received no external funding.
+Cancel the dialog and leave the warning standing. It is a warning, not an
+error, and a deposit posts with warnings outstanding. Do not list an
+institution in place of a funder: La Trobe did not fund this work, and naming
+it there would assert a grant that does not exist.
+
+The funding position is already stated in the manuscript itself, under
+Funding and Competing Interests, so a reader is not left guessing:
+
+This research received no external funding and the authors declare no
+competing financial interests.
 
 ## 6. Data Availability Statement — REPLACE
 

@@ -2430,9 +2430,12 @@ def test_the_deposit_sheets_answer_the_validator_warnings():
 
         assert "## 4. Keywords" in txt, f"paper/{name} has no keywords section"
         assert "explainable AI" in txt, f"paper/{name} lists no keywords"
-        assert "Funder Information" in txt, (
-            f"paper/{name} has no funder section, which the validator wants "
-            f"even when there is no funder")
+        # The funder field is a registry lookup with no "none" entry, so the
+        # warning cannot be cleared. The sheet must say to leave it, and must
+        # not suggest naming an institution in place of a funder.
+        assert "Funder Information" in txt, f"paper/{name} omits the funder"
+        assert "leave the warning" in txt, (
+            f"paper/{name} still implies the funder warning can be cleared")
 
         caps = txt[txt.index("### Supplement captions"):]
         assert caps.count("*Caption title:*") == 5, (

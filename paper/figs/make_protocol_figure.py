@@ -38,6 +38,37 @@ use_style()
 
 DATASET, BACKBONE = "Benzene", "GINE"
 CKPT = REPO / "artifacts/checkpoints/Benzene/gine_bafb5479d3defc8a.pt"
+
+
+def _reliance_threshold() -> float:
+    """The gate's own pass threshold, read from the module that applies it."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "_vg_protocol", REPO / "scripts" / "validity_gate.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return float(mod.RELIANCE_THRESHOLD)
+
+
+def _blind_floor(dataset: str):
+    """The measured model-blind floor for this benchmark, and its threshold.
+
+    Both come from results/baseline_floor.json, which records the threshold it
+    applied alongside the scores, so the figure cannot drift from the sweep.
+    """
+    path = REPO / "results" / "baseline_floor.json"
+    if not path.exists():
+        return None, None
+    blob = json.loads(path.read_text(encoding="utf-8"))
+    cut = blob.get("answered_by_baseline_threshold")
+    for row in blob.get("datasets", []):
+        if row.get("dataset") == dataset:
+            return row.get("best_baseline_auroc"), cut
+    return None, cut
+
+
+RELIANCE_THRESHOLD = _reliance_threshold()
+BLIND_BEST_AUROC, BLIND_ANSWERED_AUROC = _blind_floor(DATASET)
 #: More atoms than this cannot be drawn legibly at the width of one panel.
 MAX_ATOMS = 16
 #: An unsure model that ignores the labels is a different and weaker claim.
@@ -75,24 +106,32 @@ def _nz(x: float) -> str:
 
 
 def occlusion(model, g, key):
+    """The model-reliance check, computed by the audit's own function.
+
+    This used to zero node features here and compare the two drops directly.
+    That is close to what the audit does but not the same thing: the audit
+    calls ``molsanity.audit.rationale.rationale_use``, which returns
+
+        reliance = delta_gt / (|delta_gt| + |delta_complement|)
+
+    and passes a molecule at ``reliance > RELIANCE_THRESHOLD``. Comparing the
+    raw drops agrees with that only while both are positive and diverges when
+    either is negative, so an illustration built on the local version could
+    show a verdict the audit would not give. A figure that explains the
+    protocol has to run the protocol.
+    """
+    from molsanity.audit.rationale import rationale_use
+
     batch = torch.zeros(g.num_nodes, dtype=torch.long)
-
-    def prob(mask_idx):
-        x = g.x.clone()
-        if len(mask_idx):
-            x[list(mask_idx)] = 0
-        with torch.no_grad():
-            return torch.softmax(
-                model(x, g.edge_index, g.edge_attr, batch), -1)[0]
-
-    base = prob([])
+    with torch.no_grad():
+        base = torch.softmax(
+            model(g.x, g.edge_index, g.edge_attr, batch), -1)[0]
     cls = int(base.argmax())
-    b = float(base[cls])
-    key_idx = np.where(key > 0)[0]
-    rest_idx = np.where(key == 0)[0]
-    return (cls, b,
-            b - float(prob(key_idx)[cls]),
-            b - float(prob(rest_idx)[cls]))
+    conf = float(base[cls])
+
+    use = rationale_use(model, g, np.asarray(key, dtype=np.float32), cls,
+                        task="graph-classification")
+    return (cls, conf, use)
 
 
 def choose():
@@ -136,7 +175,7 @@ def choose():
             continue
         if g.num_nodes > MAX_ATOMS:
             continue
-        cls, conf, key_drop, rest_drop = occlusion(model, g, key)
+        cls, conf, use = occlusion(model, g, key)
         if cls != int(g.y) or conf < CONF_FLOOR:
             continue
         frac = float(key.sum()) / int(g.num_nodes)
@@ -144,7 +183,10 @@ def choose():
         # Ties break on the earlier index, so the choice is deterministic.
         if best is None or distance < best["distance"]:
             best = {"index": i, "confidence": conf, "predicted_class": cls,
-                    "key_drop": key_drop, "rest_drop": rest_drop,
+                    "delta_gt": float(use["delta_gt"]),
+                    "delta_complement": float(use["delta_complement"]),
+                    "reliance": float(use["reliance"]),
+                    "uses_rationale": bool(use["uses_rationale"]),
                     "n_atoms": int(g.num_nodes),
                     "n_labelled": int(key.sum()),
                     "labelled_fraction": frac,
@@ -189,6 +231,12 @@ def main() -> int:
     best["ring_matches_key"] = sorted(blind) == sorted(key)
     best["jaccard_blind_key"] = (len(blind & key) / len(blind | key)
                                  if (blind | key) else None)
+    # Check 4 is a benchmark-level measurement, not a per-molecule one: the
+    # ring overlap above is what the drawing shows, while the verdict comes
+    # from the sweep's score on the whole key.
+    best["blind_best_auroc"] = BLIND_BEST_AUROC
+    best["blind_answered_threshold"] = BLIND_ANSWERED_AUROC
+    best["reliance_threshold"] = RELIANCE_THRESHOLD
 
     tmp = Path("/tmp/claude-0/s/406924990131/scratchpad")
     tmp.mkdir(parents=True, exist_ok=True)
@@ -242,22 +290,39 @@ def main() -> int:
 
     labels = [
         f"mask present, {best['n_labelled']} of {best['n_atoms']} atoms",
-        f"{100 * best['n_labelled'] / best['n_atoms']:.0f}% of atoms labelled",
-        f"removing them {best['key_drop']:+.2f},\n"
-        f"removing the rest {_nz(best['rest_drop'])}",
-        ("selects the same atoms"
-         if best["ring_matches_key"] else
-         f"overlap {best['jaccard_blind_key']:.2f} with the label"),
+        f"{100 * best['n_labelled'] / best['n_atoms']:.0f}% of atoms labelled\n"
+        f"(benchmark median "
+        f"{100 * best['benchmark_median_fraction']:.0f}%)",
+        f"reliance {best['reliance']:+.2f}\n"
+        f"(threshold {RELIANCE_THRESHOLD:+.2f})",
+        (f"best blind rule {best['blind_best_auroc']:.3f} AUROC"
+         if best.get("blind_best_auroc") is not None
+         else "no blind rule measured"),
     ]
-    # Each verdict is computed from the measurement above it, at the same
-    # thresholds the analysis uses elsewhere: a label over half the molecule
-    # does not resolve, and a blind rule that reproduces the label leaves
-    # nothing for an attributor comparison to measure.
+    # Each verdict is the audit's own, or absent.
+    #
+    # Checks 1 and 3 have thresholds in the code: rationale_use returns NaN for
+    # a mask that covers none or all of the molecule, and the gate passes a
+    # molecule at reliance > RELIANCE_THRESHOLD. Those are read from the
+    # modules rather than written here.
+    #
+    # Check 2 has no threshold anywhere in the analysis. The taxonomy records
+    # labelled_fraction as a measurement and nothing compares it to a cut. An
+    # earlier version of this figure invented "under half the molecule passes",
+    # which put a verdict on the illustration that the protocol does not issue.
+    # The fraction is now shown against the benchmark median with no verdict.
+    #
+    # Check 4 is the model-blind floor, reported as the AUROC the best blind
+    # rule reaches on these labels. The verdict is whether it is distinguishable
+    # from chance by the sweep's own reading, not whether one hand-picked rule
+    # happens to select the same atoms.
+    _blind = best.get("blind_best_auroc")
     verdicts = [
         "pass" if 0 < best["n_labelled"] < best["n_atoms"] else "fail",
-        "pass" if best["labelled_fraction"] < 0.5 else "fail",
-        "pass" if best["key_drop"] > best["rest_drop"] else "fail",
-        "fail" if best["ring_matches_key"] else "pass",
+        "reported",
+        "pass" if best["reliance"] > RELIANCE_THRESHOLD else "fail",
+        ("fail" if (_blind is not None and _blind > BLIND_ANSWERED_AUROC)
+         else "pass" if _blind is not None else "not measured"),
     ]
     for i, (text, v) in enumerate(zip(labels, verdicts)):
         cx = X0 + i * STEP + COL_W / 2
@@ -265,7 +330,9 @@ def main() -> int:
                  color=INK, linespacing=1.5)
         fig.text(cx, 0.030, v, ha="center", va="top", fontsize=6.6,
                  fontweight="bold",
-                 color="#0072B2" if v == "pass" else "#D55E00")
+                 color=("#0072B2" if v == "pass"
+                        else MUTED if v in ("reported", "not measured")
+                        else "#D55E00"))
 
     for i in range(3):
         x = X0 + i * STEP + COL_W + 0.006

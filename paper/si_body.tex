@@ -2025,27 +2025,58 @@ We score \edgeNGraphs{} molecules of its held-out partition on
 after projection, on checkpoints whose training partition is recoverable from
 the hash in the file name.
 
-The result is that projection costs something, and on a minority of cells it
-costs the sign. \edgeNCrossPooled{} of \edgeNCells{} cells are above chance on
-bonds and at or below chance on atoms. The attributors this happens to are
-\edgeCrossAttributors{}.
+Two comparisons are available here and they answer different questions. One is
+the bond score against the atom score obtained by projecting it, which is what
+projection costs. The other is the projected atom score against an atom score
+computed directly, which is whether projection is the best way to get an atom
+score at all. Both sides of the second comparison are atom scores, so it carries
+no information about bonds against atoms. An earlier version of this section
+reported the second as though it were the first.
 
-The statistic that number is computed from matters more than the number. An
+Taking the first comparison, projection changes little.
+\ifHasEdgeBondToAtom
+\edgeNBondToAtomPooled{} of \edgeNCells{} cells are above chance on bonds and at
+or below chance on the atoms those bond scores project onto, and the count is
+the same, \edgeNBondToAtomPerMolecule{} of \edgeNCells{}, when the statistic is
+computed inside each molecule instead of over pooled bonds. The cell is
+\edgeBondToAtomCell{}, at \edgeBondToAtomBond{} on bonds against
+\edgeBondToAtomProj{} on projected atoms pooled, and
+\edgeBondToAtomBondPerMol{} against \edgeBondToAtomProjPerMol{} per molecule.
+\ifEdgeBondToAtomSpansChance
+Its molecule-resampled interval on the projected side is
+$[\edgeBondToAtomProjCiLo{}, \edgeBondToAtomProjCiHi{}]$, which contains
+$0.5$. One crossing out of \edgeNCells{}, whose interval contains chance, does
+not establish that projection reverses the reading, and we make no such claim.
+\else
+Its molecule-resampled interval on the projected side is
+$[\edgeBondToAtomProjCiLo{}, \edgeBondToAtomProjCiHi{}]$.
+\fi
+\else
+No cell is above chance on bonds and at or below chance on projected atoms.
+\fi
+
+The second comparison is a real result and is reported as its own. Scoring atoms
+directly beats projecting bond scores onto them on
+\edgeNNativeOverProjPooled{} of \edgeNCells{} cells pooled and
+\edgeNNativeOverProjPerMolecule{} of \edgeNCells{} per molecule, where the
+native atom score is above chance and the projected one is at or below it. The
+attributors this happens to are \edgeNativeOverProjAttributors{}. This says that
+projection is a lossy way to reach an atom score on this benchmark, not that
+bond-level attribution is better or worse than atom-level attribution.
+
+The statistic either count is computed from matters independently of both. An
 AUROC taken over every bond of every molecule at once ranks a bond in one
 molecule against a bond in another, which depends on how an attributor scales
-its scores between graphs as much as on whether it found the right bonds, and
-it makes the bond rather than the molecule look like the sampling unit. Ranking
+its scores between graphs as much as on whether it found the right bonds, and it
+makes the bond rather than the molecule look like the sampling unit. Ranking
 within each molecule and summarising over molecules asks the question the audit
 is about, and resampling molecules gives an interval that respects the
-dependence between bonds of the same graph.
-
-Computed that way the finding holds and is slightly stronger:
-\edgeNCrossPerMolecule{} of \edgeNCells{} cells cross. So the conclusion does
-not rest on the choice of unit.
-\ifHasEdgeSignFlip{} One cell does rest on it, and it is worth naming because of
-what it shows. \edgeFlipCell{} scores \edgeFlipPooled{} pooled, above chance,
-and \edgeFlipPerMol{} per molecule, below it. Its molecule-resampled interval
-is $[\edgeFlipCiLo{}, \edgeFlipCiHi{}]$, which spans almost the whole range: that
+dependence between bonds of the same graph. Both counts above are reported both
+ways for that reason.
+\ifHasEdgeSignFlip{} One cell's sign does depend on the unit, and it is worth
+naming. \edgeFlipCell{} scores \edgeFlipPooled{} pooled, above chance, and
+\edgeFlipPerMol{} per molecule, below it. Its molecule-resampled interval is
+$[\edgeFlipCiLo{}, \edgeFlipCiHi{}]$, which spans almost the whole range: that
 cell supports no claim in either direction, and the pooled form concealed this
 by reporting one number with no spread.\fi{}
 

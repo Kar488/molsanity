@@ -836,10 +836,25 @@ def macros():
             f"{100 * _PE['benchmark_median_fraction']:.0f}")
         add("pexNMasked", f"{_PE['n_molecules_with_a_usable_mask']:,}")
         add("pexConfidence", f"{_PE['confidence']:.3f}")
-        add("pexKeyDrop", f"{_PE['key_drop']:+.2f}")
-        add("pexRestDrop",
-            "0.00" if abs(_PE["rest_drop"]) < 0.005
-            else f"{_PE['rest_drop']:+.2f}")
+        # The audit's own quantities, not a local recomputation. key_drop and
+        # rest_drop came from an occlusion written inside the figure script and
+        # compared directly; the gate passes a molecule on
+        # reliance = delta_gt / (|delta_gt| + |delta_complement|) against its
+        # own threshold, so those are what the caption now quotes.
+        add("pexDeltaGt", f"{_PE['delta_gt']:+.2f}")
+        add("pexDeltaRest",
+            "0.00" if abs(_PE["delta_complement"]) < 0.005
+            else f"{_PE['delta_complement']:+.2f}")
+        add("pexReliance", f"{_PE['reliance']:+.2f}")
+        add("pexRelianceThreshold", f"{_PE['reliance_threshold']:+.2f}")
+        add_flag("PexUsesRationale", bool(_PE["uses_rationale"]))
+        if _PE.get("blind_best_auroc") is not None:
+            add("pexBlindAuroc", f"{_PE['blind_best_auroc']:.3f}")
+            add("pexBlindThreshold", f"{_PE['blind_answered_threshold']:.2f}")
+            add_flag("PexBlindAnswers",
+                     _PE["blind_best_auroc"] > _PE["blind_answered_threshold"])
+        else:
+            add_flag("PexBlindAnswers", False)
         add("pexRingAtoms", str(_PE["n_ring_atoms"]))
         add_flag("PexRingMatchesKey", bool(_PE["ring_matches_key"]))
         if _PE.get("jaccard_blind_key") is not None:
@@ -1081,6 +1096,51 @@ def macros():
             add("edgeDataset", tex(str(_ED.get("dataset", ""))))
             add("edgeNGraphs", str(_ED.get("n_graphs_scored", 0)))
             add("edgeNCells", str(len(_ec)))
+            # Two different comparisons live here and they were conflated.
+            #
+            # The BOND-TO-ATOM comparison is edge_auroc against
+            # node_auroc_projected: does a result that is above chance when
+            # read on bonds fall below chance once those bond scores are
+            # projected onto atoms. That is the claim the section makes.
+            #
+            # The NATIVE-AGAINST-PROJECTED comparison is node_auroc_native
+            # against node_auroc_projected: two ways of getting an atom score,
+            # one scoring atoms directly and one projecting from bonds. It is a
+            # real finding about the projection, but it says nothing about
+            # bonds against atoms, because both sides are atom scores.
+            #
+            # The published counts (6 pooled, 7 per molecule) were the second
+            # comparison presented as the first. The first is 1 either way.
+            _bond_pool = [c for c in _with_pm
+                          if c.get("edge_auroc") is not None
+                          and c.get("node_auroc_projected") is not None
+                          and c["edge_auroc"] > 0.5 >= c["node_auroc_projected"]]
+            _bond_perm = [c for c in _with_pm
+                          if (c.get("edge_per_molecule") or {}).get("median")
+                          is not None
+                          and c["edge_per_molecule"]["median"] > 0.5
+                          >= c["node_per_molecule_projected"]["median"]]
+            add("edgeNBondToAtomPooled", str(len(_bond_pool)))
+            add("edgeNBondToAtomPerMolecule", str(len(_bond_perm)))
+            add_flag("HasEdgeBondToAtom", bool(_bond_pool or _bond_perm))
+            _bt = (_bond_perm or _bond_pool)
+            if _bt:
+                _b = _bt[0]
+                _bp = _b["node_per_molecule_projected"]
+                add("edgeBondToAtomCell",
+                    tex(_b["backbone"]) + " with "
+                    + tex(SHORT.get(_b["attributor"], _b["attributor"])))
+                add("edgeBondToAtomBond", f"{_b['edge_auroc']:.3f}")
+                add("edgeBondToAtomProj", f"{_b['node_auroc_projected']:.3f}")
+                add("edgeBondToAtomBondPerMol",
+                    f"{_b['edge_per_molecule']['median']:.3f}")
+                add("edgeBondToAtomProjPerMol", f"{_bp['median']:.3f}")
+                add("edgeBondToAtomProjCiLo", f"{_bp['ci_lo']:.3f}")
+                add("edgeBondToAtomProjCiHi", f"{_bp['ci_hi']:.3f}")
+                # Whether that single crossing survives its own interval is the
+                # whole weight of the claim, so it is tested rather than shown.
+                add_flag("EdgeBondToAtomSpansChance",
+                         _bp["ci_lo"] <= 0.5 <= _bp["ci_hi"])
             _cross_pool = sum(
                 1 for c in _with_pm
                 if c.get("node_auroc_native") is not None
@@ -1090,13 +1150,13 @@ def macros():
                 1 for c in _with_pm
                 if c["node_per_molecule_native"]["median"] > 0.5
                 >= c["node_per_molecule_projected"]["median"])
-            add("edgeNCrossPooled", str(_cross_pool))
-            add("edgeNCrossPerMolecule", str(_cross_perm))
+            add("edgeNNativeOverProjPooled", str(_cross_pool))
+            add("edgeNNativeOverProjPerMolecule", str(_cross_perm))
             _cross_attrs = sorted({
                 c["attributor"] for c in _with_pm
                 if c["node_per_molecule_native"]["median"] > 0.5
                 >= c["node_per_molecule_projected"]["median"]})
-            add("edgeCrossAttributors",
+            add("edgeNativeOverProjAttributors",
                 _andlist([tex(SHORT.get(a, a)) for a in _cross_attrs]))
             # The cell whose sign changes between the two readings is the point
             # of the exercise, so it is named rather than counted.

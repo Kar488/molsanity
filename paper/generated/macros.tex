@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{15}
 \newcommand{\archiveArmsNotInTag}{\texttt{attention}, \texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{mmp\_shift}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{357}
+\newcommand{\archiveNCommitsSinceTag}{358}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -32,8 +32,7 @@
 \newcommand{\revisionNArmsNotInTag}{0}
 \newcommand{\revisionArmsNotInTag}{}
 \newif\ifHasRevisionCommitsSinceTag
-\HasRevisionCommitsSinceTagtrue
-\newcommand{\revisionNCommitsSinceTag}{1}
+\HasRevisionCommitsSinceTagfalse
 \newif\ifHasRevisionTagStale
 \HasRevisionTagStalefalse
 \newcommand{\revisionNStalePaths}{0}
@@ -177,8 +176,16 @@
 \newcommand{\pexMedianPct}{32}
 \newcommand{\pexNMasked}{500}
 \newcommand{\pexConfidence}{0.998}
-\newcommand{\pexKeyDrop}{+0.97}
-\newcommand{\pexRestDrop}{0.00}
+\newcommand{\pexDeltaGt}{+0.97}
+\newcommand{\pexDeltaRest}{0.00}
+\newcommand{\pexReliance}{+1.00}
+\newcommand{\pexRelianceThreshold}{+0.50}
+\newif\ifPexUsesRationale
+\PexUsesRationaletrue
+\newcommand{\pexBlindAuroc}{0.803}
+\newcommand{\pexBlindThreshold}{0.70}
+\newif\ifPexBlindAnswers
+\PexBlindAnswerstrue
 \newcommand{\pexRingAtoms}{6}
 \newif\ifPexRingMatchesKey
 \PexRingMatchesKeytrue
@@ -275,9 +282,22 @@
 \newcommand{\edgeDataset}{SynthMotifs}
 \newcommand{\edgeNGraphs}{100}
 \newcommand{\edgeNCells}{25}
-\newcommand{\edgeNCrossPooled}{6}
-\newcommand{\edgeNCrossPerMolecule}{7}
-\newcommand{\edgeCrossAttributors}{GNNExpl. and IG}
+\newcommand{\edgeNBondToAtomPooled}{1}
+\newcommand{\edgeNBondToAtomPerMolecule}{1}
+\newif\ifHasEdgeBondToAtom
+\HasEdgeBondToAtomtrue
+\newcommand{\edgeBondToAtomCell}{MPNN with IG}
+\newcommand{\edgeBondToAtomBond}{0.623}
+\newcommand{\edgeBondToAtomProj}{0.478}
+\newcommand{\edgeBondToAtomBondPerMol}{0.611}
+\newcommand{\edgeBondToAtomProjPerMol}{0.474}
+\newcommand{\edgeBondToAtomProjCiLo}{0.370}
+\newcommand{\edgeBondToAtomProjCiHi}{0.556}
+\newif\ifEdgeBondToAtomSpansChance
+\EdgeBondToAtomSpansChancetrue
+\newcommand{\edgeNNativeOverProjPooled}{6}
+\newcommand{\edgeNNativeOverProjPerMolecule}{7}
+\newcommand{\edgeNativeOverProjAttributors}{GNNExpl. and IG}
 \newif\ifHasEdgeSignFlip
 \HasEdgeSignFliptrue
 \newcommand{\edgeFlipCell}{GAT with IG}

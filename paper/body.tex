@@ -192,9 +192,12 @@ recovered, against each molecule's own constant-sign null
 (\siref{sec:direction}).\ifHasEdgePerMolecule{} Every answer key in this study
 labels atoms, so bond-level attributions are projected before they are scored,
 and on the one benchmark whose key can be regenerated over bonds we measure what
-that projection costs: \edgeNCrossPooled{} of \edgeNCells{} cells are above
-chance on bonds and at or below chance on atoms, and the finding holds when the
-statistic is computed inside each molecule rather than over pooled bonds
+that projection costs: \edgeNBondToAtomPooled{} of \edgeNCells{} cells are above
+chance on bonds and at or below chance on the atoms those scores project onto,
+whether the statistic is computed over pooled bonds or inside each molecule, and
+that one cell's interval spans chance, so projection changes the reading on
+almost nothing. Scoring atoms directly rather than by projection is the
+difference that does show, on \edgeNNativeOverProjPooled{} cells
 (\siref{sec:edgeunit}).\fi{} Where no ground truth exists at all, we ask what can
 still be checked without one and test the resulting detector on planted
 rationales (\S\ref{sec:abstention}, \siref{sec:transfer}).
@@ -1131,20 +1134,27 @@ the hash in its file name. It is chosen by a stated rule rather than by eye:
 among molecules small enough to draw that the model predicts correctly and
 confidently, the one whose labelled fraction is closest to the median over the
 \pexNMasked{} molecules of this benchmark that carry a usable mask.
-Check~1 passes, since \pexLabelled{} of \pexAtoms{} atoms are labelled.
-Check~2 passes, since \pexLabelledPct{}\% of the molecule is labelled against a
-benchmark median of \pexMedianPct{}\%, so the label still singles atoms out.
-Check~3 passes, and clearly: the model predicts this molecule at
-\pexConfidence{} confidence, occluding the labelled atoms costs
-\pexKeyDrop{} of that, and occluding every other atom costs \pexRestDrop{}. The
-labels describe what this model reads.
-Check~4 fails. \ifPexRingMatchesKey A rule that asks only whether an atom lies
-in a ring selects exactly the same \pexRingAtoms{} atoms\else A rule that asks
-only whether an atom lies in a ring overlaps the label at
-\pexBlindOverlap{}\fi{}, without consulting the model at all. A benchmark in
-that position can still ask whether an attributor is faithful to a model, and
-it cannot rank attributors against each other, because the ranking is available
-without any of them.}
+Check~1 passes: \pexLabelled{} of \pexAtoms{} atoms are labelled, so the mask
+is a proper subset and a per-atom score is defined.
+Check~2 is reported rather than judged. \pexLabelledPct{}\% of this molecule is
+labelled against a benchmark median of \pexMedianPct{}\%, which says how
+coarse the label is; no threshold anywhere in the analysis turns that number
+into a verdict, so none is drawn here.
+Check~3 passes. The model predicts this molecule at \pexConfidence{}
+confidence; removing the labelled atoms moves the predicted probability by
+\pexDeltaGt{} and removing every other atom by \pexDeltaRest{}, giving a
+reliance of \pexReliance{} against the gate's threshold of
+\pexRelianceThreshold{}. This is the audit's own quantity, computed by the same
+function the sweep calls, not a comparison of the two drops: those agree only
+while both are positive. The labels describe what this model reads.
+Check~4 fails. The best rule that never consults the model scores
+\pexBlindAuroc{} AUROC on these labels, above the \pexBlindThreshold{} at which
+the sweep treats a key as already answered; \ifPexRingMatchesKey the drawing
+shows why, since asking only whether an atom lies in a ring selects exactly the
+same \pexRingAtoms{} atoms\else the drawing shows a ring rule overlapping the
+label at \pexBlindOverlap{}\fi{}. A benchmark in that position can still ask
+whether an attributor is faithful to a model, and it cannot rank attributors
+against each other, because the ranking is available without any of them.}
 \label{fig:protocol}
 \end{figure*}
 

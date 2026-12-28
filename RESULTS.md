@@ -2475,3 +2475,60 @@ Recovering the remainder needs the training manifests re-emitted, which means
 re-running training rather than re-reading artifacts. The manuscript states the
 counts in the reproducibility section rather than describing the released
 weights as reusable without qualification.
+
+### Correction: the bond-to-atom crossing count was the wrong comparison 2026-12-28
+
+The Supporting Information reported that 6 of 25 cells pooled, and 7 of 25 per
+molecule, go from above chance when scored on bonds to below chance when scored
+on atoms. Both counts were computed from `node_auroc_native` against
+`node_auroc_projected`. Those are two atom scores: one obtained by scoring atoms
+directly, one by projecting bond scores onto atoms. Neither count touched
+`edge_auroc`, so neither was a bond-to-atom comparison at all.
+
+Recomputed correctly, as `edge_auroc` against `node_auroc_projected`:
+
+| comparison | pooled | per molecule |
+|---|---|---|
+| bond above chance, projected atom at or below (the claim made) | 1/25 | 1/25 |
+| native atom above chance, projected atom at or below (what was computed) | 6/25 | 7/25 |
+
+The single crossing cell is MPNN with Integrated Gradients: 0.623 on bonds
+against 0.478 on projected atoms pooled, and 0.611 against 0.474 per molecule.
+Its molecule-resampled interval on the projected side is [0.370, 0.556], which
+contains 0.5. One crossing out of 25, whose interval contains chance, does not
+establish that projection reverses the reading, and the manuscript no longer
+says it does.
+
+The native-against-projected result is kept and reported as its own finding,
+correctly labelled: scoring atoms directly beats projecting bond scores onto
+them on 6 cells pooled and 7 per molecule. That is a statement about the
+projection, not about bonds against atoms.
+
+`tests/test_paper_checks.py::test_the_bond_to_atom_count_compares_bonds_with_atoms`
+recomputes both counts from the artifact and fails if a macro is computed from
+two atom scores again. It was checked by restoring the original expression and
+confirming it reproduces 6 and fails.
+
+### Correction: the protocol illustration did not run the protocol 2026-12-28
+
+The figure explaining the four-part suitability protocol had two faults.
+
+It computed its own occlusion, zeroing node features and passing a molecule when
+the labelled-atom drop exceeded the rest-of-molecule drop. The audit calls
+`molsanity.audit.rationale.rationale_use` and passes at
+`reliance = delta_gt / (|delta_gt| + |delta_complement|)` above
+`validity_gate.RELIANCE_THRESHOLD`. The two agree only while both drops are
+positive. On the drawn molecule `delta_complement` is negative (-0.0005), which
+is exactly the regime where they can diverge; here they agree, but the figure
+could have shown a verdict the audit would not give. It now calls the audit
+function.
+
+It also marked check 2 pass or fail at "under half the molecule is labelled".
+No threshold on labelled fraction exists in the analysis: the taxonomy records
+it as a measurement. That verdict was invented for the figure and is removed;
+the fraction is now shown against the benchmark median with no verdict.
+
+Check 4's verdict was a binary "does a ring rule select the same atoms". It is
+now the measured model-blind floor, 0.803 AUROC against the sweep's own 0.70
+threshold, so the illustration fails that check for the same reason and by the
+same number as the analysis does.

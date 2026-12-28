@@ -1729,3 +1729,136 @@ def test_recovered_checkpoint_keys_hold_no_contradiction():
         assert "split" not in r and "seed" not in r, (
             f"{r.get('checkpoint')} is reported as undetermined but carries "
             f"an assignment anyway")
+
+
+def test_the_bond_to_atom_count_compares_bonds_with_atoms():
+    """The bond-to-atom crossing must be computed from the bond score.
+
+    The published version reported 6 pooled and 7 per-molecule cells as going
+    "above chance on bonds and below chance on atoms". Both counts compared
+    node_auroc_native with node_auroc_projected -- two atom scores -- and never
+    touched edge_auroc. The true bond-to-atom count is 1 either way, and that
+    cell's interval contains chance.
+
+    Two atom scores can never answer a question about bonds against atoms, so
+    this pins the comparison each macro is computed from.
+    """
+    root = Path(__file__).resolve().parents[1]
+    art = root / "results" / "edge_attribution.json"
+    if not art.exists():
+        pytest.skip("the edge arm has not been run")
+
+    import json as _json
+    cells = _json.loads(art.read_text())["cells"]
+
+    usable = [c for c in cells
+              if c.get("edge_auroc") is not None
+              and c.get("node_auroc_projected") is not None
+              and (c.get("node_per_molecule_projected") or {}).get("median")
+              is not None
+              and (c.get("edge_per_molecule") or {}).get("median") is not None]
+    assert usable, "no cell carries both a bond score and a projected atom score"
+
+    bond_pool = [c for c in usable
+                 if c["edge_auroc"] > 0.5 >= c["node_auroc_projected"]]
+    bond_perm = [c for c in usable
+                 if c["edge_per_molecule"]["median"] > 0.5
+                 >= c["node_per_molecule_projected"]["median"]]
+
+    macros = (root / "paper" / "generated" / "macros.tex").read_text()
+
+    def macro(name):
+        m = re.search(r"\\newcommand\{\\" + name + r"\}\{([^}]*)\}", macros)
+        return m.group(1) if m else None
+
+    for name, want in (("edgeNBondToAtomPooled", len(bond_pool)),
+                       ("edgeNBondToAtomPerMolecule", len(bond_perm))):
+        got = macro(name)
+        assert got is not None, f"{name} is not emitted"
+        assert got == str(want), (
+            f"{name} is {got} but recomputing it from edge_auroc against "
+            f"node_auroc_projected gives {want}; the macro is probably "
+            f"comparing two atom scores again")
+
+    # The prose must not describe the native-against-projected count as a
+    # statement about bonds. Those macros exist and are legitimate, but the
+    # sentence they sit in has to be about atom scoring, not about bonds.
+    si = (root / "paper" / "si_body.tex").read_text()
+    body = (root / "paper" / "body.tex").read_text()
+    for doc, label in ((si, "si_body.tex"), (body, "body.tex")):
+        for bad in (r"\edgeNCrossPooled", r"\edgeNCrossPerMolecule"):
+            assert bad not in doc, (
+                f"{label} still uses {bad}, the macro that conflated the two "
+                f"comparisons")
+
+    assert "costs the sign" not in si and "costs the sign" not in body, (
+        "the claim that projection costs the sign rests on one crossing whose "
+        "interval contains chance")
+
+
+def test_the_protocol_illustration_uses_the_audit_criteria():
+    """The figure that explains the protocol must run the protocol.
+
+    Two faults are pinned here, both found by a reader recomputing the figure.
+
+    The illustration used to zero node features itself and pass a molecule when
+    the labelled-atom drop exceeded the rest-of-molecule drop. The audit passes
+    on ``reliance = delta_gt / (|delta_gt| + |delta_complement|)`` above
+    ``validity_gate.RELIANCE_THRESHOLD``. The two agree only while both drops
+    are positive, so the figure could show a verdict the audit would not give.
+
+    It also marked check 2 pass or fail at "under half the molecule is
+    labelled". No threshold on labelled fraction exists anywhere in the
+    analysis; the taxonomy records it as a measurement. That verdict was
+    invented for the figure.
+    """
+    root = Path(__file__).resolve().parents[1]
+    src = (root / "paper" / "figs" / "make_protocol_figure.py").read_text()
+
+    assert "rationale_use" in src, (
+        "the illustration no longer calls the audit's own reliance function")
+    assert "RELIANCE_THRESHOLD" in src, (
+        "the illustration does not read the gate's threshold")
+    assert re.search(r"labelled_fraction.{0,20}<\s*0\.5", src) is None, (
+        "the illustration is thresholding the labelled fraction again; the "
+        "analysis has no such threshold")
+
+    payload = root / "paper" / "generated" / "protocol_example.json"
+    if not payload.exists():
+        pytest.skip("the protocol example has not been generated")
+
+    import json as _json
+    pe = _json.loads(payload.read_text())
+
+    for field in ("reliance", "reliance_threshold", "delta_gt",
+                  "delta_complement", "uses_rationale"):
+        assert field in pe, f"the example records no {field}"
+
+    # The drawn verdict and the audit's own boolean must agree.
+    assert (pe["reliance"] > pe["reliance_threshold"]) == pe["uses_rationale"], (
+        "the figure's check-3 verdict disagrees with uses_rationale from the "
+        "audit function")
+
+    # The gate's constant, read from the module that applies it.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "_vg_test", root / "scripts" / "validity_gate.py")
+    vg = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(vg)
+    assert pe["reliance_threshold"] == vg.RELIANCE_THRESHOLD, (
+        f"the figure used {pe['reliance_threshold']} but the gate applies "
+        f"{vg.RELIANCE_THRESHOLD}")
+
+    # Check 4's threshold must be the sweep's, not the figure's.
+    floor = root / "results" / "baseline_floor.json"
+    if floor.exists() and pe.get("blind_answered_threshold") is not None:
+        want = _json.loads(floor.read_text())["answered_by_baseline_threshold"]
+        assert pe["blind_answered_threshold"] == want, (
+            f"the figure used {pe['blind_answered_threshold']} but the "
+            f"baseline sweep applies {want}")
+
+    # The caption must not claim a pass on the check that has no threshold.
+    caption = (root / "paper" / "body.tex").read_text()
+    assert r"Check~2 passes" not in caption, (
+        "the caption claims check 2 passes, but no threshold in the analysis "
+        "issues that verdict")

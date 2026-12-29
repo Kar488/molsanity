@@ -1568,10 +1568,11 @@ def test_the_ai_disclosure_describes_what_was_actually_done():
     for phrase, why in (
             ("claude code", "ACS asks which tool was used, by name"),
             ("chatgpt", "the second tool used must be named too"),
-            ("draft and revise text", "the assistant drafted manuscript prose"),
-            ("propose candidate analyses",
+            ("drafted and revised text",
+             "the assistant drafted manuscript prose"),
+            ("proposed candidate analyses",
              "the assistant proposed analyses"),
-            ("takes responsibility for the scientific reasoning",
+            ("remain the authors' responsibility",
              "the authors must accept responsibility"),
     ):
         assert phrase in lowered, f"disclosure is missing {phrase!r}: {why}"
@@ -2407,14 +2408,21 @@ def test_the_ai_disclosure_credits_the_right_author_and_the_corrections():
 
     assert "K.I. defined the research questions" in sec, (
         "the disclosure does not attribute the research questions to K.I.")
-    assert "identified substantive errors" in sec, (
+    assert "requiring corrections where the evidence did not support" in sec, (
         "the disclosure does not say that author review changed the paper")
-    assert "takes responsibility for the scientific reasoning" in sec, (
+    assert "remain the authors' responsibility" in sec, (
         "the disclosure no longer asserts author responsibility")
 
     # No softening of what the assistant did.
-    assert "write and revise most of the analysis and experiment code" in sec
-    assert "execute the experiments" in sec
+    assert "wrote and revised most of the analysis and experiment code" in sec
+    assert "executed the" in sec
+
+    # The correction history belongs in the audit record, not the paper, but
+    # the paper has to say where it is.
+    assert "audit record documents the errors" in sec, (
+        "the disclosure does not point at the correction history")
+    assert "fabricated pass or fail thresholds" not in sec, (
+        "the paper still carries the correction history inline")
 
     # No rhetorical stand-in for a description of tasks.
     assert "used extensively" not in sec, (
@@ -2674,18 +2682,18 @@ def test_the_contributions_and_the_ai_disclosure_do_not_contradict():
         assert need in s, f"the contributions omit: {need}"
 
     # The disclosure must not have been quietly narrowed to fit.
-    for kept in ("write and revise most of the analysis and experiment code",
-                 "propose candidate analyses and candidate readings",
-                 "draft and revise"):
+    for kept in ("wrote and revised most of the analysis and experiment code",
+                 "proposed candidate analyses and candidate readings",
+                 "drafted and revised"):
         assert kept in s, f"the disclosure was softened: {kept}"
 
     # The disclosure must name what the authors did, name the second tool,
     # and say which AI-proposed material is retained and needs ownership.
     for need in ("K.I. defined the research questions",
-                 "ChatGPT, OpenAI",
+                 "ChatGPT (OpenAI)",
                  "drew the Table of Contents graphic",
-                 "originated as assistant proposals",
-                 "cannot be delegated"):
+                 "Material of that origin is retained",
+                 "remain the authors' responsibility"):
         assert need in s, f"the disclosure omits: {need}"
 
     # "used extensively" is a rhetorical phrase, not a description of tasks.
@@ -2700,3 +2708,18 @@ def test_the_toc_graphic_is_recorded_as_an_author_item():
     assert "BLOCKING: the TOC graphic must be redrawn by an author" in s
     for need in ("prohibit", "5.4 pt", "largest gap", "no attribution method"):
         assert need in s, f"the blocking item omits: {need}"
+
+
+def test_the_correction_history_lives_in_the_audit_record():
+    """The paper states limitations; the audit record carries the history.
+
+    The disclosure used to list each coding and experimental error inline,
+    which read as an incident log rather than a disclosure. The list moved to
+    RESULTS.md, so the disclosure's pointer has to resolve to something.
+    """
+    root = Path(__file__).resolve().parents[1]
+    res = (root / "RESULTS.md").read_text()
+    assert "## Errors found in author review, and their corrections" in res
+    for item in ("double-counted", "label to the upstream policy",
+                 "pass and fail thresholds", "1/25"):
+        assert item in res, f"the audit record omits: {item}"

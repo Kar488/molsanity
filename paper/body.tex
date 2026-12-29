@@ -58,7 +58,8 @@ measurable once the labels are gone, which is the situation any deployed model i
 in.
 
 Faithfulness and chemical correctness come apart in a way that is measurable,
-and the gap widens in exactly the setting drug discovery operates in. An attribution can be \emph{faithful}, in
+and they come apart in distribution as readily as under scaffold shift, so
+testing in distribution offers no protection. An attribution can be \emph{faithful}, in
 that the atoms it ranks highest really are the atoms whose feature vectors,
 when masked, move the
 model's output most, and simultaneously \emph{wrong}, in that those atoms are
@@ -898,9 +899,10 @@ and axes on which the audit found nothing, which we report at the same length as
 the ones where it did.
 Supplementary notes and the summary tables behind these sections are
 the Supporting Information
-(\texttt{Additional\_file\_1.pdf}); the complete per-cell audit matrix every
-figure and quoted statistic is computed from is
-\texttt{Additional\_file\_2.csv}.
+(\texttt{Additional\_file\_1.pdf}); the per-cell audit matrix of the main
+sweep is \texttt{Additional\_file\_2.csv}. The targeted arms added after that
+sweep write their own artifacts under \texttt{results/} and are not rows of
+it.
 
 \input{generated/tab_regression}
 \input{generated/tab_paired}
@@ -2705,7 +2707,9 @@ command. The sweep is run as
 minutes-long \texttt{configs/smoke.yaml} for a smoke test; neither prompts for
 input. \texttt{make -C paper} then regenerates every figure, table and quoted
 statistic in this manuscript from the results directory and fails the build if
-the prose quotes a macro the current results do not define. Datasets download
+the prose quotes a macro the current results do not define. The one exception
+is the Table of Contents graphic, which is the authors' own artwork, committed
+rather than generated, and checked by the build for format only. Datasets download
 on first use and are checksummed against the committed manifest. No step
 requires credentials, and the credential-gated resources named in
 Section~\nameref{sec:setup} are out of scope and were never accessed.
@@ -2869,8 +2873,9 @@ website.
   objection, and the abstention coverage--reliability analysis
   (\texttt{Additional\_file\_1.pdf}) (PDF)
 \item Per-cell audit matrix, one row per (dataset, backbone, attributor,
-  split, seed) combination: the table every figure and quoted statistic in
-  this manuscript is computed from (\texttt{Additional\_file\_2.csv}) (CSV)
+  split, seed) combination for the main sweep, which is the source of this
+  manuscript's cell-level figures and tables but not an inventory of every
+  experiment reported (\texttt{Additional\_file\_2.csv}) (CSV)
 \item Across-seed mean, standard deviation, minimum and maximum per cell over
   the $\nPooledSeeds{}$ seeds (\texttt{Additional\_file\_3.csv}) (CSV)
 \item Head-to-head benchmark: every audited cell scored on the MolSanity axes
@@ -2896,55 +2901,34 @@ methods it audits rather than reimplementing them, and would not be possible
 without the authors of those packages releasing them openly. Compute for the
 reported sweep was provided by Google Colab.
 
-\paragraph{Generative AI disclosure} Generative AI tools were used in this
-work and their roles are set out here so that readers can judge what was and
-was not done by the authors.
+\paragraph{Generative AI disclosure} K.I. defined the research questions and
+the four-part suitability protocol, directed the experimental design and the
+choice of datasets, backbones and attribution methods, decided which further
+experiments were worth running, wrote the abstract, drew the Table of Contents
+graphic, and assessed the validity of every result before it was reported,
+requiring corrections where the evidence did not support a claim.
 
-K.I. defined the research questions, including the division of the study into
-benchmark suitability, variation in explanation scores across models, and
-reliability assessment without reference labels, and specified the four-part suitability protocol in
-terms of label validity, atom-level specificity, model reliance under feature
-masking, and reproducibility of reference labels by simple structural rules.
-K.I. directed the experimental design, chose which datasets, backbones and
-attribution methods entered the study, decided which further experiments were
-and were not worth running, and set the explanatory framing of the paper. K.I.
-wrote the abstract, revising it over several iterations, and judged the
-scientific validity of every result before it was reported. In the course of
-that review K.I. identified substantive errors, among them a misattributed
-reference for a comparison method, an interaction double-counting fault and a
-label leak in two explainer adapters, an experimental definition that treated
-repeated configurations as independent datasets, an incorrect count of
-sign changes in the bond-to-atom comparison, fabricated pass or fail
-thresholds in a figure, a statement of a benchmark property that was the
-inverse of the correct one, and several claims about reproducibility and
-provenance that the evidence did not support. K.I. required these to be
-corrected and verified the corrections. K.I. also drew the Table of Contents
-graphic.
+An AI coding assistant (Claude Code, Anthropic) wrote and revised most of the
+analysis and experiment code in the released repository, executed the
+experiments, produced the tables and figures from the recorded artifacts,
+assisted with locating and checking literature, proposed candidate analyses
+and candidate readings of results, and drafted and revised text in this
+manuscript and the Supporting Information. It was not used as a source of
+facts or quantities: every value reported here is computed by the released
+code from the committed artifacts (\S\ref{sec:repro}), and no number in the
+text, the figures or the tables was written by hand or supplied by a language
+model. ChatGPT (OpenAI) was used for independent critique of manuscript drafts
+and for guidance on visual design.
 
-An AI coding assistant (Claude Code, Anthropic) was used to write and revise
-most of the analysis and experiment code in the released repository, to
-execute the experiments, to produce the tables and figures from the recorded
-artifacts, to assist with locating and checking literature, to propose
-candidate analyses and candidate readings of results, and to draft and revise
-text in this manuscript and the Supporting Information. It was not used as a
-source of facts or quantities: every value reported here is computed by the
-released code from the committed artifacts (\S\ref{sec:repro}), and no number
-in the text, the figures or the tables was written by hand or supplied by a
-language model. A second general-purpose assistant (ChatGPT, OpenAI) was used
-for independent critique of manuscript drafts and for guidance on visual
-design.
-
-Analyses and candidate interpretations proposed by the coding assistant were
-accepted, modified or rejected by K.I., and material of that kind is retained
-in the paper: the choice of dependence-aware uncertainty intervals for the
-matched-model comparison, the framing of the suitability checks as a
-sequence, and the wording of several results discussions originated as
-assistant proposals before being assessed and revised. K.I. verified each
-against the underlying artifacts and takes responsibility for the scientific
-reasoning as it now stands. The authors are aware that under ACS policy
-substantive scientific reasoning and interpretation are the authors' own
-responsibility and cannot be delegated, and the content of this paper is
-presented on that basis.
+Candidate analyses and interpretations proposed by the assistant were
+accepted, modified or rejected by K.I. Material of that origin is retained,
+including the dependence-aware uncertainty intervals used in the matched-model
+comparison and the sequencing of the suitability checks. K.I. verified each
+against the underlying artifacts. Under ACS policy substantive scientific
+reasoning and interpretation remain the authors' responsibility, and the
+content of this paper is presented on that basis. The repository's audit
+record documents the errors found during author review and their
+corrections.
 
 \section{Corresponding Authors}
 \label{sec:corresponding}

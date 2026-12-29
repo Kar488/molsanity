@@ -2999,3 +2999,32 @@ therefore not be rebuilt from records, and their labels were corrected in
 place with every number left untouched and verified against the committed
 gate artifact. The generators are fixed, so the next run from the records
 produces the corrected text directly.
+
+## Errors found in author review, and their corrections
+
+This is the record the manuscript's generative AI disclosure points at. It is
+kept here rather than in the paper: a reader of the paper needs the material
+limitations, which are stated there and in LIMITATIONS.md, not the correction
+history, which belongs to the audit trail.
+
+Each item was identified by K.I. during review of assistant-produced code,
+results, figures or text, and each was corrected and verified before
+submission.
+
+| What was wrong | How it was corrected |
+| --- | --- |
+| A comparison method was excluded on the basis of the wrong paper | The correct method was obtained, run, and reported; the citation now points at the ICML paper that defines it |
+| An interaction index double-counted contributions | The computation was fixed and the affected cells recomputed, not patched in the text |
+| Two explainer adapters passed the original label to the upstream policy | The label leak was removed and the affected arms rerun |
+| An edge-attribution experiment scored graphs without confirming they were held out | Rerun against the verified held-out partition |
+| 120 configurations were described as independent experiments | Redefined as four datasets by five backbones by six explainers, and the power and uncertainty claims reassessed for shared datasets and models |
+| The bond-to-atom comparison reported 6/25 and 7/25 sign changes | Recomputed as 1/25 on the true bond-to-atom comparison; the stronger phrasing was removed |
+| A figure invented pass and fail thresholds for atom-level specificity | Replaced with the measured quantities shown as continuous values |
+| A benchmark property was stated as the inverse of the correct one, in two places | Corrected: a model-blind benchmark can still rank agreement with its labels, but that ranking cannot establish faithfulness to the model |
+| A checkpoint's training partition was said to be recoverable from the hash in its file name | The claim was removed from the manuscript and, later, from the Supporting Information |
+| The Supporting Information denied that an experiment had been run when its artifact was committed | The fingerprint-split arm is now reported, with the confound the artifact records |
+| Supplementary counts called molecule-model evaluations molecules | Relabelled, with the distinct-molecule count alongside; the numbers themselves were already correct |
+| An abstention signal requiring reference labels was described as available at inference time | Marked as needing labels, and excluded from any recommended rule |
+| The per-cell matrix was described as the source of every figure and statistic | Described as the main sweep, with the later arms named as separate artifacts |
+| Reproduction was described as a single invocation | Corrected: the main sweep is one invocation and the targeted arms are their own |
+| The release tag lagged the revision the manuscript was built from | The tag was moved and the build verified to reproduce from a clean checkout of it |

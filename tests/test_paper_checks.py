@@ -2644,3 +2644,32 @@ def test_reproduction_is_not_described_as_one_invocation():
     assert "Every result in this paper comes from one invocation" not in s, (
         "the pinning paragraph still claims every result is one invocation")
     assert "It is not the whole paper" in s
+
+
+def test_the_contributions_and_the_ai_disclosure_do_not_contradict():
+    """Both statements describe the same work, so they must agree.
+
+    The contributions statement said K.I. implemented the pipeline, produced
+    all figures and tables and wrote the manuscript; the disclosure said the
+    assistant wrote most of the code, generated the figures and tables and
+    drafted text. Read literally the two cannot both hold. The contributions
+    now name what K.I. did that the assistant did not: conception, the
+    questions, specification, direction, verification and judgement.
+    """
+    root = Path(__file__).resolve().parents[1]
+    s = " ".join((root / "paper" / "body.tex").read_text().split())
+
+    for gone in ("produced all figures and tables",
+                 "designed and implemented the MolSanity framework"):
+        assert gone not in s, f"the contributions still claim: {gone}"
+
+    for need in ("specified and verified every figure and table",
+                 "decided which analyses entered the paper",
+                 "this statement should be read with it"):
+        assert need in s, f"the contributions omit: {need}"
+
+    # The disclosure must not have been quietly narrowed to fit.
+    for kept in ("wrote and revised most of the analysis and experiment code",
+                 "proposed analyses and candidate readings of results",
+                 "drafted and revised text"):
+        assert kept in s, f"the disclosure was softened: {kept}"

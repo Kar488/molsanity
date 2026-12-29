@@ -2640,3 +2640,7 @@ def test_reproduction_is_not_described_as_one_invocation():
     s = " ".join((root / "paper" / "body.tex").read_text().split())
     assert "The sweep is a single unattended entry point" not in s
     assert "are their own invocations" in s
+    # "What is pinned" carried the same claim in stronger form.
+    assert "Every result in this paper comes from one invocation" not in s, (
+        "the pinning paragraph still claims every result is one invocation")
+    assert "It is not the whole paper" in s

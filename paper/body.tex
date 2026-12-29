@@ -2646,11 +2646,14 @@ of them.\ifHasMageBenchmark{} The MAGE comparison itself, \mageNCells{} cells
 over \mageNBackbones{} backbones, is reported in \siref{sec:modern}, together
 with the methods that were attempted and produced no score.\fi{}
 
-\paragraph{What is pinned} Every result in this paper comes from one
-invocation of \texttt{\runConfig{}}, seeds \runSeedList{}, launched at git
-revision \texttt{\runGitRev{}}: the revision the manifest records, and the
-state of the pipeline when the sweep started; its outputs were committed
-afterwards, so that revision is not itself a reproducible checkout.
+\paragraph{What is pinned} The main sweep is one invocation of
+\texttt{\runConfig{}}, seeds \runSeedList{}, launched at git revision
+\texttt{\runGitRev{}}: the revision the manifest records, and the state of the
+pipeline when the sweep started. It is not the whole paper: the targeted arms
+added after it each ran as their own invocation, with their own logs, and are
+pinned by the archive tag below rather than by this manifest. The sweep's
+outputs were committed after it ran, so the revision the manifest records is
+not itself a reproducible checkout.
 \ifHasArchiveTagMeasurement
 The code, configurations and results of the main sweep are archived at tag
 \archiveTag{}.

@@ -2673,3 +2673,12 @@ def test_the_contributions_and_the_ai_disclosure_do_not_contradict():
                  "proposed analyses and candidate readings of results",
                  "drafted and revised text"):
         assert kept in s, f"the disclosure was softened: {kept}"
+
+
+def test_the_toc_graphic_is_recorded_as_an_author_item():
+    """ACS prohibits AI-generated TOC artwork, so this one cannot ship."""
+    root = Path(__file__).resolve().parents[1]
+    s = (root / "paper" / "SUBMISSION.md").read_text()
+    assert "BLOCKING: the TOC graphic must be redrawn by an author" in s
+    for need in ("prohibit", "5.4 pt", "largest gap", "no attribution method"):
+        assert need in s, f"the blocking item omits: {need}"

@@ -287,14 +287,18 @@ def test_the_csv_additional_files_lose_no_column_and_parse_as_data():
 
         # Every column of every source table must be present.
         tables = mod.md_tables((mod.RESULTS / src).read_text())
-        source_cols = {c for _h, hdr, _r in tables for c in hdr}
+        # md_tables yields (heading, subheading, header, rows): the
+        # sub-heading carries the identifiers for tables that lack them.
+        source_cols = {c for _h, _s, hdr, _r in tables for c in hdr}
+        for _h, sub, _hdr, _r in tables:
+            source_cols |= set(mod.subheading_context(sub))
         missing = sorted(source_cols - header)
         assert not missing, f"{path.name} drops source columns: {missing}"
 
         # And every source row.
-        assert len(rows) == sum(len(r) for _h, _hdr, r in tables), (
+        assert len(rows) == sum(len(r) for _h, _s, _hdr, r in tables), (
             f"{path.name} has {len(rows)} rows, the source tables have "
-            f"{sum(len(r) for _h, _hdr, r in tables)}")
+            f"{sum(len(r) for _h, _s, _hdr, r in tables)}")
 
         for i, r in enumerate(rows):
             assert None not in r, f"{path.name} row {i} is ragged"

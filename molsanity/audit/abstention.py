@@ -260,9 +260,12 @@ def write_abstention_md(records, out_path: str | Path = "ABSTENTION.md",
           "**The transfer assumption.** These curves are computed where ground "
           "truth exists. Applying the rule to a real molecular dataset assumes "
           "the signal-reliability relationship carries over to cells where "
-          "correctness cannot be measured. This paper's central finding is that "
-          "such transfer fails across splits, so the assumption is stated here "
-          "rather than relied on silently.", ""]
+          "correctness cannot be measured. That transfer was tested and not "
+          "confirmed: the measured association is weak and the dataset-level "
+          "test does not reach significance, which is not the same as showing "
+          "that transfer fails. The rule is therefore not validated for "
+          "deployment, and the assumption is stated here rather than relied on "
+          "silently.", ""]
 
     out.write_text("\n".join(L) + "\n", encoding="utf-8")
     log.info("Wrote %s (%d signals ranked)", out, len(ranked))

@@ -1978,8 +1978,22 @@ def macros():
             if not math.isnan(a) and not math.isnan(b):
                 pairs.append((dsx, bbx, atx, a, b))
     add("nSplitPairs", len(pairs))
-    add("nSplitOccDrop", sum(1 for p in pairs if p[3] < p[4]))
+    _drop = sum(1 for p in pairs if p[3] < p[4])
+    add("nSplitOccDrop", _drop)
     add("medSplitOccDelta", num(st.median([p[3] - p[4] for p in pairs])))
+    # The rate, so the text does not have to call 36/93 "roughly half". The
+    # delta is scaffold minus random, so a positive median is a rise under
+    # shift and the majority of pairs do not fall at all.
+    add("pctSplitOccDrop", f"{100.0 * _drop / len(pairs):.1f}" if pairs else "0.0")
+    # How many of these paired cells carry a node-level reference label. The
+    # rest are the real molecular datasets with no atom labels at all, where
+    # only the faithfulness side of the comparison exists.
+    _gt = 0
+    for (dsx, bbx, atx, _s, _r) in [(a, b, c, d, e) for a, b, c, d, e in pairs]:
+        g = D.cell_mean(RECS[(dsx, bbx, atx, "scaffold")], "gt_auroc")
+        if not math.isnan(g):
+            _gt += 1
+    add("nSplitPairsGt", _gt)
 
     # --- what the sweep actually covers, against the factorial ------------
     # The ledger says every planned cell completed; it does not say which
@@ -5336,6 +5350,29 @@ def macros():
     # across that split, which was simply false. The artifact also records
     # its own confound, so the numbers go in with that attached rather than
     # as a result about partition difficulty.
+    # Measured test-set overlap between the two split rules. The SI asserted
+    # that no molecule appears on both sides of a matched pair; it is not zero,
+    # so the measured range is reported instead (scripts/measure_split_overlap.py).
+    _ovp = HERE.parents[1] / "results" / "split_overlap.json"
+    if _ovp.exists():
+        import json as _json
+        _ov = _json.loads(_ovp.read_text())
+        _shared, _jac = [], []
+        for _per in _ov.get("datasets", {}).values():
+            if not isinstance(_per, dict) or "error" in _per:
+                continue
+            for _s in _per.values():
+                if isinstance(_s, dict) and _s.get("n_shared") is not None:
+                    _shared.append(_s["n_shared"])
+                    if _s.get("jaccard") is not None:
+                        _jac.append(_s["jaccard"])
+        if _shared:
+            add("splitOverlapMin", str(min(_shared)))
+            add("splitOverlapMax", str(max(_shared)))
+            add("splitOverlapJaccardMax", f"{100.0 * max(_jac):.1f}")
+            add("splitOverlapNComparisons", str(len(_shared)))
+            add_flag("HasSplitOverlap", True)
+
     _fpp = HERE.parents[1] / "results" / "fingerprint_attribution.json"
     if _fpp.exists():
         import json as _json

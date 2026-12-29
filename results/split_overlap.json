@@ -1,0 +1,51 @@
+{
+ "datasets": {
+  "MUTAG": {
+   "0": {
+    "n_fingerprint_test": 20,
+    "n_reference_test": 20,
+    "n_shared": 0,
+    "jaccard": 0.0
+   },
+   "1": {
+    "n_fingerprint_test": 20,
+    "n_reference_test": 20,
+    "n_shared": 2,
+    "jaccard": 0.0526
+   },
+   "2": {
+    "n_fingerprint_test": 20,
+    "n_reference_test": 20,
+    "n_shared": 1,
+    "jaccard": 0.0256
+   }
+  },
+  "MolMotif": {
+   "0": {
+    "n_fingerprint_test": 92,
+    "n_reference_test": 92,
+    "n_shared": 13,
+    "jaccard": 0.076
+   },
+   "1": {
+    "n_fingerprint_test": 92,
+    "n_reference_test": 92,
+    "n_shared": 11,
+    "jaccard": 0.0636
+   },
+   "2": {
+    "n_fingerprint_test": 92,
+    "n_reference_test": 92,
+    "n_shared": 5,
+    "jaccard": 0.0279
+   }
+  }
+ },
+ "reference": "random",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "version": 1
+}

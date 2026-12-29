@@ -106,12 +106,12 @@ def md_tables(text: str):
     "## GT AUROC", "## occlusion rho" and so on. Dropping the heading would
     merge them into an unlabelled block.
     """
-    tables, heading, header, rows = [], "", None, []
+    tables, heading, subheading, header, rows = [], "", "", None, []
 
     def flush():
         nonlocal header, rows
         if header and rows:
-            tables.append((heading, header, rows))
+            tables.append((heading, subheading, header, rows))
         header, rows = None, []
 
     for line in text.splitlines():
@@ -119,6 +119,16 @@ def md_tables(text: str):
         if s.startswith("#"):
             flush()
             heading = s.lstrip("#").strip()
+            subheading = ""
+            continue
+        # A bold line between a heading and a table is the table's context:
+        # BENCHMARK writes "**BA-2Motifs - GINE - random split** (metric: x)"
+        # above each paired comparison, and the identifiers appear nowhere in
+        # the table itself. Dropping it left 334 rows with no dataset,
+        # backbone or split, which is what shipped.
+        if s.startswith("**") and "**" in s[2:]:
+            flush()
+            subheading = s
             continue
         if s.startswith("|") and s.endswith("|"):
             cells = [c.strip() for c in s[1:-1].split("|")]
@@ -147,6 +157,38 @@ def _cell(v: str) -> str:
     return "" if v in NOT_APPLICABLE else v
 
 
+SPLIT_WORDS = ("random", "scaffold", "fingerprint", "motif")
+
+
+def subheading_context(sub: str) -> dict:
+    """Identifiers carried by a bold sub-heading above a table.
+
+    BENCHMARK writes them as "**<dataset> . <backbone> . <split> split**
+    (metric: <metric>)", separated by middle dots. They are the only record
+    of which experiment a paired comparison came from, so they have to reach
+    the CSV as columns rather than stay in prose.
+    """
+    out: dict[str, str] = {}
+    m = re.search(r"\*\*(.+?)\*\*", sub)
+    if not m:
+        return out
+    parts = [x.strip() for x in re.split(r"[\u00b7\u2219\u22c5]", m.group(1))
+             if x.strip()]
+    for part in parts:
+        low = part.lower()
+        word = low.replace(" split", "").strip()
+        if word in SPLIT_WORDS:
+            out["split"] = word
+        elif "dataset" not in out:
+            out["dataset"] = part
+        elif "backbone" not in out:
+            out["backbone"] = part
+    mm = re.search(r"\(metric:\s*([^)]+)\)", sub)
+    if mm:
+        out["metric"] = mm.group(1).strip()
+    return out
+
+
 def write_csv(path: Path, report: str) -> int:
     """One CSV per report, over the union of every table's columns.
 
@@ -165,8 +207,13 @@ def write_csv(path: Path, report: str) -> int:
     if not tables:
         raise SystemExit(f"no tables found in {report}")
     cols: list[str] = []
-    for _heading, header, _rows in tables:
+    for _heading, _sub, header, _rows in tables:
         for c in header:
+            if c not in cols:
+                cols.append(c)
+    # Columns that exist only in a sub-heading still belong in the output.
+    for _heading, sub, _header, _rows in tables:
+        for c in subheading_context(sub):
             if c not in cols:
                 cols.append(c)
     n = 0
@@ -175,17 +222,40 @@ def write_csv(path: Path, report: str) -> int:
     with path.open("w", newline="", encoding="utf-8-sig") as fh:
         w = csv.writer(fh)
         w.writerow(["section"] + cols)
-        for heading, header, rows in tables:
+        for heading, sub, header, rows in tables:
             idx = {c: i for i, c in enumerate(header)}
+            ctx = subheading_context(sub)
             for r in rows:
-                w.writerow([heading] + [
-                    _cell(r[idx[c]]) if c in idx and idx[c] < len(r) else ""
-                    for c in cols])
+                out = []
+                for c in cols:
+                    if c in idx and idx[c] < len(r):
+                        out.append(_cell(r[idx[c]]))
+                    else:
+                        # Fall back to the table's own context before blank.
+                        out.append(_cell(ctx[c]) if c in ctx else "")
+                w.writerow([heading] + out)
                 n += 1
     # Nothing may be dropped: every source column must appear in the output.
-    missing = [c for _h, header, _r in tables for c in header if c not in cols]
+    missing = [c for _h, _s, header, _r in tables for c in header
+               if c not in cols]
     if missing:
         raise SystemExit(f"{report}: columns lost from the CSV: {sorted(set(missing))}")
+
+    # Every row must be traceable to the experiment it came from. A table
+    # whose own header lacks these columns has to get them from its
+    # sub-heading; if it does neither, the row is untraceable and the file is
+    # not fit to ship.
+    untraceable = []
+    for heading, sub, header, rows in tables:
+        ctx = subheading_context(sub)
+        for key in ("dataset", "backbone", "split"):
+            if key in cols and key not in header and key not in ctx:
+                untraceable.append(f"{heading!r}: no {key}")
+                break
+    if untraceable:
+        raise SystemExit(
+            f"{report}: rows cannot be traced to an experiment: "
+            f"{sorted(set(untraceable))}")
     return n
 
 
@@ -350,10 +420,12 @@ def si_pdf(path: Path) -> None:
         r"Attributions on Molecular Graph Neural Networks}",
         r"\date{}",
         r"\begin{document}\maketitle\thispagestyle{empty}",
-        r"\noindent Every table in this file is generated from the committed "
-        r"artifacts of the single run reported in the manuscript, by "
-        r"\texttt{paper/make\_additional\_files.py}. Additional files 2--4 "
-        r"carry the full per-cell data in machine-readable form.",
+        r"\noindent Every table in this file is generated from committed "
+        r"artifacts by \texttt{paper/make\_additional\_files.py}. Those "
+        r"artifacts come from the manuscript's main sweep together with the "
+        r"targeted arms run separately after it, not from a single run. "
+        r"Additional files 2--4 carry per-cell data in machine-readable "
+        r"form; Additional file 2 covers the main sweep alone.",
         r"\tableofcontents\clearpage",
     ]
     sections = [("BENCHMARK_GT.md", "Ground-truth benchmark by dataset and split"),
@@ -384,7 +456,7 @@ def si_pdf(path: Path) -> None:
         if ext != "csv":
             continue
         cols = []
-        for _h, header, _r in md_tables((RESULTS / src).read_text()):
+        for _h, _s, header, _r in md_tables((RESULTS / src).read_text()):
             for c in header:
                 if c not in cols:
                     cols.append(c)

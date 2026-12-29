@@ -136,7 +136,9 @@ current alongside RESULTS.md.
   curves are computed where ground truth exists, and applying the rule to a real
   molecular dataset assumes the relationship carries over to cells where
   correctness cannot be measured. This paper's own central finding is that such
-  transfer fails across splits, so the assumption is stated rather than relied
+  transfer was tested and not confirmed rather than shown to fail, so
+  the rule is not validated for deployment and the assumption is stated
+  rather than relied
   on silently.
 
 ## Statistics

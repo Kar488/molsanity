@@ -2760,3 +2760,75 @@ def test_the_narrative_sections_carry_no_rhetorical_framing():
             "``Coincides with'' is deliberate",
     ):
         assert phrase not in s, f"rhetorical framing is back: {phrase!r}"
+
+
+def test_the_paired_comparisons_name_their_experiment():
+    """Every paired comparison in Additional file 4 is traceable.
+
+    The 334 comparison rows carried blank dataset, backbone and split fields:
+    the generator read the pipe tables but dropped the bold sub-heading above
+    each one, which is where BENCHMARK records the context. A comparison that
+    cannot be tied to a cell cannot be checked by a reader.
+    """
+    import csv
+    root = Path(__file__).resolve().parents[1]
+    f = root / "paper" / "submission" / "Additional_file_4.csv"
+    if not f.exists():
+        return
+    with f.open(encoding="utf-8-sig") as fh:
+        rows = list(csv.DictReader(fh))
+    paired = [r for r in rows if (r.get("section") or "").startswith("Paired")]
+    assert paired, "no paired comparisons in Additional file 4"
+    for r in paired:
+        for key in ("dataset", "backbone", "split"):
+            assert (r.get(key) or "").strip(), (
+                f"a paired comparison has no {key}: {r.get('method A')} vs "
+                f"{r.get('method B')}")
+    # And each one must name a cell the matrix actually contains.
+    cells = {(r["dataset"], r["backbone"], r["split"]) for r in rows
+             if (r.get("section") or "") == "Matrix"}
+    for r in paired:
+        assert (r["dataset"], r["backbone"], r["split"]) in cells, (
+            f"paired comparison names no audited cell: {r['dataset']}")
+
+
+def test_the_split_effect_is_not_called_a_coin_flip():
+    """36 of 93 is not half, and the median change is a rise, not a fall."""
+    root = Path(__file__).resolve().parents[1]
+    s = " ".join((root / "paper" / "body.tex").read_text().split())
+    assert "coin flip, on the complete grid" not in s
+    assert "roughly half, with" not in s, "36/93 is still described as half"
+    assert "\\pctSplitOccDrop{}" in s, "the actual rate is not quoted"
+
+
+def test_no_document_asserts_the_split_test_sets_are_disjoint():
+    """Different test populations are not the same as zero overlap.
+
+    Measured directly from the split rules, the fingerprint and reference
+    test sets share up to 13 molecules, so the earlier claim that no molecule
+    appears on both sides of a pair was wrong.
+    """
+    root = Path(__file__).resolve().parents[1]
+    s = " ".join((root / "paper" / "si_body.tex").read_text().split())
+    assert "no molecule appears on both sides of a pair" not in s
+
+
+def test_the_supporting_information_carries_no_version_history():
+    """What an earlier draft said belongs in the audit record, not the SI."""
+    root = Path(__file__).resolve().parents[1]
+    s = " ".join((root / "paper" / "si_body.tex").read_text().split())
+    for phrase in ("Earlier versions of this section",
+                   "An earlier version of this section",
+                   "which was false"):
+        assert phrase not in s, f"version history is back: {phrase!r}"
+
+
+def test_the_abstention_report_does_not_claim_transfer_fails():
+    """Not confirmed is not the same as shown to fail."""
+    root = Path(__file__).resolve().parents[1]
+    for rel in ("results/ABSTENTION.md", "paper/supplementary/ABSTENTION.md",
+                "molsanity/audit/abstention.py"):
+        s = " ".join((root / rel).read_text().split())
+        assert "central finding is that such transfer fails" not in s, (
+            f"{rel} still states transfer fails")
+        assert "not confirmed" in s, f"{rel} does not say transfer is unconfirmed"

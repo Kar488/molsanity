@@ -19,7 +19,7 @@
 \newcommand{\archiveNArmsInTag}{1}
 \newcommand{\archiveNArmsNotInTag}{15}
 \newcommand{\archiveArmsNotInTag}{\texttt{attention}, \texttt{crippen}, \texttt{crippen\_gps}, \texttt{crippen\_oos}, \texttt{crossed}, \texttt{crossed\_hard}, \texttt{crossed\_mm}, \texttt{crossed\_repro}, \texttt{gm\_revalidation}, \texttt{mmp\_shift}, \texttt{openadmet}, \texttt{selection}, \texttt{selection\_backbones}, \texttt{selection\_delete} and \texttt{synthetic\_transfer}}
-\newcommand{\archiveNCommitsSinceTag}{389}
+\newcommand{\archiveNCommitsSinceTag}{390}
 \newif\ifHasArchiveCommitsSinceTag
 \HasArchiveCommitsSinceTagtrue
 \newif\ifHasArchiveTagGap
@@ -32,12 +32,11 @@
 \newcommand{\revisionNArmsNotInTag}{0}
 \newcommand{\revisionArmsNotInTag}{}
 \newif\ifHasRevisionCommitsSinceTag
-\HasRevisionCommitsSinceTagtrue
-\newcommand{\revisionNCommitsSinceTag}{1}
+\HasRevisionCommitsSinceTagfalse
 \newif\ifHasRevisionTagStale
-\HasRevisionTagStalefalse
-\newcommand{\revisionNStalePaths}{0}
-\newcommand{\revisionStalePaths}{}
+\HasRevisionTagStaletrue
+\newcommand{\revisionNStalePaths}{3}
+\newcommand{\revisionStalePaths}{\texttt{molsanity/audit/abstention.py}, \texttt{results/ABSTENTION.md} and \texttt{results/LIMITATIONS.md}}
 \newif\ifHasRevisionTagGap
 \HasRevisionTagGapfalse
 \newif\ifHasRevisionTag
@@ -1279,6 +1278,8 @@
 \newcommand{\nSplitPairs}{93}
 \newcommand{\nSplitOccDrop}{36}
 \newcommand{\medSplitOccDelta}{0.077}
+\newcommand{\pctSplitOccDrop}{38.7}
+\newcommand{\nSplitPairsGt}{71}
 \newcommand{\covAudited}{186}
 \newcommand{\covProduct}{1260}
 \newcommand{\covMissing}{1074}
@@ -2738,6 +2739,12 @@
 \newcommand{\mageSecondNCells}{40}
 \newif\ifMageRanOnSecondDataset
 \MageRanOnSecondDatasetfalse
+\newcommand{\splitOverlapMin}{0}
+\newcommand{\splitOverlapMax}{13}
+\newcommand{\splitOverlapJaccardMax}{7.6}
+\newcommand{\splitOverlapNComparisons}{6}
+\newif\ifHasSplitOverlap
+\HasSplitOverlaptrue
 \newcommand{\fpAttrNPairs}{51}
 \newcommand{\fpAttrNArmCells}{52}
 \newcommand{\fpAttrNRefCells}{51}

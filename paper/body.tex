@@ -95,11 +95,15 @@ settled before any score computed against the key can be read at all.
 Establishing the key is therefore the first axis of the audit here rather than
 an assumption behind it.
 
-In practice the consequence takes the form of a selection problem. With no
-ground truth available, the situation on every real molecular dataset in this
-study, an attributor must be chosen using a faithfulness or fidelity metric,
-and on the arms that do carry a ground truth we can check whether that choice
-is the right one. It usually is not.\ifHasSelPooled{} Asked once per trained
+In practice the consequence takes the form of a selection problem. The measured
+endpoints this study predicts carry no atom-level labels at all, so on those
+datasets an attributor has to be chosen using a faithfulness or fidelity
+metric with nothing to check the choice against. Reference labels do exist on
+some real molecules, where a chemical rule names the substructure
+(\bzDataset{}) or a measured potency difference between close analogues
+implicates the atoms (\siref{sec:mmpkey}), alongside the synthetic benchmarks
+whose motifs are planted by construction. On the arms that carry a label we
+can check whether the choice is the right one. It usually is not.\ifHasSelPooled{} Asked once per trained
 checkpoint over every seeded family this study holds:
 $\nSelPooledDatasets{}$ ground-truth datasets on $\nSelPooledBackbones{}$
 backbones, both splits, $\nSelPooledSeeds{}$ seeds: the metric's top pick
@@ -1787,14 +1791,18 @@ change of split is ($\rho=\armAttrRankRho{}$ over $\armAttrRankN{}$
 attributors), far from preserved.
 \fi
 
-\paragraph{The shift itself does not lower faithfulness} It would be tidy if
-scaffold shift simply made attributions less faithful. It does not. Across the
-$\nSplitPairs{}$ cells audited on both splits, occlusion faithfulness
-falls under the scaffold split in $\nSplitOccDrop{}$ of them, roughly half, with
-a median change of $\medSplitOccDelta{}$ (Figure~\ref{SI-fig:distributions}b):
-a coin flip, on the complete grid. Ground-truth localisation is equally
-unmoved across the split ($\pooledIndGt{}$ to $\pooledShiftGt{}$,
-$p=\pooledShiftGtP{}$). Both levels survive the shift; what neither level
+\paragraph{The shift itself does not lower faithfulness} Scaffold shift does
+not simply make attributions less faithful. Across the $\nSplitPairs{}$ cells
+audited on both splits, occlusion faithfulness falls under the scaffold split
+in $\nSplitOccDrop{}$ of them, $\pctSplitOccDrop{}\%$, and the median change
+is $+\medSplitOccDelta{}$ in favour of the scaffold split
+(Figure~\ref{SI-fig:distributions}b): most of these cells do not fall at all,
+and the median moves the other way. Those $\nSplitPairs{}$ cells are a
+faithfulness comparison, which needs no reference labels and so covers the
+real molecular datasets as well; $\nSplitPairsGt{}$ of them also carry a
+node-level reference label, and it is on that subset that localisation can be
+compared. Ground-truth localisation is equally unmoved across the split
+($\pooledIndGt{}$ to $\pooledShiftGt{}$, $p=\pooledShiftGtP{}$). Both levels survive the shift; what neither level
 reveals is that they were never coupled to begin with
 (\siref{sec:selection}), which is why a faithfulness metric gives no warning
 that anything is wrong in either regime.
@@ -2762,7 +2770,8 @@ work whose inputs have. Device selection, determinism settings and the caching
 rules, including the cases where a cached result is deliberately discarded, are
 described in \siref{sec:resume}.
 
-\paragraph{Cost} \ifHasCompute{}The main sweep's log covers one invocation,
+\paragraph{Cost} \ifHasCompute{}The main sweep's log covers that sweep's
+single invocation and none of the targeted arms added after it,
 \computeStart{} to \computeEnd{}: \computeWallH{}~hours of wall clock over
 \nComputeCellRuns{} cell-runs, of which \nComputeFresh{} were executed and
 \nComputeCached{} served from cache. Because the sweep resumed onto a partly
@@ -2836,14 +2845,17 @@ which a versioned archive including the trained weights is deposited to Zenodo.
 \fi
 The repository carries \texttt{CITATION.cff} and
 \texttt{.zenodo.json} so that archive is generated from the tagged release
-rather than assembled by hand. Continuous integration rebuilds every figure,
-table and quoted statistic in this manuscript from the committed results on
-each change, so a divergence between the two fails the build.
+rather than assembled by hand. Continuous integration rebuilds every
+experimental figure, table and quoted statistic in this manuscript from the
+committed results on each change, so a divergence between the two fails the
+build.
 
-Every figure and table in this paper is generated from those artifacts by
-\texttt{paper/figs/make\_\-figures.py} and
+Every experimental figure and table in this paper is generated from those
+artifacts by \texttt{paper/figs/make\_\-figures.py} and
 \texttt{paper/figs/make\_\-tables.py}, which read the released results
-directly; no statistic in this manuscript is transcribed by hand. Re-running
+directly; no statistic in this manuscript is transcribed by hand. The Table of
+Contents graphic is the exception: it is the authors' own artwork, committed
+rather than generated, and the build checks only its format. Re-running
 them after a new sweep updates every number, figure and table in place. Dataset
 licences and provenance are recorded in the repository's dataset manifest; the
 credential-gated resources referenced in Section~\nameref{sec:setup} are out of

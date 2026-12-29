@@ -22,5 +22,5 @@ Mean GT AUROC already exceeds 0.70 at full coverage (0.748), so a rule stated ag
 
 ---
 
-**The transfer assumption.** These curves are computed where ground truth exists. Applying the rule to a real molecular dataset assumes the signal-reliability relationship carries over to cells where correctness cannot be measured. This paper's central finding is that such transfer fails across splits, so the assumption is stated here rather than relied on silently.
+**The transfer assumption.** These curves are computed where ground truth exists. Applying the rule to a real molecular dataset assumes the signal-reliability relationship carries over to cells where correctness cannot be measured. That transfer was tested and not confirmed: the measured association is weak and the dataset-level test does not reach significance, which is not the same as showing that transfer fails. The rule is therefore not validated for deployment, and the assumption is stated here rather than relied on silently.
 

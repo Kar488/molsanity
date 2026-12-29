@@ -1556,8 +1556,9 @@ def test_the_ai_disclosure_describes_what_was_actually_done():
         encoding="utf-8")
     i = body.find(r"\paragraph{Generative AI disclosure}")
     assert i != -1, "the manuscript has no generative AI disclosure"
-    para = body[i:i + 1800]
-    para = para[:para.find("\n\n")] if "\n\n" in para else para
+    # The disclosure runs to several paragraphs now, so read to the next
+    # sectioning command rather than to the first blank line.
+    para = body[i:body.index(r"\section", i)]
 
     assert "not used to generate, select or interpret results" not in para, (
         "the disclosure has reverted to the wording that understates the "
@@ -1566,9 +1567,12 @@ def test_the_ai_disclosure_describes_what_was_actually_done():
     lowered = " ".join(para.split()).lower()
     for phrase, why in (
             ("claude code", "ACS asks which tool was used, by name"),
-            ("drafted and revised text", "the assistant drafted manuscript prose"),
-            ("proposed analyses", "the assistant proposed analyses"),
-            ("take full responsibility", "the authors must accept responsibility"),
+            ("chatgpt", "the second tool used must be named too"),
+            ("draft and revise text", "the assistant drafted manuscript prose"),
+            ("propose candidate analyses",
+             "the assistant proposed analyses"),
+            ("takes responsibility for the scientific reasoning",
+             "the authors must accept responsibility"),
     ):
         assert phrase in lowered, f"disclosure is missing {phrase!r}: {why}"
 
@@ -2390,30 +2394,31 @@ def test_the_contribution_statement_matches_what_each_author_did():
 
 
 def test_the_ai_disclosure_credits_the_right_author_and_the_corrections():
-    """Two imbalances, both now fixed.
+    """The disclosure must name tasks, not reach for a rhetorical summary.
 
-    The disclosure said "the authors" set the research questions and checked
-    the values, when K.I. did that work. It also said only that values were
-    checked, which is weaker than what happened: author review of
-    assistant-drafted material corrected reported values, figures and framing.
+    It also has to say who did the intellectual work. The earlier version
+    opened with "used extensively", which tells a reader nothing about what
+    was actually done, and attributed the research questions vaguely.
     """
     root = Path(__file__).resolve().parents[1]
     body = (root / "paper" / "body.tex").read_text()
     i = body.index(r"\paragraph{Generative AI disclosure}")
-    # LaTeX wraps these sentences across lines, so match on collapsed
-    # whitespace rather than on the literal source.
-    sec = " ".join(body[i:body.index("\n\n", i)].split())
+    sec = " ".join(body[i:body.index(r"\section", i)].split())
 
-    assert "K.I. set the research questions" in sec, (
-        "the disclosure attributes the research questions to both authors")
-    assert "identified and corrected errors" in sec, (
+    assert "K.I. defined the research questions" in sec, (
+        "the disclosure does not attribute the research questions to K.I.")
+    assert "identified substantive errors" in sec, (
         "the disclosure does not say that author review changed the paper")
-    assert "take full responsibility" in sec, (
+    assert "takes responsibility for the scientific reasoning" in sec, (
         "the disclosure no longer asserts author responsibility")
-    # The honest part must survive: no softening of what the assistant did.
-    assert "used extensively" in sec and "wrote and revised most" in sec, (
-        "the disclosure has been softened about the assistant's role")
 
+    # No softening of what the assistant did.
+    assert "write and revise most of the analysis and experiment code" in sec
+    assert "execute the experiments" in sec
+
+    # No rhetorical stand-in for a description of tasks.
+    assert "used extensively" not in sec, (
+        "'used extensively' is not a description of what was done")
 
 def test_the_deposit_sheets_answer_the_validator_warnings():
     """ChemRxiv's validator raised seven warnings on the deposit.
@@ -2669,10 +2674,23 @@ def test_the_contributions_and_the_ai_disclosure_do_not_contradict():
         assert need in s, f"the contributions omit: {need}"
 
     # The disclosure must not have been quietly narrowed to fit.
-    for kept in ("wrote and revised most of the analysis and experiment code",
-                 "proposed analyses and candidate readings of results",
-                 "drafted and revised text"):
+    for kept in ("write and revise most of the analysis and experiment code",
+                 "propose candidate analyses and candidate readings",
+                 "draft and revise"):
         assert kept in s, f"the disclosure was softened: {kept}"
+
+    # The disclosure must name what the authors did, name the second tool,
+    # and say which AI-proposed material is retained and needs ownership.
+    for need in ("K.I. defined the research questions",
+                 "ChatGPT, OpenAI",
+                 "drew the Table of Contents graphic",
+                 "originated as assistant proposals",
+                 "cannot be delegated"):
+        assert need in s, f"the disclosure omits: {need}"
+
+    # "used extensively" is a rhetorical phrase, not a description of tasks.
+    assert "used extensively" not in s, (
+        "the disclosure still says 'used extensively' instead of naming tasks")
 
 
 def test_the_toc_graphic_is_recorded_as_an_author_item():

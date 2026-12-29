@@ -217,9 +217,15 @@ def test_the_manuscript_carries_the_required_label():
     if not MAIN.exists():
         pytest.skip("no main.tex")
     src = MAIN.read_text()
-    assert "fig_toc_graphic" in src, (
+    # The graphic is the authors' own artwork, not the generated figure:
+    # ACS prohibits AI-generated TOC artwork, so make_toc_graphic.py no
+    # longer feeds the manuscript.
+    assert "toc_graphic_author" in src, (
         "main.tex does not include the TOC graphic. ACS asks for it on the "
         "last page of the submitted manuscript.")
+    assert "fig_toc_graphic" not in src, (
+        "main.tex still includes the generated TOC graphic, which ACS "
+        "prohibits as AI-generated artwork.")
     assert "For Table of Contents Only" in src, (
         'ACS asks that the graphic be labelled "For Table of Contents Only" '
         "on that page.")

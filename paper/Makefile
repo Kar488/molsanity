@@ -52,13 +52,12 @@ rqfigures:
 		exit $$s; \
 	fi
 
-# The ACS Table of Contents graphic. Built here rather than by hand: it was
-# not a target at all, so `make pdf` embedded whatever copy happened to be on
-# disk, and the copy on disk had Type 3 fonts for a week without the build
-# saying so.
+# The ACS Table of Contents graphic is the authors' own, drawn by K.I. and
+# committed as TIFF; ACS prohibits AI-generated TOC artwork, so this target no
+# longer generates it. It verifies the committed artwork instead: present, the
+# 3.25 x 1.75 in maximum display area, and 300 dpi or better.
 toc:
-	$(PY) figs/make_toc_graphic.py
-	$(PY) figs/check_fonts.py figs/fig_toc_graphic.pdf
+	$(PY) figs/check_toc_graphic.py
 
 tables:
 	$(PY) figs/make_tables.py

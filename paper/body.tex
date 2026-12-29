@@ -2896,21 +2896,55 @@ methods it audits rather than reimplementing them, and would not be possible
 without the authors of those packages releasing them openly. Compute for the
 reported sweep was provided by Google Colab.
 
-\paragraph{Generative AI disclosure} An AI coding assistant (Claude Code,
-Anthropic) was used extensively in this work. It wrote and revised most of the
-analysis and experiment code in the released repository, drafted and revised
-text in this manuscript and in the Supporting Information, generated the
-figures and tables from the computed artifacts, and proposed analyses and
-candidate readings of results. It was not used as a source of facts or
-quantities. Every value reported here is computed by the released code from the
-committed artifacts (\S\ref{sec:repro}); no number in the text, the figures or
-the tables was written by hand or supplied by the assistant. K.I. set the
-research questions and the structure of the paper, drafted the abstract,
-directed the work, and accepted or rejected each proposed analysis. Review of
-assistant-drafted material identified and corrected errors in reported values,
-figures and framing before submission; every reported quantity was checked
-against the artifacts and the code that produce it. The authors take full
-responsibility for the content of the paper.
+\paragraph{Generative AI disclosure} Generative AI tools were used in this
+work and their roles are set out here so that readers can judge what was and
+was not done by the authors.
+
+K.I. defined the research questions, including the division of the study into
+benchmark suitability, variation in explanation scores across models, and
+reliability assessment without reference labels, and specified the four-part suitability protocol in
+terms of label validity, atom-level specificity, model reliance under feature
+masking, and reproducibility of reference labels by simple structural rules.
+K.I. directed the experimental design, chose which datasets, backbones and
+attribution methods entered the study, decided which further experiments were
+and were not worth running, and set the explanatory framing of the paper. K.I.
+wrote the abstract, revising it over several iterations, and judged the
+scientific validity of every result before it was reported. In the course of
+that review K.I. identified substantive errors, among them a misattributed
+reference for a comparison method, an interaction double-counting fault and a
+label leak in two explainer adapters, an experimental definition that treated
+repeated configurations as independent datasets, an incorrect count of
+sign changes in the bond-to-atom comparison, fabricated pass or fail
+thresholds in a figure, a statement of a benchmark property that was the
+inverse of the correct one, and several claims about reproducibility and
+provenance that the evidence did not support. K.I. required these to be
+corrected and verified the corrections. K.I. also drew the Table of Contents
+graphic.
+
+An AI coding assistant (Claude Code, Anthropic) was used to write and revise
+most of the analysis and experiment code in the released repository, to
+execute the experiments, to produce the tables and figures from the recorded
+artifacts, to assist with locating and checking literature, to propose
+candidate analyses and candidate readings of results, and to draft and revise
+text in this manuscript and the Supporting Information. It was not used as a
+source of facts or quantities: every value reported here is computed by the
+released code from the committed artifacts (\S\ref{sec:repro}), and no number
+in the text, the figures or the tables was written by hand or supplied by a
+language model. A second general-purpose assistant (ChatGPT, OpenAI) was used
+for independent critique of manuscript drafts and for guidance on visual
+design.
+
+Analyses and candidate interpretations proposed by the coding assistant were
+accepted, modified or rejected by K.I., and material of that kind is retained
+in the paper: the choice of dependence-aware uncertainty intervals for the
+matched-model comparison, the framing of the suitability checks as a
+sequence, and the wording of several results discussions originated as
+assistant proposals before being assessed and revised. K.I. verified each
+against the underlying artifacts and takes responsibility for the scientific
+reasoning as it now stands. The authors are aware that under ACS policy
+substantive scientific reasoning and interpretation are the authors' own
+responsibility and cannot be delegated, and the content of this paper is
+presented on that basis.
 
 \section{Corresponding Authors}
 \label{sec:corresponding}
@@ -2939,7 +2973,8 @@ K.I. conceived the study, set the research questions, specified the MolSanity
 framework and the audit protocol, directed the implementation and the
 experiments, specified and verified every figure and table against the
 artifacts behind it, decided which analyses entered the paper and which were
-discarded, and directed and revised the manuscript through to its final form.
+discarded, wrote the abstract, drew the Table of Contents graphic, and
+directed and revised the manuscript through to its final form.
 N.S. critically reviewed the manuscript. All authors read and approved the
 final manuscript, and K.I. takes responsibility for its content. The
 assistance used in implementation and drafting is described under Generative

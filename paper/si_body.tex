@@ -2045,8 +2045,11 @@ labels atoms. Whether that projection costs anything is testable on a benchmark
 whose key can be regenerated over bonds, and \edgeDataset{} is such a benchmark.
 We score \edgeNGraphs{} molecules of its held-out partition on
 \edgeNCells{} cells, once on the native bond scores and once on the same scores
-after projection, on checkpoints whose training partition is recoverable from
-the hash in the file name.
+after projection. The file name's hash does not encode the training
+partition, so it cannot establish which molecules a checkpoint was trained on;
+identity was recovered separately, and for \edgeDataset{} it covers the
+checkpoints listed among the \ckIdNVerified{} with recovered identity rather
+than every checkpoint scored here.
 
 Two comparisons are available here and they answer different questions. One is
 the bond score against the atom score obtained by projecting it, which is what

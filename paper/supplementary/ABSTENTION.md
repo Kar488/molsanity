@@ -12,7 +12,9 @@ The audit cannot tell a practitioner which attributor to pick without ground tru
 | stability | 14316 | 0.764 | 0.784 | +0.021 | 0.191 | 0.166 |
 | motif_top1_share | 15609 | 0.749 | 0.667 | -0.082 | 0.214 | 0.323 |
 
-## Recommended rule
+## Candidate rule (exploratory)
+
+This is a candidate, not a validated recommendation. The curve below is fitted on the same data it is evaluated on, and it is computed only where ground truth exists; transfer to real molecular benchmarks is not confirmed, so the rule should not be deployed on that basis.
 
 Rank molecules by **occ_spearman** and abstain on the tail.
 No coverage level gets the below-chance share under 10%. The best achievable is **14.5%** at 37% coverage. Abstention narrows the problem here but does not solve it, and that is the honest reading.

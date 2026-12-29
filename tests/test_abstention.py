@@ -135,7 +135,10 @@ def test_report_recommends_a_rule_when_one_exists(tmp_path):
     res = write_abstention_md(_informative(), out, min_reliability=0.8)
     text = out.read_text()
     assert res["n_signals"] >= 1
-    assert "Recommended rule" in text
+    # The heading says exploratory: the curve is fitted and evaluated on the
+    # same data, and transfer to real molecular benchmarks is unconfirmed.
+    assert "Candidate rule (exploratory)" in text
+    assert "not a validated recommendation" in text
     assert "confidence" in text
     assert "transfer assumption" in text.lower()
     assert "top 100%" not in text

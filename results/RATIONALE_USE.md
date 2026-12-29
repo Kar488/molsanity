@@ -24,6 +24,10 @@ ratio of noise to noise; on 51 evaluation(s)
 the arms disagree about reliance despite sharing a model and a mask,
 which means an arm was scored against a different predictor.
 
+Those disputed evaluations are resolved at the median, which does not
+establish that the arms scored the same predictor. Dropping them entirely
+bounds what they can be worth: the rate is 53.7% over all 5031 evaluations, and between 53.3% and 54.3% over the 4980 that are undisputed, a swing of at most 1.0 points.
+
 ## The number that answers the objection
 
 **1316** attributions (0.184 of the 7166 measured where the model

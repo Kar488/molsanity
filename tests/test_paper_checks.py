@@ -2582,3 +2582,61 @@ def test_the_per_cell_matrix_is_not_called_the_source_of_everything():
         "Additional file 2 is still described as the source of every statistic")
     assert "not a complete inventory of every experiment" in src.replace(
         '"\n     "', ""), "the caption does not say what it leaves out"
+
+
+def test_the_disputed_reliance_pairs_are_bounded_not_just_medianed():
+    """Resolving a disputed evaluation at the median is not a justification.
+
+    The 51 evaluations whose arms disagree about reliance cannot be shown to
+    have been scored against the same predictor, so the shipped report states
+    what dropping them all could be worth rather than leaving the median
+    unexamined.
+    """
+    from molsanity.run_all import _disputed_bound
+    txt = _disputed_bound({"n_uses_rationale": 2703, "n_ignores_rationale": 2328,
+                           "n_disputed_reliance": 51})
+    assert "53.7%" in txt and "53.3%" in txt and "54.3%" in txt, txt
+
+    # Degenerate inputs must not produce a fabricated range.
+    assert "not computable" in _disputed_bound(
+        {"n_uses_rationale": 0, "n_ignores_rationale": 0,
+         "n_disputed_reliance": 0})
+
+    root = Path(__file__).resolve().parents[1]
+    for rel in ("results/RATIONALE_USE.md",
+                "paper/supplementary/RATIONALE_USE.md"):
+        s = (root / rel).read_text()
+        assert "a swing of at most" in s, f"{rel} omits the bound"
+
+
+def test_the_abstention_rule_is_labelled_exploratory():
+    """Transfer to real molecules is unconfirmed, so it is not a recommendation."""
+    root = Path(__file__).resolve().parents[1]
+    src = (root / "molsanity" / "audit" / "abstention.py").read_text()
+    assert "## Recommended rule" not in src, "the generator still recommends"
+    assert "not a validated recommendation" in src
+
+    for rel in ("results/ABSTENTION.md", "paper/supplementary/ABSTENTION.md"):
+        s = (root / rel).read_text()
+        assert "## Recommended rule" not in s, f"{rel} still recommends"
+        assert "Candidate rule (exploratory)" in s, f"{rel} is not labelled"
+        assert "transfer to real molecular benchmarks is not confirmed" in s
+
+
+def test_no_document_claims_a_partition_recoverable_from_a_filename_hash():
+    """The main paper dropped this claim; the SI kept it."""
+    root = Path(__file__).resolve().parents[1]
+    for rel in ("paper/body.tex", "paper/si_body.tex"):
+        s = " ".join((root / rel).read_text().split())
+        assert "recoverable from the hash in the file name" not in s, (
+            f"{rel} still claims the filename hash recovers the partition")
+    si = " ".join((root / "paper" / "si_body.tex").read_text().split())
+    assert "does not encode the training partition" in si
+
+
+def test_reproduction_is_not_described_as_one_invocation():
+    """The targeted arms ran as their own invocations."""
+    root = Path(__file__).resolve().parents[1]
+    s = " ".join((root / "paper" / "body.tex").read_text().split())
+    assert "The sweep is a single unattended entry point" not in s
+    assert "are their own invocations" in s

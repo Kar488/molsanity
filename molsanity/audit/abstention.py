@@ -196,8 +196,15 @@ def write_abstention_md(records, out_path: str | Path = "ABSTENTION.md",
     if best and best["lift"] > 0:
         curve = best["curve"]
         full = curve[0]
-        L += ["## Recommended rule", "",
-              f"Rank molecules by **{best['signal']}** and abstain on the tail."]
+        L += ["## Candidate rule (exploratory)", "",
+              "This is a candidate, not a validated recommendation. The curve "
+              "below is fitted on the same data it is evaluated on, and it is "
+              "computed only where ground truth exists; transfer to real "
+              "molecular benchmarks is not confirmed, so the rule should not "
+              "be deployed on that basis.",
+              "",
+              f"Rank molecules by **{best['signal']}** and abstain on the "
+              f"tail."]
 
         # Thresholding on the MEAN is the wrong operating criterion: if the
         # mean already clears the bar at full coverage, the "rule" degenerates

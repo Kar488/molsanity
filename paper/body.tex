@@ -2694,7 +2694,10 @@ device count (\runDevices{} device visible), and is committed alongside the
 results. Seeds are set for Python, NumPy and torch before every stage; splits
 are deterministic functions of the dataset and seed, not of iteration order.
 
-\paragraph{How to reproduce} The sweep is a single unattended entry point,
+\paragraph{How to reproduce} The main sweep is a single unattended entry
+point, and the targeted arms added after it are their own invocations, so
+reproducing the paper means the sweep followed by those arms rather than one
+command. The sweep is run as
 \texttt{python -m molsanity.run\_\-all -{}-config configs/full.yaml}, with a
 minutes-long \texttt{configs/smoke.yaml} for a smoke test; neither prompts for
 input. \texttt{make -C paper} then regenerates every figure, table and quoted

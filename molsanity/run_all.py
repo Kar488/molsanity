@@ -35,6 +35,27 @@ def _load_config(path: str) -> dict:
     return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
 
 
+def _disputed_bound(fp) -> str:
+    """How far the reliance rate can move if every disputed evaluation goes.
+
+    The median resolves a disputed evaluation without showing that the arms
+    scored the same predictor, so the honest statement is a bound rather than
+    a point estimate. Dropping all of them moves the rate furthest when they
+    all sat on one side, which gives the two endpoints below.
+    """
+    uses = fp["n_uses_rationale"]
+    total = uses + fp["n_ignores_rationale"]
+    d = fp["n_disputed_reliance"]
+    if not total or not d or d > uses or d >= total:
+        return "not computable on this run."
+    rate = 100.0 * uses / total
+    lo = 100.0 * (uses - d) / (total - d)
+    hi = 100.0 * uses / (total - d)
+    return (f"the rate is {rate:.1f}% over all {total} evaluations, and "
+            f"between {lo:.1f}% and {hi:.1f}% over the {total - d} that are "
+            f"undisputed, a swing of at most {hi - lo:.1f} points.")
+
+
 def _rationale_md(fp: dict) -> str:
     """RATIONALE_USE.md — the number that answers Faber et al. (KDD 2021).
 
@@ -85,6 +106,10 @@ def _rationale_md(fp: dict) -> str:
         f"evaluation(s)",
         "the arms disagree about reliance despite sharing a model and a mask,",
         "which means an arm was scored against a different predictor.",
+        "",
+        "Those disputed evaluations are resolved at the median, which does not",
+        "establish that the arms scored the same predictor. Dropping them",
+        "entirely bounds what they can be worth: " + _disputed_bound(fp),
         "",
         "## The number that answers the objection",
         "",

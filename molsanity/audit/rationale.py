@@ -18,7 +18,7 @@ substructure and watch the prediction:
   applies, and the molecule should be excluded from correctness claims.
 
 So each molecule is labelled with which case it is in, and the audit can report
-its central finding on the subset where the objection provably does not hold.
+its central finding on the subset where the objection is measured not to hold.
 That converts the reviewer's strongest criticism from an unanswerable framing
 argument into a reported statistic.
 """

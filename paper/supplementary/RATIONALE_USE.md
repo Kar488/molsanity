@@ -30,8 +30,4 @@ bounds what they can be worth: the rate is 53.7% over all 5031 evaluations, and 
 
 ## The number that answers the objection
 
-**1316** attributions (0.184 of the 7166 measured where the model
-demonstrably reads the ground truth) are anti-aligned with it.
-On those, no appeal to an alternative rationale
-explains the result: the attribution misdescribes a model that is
-provably using the substructure the attribution ranks lowest.
+**1316** attributions (0.184 of the 7166 measured where the model demonstrably reads the ground truth) are anti-aligned with it. On those, no appeal to an alternative rationale explains the result: the attribution misdescribes a model that is measurably dependent on the substructure the attribution ranks lowest: masking that substructure's features collapses the prediction. That is dependence under this occlusion operator, not proof of use.

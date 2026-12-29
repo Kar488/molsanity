@@ -165,8 +165,12 @@ def write_abstention_md(records, out_path: str | Path = "ABSTENTION.md",
         out.write_text("\n".join(L) + "\n", encoding="utf-8")
         return {"signals": [], "n_signals": 0}
 
-    L += ["The audit cannot tell a practitioner which attributor to pick without "
-          "ground truth. It can tell them when to decline to trust one. "
+    L += ["The audit cannot tell a practitioner which attributor to pick "
+          "without ground truth. What follows is an attempt to find a signal "
+          "that would indicate when to decline to trust one, evaluated only "
+          "where reference labels exist; the attempt to carry it over to real "
+          "molecules was not successful, so this is a candidate signal and "
+          "not a usable decision rule. "
           "Molecules with the worst values of a signal are abstained on, and "
           "the table reports the ground-truth localisation of what remains. "
           "Signals marked with a dagger need the reference labels and are "

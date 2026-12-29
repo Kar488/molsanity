@@ -2832,3 +2832,65 @@ def test_the_abstention_report_does_not_claim_transfer_fails():
         assert "central finding is that such transfer fails" not in s, (
             f"{rel} still states transfer fails")
         assert "not confirmed" in s, f"{rel} does not say transfer is unconfirmed"
+
+
+def test_the_exported_submission_files_match_the_recorded_digests():
+    """A stale export must be detectable.
+
+    paper/submission/ is gitignored, so the files an author actually uploads
+    are not versioned: a stale copy looks exactly like a current one. The
+    digests are recorded in the repository, where they are versioned, and
+    this checks the export on disk against them.
+    """
+    import hashlib
+    root = Path(__file__).resolve().parents[1]
+    manifest = root / "results" / "submission_checksums.txt"
+    out = root / "paper" / "submission"
+    if not manifest.exists() or not out.exists():
+        return
+    want = {}
+    for line in manifest.read_text().splitlines():
+        if line.startswith("#") or not line.strip():
+            continue
+        digest, name = line.split(None, 1)
+        want[name.strip()] = digest
+    assert want, "the checksum manifest records nothing"
+    for name, digest in want.items():
+        f = out / name
+        if not f.exists():          # not every build stages every file
+            continue
+        got = hashlib.sha256(f.read_bytes()).hexdigest()
+        assert got == digest, (
+            f"{name} on disk does not match the recorded digest: the export "
+            f"is stale, or the manifest was not regenerated")
+
+
+def test_the_sweep_completion_claim_excludes_the_targeted_arms():
+    """The matrix is one sweep; the later arms are separate invocations."""
+    root = Path(__file__).resolve().parents[1]
+    s = " ".join((root / "paper" / "body.tex").read_text().split())
+    assert "every number in this paper comes from the single run" not in s
+    assert "every number drawn from the matrix comes from this sweep" in s
+
+
+def test_the_audit_does_not_claim_to_license_an_abstention():
+    """Saying when to decline needs a rule that transferred. It did not."""
+    root = Path(__file__).resolve().parents[1]
+    for rel in ("results/ABSTENTION.md", "paper/supplementary/ABSTENTION.md",
+                "molsanity/audit/abstention.py"):
+        s = " ".join((root / rel).read_text().split())
+        assert "It can tell them when to decline to trust one" not in s, (
+            f"{rel} still claims the audit licenses an abstention")
+        assert "not a usable decision rule" in s, (
+            f"{rel} does not say the signal is not a decision rule")
+
+
+def test_occlusion_dependence_is_not_called_proof():
+    """Masking a substructure's features shows dependence, not use."""
+    root = Path(__file__).resolve().parents[1]
+    for rel in ("results/RATIONALE_USE.md",
+                "paper/supplementary/RATIONALE_USE.md",
+                "molsanity/audit/rationale.py"):
+        s = " ".join((root / rel).read_text().split())
+        assert "provably using the substructure" not in s, (
+            f"{rel} still calls occlusion dependence proof")

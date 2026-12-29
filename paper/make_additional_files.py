@@ -38,6 +38,7 @@ run from the manuscript.
 from __future__ import annotations
 
 import csv
+import hashlib
 import re
 import shutil
 import subprocess
@@ -737,6 +738,28 @@ def main() -> int:
             if f.is_file() and f.stat().st_size > 20 * 1024 * 1024]
     if over:
         raise SystemExit(f"over the 20 MB per-file limit: {over}")
+
+    # paper/submission/ is gitignored, so the files a reviewer or an author
+    # actually holds are not versioned and a stale copy cannot be told from a
+    # current one by looking at it. The digests go into the repository, where
+    # they are versioned, so any exported file can be checked against the
+    # revision it claims to come from. Written last, over whatever is in the
+    # directory now.
+    digests = []
+    for f in sorted(OUT.iterdir()):
+        if not f.is_file() or f.name == "SHA256SUMS.txt":
+            continue
+        digests.append(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}")
+    (OUT / "SHA256SUMS.txt").write_text("\n".join(digests) + "\n",
+                                        encoding="utf-8")
+    manifest = HERE.parent / "results" / "submission_checksums.txt"
+    manifest.write_text(
+        "# sha256 of each file in paper/submission/, which is gitignored.\n"
+        "# Regenerate with paper/make_additional_files.py and compare to tell\n"
+        "# a current export from a stale one.\n"
+        + "\n".join(digests) + "\n", encoding="utf-8")
+    print(f"  SHA256SUMS.txt: {len(digests)} files digested "
+          f"(also results/submission_checksums.txt)")
     return 0
 
 

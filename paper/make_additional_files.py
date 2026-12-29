@@ -78,8 +78,14 @@ FILES = [
      "One row per (dataset, backbone, attributor, split, seed) combination: "
      "ground-truth localisation and AUPRC where node labels exist, occlusion "
      "faithfulness, motif coherence, Fidelity+/-, sparsity, calibration error "
-     "and the predictive metrics. This is the table every figure and every "
-     "quoted statistic in the manuscript is computed from.", "RESULTS.md"),
+     "and the predictive metrics. This is the main sweep: the cells audited "
+     "under the scaffold and random split rules, and the source of the "
+     "manuscript's cell-level figures and tables. It is not a complete "
+     "inventory of every experiment reported. The later targeted arms, among "
+     "them the matched-model comparison, the native edge attributions, the "
+     "MAGE benchmark, the fingerprint-split arm and the OpenADMET probe, "
+     "write their own artifacts under results/ in the repository and are not "
+     "rows of this file.", "RESULTS.md"),
     (3, "csv", "Across-seed variance per cell",
      "Mean, standard deviation, minimum and maximum over the three seeds for "
      "every cell run under more than one seed. The spread here is the check on "

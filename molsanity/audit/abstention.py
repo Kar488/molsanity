@@ -45,6 +45,13 @@ SIGNALS = {
     "rationale_reliance": True,  # does the model read the GT substructure
 }
 
+#: Signals that cannot be computed without the reference labels, and so are
+#: NOT available at inference time. ``rationale_reliance`` asks whether the
+#: model reads the ground-truth substructure, which requires knowing what that
+#: substructure is. Earlier versions of this report said every signal below
+#: was available at inference time, which was false for this one.
+NEEDS_LABELS = {"rationale_reliance"}
+
 _TARGET = "gt_auroc"
 
 
@@ -159,10 +166,12 @@ def write_abstention_md(records, out_path: str | Path = "ABSTENTION.md",
         return {"signals": [], "n_signals": 0}
 
     L += ["The audit cannot tell a practitioner which attributor to pick without "
-          "ground truth. It can tell them when to decline to trust one. Each "
-          "signal below is available at inference time; molecules with the worst "
-          "values are abstained on, and the table reports the ground-truth "
-          "localisation of what remains.",
+          "ground truth. It can tell them when to decline to trust one. "
+          "Molecules with the worst values of a signal are abstained on, and "
+          "the table reports the ground-truth localisation of what remains. "
+          "Signals marked with a dagger need the reference labels and are "
+          "therefore NOT available at inference time: they are listed as "
+          "diagnostics, and cannot be part of a deployable rule.",
           "",
           "`lift` is the gain in mean GT AUROC between keeping everything and "
           "keeping the best half. **A signal with lift <= 0 is useless for "
@@ -172,14 +181,19 @@ def write_abstention_md(records, out_path: str | Path = "ABSTENTION.md",
           "| signal | n | GT AUROC @100% | @50% | lift | below chance @100% | @50% |",
           "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for d in ranked:
-        L.append(f"| {d['signal']} | {d['n']} | {d['mean_at_full_coverage']:.3f} "
+        _nm = d['signal'] + (" (needs labels)" if d['signal'] in NEEDS_LABELS else "")
+        L.append(f"| {_nm} | {d['n']} | {d['mean_at_full_coverage']:.3f} "
                  f"| {d['mean_at_half_coverage']:.3f} | {d['lift']:+.3f} "
                  f"| {d['frac_below_chance_full']:.3f} "
                  f"| {d['frac_below_chance_half']:.3f} |")
     L.append("")
 
-    best = ranked[0]
-    if best["lift"] > 0:
+    # A recommended rule has to be one a practitioner could actually run, so
+    # it is drawn only from signals that do not need the reference labels.
+    # Ranking still shows the label-requiring ones, as diagnostics.
+    _deployable = [d for d in ranked if d["signal"] not in NEEDS_LABELS]
+    best = _deployable[0] if _deployable else None
+    if best and best["lift"] > 0:
         curve = best["curve"]
         full = curve[0]
         L += ["## Recommended rule", "",
@@ -223,6 +237,11 @@ def write_abstention_md(records, out_path: str | Path = "ABSTENTION.md",
                      f"full coverage ({full['mean_target']:.3f}), so a rule "
                      f"stated against the mean would be vacuous. The pooled "
                      f"mean hides the tail; the below-chance share does not.")
+    elif best is None:
+        L += ["## No usable rule", "",
+              "Every signal that ranked needs the reference labels, so none of "
+              "them could be computed at inference time and no deployable rule "
+              "follows from this table."]
     else:
         L += ["## No usable rule", "",
               "No signal available at inference time buys reliability on this "

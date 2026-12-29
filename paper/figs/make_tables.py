@@ -5331,6 +5331,35 @@ def macros():
     except Exception as exc:  # noqa: BLE001
         print(f"  mage macros unavailable ({type(exc).__name__}: {exc})")
 
+    # The fingerprint-split attribution comparison. It ran: 51 matched pairs
+    # are on disk. The Supporting Information said no cell had been run
+    # across that split, which was simply false. The artifact also records
+    # its own confound, so the numbers go in with that attached rather than
+    # as a result about partition difficulty.
+    _fpp = HERE.parents[1] / "results" / "fingerprint_attribution.json"
+    if _fpp.exists():
+        import json as _json
+        _fp = _json.loads(_fpp.read_text())
+    else:
+        _fp = None
+    if _fp and _fp.get("n_matched_pairs"):
+        add("fpAttrNPairs", str(_fp["n_matched_pairs"]))
+        add("fpAttrNArmCells", str(_fp["n_arm_cells"]))
+        add("fpAttrNRefCells", str(_fp["n_reference_cells"]))
+        add("fpAttrReference", tex(str(_fp.get("reference", "random"))))
+        _fpm = _fp.get("metrics") or {}
+        for _key, _stem in (("gt_auroc", "fpAttrGt"),
+                            ("fid_plus", "fpAttrFidPlus"),
+                            ("fid_minus", "fpAttrFidMinus")):
+            _m = _fpm.get(_key) or {}
+            if not _m.get("n"):
+                continue
+            add(_stem + "Median", f"{_m['median_delta']:+.3f}")
+            add(_stem + "NLower", str(_m.get("n_arm_lower", 0)))
+        add_flag("HasFingerprintAttribution", True)
+    else:
+        add_flag("HasFingerprintAttribution", False)
+
     write("macros.tex", "\n".join(m) + "\n")
 
 

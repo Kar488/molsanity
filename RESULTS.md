@@ -2948,3 +2948,54 @@ written in the generator, mirroring the manuscript's SI listing.
 
 A test holds the sheets to all three, including exactly five captioned items,
 and a second test fails if the two keyword lists diverge again.
+
+## Three package inconsistencies found in review (2026-12-29)
+
+All three were raised against the ChemRxiv package and all three were
+confirmed against the artifacts before any change was made.
+
+**The fingerprint arm was denied, not merely unreported.** SI S13 stated "No
+audit cell has yet been run across it, so nothing in this paper reports what
+attributions do under it." `results/fingerprint_attribution.json` holds 52
+cells under the fingerprint rule and 51 under the random rule, giving 51 pairs
+matched on dataset, backbone, attributor and seed. No macro in the manuscript
+read that file. The arm is now reported: ground-truth localisation is higher
+under the fingerprint rule by a median +0.030 AUROC, lower in 12 of 51 pairs,
+with Fidelity+ at a median -0.114 and Fidelity- at -0.130. The artifact's own
+recorded confound travels with the numbers: the two rules select different
+test molecules, so no molecule appears on both sides of a pair, and partition
+difficulty cannot be separated from which molecules were scored. The arm shows
+that the fingerprint rule yields a scorable audit, nothing more.
+
+**Additional file 1 reverted to the denominator error.** It reported "molecules
+where the model reads the ground truth: 2703" and "molecules where it does
+not: 2328". Those sum to 5031, and `_molecule_key` in
+`molsanity/audit/rationale.py` keys on (dataset, backbone, split, seed,
+graph_id), so the unit is a molecule-model evaluation. The counts are correct
+and match the manuscript's gate exactly (`nGateValid` 2,703 of `nGateMolecules`
+5,031, 53.7%); only the name was wrong. The generator, the key's docstring and
+the shipped report now say molecule-model evaluation, and the distinct count of
+1,330 molecules ships alongside.
+
+**A label-requiring signal was described as deployable.** The abstention report
+said "Each signal below is available at inference time". One of the five,
+`rationale_reliance`, asks whether the model reads the ground-truth
+substructure and therefore needs the reference mask. It is now marked (needs
+labels), and the recommended rule is drawn only from signals that do not need
+them, so the report cannot recommend an undeployable rule. The current
+recommendation, `occ_spearman`, was already in that set, so no recommendation
+changed.
+
+**Additional file 2 was described as the source of everything.** Its caption
+read "the table every figure and every quoted statistic in the manuscript is
+computed from". The file has 558 data rows, which is the main sweep under the
+scaffold and random rules. The later targeted arms write their own artifacts
+under `results/` and are not rows of it. The caption now says so and names
+them.
+
+**Not regenerable in this container.** `artifacts/audit/` is empty here: the
+per-molecule records live on the GPU machine. The two shipped reports could
+therefore not be rebuilt from records, and their labels were corrected in
+place with every number left untouched and verified against the committed
+gate artifact. The generators are fixed, so the next run from the records
+produces the corrected text directly.

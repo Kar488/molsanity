@@ -58,10 +58,12 @@ def _rationale_md(fp: dict) -> str:
         "This is testable. Occlude the ground-truth substructure; if the",
         "prediction collapses, the model *is* using it.",
         "",
-        f"- molecules where the model reads the ground truth: "
-        f"**{fp['n_uses_rationale']}**",
-        f"- molecules where it does not (Faber applies): "
+        f"- molecule-model evaluations where the model reads the ground "
+        f"truth: **{fp['n_uses_rationale']}**",
+        f"- molecule-model evaluations where it does not (Faber applies): "
         f"**{fp['n_ignores_rationale']}**",
+        f"- distinct molecules behind those evaluations: "
+        f"**{fp.get('n_distinct_molecules', 'n/a')}**",
         f"- mean GT AUROC when the model reads it: "
         f"**{f(fp['mean_gt_auroc_when_used'])}** "
         f"(over {fp['n_records_when_used']} attribution records)",
@@ -69,13 +71,18 @@ def _rationale_md(fp: dict) -> str:
         f"**{f(fp['mean_gt_auroc_when_ignored'])}** "
         f"(over {fp['n_records_when_ignored']} attribution records)",
         "",
+        "The unit above is a molecule-model evaluation, not a molecule.",
         "Reliance depends on the model and the mask, not on the attributor, so",
-        "a molecule is counted once however many attributors scored it, at the",
-        "median reliance over its records. GT AUROC is a property of an",
+        "however many attributors scored a molecule under one model it counts",
+        "once, at the median reliance over its records. The same molecule seen",
+        "by a different backbone, split or seed is a separate evaluation, which",
+        "is why the evaluation count exceeds the distinct-molecule count.",
+        "GT AUROC is a property of an",
         f"attribution, so the two means are over records. "
         f"{fp['n_inert_datasets_excluded']} dataset(s) are excluded because",
         "occlusion does not move the prediction there, which makes reliance a",
-        f"ratio of noise to noise; on {fp['n_disputed_reliance']} molecule(s)",
+        f"ratio of noise to noise; on {fp['n_disputed_reliance']} "
+        f"evaluation(s)",
         "the arms disagree about reliance despite sharing a model and a mask,",
         "which means an arm was scored against a different predictor.",
         "",

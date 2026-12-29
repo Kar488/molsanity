@@ -2510,3 +2510,75 @@ def test_the_sheets_cover_the_graphical_abstract_and_its_alt_text():
             f"paper/{name} does not warn that the picker refuses PNG")
         for field in ("*Alt text:*", "*Long description:*", "*Caption:*"):
             assert field in txt, f"paper/{name} has no {field} for it"
+
+
+def test_the_fingerprint_arm_is_not_denied_in_the_supporting_information():
+    """The arm ran, so the SI must not say it did not.
+
+    results/fingerprint_attribution.json holds 51 matched pairs. An earlier
+    version of S13 said no audit cell had been run across the fingerprint
+    split, which was simply false, and no macro read the artifact at all.
+    """
+    root = Path(__file__).resolve().parents[1]
+    art = root / "results" / "fingerprint_attribution.json"
+    if not art.exists():
+        pytest.skip("fingerprint arm not present in this checkout")
+
+    si = (root / "paper" / "si_body.tex").read_text()
+    assert "No audit cell has yet been run" not in si, (
+        "the SI denies an experiment whose artifact is committed")
+    assert r"\fpAttrNPairs" in si, (
+        "the SI does not report the matched-pair count")
+
+    macros = (root / "paper" / "generated" / "macros.tex").read_text()
+    for name in (r"\fpAttrNPairs", r"\fpAttrGtMedian", r"\fpAttrFidPlusMedian"):
+        assert name in macros, f"{name} is not generated from the artifact"
+
+    # The confound has to travel with the numbers.
+    assert "confound" in si.lower() or "different test molecules" in si, (
+        "the SI reports the arm without its recorded confound")
+
+
+def test_the_reliance_counts_are_named_as_evaluations_not_molecules():
+    """2703 and 2328 are molecule-model evaluations, and sum to 5031.
+
+    Calling them molecules is the denominator error the manuscript fixed;
+    the supplementary report reverted to it.
+    """
+    root = Path(__file__).resolve().parents[1]
+    for rel in ("results/RATIONALE_USE.md",
+                "paper/supplementary/RATIONALE_USE.md"):
+        txt = (root / rel).read_text()
+        assert "molecules where the model reads the ground truth" not in txt, (
+            f"{rel} still calls evaluations molecules")
+        assert "molecule-model evaluations where the model reads" in txt, (
+            f"{rel} does not name the unit")
+        assert "1,330" in txt, f"{rel} omits the distinct-molecule count"
+        # The numbers themselves must not have moved.
+        assert "2703" in txt and "2328" in txt, f"{rel} lost its counts"
+
+
+def test_label_requiring_signals_are_not_called_inference_time():
+    """rationale_reliance needs the reference mask, so it is not deployable."""
+    root = Path(__file__).resolve().parents[1]
+    from molsanity.audit.abstention import NEEDS_LABELS
+    assert "rationale_reliance" in NEEDS_LABELS
+
+    for rel in ("results/ABSTENTION.md", "paper/supplementary/ABSTENTION.md"):
+        txt = (root / rel).read_text()
+        assert "Each signal below is available at inference time" not in txt, (
+            f"{rel} claims a label-requiring signal is available at inference")
+        assert "(needs labels)" in txt, (
+            f"{rel} does not mark the label-requiring signal")
+        assert "&dagger;" not in txt, (
+            f"{rel} carries an unrendered HTML entity")
+
+
+def test_the_per_cell_matrix_is_not_called_the_source_of_everything():
+    """Additional file 2 is the main sweep, not every experiment."""
+    root = Path(__file__).resolve().parents[1]
+    src = (root / "paper" / "make_additional_files.py").read_text()
+    assert "every figure and every " not in src, (
+        "Additional file 2 is still described as the source of every statistic")
+    assert "not a complete inventory of every experiment" in src.replace(
+        '"\n     "', ""), "the caption does not say what it leaves out"

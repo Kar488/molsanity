@@ -102,7 +102,11 @@ def _molecule_key(r) -> tuple:
 
     Reliance is computed from the model and the mask alone, so it does not
     depend on the attributor: the attributor field of the cell id is dropped so
-    that one molecule is one molecule, however many attributors scored it.
+    that however many attributors scored a molecule under one model, it counts
+    once. The unit is therefore a molecule-model evaluation, NOT a molecule: a
+    molecule seen by five backbones contributes five keys. Counts built from
+    this key must be labelled accordingly, and the distinct-molecule count is
+    a separate quantity.
     Records without a ``cell`` tag fall back to their own identity, which is the
     pre-tagging behaviour.
     """
@@ -201,11 +205,17 @@ def faber_partition(records, exclude_inert: bool = True) -> dict:
         return float(np.mean(xs)) if xs else float("nan")
 
     anti_despite_use = [g for g in uses if g < 0.5]
+    # Distinct molecules, which is a different and smaller number than the
+    # count of keys above: the same molecule under several backbones, splits
+    # or seeds is one molecule here and several evaluations there.
+    n_distinct = len({(k[0], k[4]) for k in per_mol if len(k) == 5})
+
     return {
-        # molecules
+        # molecule-model evaluations, not molecules
+        "n_distinct_molecules": n_distinct,
         "n_uses_rationale": n_uses_mol,
         "n_ignores_rationale": n_ignores_mol,
-        "n_molecules": n_uses_mol + n_ignores_mol,
+        "n_molecules": n_uses_mol + n_ignores_mol,  # evaluations; legacy name
         "n_disputed_reliance": n_disputed,
         "n_inert_datasets_excluded": len(drop),
         # attribution records

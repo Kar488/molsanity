@@ -1993,8 +1993,31 @@ The two rules are therefore indistinguishable on a measure the clustering did
 not define, and we do not claim the fingerprint rule is the harder regime. What
 the comparison establishes is narrower and still worth having: an alternative
 grouping that does not require a shared ring system, which gives different folds
-from the scaffold rule on every dataset here. No audit cell has yet been run
-across it, so nothing in this paper reports what attributions do under it.
+from the scaffold rule on every dataset here.
+\fi
+
+\ifHasFingerprintAttribution
+\paragraph{Attributions under the fingerprint rule} An audit arm was run across
+this split and is reported here. Earlier versions of this section stated that
+no cell had been run across it, which was false: \fpAttrNArmCells{} cells were
+audited under the fingerprint rule and \fpAttrNRefCells{} under the
+\fpAttrReference{} rule, giving \fpAttrNPairs{} pairs matched on dataset,
+backbone, attributor and seed with only the split rule varied.
+
+Ground-truth localisation is \emph{higher} under the fingerprint rule by a
+median \fpAttrGtMedian{} AUROC, lower in \fpAttrGtNLower{} of the
+\fpAttrNPairs{} pairs, while Fidelity$+$ moves the other way by a median
+\fpAttrFidPlusMedian{} and Fidelity$-$ by \fpAttrFidMinusMedian{}.
+
+Those numbers should not be read as an effect of the partition. The two rules
+select different test molecules, so any difference confounds the difficulty of
+the partition with which molecules were scored, and pairing cannot separate the
+two because no molecule appears on both sides of a pair. The cells also share
+datasets, backbones and attributors across seeds, so they are not independent
+and a sign test over them is optimistic. The arm is reported because it was
+run, not because it settles anything; what it establishes is that the
+fingerprint rule yields a scorable audit, not that attributions behave
+differently under it.
 \fi
 
 The byproduct matters more than the comparison. Under the scaffold split itself,

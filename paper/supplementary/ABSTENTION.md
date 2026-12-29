@@ -1,6 +1,6 @@
 # ABSTENTION.md — when not to trust an attribution
 
-The audit cannot tell a practitioner which attributor to pick without ground truth. It can tell them when to decline to trust one. Each signal below is available at inference time; molecules with the worst values are abstained on, and the table reports the ground-truth localisation of what remains.
+The audit cannot tell a practitioner which attributor to pick without ground truth. It can tell them when to decline to trust one. Molecules with the worst values of a signal are abstained on, and the table reports the ground-truth localisation of what remains. Signals marked (needs labels) need the reference labels and are therefore NOT available at inference time: they are listed as diagnostics, and cannot be part of a deployable rule.
 
 `lift` is the gain in mean GT AUROC between keeping everything and keeping the best half. **A signal with lift <= 0 is useless for abstention on this data**, which is itself worth knowing: it means the corresponding intuition is unsupported.
 
@@ -8,7 +8,7 @@ The audit cannot tell a practitioner which attributor to pick without ground tru
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | occ_spearman | 15201 | 0.748 | 0.804 | +0.056 | 0.216 | 0.151 |
 | confidence | 15609 | 0.749 | 0.793 | +0.044 | 0.214 | 0.168 |
-| rationale_reliance | 15609 | 0.749 | 0.782 | +0.032 | 0.214 | 0.184 |
+| rationale_reliance (needs labels) | 15609 | 0.749 | 0.782 | +0.032 | 0.214 | 0.184 |
 | stability | 14316 | 0.764 | 0.784 | +0.021 | 0.191 | 0.166 |
 | motif_top1_share | 15609 | 0.749 | 0.667 | -0.082 | 0.214 | 0.323 |
 

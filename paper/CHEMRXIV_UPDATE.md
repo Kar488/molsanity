@@ -147,7 +147,7 @@ validator raises "Missing Supplement Caption" once per item.
 **Additional_file_2.csv**
 
 - *Caption title:* Per-cell audit matrix
-- *Caption text:* One row per (dataset, backbone, attributor, split, seed) combination: ground-truth localisation and AUPRC where node labels exist, occlusion faithfulness, motif coherence, Fidelity+/-, sparsity, calibration error and the predictive metrics. This is the table every figure and every quoted statistic in the manuscript is computed from.
+- *Caption text:* One row per (dataset, backbone, attributor, split, seed) combination: ground-truth localisation and AUPRC where node labels exist, occlusion faithfulness, motif coherence, Fidelity+/-, sparsity, calibration error and the predictive metrics. This is the main sweep: the cells audited under the scaffold and random split rules, and the source of the manuscript's cell-level figures and tables. It is not a complete inventory of every experiment reported. The later targeted arms, among them the matched-model comparison, the native edge attributions, the MAGE benchmark, the fingerprint-split arm and the OpenADMET probe, write their own artifacts under results/ in the repository and are not rows of this file.
 
 **Additional_file_3.csv**
 

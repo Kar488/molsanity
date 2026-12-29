@@ -73,7 +73,8 @@ none).
 > given. Add it before submitting if the form asks for one.
 
 Correspondence: 22557016@students.latrobe.edu.au (institutional);
-karthik.iyer@hotmail.com. Give the institutional address as the primary
+karthik.iyer.au@gmail.com (confirmed by the author, 2026-12-29; this replaces
+the hotmail address that was here before). Give the institutional address as the primary
 contact — several publishers verify affiliation against the domain, and a
 free-mail-only corresponding address can hold up desk processing. Note that
 the institutional address is due to be shut down; if it lapses before the

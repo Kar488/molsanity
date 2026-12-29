@@ -2733,3 +2733,30 @@ def test_the_corresponding_address_is_the_one_the_author_gave():
             f"{rel} still carries the superseded address")
         assert "karthik.iyer.au@gmail.com" in s, (
             f"{rel} does not carry the address the author gave")
+
+
+def test_the_narrative_sections_carry_no_rhetorical_framing():
+    """Introduction and Discussion state findings, not their own importance.
+
+    These phrases were editorial scaffolding rather than content: they told
+    the reader how to feel about a result instead of reporting it, or they
+    recounted the project's own history. The findings they wrapped are
+    unchanged.
+    """
+    root = Path(__file__).resolve().parents[1]
+    s = " ".join((root / "paper" / "body.tex").read_text().split())
+    for phrase in (
+            "easier to accept in the abstract than to act on",
+            "the one that does more damage",
+            "The order is the argument",
+            "we answer it rather than defer it",
+            "what survives it is still unambiguous",
+            "The lesson of that test outlasts",
+            "this paper's most transferable finding",
+            "established in the section named, not here",
+            "at the same length as the ones where it did",
+            "this is the part that cost us most",
+            "discovered only after it",
+            "``Coincides with'' is deliberate",
+    ):
+        assert phrase not in s, f"rhetorical framing is back: {phrase!r}"

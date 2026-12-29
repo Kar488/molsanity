@@ -15,14 +15,12 @@ highlighted atoms are the atoms the model actually used, that they are the atoms
 that matter chemically, or that the highlighting behaves the same way on the
 next scaffold. Each of those is a separate question, and the answers come apart.
 
-Two propositions organise this paper, and both are easier to accept in the
-abstract than to act on.
+Two propositions organise this paper.
 
 The first: \emph{a faithful explanation need not be chemically correct}. An
 attribution can describe exactly which atoms the model's output depends on and
 still point somewhere no chemist would call responsible for the property. The
-second, and the one that does more damage: \emph{a reference label need not
-describe what the model learned}. Scoring an attribution against a labelled
+second: \emph{a reference label need not describe what the model learned}. Scoring an attribution against a labelled
 substructure measures agreement with that label. Whether the label describes the
 quantity being predicted, whether the trained model ever used it, and whether a
 rule that reads no model at all would reproduce it are separate questions, and
@@ -47,7 +45,7 @@ which the Results answer in order.
   labels are unavailable?
 \end{description}
 
-The order is the argument. RQ1 asks whether the measurement can be trusted at
+RQ1 asks whether the measurement can be trusted at
 all, and the four-part suitability protocol of \S\ref{sec:suitability} is this
 paper's methodological answer to it: label validity, atom-level specificity,
 model reliance under feature masking, and whether a simple structural rule
@@ -73,8 +71,8 @@ moves the prediction at all are positively faithful to the model and yet
 value of $0.5$). A benchmark that scores only faithfulness rates all of them as
 fine.
 
-One objection has to be answered before any of that counts, and we answer it
-rather than defer it: Faber et al.~\cite{faber} argue that scoring an
+One objection bears on all of this. Faber et al.~\cite{faber} argue that
+scoring an
 attribution against a labelled substructure is misleading whenever the trained
 model does not use that substructure, because a low ground-truth score is then
 a fact about the model and not about the explanation. We test the condition
@@ -82,16 +80,14 @@ rather than assume it, occluding the labelled substructure on every molecule
 and keeping those whose prediction collapses.\ifHasFaberPartition{} The
 objection holds for close to half of the audited molecule--model pairs (of
 \nFaberMolecules{} pairs, \nFaberIgnores{} carry a rationale the model does
-not rely on, against \nFaberUses{} that it does) and what survives it is
-still unambiguous: on the \nFaberUses{} pairs whose prediction demonstrably
+not rely on, against \nFaberUses{} that it does). On the \nFaberUses{} pairs whose prediction demonstrably
 depends on the labelled substructure, \nFaberAntiDespiteUse{} of the
 \nFaberUsesRecords{} attributions measured are anti-aligned with it
 (\S\ref{sec:rationale}).\else{} Where the two measurements do not coexist on
 the same molecule the partition cannot be evaluated, and we say so rather than
 claim it (\S\ref{sec:rationale}).\fi
 
-The lesson of that test outlasts the objection it answers. The scores a
-benchmark reports are not invalid as measurements; what is in doubt is the
+The scores a benchmark reports are not invalid as measurements; what is in doubt is the
 \emph{key} they are measured against. A labelled substructure is itself a claim:
 that these are the atoms which matter. Whether that claim holds for a
 particular trained model is an empirical question rather than a premise. It has to be
@@ -114,8 +110,7 @@ $\gateGapFloor{}$ AUROC on the median shared molecule
 (\siref{sec:selection}).\else{} Across $\nSelectionTests{}$ selection tests
 over $\nArms{}$ molecular ground-truth cell families, the metric's top pick
 differs from the ground-truth-best attributor in $\nSelMismatch{}$
-(\siref{sec:selection}).\fi{} Nor is this an artefact of distribution shift, which
-would at least be avoidable by testing in distribution.\ifHasSelPooled{} On
+(\siref{sec:selection}).\fi{} It is not an artefact of distribution shift.\ifHasSelPooled{} On
 the same families the in-distribution rate is $\nSelPooledMismatchInd{}$ of
 $\nSelPooledTestsInd{}$ against $\nSelPooledMismatchShift{}$ of
 $\nSelPooledTestsShift{}$ under scaffold shift\ifSelPooledIndNoSafer{},
@@ -125,10 +120,9 @@ $\nSelTestsInd{}$ in distribution, so an in-distribution benchmark offers no
 protection.\fi{}
 
 None of this makes faithfulness metrics wrong. They answer a different question
-from the one a chemist is asking. But the relationship between the two is not
-one thing, and that is this paper's most transferable finding: whether
-faithfulness appears informative at all is decided by \emph{which} faithfulness
-metric is asked. On the same cells, the same molecules and the same ground
+from the one a chemist is asking. The relationship between the two is not one thing: whether faithfulness
+appears informative at all is decided by \emph{which} faithfulness metric is
+asked. On the same cells, the same molecules and the same ground
 truth, our occlusion measure and two externally authored metrics support
 opposite conclusions, and even within the occlusion family the choice of
 baseline flips the sign (\siref{sec:sensitivity}). A practitioner's verdict on
@@ -154,8 +148,7 @@ rather than assumed.
 reliability-audit framework for feature attributions on molecular GNNs. It
 proposes no new attribution method: it wraps the canonical implementations
 (Captum~\cite{captum}, PyTorch Geometric~\cite{pyg}, RDKit~\cite{rdkit}) and
-audits them. The contribution has four parts, and the statistics behind each are
-established in the section named, not here.
+audits them. The contribution has four parts, each established in the section named.
 
 \emph{An audit in place of a score.} Six axes over a motif-native RDKit
 decomposition (coherence, occlusion--attribution faithfulness, ground-truth
@@ -895,8 +888,7 @@ The rest of this section is the evidence behind those steps, together with the
 selection test that turns the correlation into a concrete wrong recommendation
 (\siref{sec:selection}), what a practitioner can do when no ground truth exists
 (\S\ref{sec:abstention}), the regimes in which attributions fail, and the arms
-and axes on which the audit found nothing, which we report at the same length as
-the ones where it did.
+and axes on which the audit found nothing.
 Supplementary notes and the summary tables behind these sections are
 the Supporting Information
 (\texttt{Additional\_file\_1.pdf}); the per-cell audit matrix of the main
@@ -2336,16 +2328,15 @@ together cannot separate them however large it is.
 
 \paragraph{Check the key before scoring the attributor} The practices above all
 concern how a result is reported. One concerns whether there is a result to
-report at all. Four of this paper's answer keys failed, each for a different
-reason, and in every case the reason was cheaply checkable before the
-experiment and discovered only after it: whether the key can be read, whether
+report at all. Four of this paper's answer keys failed, each for a different reason, and
+each reason is checkable before the experiment is run: whether the key can be
+read, whether
 any atom resolves, whether the model's target depends on the labelled atoms,
 and whether a trivial structural ranking already answers the key
 (\S\ref{sec:suitability}). Three of the four need no model and none needs an
 attributor. A localisation number reported without them is a reading from an
-unchecked instrument, and, this is the part that cost us most, a null
-obtained on a key that fails them is not evidence about attribution
-reliability, however well powered it is.
+unchecked instrument, and a null obtained on a key that fails them is not
+evidence about attribution reliability, however well powered it is.
 
 \paragraph{Why reliability is regime-, backbone- and dataset-dependent} A
 faithfulness metric asks about the model; a ground-truth metric asks about the
@@ -2360,12 +2351,13 @@ backbone term of that cell is not negligible: with the dataset, split and
 molecules held fixed, a change of backbone coincides with a reversed
 attributor ordering on one arm and with the coarse ordering intact on another
 (\S\ref{sec:crossed}), and a single-backbone comparison cannot tell which case
-it is in. It is weaker than a dichotomy, in fact: on
+it is in. The contrast is weaker than a dichotomy: on
 $\crossNArmsSignSplit{}$ of $\crossNArms{}$ arms the seeds disagree about the
 sign, so an arm need not have one answer either, and the cell is indexed by the
-seed as much as by the backbone. ``Coincides with'' is deliberate: the two backbones differ in
-capacity, hyperparameters and training as well as in architecture, so the
-design cannot attribute the reversal to architecture itself. It does not certify by how much, and nothing in the
+seed as much as by the backbone. The two backbones differ in capacity,
+hyperparameters and training as well as in architecture, so the design cannot
+attribute the reversal to architecture itself; the reversal is therefore
+reported as coinciding with the change of backbone rather than caused by it. It does not certify by how much, and nothing in the
 design reaches $p<0.05$. One further layer sits above all of this, and
 \siref{sec:sensitivity} is our evidence for it: the evaluation metric is
 itself part of the cell, and a reliability audit that fixes one metric and

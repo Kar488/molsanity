@@ -516,11 +516,12 @@ out.
 > the readers who build and evaluate such models.
 >
 > A preprint of this work is posted on Research Square
-> (doi:10.21203/rs.3.rs-10621100), where it was deposited automatically as
+> (doi:10.21203/rs.3.rs-10621100/v1), where it was deposited automatically as
 > part of an earlier submission, and on ChemRxiv
-> (doi:10.26434/chemrxiv.15007184). Both are released under CC BY 4.0. The
-> Research Square posting has been updated to the version submitted here. The
-> manuscript is not under consideration elsewhere.
+> (doi:10.26434/chemrxiv.15007184/v2). Both are released under CC BY 4.0. A
+> revision of the Research Square posting, matching the manuscript submitted
+> here, is currently in editorial screening there. The manuscript is not under
+> consideration elsewhere.
 >
 > All code, configurations, trained checkpoints, per-molecule audit records
 > and run manifests are available at https://github.com/Kar488/molsanity under
@@ -538,9 +539,18 @@ out.
 
 ### Before sending, check
 
-1. **The preprint DOIs.** The Research Square version path becomes `/v2` once
-   the update posts; quote the version that is actually live. Confirm the
-   ChemRxiv deposit is still public before naming it.
+1. **The preprint DOIs carry a version path, and it is not optional.** Both
+   registrars mint a DOI per version: the bare `10.21203/rs.3.rs-10621100` and
+   `10.26434/chemrxiv.15007184` both return 404, as do the dotted `.v1` and
+   `.v2` forms. Only the slash form resolves. The letter says `/v2` for
+   Research Square. The letter quotes `/v1`, which is live now and stays live
+   after the revision posts, and says separately that a revision is in
+   screening. That wording is true whenever the letter is sent, so it does not
+   have to be re-timed: Research Square confirmed the revision at 16:48 on
+   31 December 2026 and screens in up to 72 business hours, which New Year's
+   Day pushes into the following week. Switch to `/v2` only if you would
+   rather cite the revision directly and it has posted by then. Confirm the
+   ChemRxiv deposit is still public before naming it at all.
 2. **Affiliation.** The letter carries no affiliation line; the manuscript
    gives La Trobe with a UTS present address for K.I.
 3. **Funding and compute.** The letter and the manuscript both say none and

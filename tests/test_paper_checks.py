@@ -2913,7 +2913,11 @@ def test_the_cover_letter_quotes_the_current_numbers():
     analyses. Numbers in a letter to an editor have to match the manuscript.
     """
     root = Path(__file__).resolve().parents[1]
-    s = " ".join((root / "paper" / "SUBMISSION.md").read_text().split())
+    # Strip the blockquote markers first: without that, every phrase that
+    # spans a line break has a stray ">" in the middle of it.
+    raw = (root / "paper" / "SUBMISSION.md").read_text().splitlines()
+    s = " ".join(" ".join(
+        ln.lstrip().removeprefix(">").strip() for ln in raw).split())
     start = s.index("## Cover letter *(JCIM)*")
     letter = s[start:s.index("## Acknowledgements", start)]
     M = _macros()
@@ -2953,3 +2957,28 @@ def test_the_submission_sheet_disclosure_matches_the_manuscript():
         assert phrase in sheet, f"the sheet's disclosure is stale: {phrase!r}"
     assert "used extensively" not in sheet, (
         "the sheet still carries the superseded disclosure")
+
+
+def test_the_cover_letter_preprint_dois_carry_a_version_path():
+    """Both registrars mint a DOI per version; the bare form 404s.
+
+    Research Square and ChemRxiv both resolve only the slash form. A letter
+    quoting the bare identifier sends an editor to a dead page.
+    """
+    import re
+    root = Path(__file__).resolve().parents[1]
+    lines = (root / "paper" / "SUBMISSION.md").read_text().splitlines()
+    start = next(i for i, l in enumerate(lines)
+                 if l.startswith("## Cover letter *(JCIM)*"))
+    end = next(i for i, l in enumerate(lines[start + 1:], start + 1)
+               if l.startswith("## Acknowledgements"))
+    # Only the blockquote: the surrounding notes quote the bare identifiers on
+    # purpose, as examples of the form that does not resolve.
+    letter = " ".join(l.lstrip().removeprefix(">").strip()
+                      for l in lines[start:end] if l.lstrip().startswith(">"))
+    for stem in ("10.21203/rs.3.rs-10621100", "10.26434/chemrxiv.15007184"):
+        for m in re.finditer(re.escape(stem) + r"(\S*)", letter):
+            tail = m.group(1).rstrip(").,;")
+            assert re.fullmatch(r"/v\d+", tail), (
+                f"the cover letter quotes {stem}{tail!r}, which does not "
+                f"resolve: it needs a /vN version path")

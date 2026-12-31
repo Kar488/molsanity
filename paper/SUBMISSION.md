@@ -28,9 +28,29 @@ is "CC BY 4.0 — matches the licence Journal of Cheminformatics publishes
 under". JCIM is an ACS journal; that sentence would have been wrong on the
 form. The whole file has been rebuilt rather than patched.
 
+## The preprint position, as of 31 December 2026
+
+ChemRxiv declined the update, giving as the reason that the manuscript had
+already appeared on Research Square and that ChemRxiv posts only new content.
+No ChemRxiv v3 exists. The earlier ChemRxiv deposit
+(`10.26434/chemrxiv.15007184`) may still be public, holding the superseded
+version; this cannot be checked programmatically, because the site answers
+automated requests with a Cloudflare challenge rather than the record. Confirm
+it in a browser before the cover letter names it, and drop the clause if it
+has gone.
+
+Research Square is therefore the preprint of record and is being brought to
+the submitted version. Nothing here blocks the JCIM submission: ACS permits
+preprints, and the cover letter discloses them.
+
+**Not worth chasing.** An appeal to ChemRxiv would cost days and change no
+part of the science. If parity matters later, the route is the existing
+deposit's own "post new version" control rather than a fresh submission, which
+is what screening rejects.
+
 ## Which destination needs what
 
-| | ChemRxiv (preprint, live) | JCIM (journal, target) |
+| | Research Square (preprint of record) | JCIM (journal, target) |
 | --- | --- | --- |
 | Main file | `paper/main.pdf` — the built two-column PDF | PDF accepted at initial submission — **[established by the author's own JCIM submission]**, see *Manuscript file* below |
 | Cover letter | not required | **required [verified]**: "A cover letter must accompany every manuscript submission." |

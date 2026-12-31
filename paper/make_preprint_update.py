@@ -89,6 +89,11 @@ def main() -> int:
 
     abstract = unwrap(prose(section(t, "## Abstract (plain text)")))
     keywords = prose(section(t, "## Keywords")).split("\n\n")[0].strip()
+    # Research Square's field is explicitly comma-separated; the sheet's own
+    # list uses semicolons, which would be pasted in verbatim and read as one
+    # long keyword.
+    keywords_commas = ", ".join(
+        k.strip() for k in keywords.replace(";", ",").split(",") if k.strip())
     acks = unwrap(quoted(section(t, "## Acknowledgements (paste-ready)")))
     data = unwrap(quoted(
         section(t, "## Data availability *(JCIM)* — paste-ready")))
@@ -163,8 +168,12 @@ The deposit holds the superseded abstract. Select all and replace with:
 
 {keywords}
 
-Enter them one at a time if the form takes them as separate tags; the
-semicolons are only a separator here.
+Research Square's field says "separated by commas". Paste this form there:
+
+{keywords_commas}
+
+The semicolon list above is the manuscript's own. ChemRxiv takes them as separate tags; enter them
+one at a time if the field behaves that way.
 
 ## 5. Funder Information — leave it empty
 
@@ -317,6 +326,33 @@ postings on rejection; the stale review status lapses on its own.
 required section has to be opened, reviewed and saved, including the ones that
 already look right. Replacing the manuscript file alone does not resubmit.
 Work down the sections below in order, then use Submit Revision at step 14.
+
+### The form's fourteen steps, and where each is answered below
+
+The form's numbering is its own; the sections of this sheet are numbered
+separately. Use this map. Steps with no asterisk on the form are optional.
+
+| Form step | What to do | Section here |
+| --- | --- | --- |
+| 1. Manuscript file | Delete the old PDF, upload `paper/main.pdf` | §8 |
+| 2. Title | Already correct. Save and continue without retyping | §1 |
+| 3. Article type | Leave as filed (Method Article). Changing it serves nothing | — |
+| 4. Area of study | Optional. Cheminformatics / computational chemistry | — |
+| 5. Author information | Check the affiliations | §2 |
+| 6. Abstract | Select all, replace | §3 |
+| 7. Keywords | **Commas, not semicolons** — this form says so | §4 |
+| 8. Figure files | Leave empty: every figure is already in the PDF | — |
+| 9. Supplementary files | Remove the old set, upload the six listed | §8 |
+| 10. Primary institution | La Trobe University, where the work was done | — |
+| 11. Funding information | Leave empty; see why | §5 |
+| 12. Ethics declarations | Not applicable: no human or animal subjects, public data only | — |
+| 13. Competing interests | None | — |
+| 14. Submit | Only after every section above shows a green check | — |
+
+**This form has no graphical-abstract field, no data-availability field and no
+acknowledgements field.** Research Square takes those from the manuscript
+itself, and all three are already in `main.pdf`. Sections 6 and 7 below are
+kept for reference and for ChemRxiv; there is nothing to paste from them here.
 {common}
 ## 10. After posting
 

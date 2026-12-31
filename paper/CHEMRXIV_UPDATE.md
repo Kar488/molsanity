@@ -33,8 +33,12 @@ Graph neural networks are increasingly used to predict molecular properties, but
 
 explainable AI; feature attribution; graph neural networks; molecular property prediction; benchmark evaluation; ground-truth localisation; model reliability; faithfulness; cheminformatics; reproducibility
 
-Enter them one at a time if the form takes them as separate tags; the
-semicolons are only a separator here.
+Research Square's field says "separated by commas". Paste this form there:
+
+explainable AI, feature attribution, graph neural networks, molecular property prediction, benchmark evaluation, ground-truth localisation, model reliability, faithfulness, cheminformatics, reproducibility
+
+The semicolon list above is the manuscript's own. ChemRxiv takes them as separate tags; enter them
+one at a time if the field behaves that way.
 
 ## 5. Funder Information — leave it empty
 

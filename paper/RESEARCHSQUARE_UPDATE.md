@@ -24,6 +24,33 @@ required section has to be opened, reviewed and saved, including the ones that
 already look right. Replacing the manuscript file alone does not resubmit.
 Work down the sections below in order, then use Submit Revision at step 14.
 
+### The form's fourteen steps, and where each is answered below
+
+The form's numbering is its own; the sections of this sheet are numbered
+separately. Use this map. Steps with no asterisk on the form are optional.
+
+| Form step | What to do | Section here |
+| --- | --- | --- |
+| 1. Manuscript file | Delete the old PDF, upload `paper/main.pdf` | §8 |
+| 2. Title | Already correct. Save and continue without retyping | §1 |
+| 3. Article type | Leave as filed (Method Article). Changing it serves nothing | — |
+| 4. Area of study | Optional. Cheminformatics / computational chemistry | — |
+| 5. Author information | Check the affiliations | §2 |
+| 6. Abstract | Select all, replace | §3 |
+| 7. Keywords | **Commas, not semicolons** — this form says so | §4 |
+| 8. Figure files | Leave empty: every figure is already in the PDF | — |
+| 9. Supplementary files | Remove the old set, upload the six listed | §8 |
+| 10. Primary institution | La Trobe University, where the work was done | — |
+| 11. Funding information | Leave empty; see why | §5 |
+| 12. Ethics declarations | Not applicable: no human or animal subjects, public data only | — |
+| 13. Competing interests | None | — |
+| 14. Submit | Only after every section above shows a green check | — |
+
+**This form has no graphical-abstract field, no data-availability field and no
+acknowledgements field.** Research Square takes those from the manuscript
+itself, and all three are already in `main.pdf`. Sections 6 and 7 below are
+kept for reference and for ChemRxiv; there is nothing to paste from them here.
+
 ## 1. Title
 
 MolSanity: A Reliability Audit for Feature Attributions on Molecular Graph
@@ -50,8 +77,12 @@ Graph neural networks are increasingly used to predict molecular properties, but
 
 explainable AI; feature attribution; graph neural networks; molecular property prediction; benchmark evaluation; ground-truth localisation; model reliability; faithfulness; cheminformatics; reproducibility
 
-Enter them one at a time if the form takes them as separate tags; the
-semicolons are only a separator here.
+Research Square's field says "separated by commas". Paste this form there:
+
+explainable AI, feature attribution, graph neural networks, molecular property prediction, benchmark evaluation, ground-truth localisation, model reliability, faithfulness, cheminformatics, reproducibility
+
+The semicolon list above is the manuscript's own. ChemRxiv takes them as separate tags; enter them
+one at a time if the field behaves that way.
 
 ## 5. Funder Information — leave it empty
 

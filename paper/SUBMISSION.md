@@ -444,6 +444,13 @@ contributions, which is a weaker and different claim.
 Required **[verified]**. The preprint paragraph is required by the preprint
 policy, not optional courtesy.
 
+A cover letter is an editor's first read of the paper, not a record of how it
+was built. Earlier drafts of this section recounted superseded analyses and
+code-version checks at length; that material belongs in the manuscript's
+limitations and in the repository's audit record, and it is there. Keep this
+letter to what the editor needs in order to decide whether to send the paper
+out.
+
 > Dear Editors,
 >
 > Please consider our manuscript, "MolSanity: A Reliability Audit for Feature
@@ -453,142 +460,71 @@ policy, not optional courtesy.
 > Feature attributions are routinely shown to chemists as evidence for a
 > model's prediction, and the frameworks used to evaluate them ask whether an
 > explanation is faithful to the model rather than whether it identifies the
-> chemistry that determines the property. Those are different questions, and
-> our results indicate they do not answer one another. MolSanity audits every
-> (dataset, backbone, attributor, split) cell on six axes and benchmarks
-> against the field-standard metrics computed on the same molecules, wrapping
-> the canonical implementations (Captum, PyTorch Geometric, RDKit, DIG,
-> GraphXAI) rather than proposing another attribution method.
+> chemistry that determines the property. A benchmark score is a statement
+> about three things at once, the explanation, the model and the reference
+> labels it is graded against, and it is commonly read as a statement about
+> the first alone.
 >
-> Across 30 selection tests spanning five molecular ground-truth arms, a
-> faithfulness-only ranking picks an attributor other than the
-> ground-truth-best one in 26 -- and no less often in distribution than under
-> scaffold shift. Pooled over 47 cells the faithfulness-correctness rank
-> correlation is not distinguishable from zero in either regime, while per arm
-> under shift it ranges from -0.564 to +0.786 under an identical protocol. The
-> practical conclusion is that attribution reliability is a property of the
-> specific cell rather than of the attribution method, which is not how the
-> field currently reports it. The study is benchmarked across multiple tasks
-> and backbones rather than on a single system, every model carries its
-> goodness-of-fit alongside its audit, and the data curation for each arm is
-> documented in the manuscript and reproduced by released code.
+> The manuscript is organised around three questions. Whether existing
+> molecular benchmarks can reliably distinguish a good explanation from a bad
+> one; how much explanation scores change across models of comparable accuracy
+> and calibration under the same attribution method; and whether unreliable
+> explanations can be detected when atom-level reference labels are
+> unavailable, which is the situation on every measured endpoint we study.
 >
-> We would draw the editors' attention to three aspects of the study, each of
-> which weakened a claim of ours between drafts. An earlier version of this
-> analysis, restricted to three arms, found a significant collapse in the
-> faithfulness-correctness correlation under scaffold shift (-0.356,
-> p = 0.042). Adding two externally authored rationale benchmarks removed the
-> effect. We report the five-arm result and state the superseded one alongside
-> it.
+> Our contribution to the first question is a four-part protocol for deciding
+> whether a benchmark's reference labels can support an attribution score at
+> all: label validity, atom-level specificity, model reliance under feature
+> masking, and whether a structural rule that never consults the model already
+> reproduces the labels. Three of the four need no trained model. Applying it,
+> only 53.7% of 5,031 molecule-model evaluations across six benchmarks met the
+> reliance criterion, and on a synthetic motif benchmark a ring-membership
+> rule reached perfect localisation without consulting any model. On the
+> second question, a faithfulness-only ranking selects an attributor other
+> than the ground-truth-best one in 348 of 450 selections, no less often in
+> distribution than under scaffold shift. On the third we report a negative
+> result: a label-free reliability indicator showed only a modest association
+> with localisation loss on synthetic data and did not carry over to real
+> molecular benchmarks, and we report it as unconfirmed rather than as a
+> working detector.
 >
-> Second, our crossed design reported that the attributor ranking inverts
-> between backbones on MUTAG, on the evidence of two seeds that agreed (-0.400
-> and -0.900). We then ran a third seed; it returned +0.300 with the same best
-> attributor on both backbones. The arm therefore inverts at two of three seeds
-> rather than at both, and two of our three arms now disagree with themselves
-> across seeds. We have withdrawn the stronger wording from the abstract, the
-> tables, the figure and the conclusion, and we report the three coefficients
-> and the counts rather than a variance. We think this makes the paper's actual
-> point more sharply, not less: if a ranking is not stable across seeds within
-> one arm, a single-backbone single-seed attributor comparison cannot support
-> the recommendations the literature draws from it.
+> MolSanity proposes no new attribution method. It wraps the canonical
+> implementations in Captum, PyTorch Geometric, RDKit, DIG and GraphXAI and
+> audits them, and it is benchmarked against the field-standard metrics
+> computed on the same molecules. We believe the work fits JCIM's scope in
+> machine learning for molecular property prediction, and that its audience is
+> the readers who build and evaluate such models.
 >
-> Third, that third seed was run under a later version of our audit code than
-> the first two -- the configuration differs only in the seed, but the record
-> schema gained six fields and renamed one. Rather than leave the seed and the
-> code version confounded, we re-ran each arm at *all* of its seeds under the
-> current code and diffed the already-recorded seeds field by field, molecule
-> by molecule, against the committed cells. On the MolMotif arm nothing
-> differed: 0 differing field-molecules over 960 per-molecule records across
-> 24 cells and 36 shared fields. On MolMotifHard every difference was confined
-> to the four GraphMask cells -- the attributor whose frozen-predictor defect
-> we describe above -- and the twenty cells using the other five attributors
-> differed in 0 field-molecules over 800 records.
-> The code change therefore does not account for the third seed's result. The
-> diffs are committed alongside the runs they describe, and the landing tool
-> now refuses to add a seed to an existing arm without one. We treat all three
-> episodes as findings about how narrowly such claims generalise, and the
-> manuscript reports negative and null results at the same length as positive
-> ones throughout.
+> A preprint of this work is posted on Research Square
+> (doi:10.21203/rs.3.rs-10621100), where it was deposited automatically as
+> part of an earlier submission, and on ChemRxiv
+> (doi:10.26434/chemrxiv.15007184). Both are released under CC BY 4.0. The
+> Research Square posting has been updated to the version submitted here. The
+> manuscript is not under consideration elsewhere.
 >
-> **SUPERSEDED — do not send this paragraph.** It names one deposit when two
-> are public, and gives the ChemRxiv DOI without the version path it needs in
-> order to resolve. The replacement is in §Preprint deposits, "The cover
-> letter's preprint paragraph, rewritten".
+> All code, configurations, trained checkpoints, per-molecule audit records
+> and run manifests are available at https://github.com/Kar488/molsanity under
+> the MIT licence, with an archived release deposited at Zenodo. Every figure,
+> table and quoted statistic in the manuscript is regenerated from those
+> artifacts by released code. The study analyses only public datasets and
+> generated no new experimental data. The use of generative AI tools is
+> disclosed in the Acknowledgements, as JCIM requires.
 >
-> A preprint of an earlier version of this work is deposited on ChemRxiv
-> (DOI: 10.26434/chemrxiv.15007184 — needs `/v2`, see §Preprint deposits).
-> The present manuscript differs from that deposit in the following respects: the ground-truth analysis was extended
-> from three arms to five, which removed the previously reported significant
-> collapse under scaffold shift; a crossed backbone x attributor design was
-> added across three benchmarks; a signed ground-truth arm based on Crippen
-> logP contributions was added; exact permutation tests replaced
-> t-approximations throughout; and a defect in one attributor's predictor
-> handling was found, repaired and revalidated. No result in the deposit is
-> restated here without being recomputed.
->
-> Every number, figure and table in the manuscript is generated from committed
-> artifacts by released code; none is transcribed by hand. The repository
-> (https://github.com/Kar488/molsanity, MIT licence) contains the pipeline,
-> configurations, trained checkpoints, per-molecule audit records and the run
-> manifest, and a single command regenerates the manuscript from them.
->
-> The work is not under consideration elsewhere, all authors have approved the
-> submission, and we declare no competing interests.
+> The authors declare no competing financial interest, and this research
+> received no external funding.
 >
 > Yours sincerely,
-> Karthik Iyer and Nasser Sabar
-> Department of Computer Science and Information Technology, La Trobe
-> University, Melbourne, Australia
-> (K.I. present address: Data Science Institute, School of Computer Science,
-> Faculty of Engineering and Information Technology, University of Technology
-> Sydney, Ultimo, Australia)
-> 22557016@students.latrobe.edu.au
+> Karthik Iyer, on behalf of both authors
 
-### Order of operations: the preprint is updated first
+### Before sending, check
 
-**Decision (author, 2026-12-21): update the preprint before submitting.** The
-cover letter has to state how the manuscript differs from the deposit, and the
-list of differences is long — a whole ADMET arm, a crossed design, a signed
-ground-truth arm, exact permutation tests, a repaired attributor. Posting the
-current version first makes that paragraph short and true instead of long and
-load-bearing. So the sequence is: post the new preprint version, take the DOI
-and version number it returns, write both into the cover letter, then submit.
-
-> **Settled by the author, 2026-12-23: ChemRxiv.** An earlier answer named
-> arXiv, which conflicted with every record in this repository; the author has
-> confirmed **ChemRxiv**, matching the recorded deposit
-> (DOI 10.26434/chemrxiv.15007184). That is the deposit to update, and its DOI
-> is the one that goes in the cover letter.
->
-> No arXiv deposit for this work is recorded anywhere, and none should be
-> created as part of this submission — posting a further preprint of the same
-> work on another server would give the paper a third preprint identifier.
->
-> **Corrected 2026-12-28.** This passage assumed one deposit existed. A second
-> is already public on Research Square (`10.21203/rs.3.rs-10621100/v1`), posted
-> 2 November 2026 under CC BY 4.0, almost certainly BMC's automatic In Review
-> posting. Both deposits are real, both are to be updated and both disclosed;
-> see §Preprint deposits.
->
-> ACS journals accept preprints on ChemRxiv and arXiv alike, so this was never
-> a policy question — only a question of which deposit exists.
-
-**Before sending, check four things in the letter:**
-
-1. **The preprint DOI and version.** Must be the DOI of the version posted
-   *after* the update above, not the one this file currently carries. The
-   policy requires the deposit to be noted **[verified]**: "Please note any use
-   of a preprint server in the cover letter, and as appropriate, state how the
-   manuscript has been adjusted/updated between deposition and submission."
-2. **The list of differences from the deposit.** It is written from this
-   repository's own history and describes the gap from the *old* deposit. Once
-   the preprint is updated this paragraph shrinks to almost nothing — rewrite
-   it against what is actually posted rather than deleting it, since the policy
-   asks for the statement either way.
-3. **Funding.** The letter and the manuscript both claim none.
-4. **Compute.** The manuscript says Google Colab; amend if any of the sweep ran
-   elsewhere.
+1. **The preprint DOIs.** The Research Square version path becomes `/v2` once
+   the update posts; quote the version that is actually live. Confirm the
+   ChemRxiv deposit is still public before naming it.
+2. **Affiliation.** The letter carries no affiliation line; the manuscript
+   gives La Trobe with a UTS present address for K.I.
+3. **Funding and compute.** The letter and the manuscript both say none and
+   Google Colab respectively; amend if either changed.
 
 On publication, ACS advises adding a link from the preprint to the published
 paper via the DOI **[verified]**.
@@ -611,21 +547,24 @@ authorship" **[verified]** — no AI tool is listed as an author.
 > be possible without the authors of those packages releasing them openly.
 > Compute for the reported sweep was provided by Google Colab.
 >
-> **Generative AI disclosure.** An AI coding assistant (Claude Code, Anthropic)
-> was used extensively in this work. It wrote and revised most of the analysis
-> and experiment code in the released repository, drafted and revised text in
-> this manuscript and in the Supporting Information, generated the figures and
-> tables from the computed artifacts, and proposed analyses and candidate
-> readings of results. It was not used as a source of facts or quantities.
-> Every value reported here is computed by the released code from the committed
-> artifacts; no number in the text, the figures or the tables was written by
-> hand or supplied by the assistant. K.I. set the research questions and the
-> structure of the paper, drafted the abstract, directed the work, and accepted
-> or rejected each proposed analysis. Review of assistant-drafted material
-> identified and corrected errors in reported values, figures and framing
-> before submission; every reported quantity was checked against the artifacts
-> and the code that produce it. The authors take full responsibility for the
-> content of the paper.
+> **Generative AI disclosure.** K.I. conceived the study, formulated the
+> research questions and suitability protocol, directed the experimental
+> design, selected the datasets and methods, and determined which analyses to
+> pursue. K.I. reviewed the experimental findings, identified methodological
+> and implementation errors, directed their correction, verified the reported
+> results against the underlying artifacts, and created the Table of Contents
+> graphic. Claude Code (Anthropic, including Claude Opus 5) assisted with code
+> development, testing, experimental execution, preparation of figures and
+> tables from computed results, literature searches, and drafting and revision
+> of the manuscript and Supporting Information. Its assistance also included
+> proposals for analyses and interpretations, including dependence-aware
+> uncertainty estimation and the ordering of the suitability checks, which
+> K.I. evaluated, revised or rejected. ChatGPT (OpenAI) assisted with
+> manuscript critique and visual design guidance. The reported numerical
+> results were computed from experimental artifacts rather than supplied by
+> language models (see Reproducibility and compute). The authors take
+> responsibility for the scientific reasoning, interpretation and content of
+> the manuscript.
 
 ACS also says that "for more substantial use cases or descriptions of AI tool
 use, authors should provide full details within the Methods or other

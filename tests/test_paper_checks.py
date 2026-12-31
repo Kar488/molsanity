@@ -2500,22 +2500,22 @@ def test_the_sheets_cover_the_graphical_abstract_and_its_alt_text():
 
     A graphical abstract carries the paper's central claim, so alt text and a
     long description are not decoration: without them a screen reader conveys
-    nothing of it. The PNG is generated alongside the EPS, TIFF and PDF by
-    make_toc_graphic.py, so the deposit and the manuscript show one picture.
+    nothing of it. The artwork is the authors' own, committed as TIFF rather
+    than generated, so the deposit and the manuscript show one picture.
     """
     root = Path(__file__).resolve().parents[1]
-    assert (root / "paper" / "figs" / "fig_toc_graphic.png").exists(), (
-        "the PNG the uploader needs has not been generated")
-    src = (root / "paper" / "figs" / "make_toc_graphic.py").read_text()
-    assert 'format="png"' in src, (
-        "make_toc_graphic.py no longer writes the PNG")
+    art = root / "paper" / "figs" / "toc_graphic_author_300dpi.tif"
+    assert art.exists(), "the authors' TOC artwork is missing"
 
     for name in ("CHEMRXIV_UPDATE.md", "RESEARCHSQUARE_UPDATE.md"):
         txt = (root / "paper" / name).read_text()
         assert "### Graphical abstract" in txt, f"paper/{name} omits it"
-        # ChemRxiv's picker refuses PNG, so the sheet must name the TIFF.
-        assert "fig_toc_graphic.tif" in txt, (
+        # The picker refuses PNG, so the sheet must name the TIFF -- and the
+        # authors' artwork, not the superseded generated graphic.
+        assert "toc_graphic_author_300dpi.tif" in txt, (
             f"paper/{name} does not name the file to upload")
+        assert "fig_toc_graphic.tif" not in txt, (
+            f"paper/{name} still names the superseded generated graphic")
         assert "Not the PNG" in txt, (
             f"paper/{name} does not warn that the picker refuses PNG")
         for field in ("*Alt text:*", "*Long description:*", "*Caption:*"):
@@ -2894,3 +2894,62 @@ def test_occlusion_dependence_is_not_called_proof():
         s = " ".join((root / rel).read_text().split())
         assert "provably using the substructure" not in s, (
             f"{rel} still calls occlusion dependence proof")
+
+
+def _macros() -> dict:
+    """Every generated macro, as name -> value."""
+    import re
+    root = Path(__file__).resolve().parents[1]
+    txt = (root / "paper" / "generated" / "macros.tex").read_text()
+    return {m.group(1): m.group(2) for m in
+            re.finditer(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", txt)}
+
+
+def test_the_cover_letter_quotes_the_current_numbers():
+    """The cover letter is hand-typed, so its figures need policing.
+
+    The previous one still quoted a 30-test, 26-mismatch selection result as
+    though it were the headline, and carried three paragraphs of superseded
+    analyses. Numbers in a letter to an editor have to match the manuscript.
+    """
+    root = Path(__file__).resolve().parents[1]
+    s = " ".join((root / "paper" / "SUBMISSION.md").read_text().split())
+    start = s.index("## Cover letter *(JCIM)*")
+    letter = s[start:s.index("## Acknowledgements", start)]
+    M = _macros()
+    for want in (f"{M['pctGateValid']}% of {M['nGateMolecules']} "
+                 f"molecule-model evaluations",
+                 f"{M['nSelPooledMismatch']} of {M['nSelPooledSelections']} "
+                 f"selections"):
+        assert want in letter, f"the cover letter does not quote: {want!r}"
+    # And it must not have drifted back into a development narrative.
+    for banned in ("between drafts", "superseded one alongside",
+                   "We then ran a third seed", "record schema gained"):
+        assert banned not in letter, (
+            f"the cover letter is recounting development history: {banned!r}")
+    # The preprint disclosure is required by policy, not optional.
+    assert "10.21203/rs.3.rs-10621100" in letter, "no Research Square DOI"
+    assert "not under consideration elsewhere" in letter
+
+
+def test_the_submission_sheet_disclosure_matches_the_manuscript():
+    """The sheet claims to match the manuscript word for word; check it."""
+    import re
+    root = Path(__file__).resolve().parents[1]
+    body = (root / "paper" / "body.tex").read_text()
+    m = re.search(r"\\paragraph\{Generative AI disclosure\}(.*?)"
+                  r"(?=\n\\paragraph|\n\\section)", body, re.S)
+    assert m, "no disclosure in the manuscript"
+    # The sheet quotes the disclosure as a markdown blockquote, so the "> "
+    # markers sit inside sentences once the text is rewrapped. Strip them
+    # before matching, or every phrase that spans a line break fails.
+    raw = (root / "paper" / "SUBMISSION.md").read_text()
+    sheet = " ".join(
+        ln.lstrip().removeprefix(">").strip() for ln in raw.splitlines())
+    sheet = " ".join(sheet.split())
+    for phrase in ("K.I. conceived the study",
+                   "ChatGPT (OpenAI) assisted with manuscript critique",
+                   "take responsibility for the scientific reasoning"):
+        assert phrase in sheet, f"the sheet's disclosure is stale: {phrase!r}"
+    assert "used extensively" not in sheet, (
+        "the sheet still carries the superseded disclosure")
